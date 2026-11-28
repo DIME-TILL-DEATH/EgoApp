@@ -161,3 +161,50 @@ T5 owns integration tests across assembled components, not duplicates of T3/T4 t
 - **PlaylistModel ↔ SoundCore ↔ SoundPlayer:** verify representative playback, source switching, stop, completion, and terminal error propagation with deterministic fixtures and fake audio output.
 
 T3 must establish SdContentModel import/filesystem semantics before T5 locks in cross-component expectations. T4 tests workspace coordination policy in isolation; T5 tests the real collaborators wired together. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain in the separate manual acceptance layer.
+
+## Media path semantics in .ego
+The workspace is the root of the target SD-card content. A media path stored in an .ego record is rooted at that workspace, not at the playlist directory and not at the host OS filesystem root. The current UI generates values such as `/SONGS/Artist/Track.wav`; the leading slash marks the workspace root and resolves to `<workspace>/SONGS/Artist/Track.wav`. Never pass this stored value directly to host absolute-path resolution, resolve it relative to the playlist directory, or anchor it to the application directory/current working directory. Validate path components before joining to the workspace and reject traversal such as `.` and `..` rather than silently cleaning it. A missing leading slash may be accepted for backward compatibility but still means workspace-rooted. The current media-path convention uses forward slashes. Symbolic links on the target device are not a supported scenario and do not require a separate symlink-resolution feature. This media-path contract is distinct from playlist identifiers, which are relative to `PLAYLIST/`.
+
+The nested-playlist UI is planned as a folder tree. Users select/expand a folder and create a child playlist by entering only its name; the creation dialog should not ask users to type a slash-separated path.
+
+
+## Shared media path resolution
+PlaylistService validation and PlaylistModel media roles use the same `MediaPath::resolveWorkspacePath()` helper. Keep resolution behavior centralized; do not reintroduce independent path-joining implementations in either layer.
+
+
+The shared media resolver treats exactly one leading forward slash as an .ego workspace-root marker, removes that marker, and joins the remaining path to the selected workspace. It never interprets the marker as the host filesystem root. Legacy paths without the marker are also resolved from the workspace root.
+
+
+The common media resolver validates the stored path before joining it to the workspace: it rejects empty components, repeated or trailing separators, backslashes, colon/drive syntax, control characters, and dot/dot-dot traversal components. A single leading slash remains valid as the workspace-root marker. This is lexical containment plus explicit rejection of existing symlink components; the application does not resolve or follow symlink targets as supported media paths.
+
+
+PlaylistStorage reads each small .ego record into one byte buffer, checks `QFile::error()` immediately, and only then parses its existing two-line representation. This prevents an I/O failure during an early `readLine()` from being misreported as an empty or incomplete record. An absent/empty second line remains valid; trailing third-line data remains invalid.
+
+
+### .ego enumeration and concurrent changes
+PlaylistStorage excludes symbolic links from the .ego file listing and verifies that the playlist directory remains present/readable after enumeration. It rechecks each listed file before opening, reports open/read errors, and compares file size and modification time before and after reading to catch common concurrent changes or replacement. `QDir::entryList()` does not return a separate enumeration status: a still-readable empty directory is treated as a valid empty playlist, while platform-specific enumeration diagnostics are deferred. Metadata comparison is best-effort and cannot prove that no same-size rewrite with unchanged timestamp occurred.
+
+
+### Playlist media validation consistency
+`PlaylistService::checkPlaylist()` resolves .ego paths with the shared workspace-root resolver, rejects invalid paths, and verifies that the resolved target is an existing regular file. Device filename character validation is applied to the stored SD-card path, never to the host-specific workspace mount path. Diagnostics use the actual `Song::fileNum` .ego number. PlaylistModel missing-file roles use the same resolver and regular-file requirement; MIDI existence is reported only for an existing WAV track with a regular sibling .mid file. No file-extension restriction is added to checkPlaylist without a confirmed device-format requirement.
+
+
+Media-path resolution checks each existing component beneath the workspace and rejects symbolic links rather than following them. Symlink-backed media paths are unsupported and are treated as unavailable; no symlink traversal or canonical-target feature is provided.
+
+
+### Playlist playback path resolution
+SoundCore must not infer the workspace root by walking upward from a playlist directory: playlist nesting depth is variable. PlaylistModel provides the shared workspace-rooted media-path resolution used by playlist validation and model roles. Before playback, SoundCore validates the model/index and rejects structurally corrupted playlists. A song may have track 1 only, track 2 only, or both; at least one path must be linked. Every non-empty path is resolved from the workspace root and must identify an existing regular file. SoundPlayer opens only linked streams, reports synchronous open failures and asynchronous decoder errors, and uses the longer decoded duration as the playback duration. Once the shorter or absent stream ends, it contributes silence while the longer stream continues.
+
+
+### Playlist root loading errors
+A workspace with no PLAYLIST/ directory is a valid empty workspace. If the workspace is unreadable, or an existing PLAYLIST/ path is a symlink, non-directory, or unreadable, PlaylistRepository returns an explicit load error that PlaylistService forwards through loadIssuesFound. The repository checks the root again after traversal and discards the loaded snapshot if the root disappeared or became unreadable. It does not attempt platform-specific diagnosis of partial enumeration failures in nested directories.
+
+
+## Playback track selection
+A playlist song may link track 1 only, track 2 only, or both. At least one track must be linked. SoundCore resolves and validates every non-empty path against the workspace root and rejects a song with no linked tracks. SoundPlayer opens only linked streams, reports an open failure to SoundCore, and uses the longer decoded duration as the playback duration. Once the shorter or absent stream ends, it contributes silence while the longer stream continues. Track 2 is not conditional on track 1.
+
+## Playlist QML safety
+All song-editing controls require an active playlist and a valid selected row. The Play next role binding returns an unchecked state when no row is selected, and a failed persistence operation restores the checkbox from the model. The playlist model intentionally supports moving one song per operation; grouped row moves are rejected.
+
+
+QML registration note: classes marked with `QML_ELEMENT` and registered as creatable QML types must not be declared `final`, because Qt generates a `QQmlElement<T>` subclass for construction.
