@@ -139,13 +139,30 @@ Release CI does not run on macOS and does not publish packages. macOS signing/pa
 
 ## Active architecture work and test boundaries
 
-The active engineering sequence is:
-1. **T3 — SdContentModel audit:** establish file/import success, failure, cancellation, partial-success, and data-preservation semantics; identify justified extraction boundaries.
-2. **T4 — UiCore decomposition:** after T3, add a dedicated `uicore_tests` target and test seam, then extract workspace coordination, localization/translator lifecycle, and external document/process launching in separate TDD groups. Keep UiCore as the stable QML facade and preserve its existing property, method, and signal names unless a separately tested API change is explicitly approved.
-3. **T5 — cross-component integration tests:** verify assembled QML/UiCore, workspace/SdContentModel/PlaylistService/filesystem, import-to-assignment, and PlaylistModel/SoundCore/SoundPlayer flows.
+The active engineering sequence is T3 (SdContentModel audit) → T4 (UiCore decomposition) → T5 (cross-component integration tests). Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) are historical outcomes, not active work.
 
-T4 owns unit/component tests for each new service, UiCore startup/idempotence, failure semantics, collaborator contracts, and QML-facing API compatibility. Inject settings, filesystem, catalog, and process-launch dependencies where needed; tests must not use real user settings or launch desktop applications.
+### T4 — ordered UiCore decomposition tasks
 
-T5 must not duplicate those T4 tests or T3's SdContentModel unit tests. It verifies the real components wired together using temporary workspaces, deterministic media fixtures, and fake audio output. In particular, T4 tests workspace coordinator policy in isolation, while T5 verifies that the real SdContentModel and PlaylistService remain synchronized against the same workspace and filesystem. T5's QML test loads the compiled EgoApp module and checks actual property/signal/model bindings.
+T4 implementation follows T3 so workspace coordination is designed against the audited SdContentModel contract. The detailed checklist, deliverables, and exit criteria are maintained in HANDOFF.md.
 
-The completed workstreams T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) are historical outcomes, not active plan items. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
+- **T4.0 Facade baseline:** inventory and test UiCore properties, invokables, signals, initialization behavior, QML callers, and observable notification ordering.
+- **T4.1 Test infrastructure:** add `uicore_tests` to CMake/CTest and the three-platform Debug CI matrix. Add narrow injectable seams for settings, workspace/filesystem, translator/catalog, and process-launch side effects. Use temporary fixtures and isolated settings.
+- **T4.2 Workspace semantics:** define startup states and transactional workspace switching (validation, prepare/apply, persistence, commit/rollback, retry). Failure must not leave SdContentModel and PlaylistService on different roots or overwrite the previous persisted/active workspace. Add failing tests first.
+- **T4.3 WorkspaceCoordinator:** extract startup/default-workspace policy and switching orchestration. Keep media operations in SdContentModel and playlist lifecycle/path ownership in PlaylistService; UiCore remains the facade.
+- **T4.4 LocalizationService:** test valid/invalid/missing catalogs, autoselect, settings failure, and preservation of the installed translator. Extract language resolution and translator lifecycle; successful change must retranslate/notify exactly once.
+- **T4.5 ExternalToolLauncher:** test platform command/argument/path selection, resource-copy and process-start failures using injected adapters. Extract manual/document and converter launching. Fix and test the Linux converter branch that currently does not start the configured process.
+- **T4.6 Facade closure:** remove extracted policy from UiCore while preserving QML-facing names/contracts, complete signal/error regression tests, run all suites on CI, and document final ownership/dependencies.
+
+Use TDD for each behavior change: failing test → minimal implementation → focused suite → regression suite. Group commits by logical work; do not commit every checklist item separately.
+
+### T4 vs T5 test boundary
+
+T4 owns service unit tests, UiCore facade tests, initialization/idempotence, failure semantics, and direct service-to-collaborator contracts. Inject settings, filesystem, catalog, and process-launch dependencies; tests must not use real user settings or launch desktop applications.
+
+T5 must not duplicate T3/T4 unit tests. It verifies assembled flows using temporary workspaces, deterministic media fixtures, and fake audio output:
+- QML engine ↔ UiCore: load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
+- WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem: verify real collaborators share one workspace and recover coherently from missing/unreadable roots or media removal.
+- WAV import ↔ assignment ↔ playback: verify audited import results reach the model/playback path and source/prior-destination preservation holds on failure/cancellation.
+- PlaylistModel ↔ SoundCore ↔ SoundPlayer: verify representative playback, source switching, stop, completion, and terminal error propagation.
+
+T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
