@@ -132,9 +132,35 @@ Test file-open/read/write/commit failures, malformed and duplicate .ego filename
 ## Audio lifecycle limits and tests
 PCM spool files are capped at one hour per track at the fixed 44.1 kHz, stereo, signed 16-bit output format (635,040,000 bytes, approximately 606 MiB). The append check rejects negative or over-limit sizes without arithmetic overflow; closing a DecodeStream removes its temporary spool. Each DecodeStream creates a decoder for one playback session and invalidates that session before retiring the decoder on close. Successful decoder completion and decoder failure are separate terminal outcomes. A spool append is accepted only after a complete write, successful flush, and successful restoration of the consumer cursor; otherwise decoding fails. Natural playback completion resets both per-track duration signals and the combined duration. `audio_tests` covers the mixer with QBuffer fixtures (including clipping and frame alignment), DecodeStream lifecycle and seek-ahead behavior with generated PCM WAV files, and SoundPlayer state transitions using an injected fake AudioOutput, including invalid mode and Track 2-only playback. `soundcore_tests` covers SoundCore integration with PlaylistModel and SdContentModel proxy indexes, SD selection reset, PlayPause source identity, source switching, QML-facing playback state and position updates after simulated output consumption, invalid playlist requests preserving current playback, explicit stop reset, and metadata cleanup after decoder failure or natural completion without a physical output device. The production QAudioSink adapter and QML automation still require manual platform integration checks. Terminal decoder/output errors are forwarded through SoundCore after clearing the selected-track metadata.
 
-## Open questions
-T3 and T4 will audit the remaining responsibility boundaries in SdContentModel and UiCore. The current placement of workspace coordination, settings/localization, media import, and external-process launch is documented as implemented; no extraction is assumed until the audit and tests justify it.
+## Remaining architecture work and integration-test boundary
 
+The active sequence is T3 (SdContentModel audit) → T4 (UiCore decomposition) → T5 (cross-component integration tests). T1 architecture baseline, T2 audio-core test protection, and T6 CI/build validation are complete and are no longer active plan items.
+
+### T4 — UiCore decomposition sequence
+
+T4 is a multi-step workstream, not a single extraction. Implementation starts after T3 establishes the SdContentModel workspace/media contract.
+
+1. **T4.0 — Facade contract baseline:** inventory every UiCore property, invokable, signal, initialization behavior, and QML caller; capture observable behavior in regression tests and identify intentional compatibility constraints.
+2. **T4.1 — Test infrastructure:** add `uicore_tests` to CMake, CTest, and the three-platform Debug CI matrix. Add narrow injectable seams for settings, workspace/filesystem operations, translator/catalog loading, and process launching. Tests use isolated settings and temporary directories.
+3. **T4.2 — Workspace contract:** specify initialization states and switching transaction semantics. Define validation, prepare/apply/commit/rollback ordering, settings persistence, retry behavior, and the invariant that failures cannot leave SdContentModel and PlaylistService on different workspaces. Add failing tests before implementation.
+4. **T4.3 — WorkspaceCoordinator:** extract startup/default-workspace policy and switching orchestration. Keep media operations in SdContentModel and playlist lifecycle/path ownership in PlaylistService. UiCore delegates and publishes success only after the switch commits.
+5. **T4.4 — LocalizationService:** test valid/invalid/missing catalogs, autoselect, persistence failure, and previous-translator preservation. Extract catalog resolution and translator lifecycle; preserve UiCore's existing QML API and ensure successful language changes retranslate/notify exactly once.
+6. **T4.5 — ExternalToolLauncher:** test platform command/argument/path selection, resource-copy errors, and process-start errors through injected file/process adapters. Extract manual/document and converter launching. Fix and test the Linux converter branch, which currently configures but does not start the process.
+7. **T4.6 — Facade closure:** remove extracted policy from UiCore; retain QML properties, invokables, signals, collaborator wiring, and high-level coordination. Complete facade regression tests, run all test targets across CI, and document final ownership/dependencies.
+
+Each substep has a concrete deliverable and exit criteria in `HANDOFF.md`. Follow TDD within each behavior change: failing test → minimal implementation → focused suite → regression suite. Group commits by logical work, not individual checklist items.
+
+### T4 / T5 test boundary
+
+T4 owns service unit tests, UiCore facade tests, initialization/idempotence, failure semantics, and direct service-to-collaborator contracts. Inject settings, filesystem, catalog, and process-launch dependencies; never rely on user settings or launch desktop applications in CI.
+
+T5 owns integration tests across assembled components, not duplicates of T3/T4 tests:
+- **QML engine ↔ UiCore:** load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
+- **WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem:** use the real collaborators and temporary workspace to verify shared workspace state, missing/unreadable roots, and recovery after media-root removal.
+- **WAV import ↔ assignment ↔ playback:** verify the audited import result reaches the model and playback path while preserving source and prior destination on failure/cancellation.
+- **PlaylistModel ↔ SoundCore ↔ SoundPlayer:** verify representative playback, source switching, stop, completion, and terminal error propagation with deterministic fixtures and fake audio output.
+
+T3 must establish SdContentModel import/filesystem semantics before T5 locks in cross-component expectations. T4 tests workspace coordination policy in isolation; T5 tests the real collaborators wired together. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain in the separate manual acceptance layer.
 
 ## Media path semantics in .ego
 The workspace is the root of the target SD-card content. A media path stored in an .ego record is rooted at that workspace, not at the playlist directory and not at the host OS filesystem root. The current UI generates values such as `/SONGS/Artist/Track.wav`; the leading slash marks the workspace root and resolves to `<workspace>/SONGS/Artist/Track.wav`. Never pass this stored value directly to host absolute-path resolution, resolve it relative to the playlist directory, or anchor it to the application directory/current working directory. Validate path components before joining to the workspace and reject traversal such as `.` and `..` rather than silently cleaning it. A missing leading slash may be accepted for backward compatibility but still means workspace-rooted. The current media-path convention uses forward slashes. Symbolic links on the target device are not a supported scenario and do not require a separate symlink-resolution feature. This media-path contract is distinct from playlist identifiers, which are relative to `PLAYLIST/`.

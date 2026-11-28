@@ -5,6 +5,8 @@ EgoApp is AMT's desktop application for AMT EgoGig4 users. It manages playlists 
 ## Documentation maintenance
 Documentation is part of every implementation change. Keep the architecture, project context, platform support, agent rules, and `HANDOFF.md` synchronized in the same coherent change. State clearly whether a behavior is implemented, automatically tested, manually validated, or only planned. Do not promote an unverified platform or distribution to a supported target.
 
+Documentation-only changes are committed directly to the branch currently used for the active work; do not create a separate branch or PR solely for documentation. When docs accompany code/configuration changes, keep them in the same logical change and PR. Create a documentation-only PR only when explicitly requested by the user.
+
 ## Constraints
 - User-data preservation is critical.
 - The numbered .ego file format is a compatibility contract and must never be changed as part of playlist refactoring or nested-folder support.
@@ -135,3 +137,34 @@ The Debug workflow verifies the installed Qt version, configures the three Qt Te
 A separate `release-build` job runs only for pull requests targeting `master` and pushes to `master`. It builds the full application and converter targets in Release mode on Ubuntu 22.04 and Windows Server 2022 with Qt 6.12.1, with `BUILD_TESTING=OFF`. It passes `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF` to skip deployment, installer, and signing post-build commands and uploads configure/build logs for 14 days. The option is defined at the repository root, defaults to `ON`, and gates packaging hooks in `MainApplication`, `WavConverterShell`, and `WavConverterLib`.
 
 Release CI does not run on macOS and does not publish packages. macOS signing/package generation remains a local owner step. MainApplication and WavConverterShell generate their Windows icon resources from tracked templates in the build tree; clean-checkout full-app configuration must not depend on generated source-tree resources. Windows Server 2022 build success does not prove runtime compatibility with Windows 10 1809; Ubuntu build success does not replace runtime validation of audio, QML, or removable-media behavior. The initial PR-to-`master` run passed Ubuntu Release but exposed a missing WavConverterShell resource script on Windows. The tracked `.rc.in` template and configure-time generation fixed the clean-checkout configuration; rerun [45987374794](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/45987374794) passed full Release builds on Ubuntu 22.04 and Windows Server 2022, plus all three Debug test suites on Ubuntu, macOS, and Windows.
+
+
+## Active architecture work and test boundaries
+
+The active engineering sequence is T3 (SdContentModel audit) → T4 (UiCore decomposition) → T5 (cross-component integration tests). Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) are historical outcomes, not active work.
+
+### T4 — ordered UiCore decomposition tasks
+
+T4 implementation follows T3 so workspace coordination is designed against the audited SdContentModel contract. The detailed checklist, deliverables, and exit criteria are maintained in HANDOFF.md.
+
+- **T4.0 Facade baseline:** inventory and test UiCore properties, invokables, signals, initialization behavior, QML callers, and observable notification ordering.
+- **T4.1 Test infrastructure:** add `uicore_tests` to CMake/CTest and the three-platform Debug CI matrix. Add narrow injectable seams for settings, workspace/filesystem, translator/catalog, and process-launch side effects. Use temporary fixtures and isolated settings.
+- **T4.2 Workspace semantics:** define startup states and transactional workspace switching (validation, prepare/apply, persistence, commit/rollback, retry). Failure must not leave SdContentModel and PlaylistService on different roots or overwrite the previous persisted/active workspace. Add failing tests first.
+- **T4.3 WorkspaceCoordinator:** extract startup/default-workspace policy and switching orchestration. Keep media operations in SdContentModel and playlist lifecycle/path ownership in PlaylistService; UiCore remains the facade.
+- **T4.4 LocalizationService:** test valid/invalid/missing catalogs, autoselect, settings failure, and preservation of the installed translator. Extract language resolution and translator lifecycle; successful change must retranslate/notify exactly once.
+- **T4.5 ExternalToolLauncher:** test platform command/argument/path selection, resource-copy and process-start failures using injected adapters. Extract manual/document and converter launching. Fix and test the Linux converter branch that currently does not start the configured process.
+- **T4.6 Facade closure:** remove extracted policy from UiCore while preserving QML-facing names/contracts, complete signal/error regression tests, run all suites on CI, and document final ownership/dependencies.
+
+Use TDD for each behavior change: failing test → minimal implementation → focused suite → regression suite. Group commits by logical work; do not commit every checklist item separately.
+
+### T4 vs T5 test boundary
+
+T4 owns service unit tests, UiCore facade tests, initialization/idempotence, failure semantics, and direct service-to-collaborator contracts. Inject settings, filesystem, catalog, and process-launch dependencies; tests must not use real user settings or launch desktop applications.
+
+T5 must not duplicate T3/T4 unit tests. It verifies assembled flows using temporary workspaces, deterministic media fixtures, and fake audio output:
+- QML engine ↔ UiCore: load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
+- WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem: verify real collaborators share one workspace and recover coherently from missing/unreadable roots or media removal.
+- WAV import ↔ assignment ↔ playback: verify audited import results reach the model/playback path and source/prior-destination preservation holds on failure/cancellation.
+- PlaylistModel ↔ SoundCore ↔ SoundPlayer: verify representative playback, source switching, stop, completion, and terminal error propagation.
+
+T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.

@@ -5,11 +5,11 @@
 
 **Last verified:** 2026-11-28  
 **Tracking baseline:** `dev` at `c2302597c6cb457244eda0856ecd523ad57f2788` (T2 PR #8 squash-merged; documentation refresh follows)  
-**Current plan:** T1 architecture baseline DONE → T2 audio test protection DONE → T3 SdContentModel audit → T4 UiCore boundary audit → T5 integration tests; T6 CI/build validation DONE
+**Current plan:** T3 SdContentModel audit → T4 UiCore decomposition with focused tests → T5 cross-component integration tests. T1, T2, and T6 are complete and retained below as historical evidence, not active work.
 
 ## How to use this file
 
-1. Read this file before starting work on the six workstreams below.
+1. Read this file before starting work on the active workstreams and consult the completed sections only for historical evidence.
 2. Verify the current branch and repository state; this file is a checkpoint, not proof that the repository has not changed since the date above.
 3. Work on one logical subtask at a time. For a new feature or behavior change, follow TDD: add or adjust a failing test first, implement the smallest change, then run the relevant suite and broader regression tests.
 4. Update this file in the same logical change as implementation or test changes:
@@ -34,12 +34,11 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
-| T1 | Record and reconcile current architecture | **DONE** | Platform baseline, component responsibilities, test inventory, agent rules, and documentation-maintenance policy reconciled on `dev` |
-| T2 | Complete audio-core test protection | **DONE** | PR #8 squash-merged; both new failure-path tests passed on Ubuntu, macOS, and Windows for the exact PR head SHA |
-| T3 | Audit SdContentModel | **NOT STARTED** | Responsibility and failure-mode audit remains |
-| T4 | Audit UiCore | **IN PROGRESS** | Initial source/QML audit completed; workspace, localization, and external-launch responsibilities identified as extraction candidates; test/contract work remains |
-| T5 | Add integration tests | **PARTIAL** | C++ SoundCore integration tests exist; QML and broader workspace/import/playlist integration remain |
-| T6 | Establish CI and build validation | **DONE** | Three-platform Debug matrix and Windows/Linux full Release build gate passed; implementation squash-merged into `dev` |
+| T3 | Audit SdContentModel | **NOT STARTED** | Confirm import/file-operation failure semantics and extraction boundaries |
+| T4 | Decompose UiCore | **IN PROGRESS** | Audit complete; six ordered substeps T4.0–T4.6 now define contract, test harness, workspace, localization, launcher, and facade closure |
+| T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
+
+**Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
 
 ---
 
@@ -96,7 +95,7 @@ Keep only `dev` and `master` as long-lived branches. Do not introduce a permanen
 ---
 ## T2 — Complete the audio-core test protection
 
-**Status:** IN PROGRESS  
+**Status:** DONE  
 **Relevant code/tests:** `MainApplication/audio/`, `MainApplication/tests/audio_tests.cpp`, `MainApplication/tests/soundcore_tests.cpp`
 
 ### Already implemented
@@ -139,7 +138,8 @@ One non-blocking CMake warning remains on Qt 6.12.1: Qt's optional `Qt6QmlAssetD
 ## T3 — Audit SdContentModel
 
 **Status:** NOT STARTED  
-**Relevant code:** `MainApplication/sdcontentmodel.cpp/.h`, related proxy/model classes, WAV import/conversion code, and their callers.
+**Relevant code:** `MainApplication/sdcontentmodel.cpp/.h`, related proxy/model classes, WAV import/conversion code, and their callers.  
+**Dependency:** T3 establishes which media/import responsibilities remain in SdContentModel before UiCore or integration work relies on those boundaries.
 
 ### Preliminary observations (source inspection only; not yet confirmed by focused tests)
 
@@ -171,7 +171,8 @@ These are audit leads, not completed findings or evidence that a specific user-d
 ## T4 — Audit UiCore
 
 **Status:** IN PROGRESS  
-**Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.
+**Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
+**Dependency:** Begin implementation after T3 has established the SdContentModel boundary. T4 owns focused unit/component tests for each extracted responsibility; T5 owns tests that verify the components together.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -190,15 +191,84 @@ These are audit leads, not completed findings or evidence that a specific user-d
 
 These are source-level findings, not claims that a data-loss incident or every platform-specific failure has been reproduced. Preserve the existing QML API names/signatures while extracting.
 
-### Recommended migration plan
+### Detailed decomposition work breakdown (T4)
 
-- [ ] Define workspace initialization/switching result semantics and add tests for invalid/unsafe paths, directory creation failure, collaborator synchronization, and settings persistence failure.
-- [ ] Add a testable UiCore composition/facade target with injectable settings/workspace operations; test startup ordering and idempotence.
-- [ ] Extract localization behind a small service; test valid catalog, invalid catalog preserving the previous translator, autoselect, persistence failure, and QML retranslation.
-- [ ] Extract external document/tool launch behind a platform adapter; test selected program/arguments/path and surfaced copy/start failures without launching desktop applications in CI.
-- [ ] Keep PlaylistService and SdContentModel responsibilities in their existing owners; revisit SdContentModel import extraction only after T3 is complete.
-- [ ] Update QML/C++ contract tests and architecture/context documentation for each extraction.
+**Entry condition:** T3 has completed its SdContentModel responsibility and import/filesystem audit, and the resulting workspace/media contracts are documented. T4 may prepare test infrastructure earlier, but must not finalize workspace coordination semantics against an unaudited collaborator contract.
 
+#### T4.0 — Freeze and protect the existing UiCore facade contract
+- [ ] Create a public API inventory from `uicore.h`: properties, invokables, signals, defaults, and initialization behavior.
+- [ ] Map every public member to its QML caller and record observable ordering/notification behavior.
+- [ ] Add baseline tests for current stable behavior before moving implementation: initialization entry point, playlist selection/index notifications, and exposed collaborator/model references where practical.
+- [ ] Decide which existing quirks are compatibility requirements and which are intentional bug fixes; do not silently change QML-visible behavior during extraction.
+
+**Deliverable:** reviewed UiCore API/caller matrix and a regression baseline.  
+**Exit:** existing QML contract is captured by tests or explicitly documented manual coverage.
+
+#### T4.1 — Establish the UiCore test target and dependency seams
+- [ ] Add `uicore_tests` to CMake/CTest and the existing three-platform Debug CI matrix.
+- [ ] Make UiCore constructible in tests without real application-global settings, user directories, desktop applications, or a physical workspace.
+- [ ] Introduce the smallest useful seams for settings access, workspace/filesystem operations, translator/catalog loading, and process launching. Prefer narrow interfaces or injected callables over a generic service framework.
+- [ ] Ensure test fixtures use temporary directories and isolated settings namespaces; verify cleanup on success and failure.
+
+**Deliverable:** deterministic test harness that can instantiate UiCore and substitute side effects.  
+**Exit:** `uicore_tests` runs in clean checkout and CI without touching user data or launching external applications.
+
+#### T4.2 — Specify workspace initialization and switching semantics
+- [ ] Document startup states and transitions: not initialized, initializing, ready, and failed/retryable.
+- [ ] Define validation rules for a selected workspace and behavior for missing, unreadable, non-directory, or uncreatable roots.
+- [ ] Define switching as an explicit operation with a result: determine preparation, collaborator application, settings persistence, commit, and rollback order.
+- [ ] Decide and test the invariant for failure: no mixed workspace state; the previous active workspace and persisted preference remain authoritative unless the switch fully succeeds.
+- [ ] Resolve ownership: UiCore must not become a second source of truth for the workspace path. Coordinate the existing PlaylistService and SdContentModel owners through explicit APIs.
+- [ ] Add failing tests for idempotent initialization, failed default-directory creation, invalid selection, collaborator rejection/failure, settings write/sync failure, and retry after failure.
+
+**Deliverable:** written workspace state/transaction contract and failing regression tests.  
+**Exit:** tests specify all observable success/failure outcomes before extraction starts.
+
+#### T4.3 — Extract WorkspaceCoordinator
+- [ ] Move workspace startup policy, default-workspace selection/creation, validation, switching orchestration, and persistence coordination out of UiCore.
+- [ ] Keep low-level media browsing/import operations inside SdContentModel and playlist lifecycle inside PlaylistService.
+- [ ] Implement the T4.2 contract with rollback or staged-apply behavior; do not publish workspaceChanged until all required participants have committed.
+- [ ] Keep UiCore as a thin adapter: call coordinator, expose result/error through the established QML contract, and relay successful state changes.
+- [ ] Run `uicore_tests`, playlist tests, SoundCore tests, and the full Debug CI matrix.
+
+**Deliverable:** independently testable workspace coordinator with UiCore facade delegation.  
+**Exit:** no partial workspace state on tested failures; QML-visible success notifications occur only after a successful switch.
+
+#### T4.4 — Extract LocalizationService
+- [ ] Add tests for loading a valid catalog, unsupported/invalid language, missing/corrupt catalog, `autoselect`, persistence failure, and repeated selection of the active language.
+- [ ] Add a regression test proving a failed language change leaves the currently installed translator and active language unchanged.
+- [ ] Define the order: prepare/load new translator → install new translator → persist preference → notify/retranslate; explicitly decide rollback if persistence fails.
+- [ ] Move catalog discovery, translator lifetime/install/remove, language resolution, and preference persistence into the service.
+- [ ] Keep UiCore's existing QML property, invokable, and signal names; centralize retranslation/notification so every successful path behaves consistently.
+- [ ] Verify language-code consistency across manual selection and `autoselect`.
+
+**Deliverable:** independently tested localization service and unchanged QML facade.  
+**Exit:** failed changes preserve the prior working language; successful changes notify/retranslate exactly once.
+
+#### T4.5 — Extract ExternalToolLauncher
+- [ ] Inventory supported actions and per-platform behavior: opening the manual/document and launching the WAV converter.
+- [ ] Define an injectable process adapter and file/resource-copy adapter; tests must inspect executable, arguments, working directory, target path, and reported result without starting real programs.
+- [ ] Add tests for resource missing, destination/copy failure, unsupported platform/action, process-start failure, and successful launch request.
+- [ ] Move platform selection, resource staging, URL/path construction, and process invocation out of UiCore.
+- [ ] Fix the Linux WAV-converter branch so the configured process is actually started; add a regression test.
+- [ ] Surface failures through a stable UiCore/QML error path. Do not silently ignore `QProcess::startDetached` or file-copy results.
+
+**Deliverable:** platform adapter/service with deterministic tests and observable outcomes.  
+**Exit:** every supported launch/copy path has checked results and tests; no desktop process is launched by CI.
+
+#### T4.6 — Reduce UiCore to the facade and close the workstream
+- [ ] Remove implementation details that now belong to the extracted services; retain QML-facing properties, methods, signals, collaborator wiring, and high-level orchestration.
+- [ ] Review each remaining UiCore method against the facade rule: it should expose state, delegate a use case, or coordinate collaborators—not implement filesystem, translator, or platform-process policy.
+- [ ] Add/complete facade regression tests for signal ordering, unchanged property/method names, playlist selection notifications, and error propagation.
+- [ ] Run all four test targets on all three CI platforms and build the full application where the existing workflow permits.
+- [ ] Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and this HANDOFF with final class responsibilities, dependency direction, test evidence, and deferred platform limitations.
+
+**Deliverable:** thin UiCore facade, extracted services, documented dependency graph, and passing regression suite.  
+**Exit:** T4 acceptance criteria are met; no QML API breakage; all extracted side effects have deterministic tests.
+
+**Implementation policy:** complete these substeps in order. Each substep may be grouped into a small number of logical commits/PRs; do not create a commit for every checkbox. Apply TDD within each behavior change: failing test → minimal implementation → focused suite → regression suite.
+
+**Boundary with T5:** T4 owns service unit tests, UiCore facade tests, and tests of each service's direct contract with its collaborators. T5 owns only assembled application flows: actual QML engine ↔ UiCore bindings, real WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ temporary filesystem, import-to-assignment-to-playback, and PlaylistModel ↔ SoundCore ↔ SoundPlayer. T5 must not re-test translator internals, process argument construction, or isolated workspace policy.
 ### Acceptance criteria
 
 - [ ] Every public UiCore API has a documented purpose and caller.
@@ -220,17 +290,18 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ### Work items
 
-- [ ] QML ↔ C++: test root initialization, property/signal bindings, model exposure, and critical playback/playlist interactions.
-- [ ] Workspace ↔ filesystem: test workspace selection, initialization, missing/unreadable media roots, and recovery after media removal.
-- [ ] WAV import ↔ track assignment: test success, conversion failure, cancellation, destination preservation, and source preservation.
-- [ ] Playlist ↔ SoundCore ↔ SoundPlayer: test a representative end-to-end playback flow, source switching, stop, completion, and error propagation.
-- [ ] Define a practical test pyramid: fast unit tests by default, focused integration tests in CI, and hardware/platform checks in a separate validation layer.
-- [ ] Keep test fixtures isolated and deterministic; never rely on a pre-existing developer workspace or physical SD card.
+- [ ] **QML engine ↔ UiCore:** load the real QML module in a Qt integration test; verify root initialization, context/type registration, property bindings, signal delivery, and model exposure. This complements (and does not replace) T4's focused UiCore/service tests.
+- [ ] **Workspace ↔ filesystem ↔ SdContentModel ↔ PlaylistService:** exercise selecting/initializing a workspace with the real collaborators and temporary filesystem fixtures; cover missing/unreadable roots, collaborator consistency, and media-root removal/recovery. T4 tests coordinator policy in isolation; T5 validates the assembled path.
+- [ ] **WAV import ↔ track assignment ↔ playlist/playback:** cover a representative successful import-to-assignment flow plus conversion failure/cancellation, source and destination preservation, and subsequent model/playback visibility. Coordinate with T3 so tests assert the audited import contract rather than duplicating SdContentModel unit tests.
+- [ ] **Playlist ↔ SoundCore ↔ SoundPlayer:** exercise a representative end-to-end playback flow, source switching, stop, natural completion, and decoder/output error propagation using fake output and deterministic media fixtures.
+- [ ] Define a practical test pyramid: fast unit/component tests (including T4's uicore_tests) on every CI matrix run; a focused, bounded integration subset in CI; slower QML/platform/hardware checks in a separately documented validation layer.
+- [ ] Keep test fixtures isolated and deterministic; never rely on a pre-existing developer workspace, user settings, desktop applications, physical SD card, or physical audio device.
 
 ### Acceptance criteria
 
 - [ ] Each listed cross-component flow has at least one meaningful automated integration test, or a specific limitation and manual procedure is recorded.
 - [ ] Tests run in a clean checkout and do not depend on host-specific paths, existing user files, or physical audio hardware.
+- [ ] Integration tests validate interactions between assembled components; they do not duplicate T4 service/unit tests or T3 SdContentModel unit tests.
 - [ ] Failures identify the layer and scenario clearly.
 - [ ] Integration tests are included in the documented CI test inventory.
 
@@ -287,6 +358,7 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 ## Cross-cutting engineering rules
 
 - Documentation is part of every implementation: update all affected docs, agent rules, and this handoff in the same coherent change. Never leave known documentation drift for a later task.
+- Documentation-only changes go directly into the current active work branch; do not create a dedicated branch or PR just for docs. Keep documentation updates alongside related code/configuration work in the same logical change and PR. A docs-only PR is created only when the user explicitly asks for one.
 
 - Preserve user data above convenience or speed. Never destroy source data or the previous destination on a failed operation.
 - Keep the existing numbered `.ego` file format and workspace-rooted media-path semantics backward compatible.
@@ -301,6 +373,7 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Next action
 
-1. Start T3 — SdContentModel audit, following the source-level leads in the section above. Prioritize import destination preservation, checked partial writes, decoder terminal cleanup, cancellation, and stale-index handling; confirm each lead with tests before changing behavior.
-2. After T3 boundaries are established, continue T4 with a dedicated UiCore test seam and TDD for workspace, localization, and external-launch failure contracts. Keep UiCore's existing QML API stable.
-3. Then complete T5 integration coverage across QML, workspace/import, playlist, and playback flows. Keep real audio hardware, removable-media, minimum-OS, signing, and packaging checks in the separate manual acceptance list.
+1. Start T3 — SdContentModel audit. Confirm the import destination-preservation, partial-write, decoder terminal-cleanup, cancellation, and stale-index leads with focused tests before changing behavior.
+2. After T3, execute T4 in order: T4.0 facade contract baseline; T4.1 test harness; T4.2 workspace transaction contract; T4.3 WorkspaceCoordinator; T4.4 LocalizationService; T4.5 ExternalToolLauncher; T4.6 facade cleanup and acceptance. Each behavior change follows TDD.
+3. Complete T5 after T3/T4 boundaries stabilize: test QML engine ↔ UiCore, assembled workspace ↔ SdContentModel ↔ PlaylistService ↔ filesystem, import-to-assignment, and playlist ↔ SoundCore ↔ SoundPlayer. Do not duplicate T3/T4 unit tests.
+4. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

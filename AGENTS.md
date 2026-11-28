@@ -49,6 +49,7 @@ Use RAII and explicit ownership. Async operations need success/failure/cancelled
 - Update `HANDOFF.md` in the same logical change: refresh branch baseline/status, evidence, decisions, risks, and the next action. Do not leave known stale status or branch information for a later session.
 - Keep claims evidence-based. Distinguish implemented behavior, automated CI coverage, manual validation, supported targets, and proposals. Never describe a planned check or unverified OS/distribution as supported or tested.
 - When a change makes a statement obsolete, remove or rewrite it rather than appending a contradictory note. Keep duplicate agent instruction files aligned with this file.
+- Documentation-only changes do not need a dedicated branch or pull request: commit them directly to the branch currently used for the active work. When documentation accompanies code/configuration changes, include it in the same logical change and pull request. Create a documentation-only PR only when the user explicitly requests one.
 ## Workflow
 Before continuing planned work, read the root `HANDOFF.md` and verify its status against the current branch. Keep it updated with each coherent implementation group. Trace data flow before editing; keep changes local; add tests; test Debug/Release for resource-lifetime changes; update docs. Report changes, checks, and limitations.
 
