@@ -358,6 +358,7 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 ## Cross-cutting engineering rules
 
 - Documentation is part of every implementation: update all affected docs, agent rules, and this handoff in the same coherent change. Never leave known documentation drift for a later task.
+- Documentation-only changes go directly into the current active work branch; do not create a dedicated branch or PR just for docs. Keep documentation updates alongside related code/configuration work in the same logical change and PR. A docs-only PR is created only when the user explicitly asks for one.
 
 - Preserve user data above convenience or speed. Never destroy source data or the previous destination on a failed operation.
 - Keep the existing numbered `.ego` file format and workspace-rooted media-path semantics backward compatible.
