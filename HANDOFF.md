@@ -9,7 +9,7 @@
 
 ## How to use this file
 
-1. Read this file before starting work on the six workstreams below.
+1. Read this file before starting work on the active workstreams and consult the completed sections only for historical evidence.
 2. Verify the current branch and repository state; this file is a checkpoint, not proof that the repository has not changed since the date above.
 3. Work on one logical subtask at a time. For a new feature or behavior change, follow TDD: add or adjust a failing test first, implement the smallest change, then run the relevant suite and broader regression tests.
 4. Update this file in the same logical change as implementation or test changes:
