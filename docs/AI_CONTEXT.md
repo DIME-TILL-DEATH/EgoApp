@@ -135,3 +135,17 @@ The Debug workflow verifies the installed Qt version, configures the three Qt Te
 A separate `release-build` job runs only for pull requests targeting `master` and pushes to `master`. It builds the full application and converter targets in Release mode on Ubuntu 22.04 and Windows Server 2022 with Qt 6.12.1, with `BUILD_TESTING=OFF`. It passes `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF` to skip deployment, installer, and signing post-build commands and uploads configure/build logs for 14 days. The option is defined at the repository root, defaults to `ON`, and gates packaging hooks in `MainApplication`, `WavConverterShell`, and `WavConverterLib`.
 
 Release CI does not run on macOS and does not publish packages. macOS signing/package generation remains a local owner step. MainApplication and WavConverterShell generate their Windows icon resources from tracked templates in the build tree; clean-checkout full-app configuration must not depend on generated source-tree resources. Windows Server 2022 build success does not prove runtime compatibility with Windows 10 1809; Ubuntu build success does not replace runtime validation of audio, QML, or removable-media behavior. The initial PR-to-`master` run passed Ubuntu Release but exposed a missing WavConverterShell resource script on Windows. The tracked `.rc.in` template and configure-time generation fixed the clean-checkout configuration; rerun [45987374794](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/45987374794) passed full Release builds on Ubuntu 22.04 and Windows Server 2022, plus all three Debug test suites on Ubuntu, macOS, and Windows.
+
+
+## Active architecture work and test boundaries
+
+The active engineering sequence is:
+1. **T3 — SdContentModel audit:** establish file/import success, failure, cancellation, partial-success, and data-preservation semantics; identify justified extraction boundaries.
+2. **T4 — UiCore decomposition:** after T3, add a dedicated `uicore_tests` target and test seam, then extract workspace coordination, localization/translator lifecycle, and external document/process launching in separate TDD groups. Keep UiCore as the stable QML facade and preserve its existing property, method, and signal names unless a separately tested API change is explicitly approved.
+3. **T5 — cross-component integration tests:** verify assembled QML/UiCore, workspace/SdContentModel/PlaylistService/filesystem, import-to-assignment, and PlaylistModel/SoundCore/SoundPlayer flows.
+
+T4 owns unit/component tests for each new service, UiCore startup/idempotence, failure semantics, collaborator contracts, and QML-facing API compatibility. Inject settings, filesystem, catalog, and process-launch dependencies where needed; tests must not use real user settings or launch desktop applications.
+
+T5 must not duplicate those T4 tests or T3's SdContentModel unit tests. It verifies the real components wired together using temporary workspaces, deterministic media fixtures, and fake audio output. In particular, T4 tests workspace coordinator policy in isolation, while T5 verifies that the real SdContentModel and PlaylistService remain synchronized against the same workspace and filesystem. T5's QML test loads the compiled EgoApp module and checks actual property/signal/model bindings.
+
+The completed workstreams T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) are historical outcomes, not active plan items. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
