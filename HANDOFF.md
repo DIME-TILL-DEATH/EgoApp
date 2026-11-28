@@ -95,7 +95,7 @@ Keep only `dev` and `master` as long-lived branches. Do not introduce a permanen
 ---
 ## T2 — Complete the audio-core test protection
 
-**Status:** IN PROGRESS  
+**Status:** DONE  
 **Relevant code/tests:** `MainApplication/audio/`, `MainApplication/tests/audio_tests.cpp`, `MainApplication/tests/soundcore_tests.cpp`
 
 ### Already implemented
