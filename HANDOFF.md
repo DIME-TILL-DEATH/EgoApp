@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-28  
-**Tracking baseline:** `dev` at `96a4be4e12ed74102a06ce946a6bc124b2e18e9c` (after T6 implementation and platform/context documentation updates; this HANDOFF refresh is the final T6 documentation commit)  
+**Tracking baseline:** `dev` at `c87187f21172a2a6ded9128c33d276be9b65e308` (verified as the base of T2 final-audit PR #8)  
 **Current plan:** architecture baseline → audio test protection → SdContentModel audit → UiCore audit → integration tests → CI hardening
 
 ## How to use this file
@@ -35,7 +35,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T1 | Record and reconcile current architecture | **DONE** | Platform baseline, component responsibilities, test inventory, agent rules, and documentation-maintenance policy reconciled on `dev` |
-| T2 | Complete audio-core test protection | **PARTIAL** | Playlist fixture correction is merged; all three test targets pass on `dev`; remaining SoundPlayer transition coverage is still open |
+| T2 | Complete audio-core test protection | **IN PROGRESS** | Existing audio/SoundCore coverage audited; two missing failure-path integration checks added in PR #8; final three-platform CI validation pending |
 | T3 | Audit SdContentModel | **NOT STARTED** | Responsibility and failure-mode audit remains |
 | T4 | Audit UiCore | **NOT STARTED** | Facade boundary and application-flow audit remains |
 | T5 | Add integration tests | **PARTIAL** | C++ SoundCore integration tests exist; QML and broader workspace/import/playlist integration remain |
@@ -96,7 +96,7 @@ Keep only `dev` and `master` as long-lived branches. Do not introduce a permanen
 ---
 ## T2 — Complete the audio-core test protection
 
-**Status:** PARTIAL  
+**Status:** IN PROGRESS  
 **Relevant code/tests:** `MainApplication/audio/`, `MainApplication/tests/audio_tests.cpp`, `MainApplication/tests/soundcore_tests.cpp`
 
 ### Already implemented
@@ -110,17 +110,21 @@ Keep only `dev` and `master` as long-lived branches. Do not introduce a permanen
 
 - [x] Merge the playlist test-fixture correction from PR #4 into `dev` (squash merge `ff6f4321b6d9d26dc8efa1b736bec8b416c06c0c`).
 - [x] Re-run all three Qt Test targets on updated `dev`; run `45973266798` passed on commit `f3241bc04eb545154e902cd3f9dbb21aee7b588d`.
-- [ ] Review remaining SoundPlayer transition/error cases against the state machine; add tests only for uncovered behavior rather than duplicating existing cases.
+- [x] Review remaining SoundPlayer transition/error cases against the state machine; add tests only for uncovered behavior rather than duplicating existing cases. PR #8 adds failed second-track startup rollback and a successful subsequent playback check.
+- [x] Add SoundCore integration coverage that verifies audio-output failure clears playback state, source metadata, duration, and position.
+- [ ] Complete the PR #8 three-platform CI run before marking T2 DONE.
 - [ ] Keep production QAudioSink adapter/hardware behavior explicitly classified as platform integration testing, not as covered by the fake output tests.
 
 ### Acceptance criteria
 
 - [x] All three Qt Test targets pass on `dev`.
-- [ ] SoundPlayer state transitions and terminal paths have deterministic hardware-independent coverage.
-- [ ] SoundCore-facing playback metadata/state is verified for normal completion, stop, source switch, and terminal errors.
-- [ ] Any untested hardware/QML behavior is documented as a manual or separate integration check.
+- [ ] SoundPlayer state transitions and terminal paths have deterministic hardware-independent coverage (new final-audit cases added; CI validation pending).
+- [ ] SoundCore-facing playback metadata/state is verified for normal completion, stop, source switch, and terminal errors (decoder and output errors covered; CI validation pending).
+- [x] Any untested hardware/QML behavior is documented as a manual or separate integration check.
 
 ### Current evidence and dependency
+
+Final T2 audit (2026-11-28): reviewed `SoundPlayer`'s fake-output tests and `SoundCore` integration coverage against the implementation state machine. Existing cases already cover delayed data, Track 2-only playback, pause/resume, stop/restart, decoder/output terminal errors, short-track drain, output-buffer drain, normal completion, source switching, and explicit stop. Added two non-duplicative regression tests in [PR #8](https://github.com/DIME-TILL-DEATH/EgoApp/pull/8): `soundPlayerRollsBackWhenSecondTrackCannotBeOpened()` verifies cleanup after Track 1 opens but Track 2 fails and confirms a subsequent playback succeeds; `outputErrorClearsSoundCorePlaybackMetadata()` verifies SoundCore clears panel state, metadata, duration, and position after a sink failure. `docs/AI_CONTEXT.md` is updated. CI run [46163667586](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46163667586) is in progress on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022; do not mark T2 DONE until all three jobs pass.
 
 The three test targets passed on PR #4 head `36b0c1462d7ef6e4ea3a6bb3f159a5a11eae4c31` (2026-11-27), on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. The successful Pull Request workflow run is [45971998479](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/45971998479). PR #4 was squash-merged into `dev` as `ff6f4321b6d9d26dc8efa1b736bec8b416c06c0c`.
 
