@@ -3,8 +3,8 @@
 > **Purpose:** persistent checkpoint for continuing the engineering plan across work sessions.
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
-**Last verified:** 2026-11-27  
-**Tracking baseline:** `dev` at `a3307ef71789e53ffc5679d9d052f75e3bc424c2` (after PR #5 squash merge; T6 work is isolated on a temporary branch)  
+**Last verified:** 2026-11-28  
+**Tracking baseline:** `dev` at `96a4be4e12ed74102a06ce946a6bc124b2e18e9c` (after T6 implementation and platform/context documentation updates; this HANDOFF refresh is the final T6 documentation commit)  
 **Current plan:** architecture baseline → audio test protection → SdContentModel audit → UiCore audit → integration tests → CI hardening
 
 ## How to use this file
@@ -39,7 +39,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | T3 | Audit SdContentModel | **NOT STARTED** | Responsibility and failure-mode audit remains |
 | T4 | Audit UiCore | **NOT STARTED** | Facade boundary and application-flow audit remains |
 | T5 | Add integration tests | **PARTIAL** | C++ SoundCore integration tests exist; QML and broader workspace/import/playlist integration remain |
-| T6 | Establish CI and build validation | **IN PROGRESS** | CI workflow is merged and active on `dev`; post-merge three-platform CI is green; Release validation remains |
+| T6 | Establish CI and build validation | **DONE** | Three-platform Debug matrix and Windows/Linux full Release build gate passed; implementation squash-merged into `dev` |
 
 ---
 
@@ -67,7 +67,7 @@ These SHAs are historical control points, not branch names or instructions to re
 
 ### Current branch refs
 
-At the start of T6, the verified long-lived heads were `dev=a3307ef71789e53ffc5679d9d052f75e3bc424c2` and `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. Temporary branches currently include `docs/t1-documentation` (PR #5 is merged; branch cleanup remains) and `ci/t6-release-build` (active T6 implementation). Delete completed temporary branches after their intended changes are verified on `dev`.
+After T6 integration, the verified long-lived heads before this HANDOFF refresh were `dev=96a4be4e12ed74102a06ce946a6bc124b2e18e9c` and `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. PR #5 (documentation) and PR #7 (T6 implementation) are squash-merged into `dev`; validation-only PR #6 targeting `master` is closed without merging. Temporary branches `docs/t1-documentation` and `ci/t6-release-build` may still exist: the available GitHub connection does not expose a branch-delete operation, so cleanup remains a manual GitHub action. Do not retain them as long-lived development branches.
 
 Keep only `dev` and `master` as long-lived branches. Do not introduce a permanent `pre-release` branch: Release validation is scoped to PRs whose base is `master` and pushes to `master`.
 
@@ -218,8 +218,8 @@ These are audit leads, not completed findings or evidence that a specific user-d
 
 ## T6 — Establish CI and build validation
 
-**Status:** IN PROGRESS  
-**Relevant workflow:** `.github/workflows/ci.yml` (merged into `dev` by PR #4 squash merge).
+**Status:** DONE  
+**Relevant workflow:** `.github/workflows/ci.yml` (Debug CI from PR #4 and Release build gate from PR #7, both squash-merged into `dev`).
 
 ### Work items
 
@@ -242,8 +242,8 @@ These are audit leads, not completed findings or evidence that a specific user-d
 - [x] CI is active on `dev` for Push and Pull Request.
 - [x] All three current test targets build and pass on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
 - [x] Debug tests remain on the three-platform matrix; full-app Release builds are configured for Windows/Linux only on PRs targeting `master` and pushes to `master`.
-- [ ] Both Release matrix legs pass on the PR-to-`master` acceptance run.
-- [ ] Release CI builds the application without invoking Inno Setup, cqtdeployer/dpkg, macdeployqt, codesign, or productbuild.
+- [x] Both Release matrix legs pass on the PR-to-`master` acceptance run `45987374794`.
+- [x] Release CI builds the application without invoking Inno Setup, cqtdeployer/dpkg, macdeployqt, codesign, or productbuild (packaging disabled with `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF`).
 - [x] macOS Release signing/package validation remains a documented local owner step.
 - [x] Logs are retained as 14-day artifacts and are retrievable after a failure.
 - [x] CI claims distinguish hosted-runner build validation from actual runtime validation on minimum OS versions.
@@ -252,13 +252,15 @@ These are audit leads, not completed findings or evidence that a specific user-d
 
 The requested Windows 10 hosted runner is not available in the selected GitHub-hosted matrix. Windows Server 2022 validates the Windows/MSVC build and tests, but does not prove runtime compatibility with Windows 10 1809. A Windows 10 self-hosted runner or clean VM is still needed for that claim.
 
-### T6 implementation evidence (pending first Release run)
+### T6 implementation and validation evidence
 
 - Added `release-build` to `.github/workflows/ci.yml`; it is gated to PRs with base `master` and pushes to `master`, with Ubuntu 22.04 and Windows Server 2022 / Qt 6.12.1 matrix legs.
 - The job configures the full project with `BUILD_TESTING=OFF`, `CMAKE_BUILD_TYPE=Release`, and `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF`, then builds all default targets. Configure/build logs are uploaded for 14 days.
 - Added the packaging switch in the root CMake project and guarded app, converter-shell, and converter-library deployment/signing/installer hooks.
-- First PR-to-`master` run `45987008675`: Ubuntu 22.04 full Release build passed; Windows Release configuration exposed a pre-existing missing `WavConverterShell/resources.rc` source. Added a tracked `.rc.in` template and configure-time generation into the build tree using the existing converter `.ico` asset.
-- Updated `docs/PLATFORM_SUPPORT.md` and `docs/AI_CONTEXT.md`. The fixed Windows path still requires a successful rerun on PR #6 before T6 can be marked DONE.
+- First PR-to-`master` run `45987008675` exposed a missing `WavConverterShell/resources.rc` source on Windows. Added tracked `WavConverterShell/resources.rc.in` and configure-time generation into the build tree using the existing converter `.ico` asset.
+- Acceptance run [45987374794](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/45987374794) completed successfully: Ubuntu 22.04 and Windows Server 2022 Release builds passed; Debug tests passed on Ubuntu, macOS 15 Intel, and Windows Server 2022. On Ubuntu and macOS, Qt Test totals were 17 Playlist + 35 Audio + 14 SoundCore tests (66 per platform), with zero failures/skips. Windows CTest reported `100% tests passed, 0 tests failed out of 3`.
+- PR #7 was squash-merged into `dev` as `9e8bd3b00853cf41321a5c2ddc7489d8c426412c`. Validation-only PR #6 was closed without merging into `master`. `master` remains unchanged at `56f1c5cdc315d9848c7f778c3d822d729d230c60`.
+- Updated `docs/PLATFORM_SUPPORT.md` and `docs/AI_CONTEXT.md` with the successful validation evidence. T6 acceptance criteria are complete; minimum-OS runtime checks, installer/package validation, and local macOS signing remain separate manual release checks.
 
 ---
 
@@ -279,9 +281,9 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Next action
 
-1. Open a validation PR from `ci/t6-release-build` to `master` so the new Release matrix actually runs. Iterate on CMake/workflow failures until both Ubuntu and Windows Release builds pass.
-2. After both Release jobs pass, close the validation-only PR without merging into `master`; open a PR from the same feature branch to `dev` and squash-merge it automatically. Then remove the temporary feature branch and refresh this handoff with the final run/merge SHAs.
-3. Resume T2: compare the SoundPlayer state machine with existing fake-output tests and add only missing deterministic transition/error cases, then proceed to T3 and T4/T5.
+1. Resume T2: compare the SoundPlayer state machine with existing fake-output tests and add only missing deterministic transition/error cases. Do not duplicate coverage already present in the three passing CI suites.
+2. Continue T3 with a focused SdContentModel import/filesystem failure audit, using TDD before changing behavior.
+3. Proceed to T4 and T5 in order. Keep the remaining minimum-OS runtime, hardware audio/SD-card, QML automation, installer/package, and local macOS signing checks explicitly classified as manual/platform integration validation.
 
 ## Tracking sources and conventions
 
