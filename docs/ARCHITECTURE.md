@@ -132,8 +132,18 @@ Test file-open/read/write/commit failures, malformed and duplicate .ego filename
 ## Audio lifecycle limits and tests
 PCM spool files are capped at one hour per track at the fixed 44.1 kHz, stereo, signed 16-bit output format (635,040,000 bytes, approximately 606 MiB). The append check rejects negative or over-limit sizes without arithmetic overflow; closing a DecodeStream removes its temporary spool. Each DecodeStream creates a decoder for one playback session and invalidates that session before retiring the decoder on close. Successful decoder completion and decoder failure are separate terminal outcomes. A spool append is accepted only after a complete write, successful flush, and successful restoration of the consumer cursor; otherwise decoding fails. Natural playback completion resets both per-track duration signals and the combined duration. `audio_tests` covers the mixer with QBuffer fixtures (including clipping and frame alignment), DecodeStream lifecycle and seek-ahead behavior with generated PCM WAV files, and SoundPlayer state transitions using an injected fake AudioOutput, including invalid mode and Track 2-only playback. `soundcore_tests` covers SoundCore integration with PlaylistModel and SdContentModel proxy indexes, SD selection reset, PlayPause source identity, source switching, QML-facing playback state and position updates after simulated output consumption, invalid playlist requests preserving current playback, explicit stop reset, and metadata cleanup after decoder failure or natural completion without a physical output device. The production QAudioSink adapter and QML automation still require manual platform integration checks. Terminal decoder/output errors are forwarded through SoundCore after clearing the selected-track metadata.
 
-## Open questions
-T3 and T4 will audit the remaining responsibility boundaries in SdContentModel and UiCore. The current placement of workspace coordination, settings/localization, media import, and external-process launch is documented as implemented; no extraction is assumed until the audit and tests justify it.
+## Remaining architecture work and integration-test boundary
+The active sequence is T3 (SdContentModel audit) → T4 (UiCore decomposition) → T5 (cross-component integration tests). T1 architecture baseline, T2 audio-core test protection, and T6 CI/build validation are complete and are no longer active plan items.
+
+T4 owns focused unit/component tests for each extracted UiCore responsibility and the UiCore facade contract: workspace initialization/switching policy, settings failure semantics, translator lifecycle, external process/file adapters, and preservation of the QML-facing API. These tests should use injected dependencies and temporary fixtures; they must not launch desktop applications or depend on user settings.
+
+T5 owns integration tests across assembled boundaries, not duplicates of T3/T4 unit tests:
+- QML engine ↔ UiCore: load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
+- Workspace ↔ filesystem ↔ SdContentModel ↔ PlaylistService: verify that the real collaborators observe one selected workspace and recover coherently from missing/unreadable roots or media removal.
+- WAV import ↔ track assignment ↔ playlist/playback: verify the audited import result reaches the model and playback path while preserving source and previous destination on failure/cancellation.
+- Playlist ↔ SoundCore ↔ SoundPlayer: verify representative playback, source switching, stop, completion, and terminal error propagation with deterministic fixtures and fake audio output.
+
+T3 must establish the SdContentModel import/filesystem contract before T5 locks in cross-component expectations. T4 should follow T3 so UiCore does not encode assumptions about an unaudited media-model boundary. Keep physical SD/audio hardware, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance layer.
 
 
 ## Media path semantics in .ego
