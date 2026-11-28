@@ -11,8 +11,16 @@ if(WIN32)
     project(WavConverter VERSION 1.0.0 LANGUAGES CXX)
     add_compile_definitions(WAVCONVERTERLIB_LIBRARY)
 
+    # Generate the converter icon resource in the build tree so a clean
+    # checkout can configure the complete Windows application.
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/resources.rc"
+        @ONLY
+    )
+
     set(PLATFORM_SPECIFIC_SOURCES
-        resources.rc
+        "${CMAKE_CURRENT_BINARY_DIR}/resources.rc"
     )
 
 elseif(APPLE)
@@ -58,7 +66,7 @@ if(WIN32)
     set_target_properties(${PROJECT_NAME} PROPERTIES
         WIN32_EXECUTABLE TRUE
     )
-    if(${CMAKE_BUILD_TYPE} STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy
                 "${CMAKE_BINARY_DIR}/WavConverterShell/WavConverter.exe"
@@ -78,7 +86,7 @@ if(APPLE)
 endif()
 
 if(LINUX)
-    if(${CMAKE_BUILD_TYPE} STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy
                 "${CMAKE_BINARY_DIR}/WavConverterShell/WavConverter"
