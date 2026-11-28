@@ -5,6 +5,8 @@ EgoApp is AMT's desktop application for AMT EgoGig4 users. It manages playlists 
 ## Documentation maintenance
 Documentation is part of every implementation change. Keep the architecture, project context, platform support, agent rules, and `HANDOFF.md` synchronized in the same coherent change. State clearly whether a behavior is implemented, automatically tested, manually validated, or only planned. Do not promote an unverified platform or distribution to a supported target.
 
+Documentation-only changes are committed directly to the branch currently used for the active work; do not create a separate branch or PR solely for documentation. When docs accompany code/configuration changes, keep them in the same logical change and PR. Create a documentation-only PR only when explicitly requested by the user.
+
 ## Constraints
 - User-data preservation is critical.
 - The numbered .ego file format is a compatibility contract and must never be changed as part of playlist refactoring or nested-folder support.
