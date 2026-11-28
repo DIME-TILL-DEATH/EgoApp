@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-28  
-**Tracking baseline:** `dev` at `c87187f21172a2a6ded9128c33d276be9b65e308` (verified as the base of T2 final-audit PR #8)  
-**Current plan:** architecture baseline → audio test protection → SdContentModel audit → UiCore audit → integration tests → CI hardening
+**Tracking baseline:** `dev` at `c2302597c6cb457244eda0856ecd523ad57f2788` (T2 PR #8 squash-merged; documentation refresh follows)  
+**Current plan:** T1 architecture baseline DONE → T2 audio test protection DONE → T3 SdContentModel audit → T4 UiCore boundary audit → T5 integration tests; T6 CI/build validation DONE
 
 ## How to use this file
 
@@ -35,9 +35,9 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T1 | Record and reconcile current architecture | **DONE** | Platform baseline, component responsibilities, test inventory, agent rules, and documentation-maintenance policy reconciled on `dev` |
-| T2 | Complete audio-core test protection | **IN PROGRESS** | Existing audio/SoundCore coverage audited; two missing failure-path integration checks added in PR #8; final three-platform CI validation pending |
+| T2 | Complete audio-core test protection | **DONE** | PR #8 squash-merged; both new failure-path tests passed on Ubuntu, macOS, and Windows for the exact PR head SHA |
 | T3 | Audit SdContentModel | **NOT STARTED** | Responsibility and failure-mode audit remains |
-| T4 | Audit UiCore | **NOT STARTED** | Facade boundary and application-flow audit remains |
+| T4 | Audit UiCore | **IN PROGRESS** | Initial source/QML audit completed; workspace, localization, and external-launch responsibilities identified as extraction candidates; test/contract work remains |
 | T5 | Add integration tests | **PARTIAL** | C++ SoundCore integration tests exist; QML and broader workspace/import/playlist integration remain |
 | T6 | Establish CI and build validation | **DONE** | Three-platform Debug matrix and Windows/Linux full Release build gate passed; implementation squash-merged into `dev` |
 
@@ -50,7 +50,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Verified head before this change | Role |
 |---|---|---|
-| `dev` | `d4a1c079e875388ece9fd7e9c23470f0a8757c95` | Active integration/development branch |
+| `dev` | `c2302597c6cb457244eda0856ecd523ad57f2788` | Active integration/development branch (T2 PR #8 merged) |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; preserve independently |
 
 These SHAs are historical control points, not branch names or instructions to reset either branch. Updating this handoff creates a normal new commit on `dev`; it does not amend, rebase, or force-update either existing history.
@@ -67,14 +67,14 @@ These SHAs are historical control points, not branch names or instructions to re
 
 ### Current branch refs
 
-After T6 integration, the verified long-lived heads before this HANDOFF refresh were `dev=96a4be4e12ed74102a06ce946a6bc124b2e18e9c` and `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. PR #5 (documentation) and PR #7 (T6 implementation) are squash-merged into `dev`; validation-only PR #6 targeting `master` is closed without merging. Temporary branches `docs/t1-documentation` and `ci/t6-release-build` may still exist: the available GitHub connection does not expose a branch-delete operation, so cleanup remains a manual GitHub action. Do not retain them as long-lived development branches.
+After T2 PR #8 integration, the verified long-lived heads before this HANDOFF refresh are `dev=c2302597c6cb457244eda0856ecd523ad57f2788` and `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. PR #5 (documentation) and PR #7 (T6 implementation) are squash-merged into `dev`; validation-only PR #6 targeting `master` is closed without merging. Temporary branches `docs/t1-documentation` and `ci/t6-release-build` may still exist: the available GitHub connection does not expose a branch-delete operation, so cleanup remains a manual GitHub action. Do not retain them as long-lived development branches.
 
 Keep only `dev` and `master` as long-lived branches. Do not introduce a permanent `pre-release` branch: Release validation is scoped to PRs whose base is `master` and pushes to `master`.
 
 ## T1 — Record and reconcile the current architecture
 
 **Status:** DONE  
-**Verified baseline:** `dev` at `d4a1c079e875388ece9fd7e9c23470f0a8757c95` (before the documentation branch commit).
+**Verified baseline:** `dev` at `c2302597c6cb457244eda0856ecd523ad57f2788` (after T2 PR #8 squash merge).
 
 ### Completed
 
@@ -89,7 +89,7 @@ Keep only `dev` and `master` as long-lived branches. Do not introduce a permanen
 ### Evidence and limitations
 
 - Repository documentation inventory: README.md, AGENTS.md, CLAUDE.md, GEMINI.md, QWEN.md, HANDOFF.md, and the three files under docs/.
-- Current branch refs at verification: `dev=d4a1c079e875388ece9fd7e9c23470f0a8757c95`, `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`; no other long-lived branches were present.
+- Current branch refs at verification: `dev=c2302597c6cb457244eda0856ecd523ad57f2788`, `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. Temporary branches are not long-lived; the GitHub connection used for this work does not expose a branch-delete operation.
 - CI currently builds/runs the three test targets in Debug on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. It does not build the full application in Release.
 - Documentation-only change; no source or runtime tests are required for this workstream. Documentation content and GitHub refs are rechecked after commit.
 
@@ -112,19 +112,19 @@ Keep only `dev` and `master` as long-lived branches. Do not introduce a permanen
 - [x] Re-run all three Qt Test targets on updated `dev`; run `45973266798` passed on commit `f3241bc04eb545154e902cd3f9dbb21aee7b588d`.
 - [x] Review remaining SoundPlayer transition/error cases against the state machine; add tests only for uncovered behavior rather than duplicating existing cases. PR #8 adds failed second-track startup rollback and a successful subsequent playback check.
 - [x] Add SoundCore integration coverage that verifies audio-output failure clears playback state, source metadata, duration, and position.
-- [ ] Complete the PR #8 three-platform CI run before marking T2 DONE.
-- [ ] Keep production QAudioSink adapter/hardware behavior explicitly classified as platform integration testing, not as covered by the fake output tests.
+- [x] Complete a three-platform CI run for the exact PR #8 head SHA before marking T2 DONE (run 46163762839).
+- [x] Keep production QAudioSink adapter/hardware behavior explicitly classified as platform integration testing, not as covered by the fake output tests.
 
 ### Acceptance criteria
 
 - [x] All three Qt Test targets pass on `dev`.
-- [ ] SoundPlayer state transitions and terminal paths have deterministic hardware-independent coverage (new final-audit cases added; CI validation pending).
-- [ ] SoundCore-facing playback metadata/state is verified for normal completion, stop, source switch, and terminal errors (decoder and output errors covered; CI validation pending).
+- [x] SoundPlayer state transitions and terminal paths have deterministic hardware-independent coverage, including failed second-track startup rollback and successful subsequent playback.
+- [x] SoundCore-facing playback metadata/state is verified for normal completion, stop, source switch, decoder errors, and audio-output errors.
 - [x] Any untested hardware/QML behavior is documented as a manual or separate integration check.
 
 ### Current evidence and dependency
 
-Final T2 audit (2026-11-28): reviewed `SoundPlayer`'s fake-output tests and `SoundCore` integration coverage against the implementation state machine. Existing cases already cover delayed data, Track 2-only playback, pause/resume, stop/restart, decoder/output terminal errors, short-track drain, output-buffer drain, normal completion, source switching, and explicit stop. Added two non-duplicative regression tests in [PR #8](https://github.com/DIME-TILL-DEATH/EgoApp/pull/8): `soundPlayerRollsBackWhenSecondTrackCannotBeOpened()` verifies cleanup after Track 1 opens but Track 2 fails and confirms a subsequent playback succeeds; `outputErrorClearsSoundCorePlaybackMetadata()` verifies SoundCore clears panel state, metadata, duration, and position after a sink failure. `docs/AI_CONTEXT.md` is updated. CI run [46163667586](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46163667586) is in progress on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022; do not mark T2 DONE until all three jobs pass.
+Final T2 audit (2026-11-28): reviewed `SoundPlayer` fake-output tests and `SoundCore` integration coverage against the implementation state machine. PR #8 added `soundPlayerRollsBackWhenSecondTrackCannotBeOpened()` and `outputErrorClearsSoundCorePlaybackMetadata()`; the production code was unchanged. PR #8 was squash-merged into `dev` as `c2302597c6cb457244eda0856ecd523ad57f2788`. CI run [46163762839](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46163762839) passed all three Qt Test targets on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1 for the exact PR head SHA `18863e8d46e47be51cd85af420e9f939ebff3501`. A second PR-triggered run for the same SHA had Ubuntu and Windows green while macOS was still in progress at the time of merge; the complete successful run above is the acceptance evidence. The post-merge `dev` CI run [46164386452](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46164386452) was still in progress when this handoff was prepared. QAudioSink hardware and QML automation remain separate integration checks.
 
 The three test targets passed on PR #4 head `36b0c1462d7ef6e4ea3a6bb3f159a5a11eae4c31` (2026-11-27), on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. The successful Pull Request workflow run is [45971998479](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/45971998479). PR #4 was squash-merged into `dev` as `ff6f4321b6d9d26dc8efa1b736bec8b416c06c0c`.
 
@@ -170,28 +170,44 @@ These are audit leads, not completed findings or evidence that a specific user-d
 
 ## T4 — Audit UiCore
 
-**Status:** NOT STARTED  
+**Status:** IN PROGRESS  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.
 
-### Work items
+### Initial audit completed (source/QML inspection, 2026-11-28)
 
-- [ ] Inventory QML-facing properties, invokable methods, signals, and constructor/initialization responsibilities.
-- [ ] Trace workspace selection/initialization, settings persistence, localization, external process launch, playlist orchestration, import orchestration, and error presentation.
-- [ ] Decide what belongs in the facade (UI/application coordination) versus dedicated services/policies.
-- [ ] Audit async process lifetime, startup ordering, signal connection timing, error/exit handling, and cleanup.
-- [ ] Identify application scenarios suitable for deterministic tests; introduce seams only where needed.
-- [ ] Add tests before behavior changes and update architecture/context docs alongside any extraction.
+- [x] Inventory QML-facing properties, invokable methods, signals, constructor, and initialization entry point. The full contract and caller map are recorded in `docs/ARCHITECTURE.md`.
+- [x] Trace the current QML flow: Main.qml initializes UiCore and selects a workspace; MainMenu invokes language/manual/converter actions; PlaylistEditor uses playlist selection/lifecycle/check APIs; SdContentEditor and Main.qml use SdContentModel directly for browser/import/progress operations; CheckResultWindow consumes playlist result/load-issue signals.
+- [x] Confirm existing lower-level boundaries: PlaylistService owns playlist lifecycle/validation and workspace path; SdContentModel owns media browsing/import; SoundCore owns playback.
+- [x] Identify the three main extraction candidates: workspace coordination/settings, localization/translator lifecycle, and platform-specific document/process launching.
+
+### Findings to address before extraction
+
+1. Workspace startup marks `m_initialized` before setup completes and ignores default-directory `mkpath()` failure. The public initialization API has no success/error result.
+2. Workspace switching updates SdContentModel, settings, and PlaylistService in sequence without a result/rollback contract. Define how the previous workspace remains active if a collaborator or settings operation fails.
+3. Language switching removes the current translator before confirming the new catalog loads; the requested language is persisted before success. The autoselect/default translator path bypasses the common QML retranslation call.
+4. Detached process launch results and Android/iOS manual-file copy results are ignored. The Linux legacy converter branch constructs a process but does not start it.
+5. No UiCore-specific test target exists. Current test targets cover playlist, audio, and SoundCore, but not UiCore startup, workspace switching, localization, or external launch.
+
+These are source-level findings, not claims that a data-loss incident or every platform-specific failure has been reproduced. Preserve the existing QML API names/signatures while extracting.
+
+### Recommended migration plan
+
+- [ ] Define workspace initialization/switching result semantics and add tests for invalid/unsafe paths, directory creation failure, collaborator synchronization, and settings persistence failure.
+- [ ] Add a testable UiCore composition/facade target with injectable settings/workspace operations; test startup ordering and idempotence.
+- [ ] Extract localization behind a small service; test valid catalog, invalid catalog preserving the previous translator, autoselect, persistence failure, and QML retranslation.
+- [ ] Extract external document/tool launch behind a platform adapter; test selected program/arguments/path and surfaced copy/start failures without launching desktop applications in CI.
+- [ ] Keep PlaylistService and SdContentModel responsibilities in their existing owners; revisit SdContentModel import extraction only after T3 is complete.
+- [ ] Update QML/C++ contract tests and architecture/context documentation for each extraction.
 
 ### Acceptance criteria
 
 - [ ] Every public UiCore API has a documented purpose and caller.
-- [ ] UiCore has a clear facade boundary and does not own lower-level filesystem/domain logic unnecessarily.
-- [ ] Workspace/settings/localization/process responsibilities and their ownership are explicit.
+- [ ] UiCore has a clear facade boundary and does not own lower-level workspace, localization, or process-launch implementation unnecessarily.
+- [ ] Workspace/settings/localization/process responsibilities and their ownership are explicit and failure semantics are tested.
 - [ ] Important startup, failure, and external-process scenarios have automated tests or a documented reason they remain manual.
 - [ ] No QML-facing contract changes without corresponding QML/C++ regression coverage.
 
 ---
-
 ## T5 — Add integration tests
 
 **Status:** PARTIAL  
@@ -285,15 +301,6 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Next action
 
-1. Resume T2: compare the SoundPlayer state machine with existing fake-output tests and add only missing deterministic transition/error cases. Do not duplicate coverage already present in the three passing CI suites.
-2. Continue T3 with a focused SdContentModel import/filesystem failure audit, using TDD before changing behavior.
-3. Proceed to T4 and T5 in order. Keep the remaining minimum-OS runtime, hardware audio/SD-card, QML automation, installer/package, and local macOS signing checks explicitly classified as manual/platform integration validation.
-
-## Tracking sources and conventions
-
-This handoff format uses a small, repository-local checklist because the current plan has six connected workstreams and needs to remain readable without requiring a separate project-management service. The structure follows GitHub's documented practices: break work into trackable tasks, make progress/status visible, and use issues/projects for finer-grained ownership, priority, iteration, and dependency tracking when needed.
-
-- [GitHub: Planning and tracking work](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/planning-and-tracking-work-for-your-team-or-project)
-- [GitHub: About tasklists](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/about-tasklists)
-- [GitHub: About Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects)
-- [GitHub: Best practices for Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/best-practices-for-projects)
+1. Start T3 — SdContentModel audit, following the source-level leads in the section above. Prioritize import destination preservation, checked partial writes, decoder terminal cleanup, cancellation, and stale-index handling; confirm each lead with tests before changing behavior.
+2. After T3 boundaries are established, continue T4 with a dedicated UiCore test seam and TDD for workspace, localization, and external-launch failure contracts. Keep UiCore's existing QML API stable.
+3. Then complete T5 integration coverage across QML, workspace/import, playlist, and playback flows. Keep real audio hardware, removable-media, minimum-OS, signing, and packaging checks in the separate manual acceptance list.
