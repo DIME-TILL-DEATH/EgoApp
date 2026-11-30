@@ -587,6 +587,7 @@ if(BUILD_TESTING)
         tests/uicore_tests.cpp
         uicore.cpp
         workspacecoordinator.cpp
+        localizationservice.cpp
         sdcontentmodel.cpp
         playlists/playlistmodel.cpp
         playlists/playlistrepository.cpp
