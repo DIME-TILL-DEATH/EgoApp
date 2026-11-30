@@ -29,11 +29,18 @@ public:
         return syncResult;
     }
 
+    void remove(const QString &key) override
+    {
+        values.remove(key);
+        removedKeys.append(key);
+    }
+
     QVariantMap values;
     mutable QStringList readKeys;
     QStringList writtenKeys;
     int syncCalls{0};
     bool syncResult{true};
+    QStringList removedKeys;
 };
 
 class FakeWorkspaceFileSystem final : public UiCoreWorkspaceFileSystem
@@ -47,11 +54,19 @@ public:
     bool createDirectory(const QString &path) override
     {
         createdPaths.append(path);
-        return QDir().mkpath(path);
+        return createDirectoryResult && QDir().mkpath(path);
+    }
+
+    bool isReadable(const QString &path) const override
+    {
+        return !unreadablePaths.contains(QDir::cleanPath(path))
+            && UiCoreWorkspaceFileSystem::isReadable(path);
     }
 
     QString defaultPath;
     QStringList createdPaths;
+    QStringList unreadablePaths;
+    bool createDirectoryResult{true};
 };
 
 class UiCoreTests final : public QObject
@@ -132,6 +147,164 @@ private slots:
                  QStringList({fileSystem.defaultPath}));
         QVERIFY(QDir(fileSystem.defaultPath).exists());
         QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
+    }
+
+    void initializeFailsAndCanRetryWhenDefaultWorkspaceCannotBeCreated()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppDefaultRetry-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
+        fileSystem.createDirectoryResult = false;
+
+        UiCore core(settings, fileSystem);
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
+        QVERIFY(errors.isValid());
+        QVERIFY(workspaceChanges.isValid());
+
+        core.initialize();
+        QVERIFY(core.workspacePath().isEmpty());
+        QCOMPARE(workspaceChanges.count(), 0);
+        QVERIFY(errors.count() >= 1);
+
+        fileSystem.createDirectoryResult = true;
+        core.initialize();
+
+        QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
+        QCOMPARE(workspaceChanges.count(), 1);
+    }
+
+    void initializeRejectsUnreadableWorkspaceAndCanRetry()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppUnreadable-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.path() + QStringLiteral("/Workspace");
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspacePath);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.unreadablePaths.append(QDir::cleanPath(workspacePath));
+
+        UiCore core(settings, fileSystem);
+        core.initialize();
+        QVERIFY(core.workspacePath().isEmpty());
+
+        fileSystem.unreadablePaths.clear();
+        core.initialize();
+        QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
+    }
+
+    void setWorkspacePreservesCurrentStateWhenPlaylistPreparationFails()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppWorkspacePrepare-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        const QString oldWorkspace = temporaryRoot.path() + QStringLiteral("/OldWorkspace");
+        const QString invalidWorkspace = temporaryRoot.path() + QStringLiteral("/InvalidWorkspace");
+        QVERIFY(QDir().mkpath(oldWorkspace));
+        QVERIFY(QDir().mkpath(invalidWorkspace));
+        QFile playlistPath(QDir(invalidWorkspace).filePath(QStringLiteral("PLAYLIST")));
+        QVERIFY(playlistPath.open(QIODevice::WriteOnly));
+        playlistPath.close();
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        UiCore core(settings, fileSystem);
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        PlaylistModel *const oldPlaylist = core.currentPlaylist();
+        QVERIFY(oldPlaylist);
+
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QVERIFY(errors.isValid());
+        core.setWorkspace(QUrl::fromLocalFile(invalidWorkspace));
+
+        QCOMPARE(core.workspacePath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(core.sdContentModel()->rootPath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(core.currentPlaylist(), oldPlaylist);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QVERIFY(errors.count() >= 1);
+    }
+
+    void setWorkspaceRollsBackWhenSettingsSyncFailsAndCanRetry()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceSync-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        const QString oldWorkspace = temporaryRoot.path() + QStringLiteral("/OldWorkspace");
+        const QString newWorkspace = temporaryRoot.path() + QStringLiteral("/NewWorkspace");
+        QVERIFY(QDir().mkpath(oldWorkspace));
+        QVERIFY(QDir().mkpath(newWorkspace));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        UiCore core(settings, fileSystem);
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        PlaylistModel *const oldPlaylist = core.currentPlaylist();
+        QVERIFY(oldPlaylist);
+
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
+        QVERIFY(errors.isValid());
+        QVERIFY(workspaceChanges.isValid());
+
+        settings.syncResult = false;
+        core.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+
+        QCOMPARE(core.workspacePath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(core.sdContentModel()->rootPath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(core.currentPlaylist(), oldPlaylist);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QCOMPARE(workspaceChanges.count(), 0);
+        QVERIFY(errors.count() >= 1);
+
+        settings.syncResult = true;
+        core.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+        QCOMPARE(core.workspacePath(), QDir(newWorkspace).absolutePath());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), newWorkspace);
+        QCOMPARE(workspaceChanges.count(), 1);
+    }
+
+    void setWorkspaceRejectsMissingWorkspaceWithoutChangingActiveState()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceMissing-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        const QString oldWorkspace = temporaryRoot.path() + QStringLiteral("/OldWorkspace");
+        const QString missingWorkspace = temporaryRoot.path() + QStringLiteral("/MissingWorkspace");
+        QVERIFY(QDir().mkpath(oldWorkspace));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        UiCore core(settings, fileSystem);
+        core.initialize();
+
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QVERIFY(errors.isValid());
+        core.setWorkspace(QUrl::fromLocalFile(missingWorkspace));
+
+        QCOMPARE(core.workspacePath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(core.sdContentModel()->rootPath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QVERIFY(errors.count() >= 1);
     }
 
     void initializeIsIdempotentAndPublishesTheWorkspace()
