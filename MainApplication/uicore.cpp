@@ -129,7 +129,7 @@ void UiCore::initialize()
     m_playlistService.setWorkspacePath(workspaceDir.absolutePath());
     setCurrentPlaylistIndex(0);
 
-    QString appLanguage = m_settings.value("application_language", "autoselect").toString();
+    QString appLanguage = m_settingsStore->value("application_language", "autoselect").toString();
     if (appLanguage == "autoselect")
         appLanguage = QLocale().name().left(2);
 
@@ -240,7 +240,7 @@ void UiCore::checkPlaylist(const QString &playlistPath)
 
 void UiCore::setLanguage(QString languageCode)
 {
-    m_settings.setValue("application_language", languageCode);
+    m_settingsStore->setValue("application_language", languageCode);
     (void)m_settingsStore->sync();
 
     loadTranslator(languageCode);
@@ -248,7 +248,7 @@ void UiCore::setLanguage(QString languageCode)
 
 QString UiCore::appLanguageCode()
 {
-    return m_settings.value("application_language", "en").toString();
+    return m_settingsStore->value("application_language", "en").toString();
 }
 
 void UiCore::loadTranslator(QString languageCode)
@@ -286,7 +286,7 @@ void UiCore::loadDefaultTranslator()
 
 void UiCore::openManualExternally(QString fileName)
 {
-    QString appLanguage = m_settings.value("application_language", "autoselect").toString();
+    QString appLanguage = m_settingsStore->value("application_language", "autoselect").toString();
 
     if(appLanguage=="autoselect")
     {
