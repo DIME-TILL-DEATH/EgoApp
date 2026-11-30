@@ -151,7 +151,7 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 | Signal | Current emission/consumer contract |
 |---|---|
 | `workspaceChanged()` | Emitted after successful `initialize()` and `setWorkspace()`; after successful playlist create/remove it is emitted before the subsequent current-playlist selection signals. QPointer guarantees that a destroyed selected model is already exposed as null during this notification |
-| `errorOccured(QString)` | Relays `SdContentModel::errorOccured` and `PlaylistService::errorOccurred`; also emitted by UiCore for an invalid workspace; consumed by `Main.qml` |
+| `errorOccured(QString)` | Relays `SdContentModel` and `PlaylistService` errors and UiCore-forwarded failures from WorkspaceCoordinator, LocalizationService, and ExternalToolLauncher; consumed by `Main.qml` |
 | `currentPlaylistChanged()` | Emitted before `currentPlaylistIndexChanged()` when the selected index or model instance changes; repeated selection of the same model is a no-op |
 | `currentPlaylistIndexChanged()` | Emitted after `currentPlaylistChanged()` when the selected index or model instance changes |
 | `checkingPlaylistsFinished(QStringList)` | Emitted synchronously by `checkPlaylist()`; consumed by `CheckResultWindow.qml` |
