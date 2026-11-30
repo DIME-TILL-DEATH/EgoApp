@@ -21,8 +21,16 @@ if(WIN32)
         LANGUAGES CXX
     )
 
+    # Keep the Windows icon resource in the build tree. The .rc file is
+    # generated from a tracked template so clean CI checkouts have it too.
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/icons/icon.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/icon.rc"
+        @ONLY
+    )
+
     set(PLATFORM_SPECIFIC_SOURCES
-        ${CMAKE_CURRENT_SOURCE_DIR}/icons/icon.rc
+        "${CMAKE_CURRENT_BINARY_DIR}/icon.rc"
         ${CMAKE_CURRENT_SOURCE_DIR}/version.rc
     )
 
@@ -177,7 +185,7 @@ if(WIN32)
         WIN32_EXECUTABLE TRUE
     )
 
-    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
         set(DEPLOY_PATH ${PROJECT_SOURCE_DIR}/../deploy_windows/)
 
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
@@ -223,7 +231,7 @@ if(APPLE)
         MACOSX_BUNDLE TRUE
     )
 
-    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
         set(RELEASE_APP_PATH ${CMAKE_BINARY_DIR}/MainApplication/EgoGIG.app)
 
         add_dependencies(${PROJECT_NAME} wavconverter)
@@ -405,7 +413,7 @@ if(APPLE)
     endif()
 endif()
 
-if(LINUX AND CMAKE_BUILD_TYPE STREQUAL "Release")
+if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
     set(DEPLOY_PATH ${PROJECT_SOURCE_DIR}/../deploy_linux/)
 
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

@@ -583,6 +583,35 @@ private slots:
         player.stop();
     }
 
+    void soundPlayerRollsBackWhenSecondTrackCannotBeOpened()
+    {
+        auto first = makeWaveFile(30000);
+        QVERIFY(first);
+        const QString missingSecond = first->fileName() + QStringLiteral(".missing");
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundPlayer player(std::move(output));
+        QSignalSpy errors(&player, &SoundPlayer::errorOccurred);
+        QSignalSpy finished(&player, &SoundPlayer::playingFinished);
+        QSignalSpy durations(&player, &SoundPlayer::playbackDurationChanged);
+        QVERIFY(errors.isValid());
+        QVERIFY(finished.isValid());
+        QVERIFY(durations.isValid());
+
+        QVERIFY(!player.play(SoundPlayer::PlayEgo, first->fileName(), missingSecond));
+        QCOMPARE(player.state(), SoundPlayer::Idle);
+        QVERIFY(!player.isPaused());
+        QCOMPARE(fake->startCount(), 0);
+        QCOMPARE(errors.count(), 0);
+        QCOMPARE(finished.count(), 0);
+        QCOMPARE(durations.last().at(0).toLongLong(), qint64(0));
+
+        QVERIFY(player.play(SoundPlayer::PlaySd, first->fileName()));
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        QCOMPARE(player.state(), SoundPlayer::PlaySd);
+        player.stop();
+    }
+
     void soundPlayerUnexpectedStoppedStateReportsGenericOutputError()
     {
         auto wave = makeWaveFile(30000);

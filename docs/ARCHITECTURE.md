@@ -1,21 +1,23 @@
 # EgoApp Architecture
 
-*Working overview; verify against the current implementation.*
+*Architecture baseline and initial UiCore boundary audit verified against the `dev` source tree on 2026-11-28. Update this document whenever component boundaries, data flow, or public contracts change.*
 
 ```mermaid
 flowchart TD
- QML[QML UI in MainApplication/qml] --> CORE[UiCore]
+ QML[QML UI] --> CORE[UiCore]
  QML --> SOUNDCORE[SoundCore]
  CORE --> SERVICE[PlaylistService]
  CORE --> SD[SdContentModel]
- SERVICE --> PL[PlaylistModel]
  SERVICE --> REPO[PlaylistRepository]
- PL --> STORAGE[PlaylistStorage]
- REPO --> STORAGE
- STORAGE --> FS[Numbered .ego files]
- SD --> FS
- CORE --> IMP[Qt audio import / conversion]
- IMP --> FS
+ SERVICE --> PL[PlaylistModel]
+ REPO --> STORAGE[PlaylistStorage]
+ PL --> STORAGE
+ STORAGE --> EGO[Numbered .ego files]
+ SD --> FSM[QFileSystemModel / workspace files]
+ SD --> DEC[QAudioDecoder]
+ DEC --> WAV[Prepared WAV files]
+ SOUNDCORE --> PL
+ SOUNDCORE --> PROXY[SdProxyModel]
  SOUNDCORE --> PLAYER[SoundPlayer]
  PLAYER --> DEC1[DecodeStream: Track 1]
  PLAYER --> DEC2[DecodeStream: Track 2]
@@ -23,7 +25,7 @@ flowchart TD
  DEC2 --> MIX
  MIX --> OUT[AudioOutput interface]
  OUT --> SINK[QAudioSink adapter]
- LEGACY[Legacy SoX converter] -. isolated legacy .-> FS
+ LEGACY[Legacy SoX converter] -. isolated legacy path .-> EGO
 ```
 
 This is a conceptual diagram, not a complete call graph.
@@ -42,17 +44,63 @@ SoundCore publishes the selected playback metadata before starting asynchronous 
 
 ## Responsibility areas
 - QML: presentation and lightweight coordination.
-- UiCore: QML-facing application facade; owns UI state and translates application results into Qt signals. Its constructor only establishes internal signal connections. The root QML component calls `initialize()` from `Component.onCompleted`; only then does UiCore configure the initial workspace, load playlists, and configure the application language. After the workspace and playlist models are ready, UiCore emits `workspaceChanged()` to notify QML bindings to `workspacePath` and `avaliablePlaylists`. Playlist load diagnostics are delivered directly by signal because QML connections are ready before initialization starts. UiCore does not retain workspace-directory state: the workspace path is passed to SdContentModel and PlaylistService, while PlaylistService is the authoritative source for the active workspace path. UiCore does not own playlist discovery or directory lifecycle logic.
+- UiCore: QML-facing application facade and composition root. Its constructor wires `SdContentModel` and `PlaylistService` error/load signals to the QML-facing signals. `Main.qml` calls `initialize()` from `Component.onCompleted`; UiCore restores or creates the workspace, configures both collaborators, selects the first playlist, and applies the saved language. It exposes playlist selection and operations, workspace selection, playlist checks, language selection, and manual/converter launch. `PlaylistService` remains authoritative for the active workspace path; UiCore does not retain a duplicate workspace-directory object. The initial T4 audit finds that this facade also directly owns workspace policy/settings, translator lifecycle, and platform-specific external-process/document launching. Those are extraction candidates; no extraction is assumed before focused tests and a staged migration.
 - PlaylistService: coordinates playlist discovery, creation/removal, model construction, and model lifetimes for the active workspace. It also validates an individual playlist by its stable relative path, loading song records through PlaylistRepository/PlaylistStorage and resolving media paths against its workspace root; validation does not inspect PlaylistModel roles or indexes. It is independent of QML and exposes the playlist models to UiCore.
 - PlaylistRepository: recursively discovers playlist directories and safely creates/removes slash-separated relative paths under PLAYLIST/. It returns plain PlaylistData records and has no QML or Qt item-model dependency.
 - PlaylistStorage: reads and writes numbered .ego files and preserves their existing two-line format (including the optional > marker). The .ego format is immutable for this work.
 - PlaylistModel: one playlist’s song state and Qt Model/View contracts. It delegates persistence to PlaylistStorage and does not implement file-format parsing or filesystem discovery. It receives the workspace root explicitly so media links resolve correctly regardless of playlist nesting depth. It also exposes a structural `corrupted` state derived only from `.ego` load, filename, and numbering errors; missing WAV/media files do not set this state. Corrupted playlists are read-only at every model mutation entry point and cannot be played; QML warns on selection and visually dims the selector entry and editor controls.
-- SdContentModel: selected media/folder contents. A proxy `QModelIndex` is only valid for the current model state; callers must reacquire it after source/proxy updates and must not cache it across resets.
-- Audio module (MainApplication/audio/): SoundCore is the QML-facing playback facade; it validates playlist and SD-content playback requests against the exact supplied model indexes, resolves media paths, tracks source-model/row identity for PlayPause, persists playback settings, exposes generic and source-specific playback state, and clears selected-track metadata after natural completion or terminal playback errors; natural completion resets both per-track duration signals as well as the combined duration. It depends on playlist/SD models only at the application integration boundary. SoundPlayer owns playback lifecycle, two DecodeStream instances, AudioMixer, and an AudioOutput interface; the production QAudioSinkOutput adapter wraps QAudioSink, while tests inject a fake output to exercise lifecycle behavior without a physical device; DecodeStream decodes one source and spools PCM to a temporary file; AudioMixer mixes PCM independently of the physical output device.
+- SdContentModel: workspace media browser built on `QFileSystemModel`, exposing an `SdProxyModel` to QML. It owns selected-path/filter/track-selection state, creates folders, imports media, performs Qt `QAudioDecoder`-based WAV preparation, and restricts deletion to items canonically contained in `<workspace>/SONGS`. It emits progress/completion/error signals for asynchronous decoding. It currently combines model integration, filesystem operations, and import orchestration; T3 will audit whether those responsibilities should be separated. A proxy `QModelIndex` is transient: callers must reacquire it after source/proxy updates and must not cache it across resets.
+- Audio module (MainApplication/audio/): SoundCore is the QML-facing playback facade; it validates playlist and SD-content playback requests against the exact supplied model indexes, resolves media paths, tracks source-model/row identity for PlayPause, persists playback settings, exposes generic and source-specific playback state, and clears selected-track metadata after natural completion or terminal playback errors (including audio-output failures); natural completion resets both per-track duration signals as well as the combined duration. It depends on playlist/SD models only at the application integration boundary. SoundPlayer owns playback lifecycle, two DecodeStream instances, AudioMixer, and an AudioOutput interface; the production QAudioSinkOutput adapter wraps QAudioSink, while tests inject a fake output to exercise lifecycle behavior without a physical device; DecodeStream decodes one source and spools PCM to a temporary file; AudioMixer mixes PCM independently of the physical output device.
 - SoundCore: validates playlist playback requests and resolves stored media paths through the PlaylistModel's workspace-rooted resolver; it resets QML-facing position/duration before invoking `SoundPlayer::play()` so a duration notification emitted during startup is not overwritten; it rejects corrupted playlists and missing/non-file tracks and exposes generic playback state plus separate `egoPlaybackActive` and `sdPlaybackActive` properties so only the active source panel displays Pause. SoundPlayer: coordinates decoder streams, the audio mixer, and QAudioSink state transitions. DecodeStream: decodes one source file, owns its source and temporary PCM spool, and reports data arrival, successful completion, duration, and errors. It uses unbuffered QIODevice reads so the temporary-file cursor remains the authoritative consumed position; seek targets may lie beyond the currently decoded extent, while newly decoded PCM is appended without disturbing that target. Duration is derived from decoded PCM size and output format, with decoder-reported duration used when it is larger, so WAV metadata is not required. Each decoder instance is scoped to one playback session; closing invalidates the session before stopping and retiring the decoder so late signals cannot affect a subsequent source. PCM spool growth is capped at one hour per track (44.1 kHz, stereo, signed 16-bit; about 606 MiB). Decoder errors terminate the stream as failures and are not reported as successful completion. Its spool access is mutex-protected because decoder writes and audio-output reads may occur on different threads. AudioMixer: reads and mixes PCM from zero, one, or two streams, applies channel/volume/mute settings, and reports the consumed playback position; it has no audio-device dependency. If either source returns a partial read, it restores both source cursors and leaves the reported position unchanged. Track gains are clamped to 0–1, and non-finite values are treated as zero. Seeking is transactional across active streams: a failed seek restores previous stream positions and leaves the reported mixer position unchanged.
-- Qt audio conversion: primary audio-preparation path.
+- Audio import: the current primary preparation path uses Qt Multimedia (`QAudioDecoder`) under SdContentModel; SoX is not the primary path.
 - SoX: isolated legacy component, not the primary audio path; do not modify third-party internals.
 
+## UiCore boundary audit (T4 — initial findings)
+
+The audit is based on `MainApplication/uicore.h/.cpp`, the current QML callers, `PlaylistService`, `SdContentModel`, and the application/test CMake targets. It is an initial source-level audit, not a completed refactor or runtime validation.
+
+### QML-facing contract and callers
+
+- Properties: `sdContentModel`, `currentPlaylist`, `avaliablePlaylists`, `workspacePath`, `currentPlaylistIndex`, and `appLanguageCode`.
+- Invokables: `initialize()` (called by `Main.qml` on component completion); `setWorkspace()` (workspace `FolderDialog`); `addPlaylist()` / `deletePlaylist()` / `checkPlaylist()` (playlist editor); `setLanguage()`, `openManualExternally()`, and `runWavConvertor()` (main menu).
+- Signals: `workspaceChanged`, `errorOccured`, `currentPlaylistChanged`, `currentPlaylistIndexChanged`, `checkingPlaylistsFinished`, `playlistLoadIssuesFound`, and `translatorChanged`. The results window consumes the two playlist-result signals; the root window consumes `errorOccured`.
+- `Main.qml` and `SdContentEditor.qml` call the exposed `SdContentModel` directly for filtering, selection, folder/file operations, import, and decode progress. UiCore is not the intermediary for those operations.
+- `PlaylistEditor.qml` uses UiCore for playlist enumeration/selection and lifecycle, but mutates the selected `PlaylistModel` directly. `SoundCore` is a separate QML-facing playback facade.
+
+Keep the existing QML names and signatures stable during any extraction; in particular, the current misspellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured` are already part of the exposed contract.
+
+### Responsibility map
+
+| Responsibility | Current owner | Boundary assessment |
+|---|---|---|
+| QML API, collaborator wiring, selected-playlist pointer/index | UiCore | Appropriate facade/composition-root responsibility |
+| Playlist discovery, create/remove, model construction, validation | PlaylistService + repository/storage | Already extracted; keep domain logic out of UiCore |
+| Filesystem tree, selection/filter state, media import/decode | SdContentModel | Existing boundary; T3 must finish its audit before moving import responsibilities |
+| Workspace path policy, default path creation, persistence, collaborator switching | UiCore | Candidate for a dedicated workspace coordinator/context |
+| Language preference, QTranslator lifecycle, QML retranslation | UiCore | Candidate for a localization controller/service |
+| Manual document resolution/opening and legacy converter launch | UiCore | Candidate for a platform-aware external-tool/document launcher |
+| Playback and playback settings | SoundCore | Separate facade; do not merge into UiCore |
+
+### Initial findings and risks
+
+1. **Workspace initialization has no explicit failure result.** `initialize()` sets `m_initialized` before workspace setup completes, ignores the result of `QDir::mkpath()`, and exposes no startup error state. A failed default-workspace creation can therefore leave the object marked initialized without proving that the workspace is usable.
+2. **Workspace switching is coordinated but not transactional.** `setWorkspace()` calls `SdContentModel::setWorkspace()`, persists the setting, then changes the PlaylistService workspace and reloads playlists. The public operation returns `void`; settings write/sync and collaborator setup failures are not represented as a result that can preserve/restore the previous workspace consistently. `isSafeWorkspace()` is a lexical deny-list/path check, not a complete filesystem-access or mount-health check. This needs a focused contract and tests before redesign.
+3. **Localization failure can discard the current translator.** `loadTranslator()` removes the installed translator before checking whether the requested catalog loads. `setLanguage()` persists the requested code before load success is known and ignores the result of `QSettings::sync()`. The `autoselect` path returns through `loadDefaultTranslator()` before the common `QQmlEngine::retranslate()` call; the default-loading helper itself does not retranslate. These paths need explicit success/failure semantics and tests.
+4. **External launch/copy outcomes are not surfaced.** Detached process launch results are ignored. Android/iOS manual-file copies are unchecked. The Linux `runWavConvertor()` branch currently constructs a process/path but does not start it. Platform-specific behavior is embedded in UiCore and has no injectable process/file seam in the current test targets.
+5. **No dedicated UiCore test target exists.** The current CMake test targets are playlist, audio, and SoundCore tests; UiCore initialization, workspace changes, localization, and external-launch behavior have no deterministic automated coverage.
+
+These are source-confirmed implementation observations and test gaps. They are not yet evidence of a reproduced user-data-loss incident or a validated runtime failure on every platform.
+
+### Recommended separation and migration order
+
+1. Keep UiCore as the stable QML facade/composition root: expose the established API, own collaborator wiring, and coordinate high-level transitions.
+2. Introduce a workspace coordinator/context only after defining the workspace-switch result/rollback contract. It should own workspace preference, validation, default creation, and applying one selected root consistently to SdContentModel and PlaylistService. Do not introduce a second independent workspace-path source of truth.
+3. Extract localization preference/catalog lifecycle behind a small service with an injectable settings/catalog seam; preserve the existing QML property/signal contract through UiCore.
+4. Extract document/external-tool launching behind a platform adapter. Make copy/start failures observable and test command/path selection without actually launching desktop applications.
+5. Keep playlist domain behavior in PlaylistService and defer any SdContentModel/import extraction until T3 findings are complete.
+
+Use TDD for each behavior change: add deterministic tests for the existing public contract and failure cases first, then extract one responsibility per cohesive change. Do not combine the three extractions into a broad rewrite.
+ 
 ## PlaylistModel Qt Model/View contract
 - PlaylistModel is a flat list: `rowCount(parent)` returns zero for a valid parent index.
 - `moveSong(from, to)` accepts final row indexes. Internally it translates the target into Qt's `moveRows()` destination-child insertion position, which may equal the pre-move row count when moving an item to the end. `moveRows()` rejects overlapping/no-op destinations and uses Qt's required pre-removal destination-child semantics.
@@ -84,9 +132,35 @@ Test file-open/read/write/commit failures, malformed and duplicate .ego filename
 ## Audio lifecycle limits and tests
 PCM spool files are capped at one hour per track at the fixed 44.1 kHz, stereo, signed 16-bit output format (635,040,000 bytes, approximately 606 MiB). The append check rejects negative or over-limit sizes without arithmetic overflow; closing a DecodeStream removes its temporary spool. Each DecodeStream creates a decoder for one playback session and invalidates that session before retiring the decoder on close. Successful decoder completion and decoder failure are separate terminal outcomes. A spool append is accepted only after a complete write, successful flush, and successful restoration of the consumer cursor; otherwise decoding fails. Natural playback completion resets both per-track duration signals and the combined duration. `audio_tests` covers the mixer with QBuffer fixtures (including clipping and frame alignment), DecodeStream lifecycle and seek-ahead behavior with generated PCM WAV files, and SoundPlayer state transitions using an injected fake AudioOutput, including invalid mode and Track 2-only playback. `soundcore_tests` covers SoundCore integration with PlaylistModel and SdContentModel proxy indexes, SD selection reset, PlayPause source identity, source switching, QML-facing playback state and position updates after simulated output consumption, invalid playlist requests preserving current playback, explicit stop reset, and metadata cleanup after decoder failure or natural completion without a physical output device. The production QAudioSink adapter and QML automation still require manual platform integration checks. Terminal decoder/output errors are forwarded through SoundCore after clearing the selected-track metadata.
 
-## Open questions
-Further UiCore extractions: workspace policy/settings, playlist validation, localization, and external application launching.
+## Remaining architecture work and integration-test boundary
 
+The active sequence is T3 (SdContentModel audit) → T4 (UiCore decomposition) → T5 (cross-component integration tests). T1 architecture baseline, T2 audio-core test protection, and T6 CI/build validation are complete and are no longer active plan items.
+
+### T4 — UiCore decomposition sequence
+
+T4 is a multi-step workstream, not a single extraction. Implementation starts after T3 establishes the SdContentModel workspace/media contract.
+
+1. **T4.0 — Facade contract baseline:** inventory every UiCore property, invokable, signal, initialization behavior, and QML caller; capture observable behavior in regression tests and identify intentional compatibility constraints.
+2. **T4.1 — Test infrastructure:** add `uicore_tests` to CMake, CTest, and the three-platform Debug CI matrix. Add narrow injectable seams for settings, workspace/filesystem operations, translator/catalog loading, and process launching. Tests use isolated settings and temporary directories.
+3. **T4.2 — Workspace contract:** specify initialization states and switching transaction semantics. Define validation, prepare/apply/commit/rollback ordering, settings persistence, retry behavior, and the invariant that failures cannot leave SdContentModel and PlaylistService on different workspaces. Add failing tests before implementation.
+4. **T4.3 — WorkspaceCoordinator:** extract startup/default-workspace policy and switching orchestration. Keep media operations in SdContentModel and playlist lifecycle/path ownership in PlaylistService. UiCore delegates and publishes success only after the switch commits.
+5. **T4.4 — LocalizationService:** test valid/invalid/missing catalogs, autoselect, persistence failure, and previous-translator preservation. Extract catalog resolution and translator lifecycle; preserve UiCore's existing QML API and ensure successful language changes retranslate/notify exactly once.
+6. **T4.5 — ExternalToolLauncher:** test platform command/argument/path selection, resource-copy errors, and process-start errors through injected file/process adapters. Extract manual/document and converter launching. Fix and test the Linux converter branch, which currently configures but does not start the process.
+7. **T4.6 — Facade closure:** remove extracted policy from UiCore; retain QML properties, invokables, signals, collaborator wiring, and high-level coordination. Complete facade regression tests, run all test targets across CI, and document final ownership/dependencies.
+
+Each substep has a concrete deliverable and exit criteria in `HANDOFF.md`. Follow TDD within each behavior change: failing test → minimal implementation → focused suite → regression suite. Group commits by logical work, not individual checklist items.
+
+### T4 / T5 test boundary
+
+T4 owns service unit tests, UiCore facade tests, initialization/idempotence, failure semantics, and direct service-to-collaborator contracts. Inject settings, filesystem, catalog, and process-launch dependencies; never rely on user settings or launch desktop applications in CI.
+
+T5 owns integration tests across assembled components, not duplicates of T3/T4 tests:
+- **QML engine ↔ UiCore:** load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
+- **WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem:** use the real collaborators and temporary workspace to verify shared workspace state, missing/unreadable roots, and recovery after media-root removal.
+- **WAV import ↔ assignment ↔ playback:** verify the audited import result reaches the model and playback path while preserving source and prior destination on failure/cancellation.
+- **PlaylistModel ↔ SoundCore ↔ SoundPlayer:** verify representative playback, source switching, stop, completion, and terminal error propagation with deterministic fixtures and fake audio output.
+
+T3 must establish SdContentModel import/filesystem semantics before T5 locks in cross-component expectations. T4 tests workspace coordination policy in isolation; T5 tests the real collaborators wired together. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain in the separate manual acceptance layer.
 
 ## Media path semantics in .ego
 The workspace is the root of the target SD-card content. A media path stored in an .ego record is rooted at that workspace, not at the playlist directory and not at the host OS filesystem root. The current UI generates values such as `/SONGS/Artist/Track.wav`; the leading slash marks the workspace root and resolves to `<workspace>/SONGS/Artist/Track.wav`. Never pass this stored value directly to host absolute-path resolution, resolve it relative to the playlist directory, or anchor it to the application directory/current working directory. Validate path components before joining to the workspace and reject traversal such as `.` and `..` rather than silently cleaning it. A missing leading slash may be accepted for backward compatibility but still means workspace-rooted. The current media-path convention uses forward slashes. Symbolic links on the target device are not a supported scenario and do not require a separate symlink-resolution feature. This media-path contract is distinct from playlist identifiers, which are relative to `PLAYLIST/`.

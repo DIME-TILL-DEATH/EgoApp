@@ -28,6 +28,7 @@ public:
     void suspend() override { setState(QtAudio::SuspendedState); }
     void resume() override { setState(QtAudio::ActiveState); }
     int startCount() const { return m_startCount; }
+    void setError(QAudio::Error error) { m_error = error; }
     qint64 consume(qint64 bytes) { return m_source ? m_source->read(bytes).size() : 0; }
     void simulateState(QtAudio::State state) { setState(state); }
 private:
@@ -352,6 +353,43 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(errors.count() == 1, 5000);
 
         QVERIFY(!core.playbackActive());
+        QVERIFY(!core.egoPlaybackActive());
+        QVERIFY(!core.sdPlaybackActive());
+        QVERIFY(core.egoSongPlaying().isEmpty());
+        QVERIFY(core.wavPlaying().isEmpty());
+        QCOMPARE(core.egoTrackDuration(), qint64(0));
+        QCOMPARE(core.sdTrackDuration(), qint64(0));
+        QCOMPARE(core.egoTrackPosition(), qint64(0));
+        QCOMPARE(core.sdTrackPosition(), qint64(0));
+    }
+
+    void outputErrorClearsSoundCorePlaybackMetadata()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        QVERIFY(QDir(workspace.path()).mkdir("SONGS"));
+        const QString path = workspace.filePath("SONGS/track.wav");
+        QVERIFY(writeWave(path));
+
+        PlaylistModel playlist({makeSong("/SONGS/track.wav")});
+        playlist.setWorkspacePath(workspace.path());
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundCore core(std::move(output));
+        QSignalSpy errors(&core, &SoundCore::errorOccured);
+        QVERIFY(errors.isValid());
+
+        core.playEgo(playlist.index(0, 0));
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(core.egoTrackDuration() > 0, 5000);
+        QCOMPARE(core.egoSongPlaying(), QStringLiteral("track.wav"));
+        QVERIFY(core.playbackActive());
+
+        fake->setError(QAudio::OpenError);
+        fake->simulateState(QtAudio::StoppedState);
+        QCOMPARE(errors.count(), 1);
+        QVERIFY(!core.playbackActive());
+        QVERIFY(!core.playbackPaused());
         QVERIFY(!core.egoPlaybackActive());
         QVERIFY(!core.sdPlaybackActive());
         QVERIFY(core.egoSongPlaying().isEmpty());
