@@ -18,8 +18,7 @@ Verify paths against the current tree.
 | Playlist feature | MainApplication/playlists/playlistservice.cpp/.h, playlistmodel.cpp/.h, playlistrepository.cpp/.h, playliststorage.cpp/.h, song.cpp/.h |
 | SdContentModel | MainApplication/sdcontentmodel.cpp/.h |
 | UiCore | MainApplication/uicore.cpp/.h |
-| Player | MainApplication/soundplayer.cpp/.h |
-| Decoder | MainApplication/decodestream.cpp/.h |
+| Audio subsystem | MainApplication/audio/soundcore.cpp/.h, soundplayer.cpp/.h, decodestream.cpp/.h, audiomixer.cpp/.h |
 | QML UI | MainApplication/qml/*.qml, compiled as the EgoApp module |
 | Entry point | MainApplication/main.cpp |
 | Legacy resampler | WavConverterLib/resampler.cpp/.h |
@@ -44,7 +43,7 @@ Verify paths against the current tree.
 - moveSong() reports success. PlaylistEditor.qml restores the DelegateModel visual ordering when the source-model move fails, and adjusts the selected row only after successful insertion/removal.
 
 **Audio import:** Qt is the primary conversion path. On failure, source data and previous destination assignment must remain available.
-**Playback:** check decoder/stream ownership, track switching, stop, errors, teardown, and buffering of long files.
+**Playback:** `SoundCore` validates workspace-backed media paths, selects the requested source, and exposes playback state to QML. Its `PlayPause(mode, index)` method starts a new source when the selected item differs from the active one and toggles pause/resume when it matches. `playbackActive` and `playbackPaused` properties keep the QML play/pause icon synchronized with the SoundPlayer lifecycle. `SoundPlayer` coordinates decoder streams and `QAudioSink`; `DecodeStream` decodes one file and spools PCM to a temporary file so seeking does not require retaining the complete decoded audio in RAM. Access to the spool and mixer state is serialized because decoder callbacks and the QAudioSink pull path may run on different threads. `AudioMixer` is a hardware-independent `QIODevice` that mixes two PCM streams, applies per-track channel/volume/mute settings, and reports consumed playback position. The position signal chain is `AudioMixer::positionUpdated` → `SoundPlayer::positionUpdated` → `SoundCore::trackPositionChanged` → `qmlTrackPositionChanged`; QML binds `PlayerPanel.value` to the corresponding SoundCore position property. Decoder data arrival and completion are explicit signals; temporary buffer starvation is not end-of-track. While both tracks are still decoding, mixing waits for data from both to preserve synchronization; a completed shorter track contributes silence while the longer track continues. Test mixer and playback-state behavior without requiring a physical audio device. Re-check decoder/stream ownership, track switching, stop, errors, teardown, seek during decoding, and long-file buffering.
 
 ## Previous static-audit areas
 These are areas to re-check, not confirmed defects in current HEAD:
@@ -99,3 +98,20 @@ Media path resolution also refuses a path if any existing component below the wo
 - If multi-file rollback cannot fully restore the previous playlist, the temporary backup is retained instead of being deleted, and its filesystem path is included in the error shown to the user for possible manual recovery.
 
 
+
+
+## Automated playlist and audio tests (Qt Test)
+The `playlist_tests` target covers playlist storage, repository, service, and Qt Model/View behavior. The `audio_tests` target covers the hardware-independent AudioMixer with in-memory QBuffer streams: decoder starvation, Track 2-only playback, draining a completed shorter stream, volume/mute/channel routing, seeking, and consumed playback position. These tests do not require a physical audio device. They do not yet test actual codec decoding, QAudioSink hardware integration, or QML automation.
+
+Build and run both suites:
+
+```sh
+cmake -S . -B build-tests -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="/path/to/Qt/6.7.x/macos"
+cmake --build build-tests --target playlist_tests audio_tests
+ctest --test-dir build-tests --output-on-failure
+```
+
+Add mixer tests as private slots in `MainApplication/tests/audio_tests.cpp`. Use QBuffer fixtures and avoid constructing QAudioSink or relying on physical audio hardware. Decoder/device integration tests require a separate integration setup.
+
+
+QML registration note: classes marked with `QML_ELEMENT` and registered as creatable QML types must not be declared `final`, because Qt generates a `QQmlElement<T>` subclass for construction.

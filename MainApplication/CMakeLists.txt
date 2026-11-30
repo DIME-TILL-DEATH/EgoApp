@@ -109,8 +109,10 @@ qt_add_qml_module(${PROJECT_NAME}
         ${QML_FILES}
 
     SOURCES
-        decodestream.h
-        decodestream.cpp
+        audio/audiomixer.h
+        audio/audiomixer.cpp
+        audio/decodestream.h
+        audio/decodestream.cpp
         playlists/playlistmodel.h
         playlists/playlistmodel.cpp
         playlists/playlistrepository.h
@@ -123,10 +125,10 @@ qt_add_qml_module(${PROJECT_NAME}
         playlists/song.cpp
         sdcontentmodel.h
         sdcontentmodel.cpp
-        soundcore.h
-        soundcore.cpp
-        soundplayer.h
-        soundplayer.cpp
+        audio/soundcore.h
+        audio/soundcore.cpp
+        audio/soundplayer.h
+        audio/soundplayer.cpp
         uicore.h
         uicore.cpp
         ${RCC_FILES}
@@ -138,6 +140,7 @@ qt_add_qml_module(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME}
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/playlists"
+        "${CMAKE_CURRENT_SOURCE_DIR}/audio"
 )
 
 find_package(Qt6 REQUIRED COMPONENTS
@@ -459,4 +462,50 @@ if(LINUX AND CMAKE_BUILD_TYPE STREQUAL "Release")
         COMMAND dpkg-deb --build
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/"
     )
+endif()
+
+
+if(BUILD_TESTING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+
+    add_executable(playlist_tests
+        tests/playlist_tests.cpp
+        playlists/playlistmodel.cpp
+        playlists/playlistrepository.cpp
+        playlists/playlistservice.cpp
+        playlists/playliststorage.cpp
+        playlists/song.cpp
+    )
+
+    target_include_directories(playlist_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/playlists
+    )
+
+    target_link_libraries(playlist_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Qml
+            Qt6::Test
+    )
+
+    add_test(NAME playlist_tests COMMAND playlist_tests)
+
+    add_executable(audio_tests
+        tests/audio_tests.cpp
+        audio/audiomixer.cpp
+    )
+
+    target_include_directories(audio_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/audio
+    )
+
+    target_link_libraries(audio_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+    )
+
+    add_test(NAME audio_tests COMMAND audio_tests)
 endif()
