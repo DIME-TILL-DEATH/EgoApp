@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `a4e5507eca2465baf4ad2f4275f0a15cefc37504`, after squash-merging PR #16. Active topic branch: `refactor/external-tool-launcher`; implementation commits are in progress and not yet merged. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` remain the only permanent branches.  
+**Tracking baseline:** `dev` at `a4e5507eca2465baf4ad2f4275f0a15cefc37504`, after squash-merging PR #16. Active topic branch: `refactor/external-tool-launcher`; [draft PR #17](https://github.com/DIME-TILL-DEATH/EgoApp/pull/17) is open and CI is running. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` remain the only permanent branches.  
 **Current plan:** T3 and T4.0–T4.4 are complete. T4.1 established `uicore_tests` and the settings/workspace seams; T4.2 made workspace switching transactional; T4.3 extracted WorkspaceCoordinator; T4.4 extracted LocalizationService. T4.5 ExternalToolLauncher is in progress on `refactor/external-tool-launcher`; T4.6 final UiCore facade audit follows. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
@@ -303,7 +303,9 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Fix the Linux WAV-converter branch so `IrConverter` is actually started; add a regression test.
 - [x] Surface failures through the existing UiCore `errorOccured` signal. Check detached process and file-copy results; mobile copies use `QSaveFile` so a failed copy does not truncate an existing destination.
 
-**Current implementation:** `ExternalToolLauncher` owns action policy and returns structured results. `ExternalToolPlatform` is the narrow injected boundary; `QtExternalToolPlatform` implements platform detection, safe resource staging, desktop opening, Android JNI invocation, and detached process launch. UiCore owns the adapter/service and forwards errors without changing QML method signatures. The Android helper exposes a `void` JNI method; pending JNI exceptions are detected, but ultimate external-viewer presentation cannot be confirmed from the existing Java contract. Automated CI is not yet verified for this branch.\n\n**Deliverable:** platform adapter/service with deterministic tests and observable outcomes.  
+**Current implementation:** `ExternalToolLauncher` owns action policy and returns structured results. `ExternalToolPlatform` is the narrow injected boundary; `QtExternalToolPlatform` implements platform detection, safe resource staging, desktop opening, Android JNI invocation, and detached process launch. UiCore owns the adapter/service and forwards errors without changing QML method signatures. The Android helper exposes a `void` JNI method; pending JNI exceptions are detected, but ultimate external-viewer presentation cannot be confirmed from the existing Java contract. Automated CI is not yet verified for this branch.
+
+**Deliverable:** platform adapter/service with deterministic tests and observable outcomes.  
 **Exit:** every supported launch/copy path has checked results and tests; no desktop process is launched by CI; all five test targets pass on Ubuntu, Windows, and macOS, with a full application build where the workflow permits.
 
 #### T4.6 — Reduce UiCore to the facade and close the workstream
