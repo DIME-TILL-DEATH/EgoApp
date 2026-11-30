@@ -16,7 +16,7 @@ class PlaylistService : public QObject
 public:
     explicit PlaylistService(QObject *parent = nullptr);
 
-    void setWorkspacePath(const QString &workspacePath);
+    bool setWorkspacePath(const QString &workspacePath, QString *errorString = nullptr);
     QString workspacePath() const;
 
     QList<PlaylistModel *> playlists() const;

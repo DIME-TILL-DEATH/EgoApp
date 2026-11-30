@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `32affbb8e309c16aaba36b2fae516b4996f7d9fa`, after squash-merging PR #12. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/uicore-dependency-seams`.  
-**Current plan:** T3 SdContentModel audit and T4.0 facade baseline are complete. T4.1 dependency seams are in progress. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence, not active work.
+**Tracking baseline:** `dev` at `b32475850624746c9fb8021bcd1d95b4f8f12f1d`, after squash-merging PR #13. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/uicore-workspace-transactions` (PR #14).  
+**Current plan:** T3 and T4.0 are complete. T4.1 established the UiCore test target and settings/workspace seams; translator/process seams remain deferred to T4.4/T4.5. T4.2 workspace transaction behavior is in progress. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence, not active work.
 
 ## How to use this file
 
@@ -56,10 +56,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `32affbb8e309c16aaba36b2fae516b4996f7d9fa` | Active integration/development branch |
+| `dev` | `b32475850624746c9fb8021bcd1d95b4f8f12f1d` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged on 2026-11-30 as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; the active short-lived topic branch is `refactor/uicore-dependency-seams`.
+`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`. PR #14 is the active T4.2 topic branch.
 
 ### Branch workflow
 
@@ -207,9 +207,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS — explicitly resumed by the project owner on 2026-11-30; T4.0 is complete and T4.1 is active.  
+**Status:** IN PROGRESS — T4.0 is complete; T4.1 established the UiCore test target and the workspace/settings seams; T4.2 workspace transaction behavior is active.  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Current branch baseline:** PR #12 (`test/uicore-facade-baseline`) was squash-merged into `dev` as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`. The final PR CI run [46428712130](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46428712130) passed on Ubuntu, Windows, and macOS, including build and CTest steps. Active implementation branch: `refactor/uicore-dependency-seams`, created from that merge commit.
+**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d` after three-platform CI run [46432139137](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46432139137) passed. Active T4.2 branch: `refactor/uicore-workspace-transactions`, PR #14.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -449,8 +449,9 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Complete T4.1 by reviewing the new dependency contracts, adding remaining translator/process seams only when the corresponding tests need them, and running the full four-target CTest suite locally/through the three-platform CI matrix.
-2. Begin T4.2 with failing tests for default-workspace creation failure, initialization retry, invalid/missing/unreadable workspace roots, collaborator application failures, settings sync failure, and transactional rollback. Do not silently change the current QML API while defining the behavior.
+1. Finish validation of PR #14: inspect the diff, run `uicore_tests` and the full CTest suite on Ubuntu/macOS/Windows, and fix any platform-specific failures before requesting merge approval.
+2. If CI passes, ask the owner for explicit squash-merge approval; do not merge automatically.
+3. After T4.2 is accepted, proceed to T4.3 WorkspaceCoordinator extraction. Keep translator/catalog and process-launch seams deferred until T4.4/T4.5 need them.
 3. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
 4. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries.
 5. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -130,7 +131,7 @@ private slots:
 
     void initializeCreatesDefaultWorkspaceThroughInjectedFileSystem()
     {
-        QTemporaryDir temporaryRoot;
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppDefaultWorkspace-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
 
         FakeSettingsStore settings;

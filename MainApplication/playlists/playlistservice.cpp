@@ -13,12 +13,62 @@ PlaylistService::PlaylistService(QObject *parent)
 {
 }
 
-void PlaylistService::setWorkspacePath(const QString &workspacePath)
+bool PlaylistService::setWorkspacePath(const QString &workspacePath, QString *errorString)
 {
-    m_workspacePath = workspacePath.isEmpty()
-                          ? QString()
-                          : QDir(workspacePath).absolutePath();
-    reload();
+    if (errorString)
+        errorString->clear();
+
+    const QString newWorkspacePath = workspacePath.isEmpty()
+        ? QString()
+        : QDir(workspacePath).absolutePath();
+
+    if (newWorkspacePath.isEmpty())
+    {
+        clearModels();
+        m_workspacePath.clear();
+        return true;
+    }
+
+    // Prepare the complete playlist snapshot before touching the active models.
+    QString repositoryError;
+    const QList<PlaylistData> playlistData =
+        m_repository.load(newWorkspacePath, &repositoryError);
+    if (!repositoryError.isEmpty())
+    {
+        if (errorString)
+            *errorString = repositoryError;
+        return false;
+    }
+
+    QList<PlaylistModel *> newPlaylists;
+    QStringList loadIssues;
+    newPlaylists.reserve(playlistData.size());
+
+    for (const PlaylistData &playlist : playlistData)
+    {
+        for (const QString &loadError : playlist.loadErrors)
+            loadIssues.append(playlist.relativePath + QStringLiteral(": ") + loadError);
+
+        auto *model = new PlaylistModel(playlist.songs, this);
+        model->setPlaylistName(playlist.name);
+        model->setPlaylistPath(playlist.relativePath);
+        model->setWorkspacePath(newWorkspacePath);
+        model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setDir(QDir(playlist.directoryPath));
+
+        connect(model, &PlaylistModel::errorOccured,
+                this, &PlaylistService::errorOccurred);
+        newPlaylists.append(model);
+    }
+
+    clearModels();
+    m_workspacePath = newWorkspacePath;
+    m_playlists = std::move(newPlaylists);
+
+    if (!loadIssues.isEmpty())
+        emit loadIssuesFound(loadIssues);
+
+    return true;
 }
 
 QString PlaylistService::workspacePath() const
