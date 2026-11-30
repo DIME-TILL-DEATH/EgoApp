@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QLocale>
 #include <QTranslator>
+#include <utility>
 
 namespace
 {
@@ -140,7 +141,7 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
 QString LocalizationService::preferredLanguageCode() const
 {
     return m_settingsStore.value(QString::fromLatin1(LanguageSettingKey),
-                                 QStringLiteral("en")).toString();
+                                 QStringLiteral("autoselect")).toString();
 }
 
 QString LocalizationService::activeLanguageCode() const

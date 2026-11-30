@@ -248,7 +248,7 @@ void UiCore::setLanguage(QString languageCode)
 
 QString UiCore::appLanguageCode()
 {
-    return m_localizationService->preferredLanguageCode();
+    return m_settingsStore->value("application_language", "en").toString();
 }
 
 void UiCore::openManualExternally(QString fileName)

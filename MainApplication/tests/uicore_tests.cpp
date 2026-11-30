@@ -10,6 +10,8 @@
 #include <QTemporaryDir>
 #include <QUrl>
 #include <functional>
+#include <memory>
+#include <utility>
 #include <QtTest>
 
 class FakeSettingsStore final : public UiCoreSettingsStore
@@ -257,6 +259,28 @@ private slots:
         QVERIFY(result.success);
         QCOMPARE(result.languageCode, QStringLiteral("en"));
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
+    }
+
+    void localizationInstallFailureKeepsPreviousTranslatorInstalled()
+    {
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [] {
+            return QStringLiteral("en");
+        });
+
+        QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
+        const auto previousTranslator = factory.states.first();
+        factory.nextInstallResult = false;
+
+        const auto failed = service.setLanguage(QStringLiteral("en"));
+        QVERIFY(!failed.success);
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        QVERIFY(previousTranslator->installed);
+        QCOMPARE(previousTranslator->removeCalls, 0);
+        QVERIFY(!factory.states.last()->installed);
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("ru"));
     }
 
     void localizationPersistenceFailureRollsBackCandidateAndKeepsPreviousTranslator()
