@@ -88,7 +88,7 @@ private slots:
 
     void initializeUsesInjectedSettingsAndWorkspaceDependencies()
     {
-        QTemporaryDir temporaryRoot;
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppInjectedWorkspace-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
 
         const QString workspacePath =
