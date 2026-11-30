@@ -142,6 +142,8 @@ qt_add_qml_module(${PROJECT_NAME}
         uicore.h
         uicore.cpp
         uicoredependencies.h
+        uicoredependencies_p.h
+        uicoredependencies.cpp
         workspacecoordinator.h
         workspacecoordinator.cpp
         localizationservice.h
@@ -592,6 +594,7 @@ if(BUILD_TESTING)
         tests/uicore_tests.cpp
         ${RCC_FILES}
         uicore.cpp
+        uicoredependencies.cpp
         workspacecoordinator.cpp
         localizationservice.cpp
         externaltoollauncher.cpp
