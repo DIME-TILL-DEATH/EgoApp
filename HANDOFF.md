@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `8868b7a103707f6ab52fb0777520fbde19ad3c3b`, after linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The temporary backup ref was deleted after the owner confirmed local synchronization; only `dev` and `master` remain.  
+**Tracking baseline:** `dev` at `4bab588149002199e880d16e65be234649535688`, after linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; `test/uicore-facade-baseline` is the current temporary topic branch for PR #12.  
 **Current plan:** T3 SdContentModel audit is complete. T4 UiCore decomposition has been explicitly resumed and T4.0 is in progress. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence, not active work.
 
 ## How to use this file
@@ -56,10 +56,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `5d8ba2bcf2607a056abe20245d8564a0dd7b1bbe` | Active integration/development branch |
+| `dev` | `4bab588149002199e880d16e65be234649535688` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-Only these two branches remain. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. No temporary feature branches or open implementation PRs are part of the current baseline.
+`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. The current short-lived topic branch is `test/uicore-facade-baseline` for PR #12; it is not a permanent branch and will be deleted after the PR is accepted or abandoned.
 
 ### Branch workflow
 
@@ -209,7 +209,7 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 **Status:** IN PROGRESS — explicitly resumed by the project owner on 2026-11-30; T4.0 is active.  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Current branch baseline:** `dev` at `8868b7a103707f6ab52fb0777520fbde19ad3c3b`; PR #11 remains closed and no T4 implementation/test-harness changes are present in `dev`.
+**Current branch baseline:** `dev` at `4bab588149002199e880d16e65be234649535688` before this T4 topic work; PR #11 remains closed. PR #12 (`test/uicore-facade-baseline`) is open against `dev` with the first `uicore_tests` target and facade regression tests. CI run [46426984985](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46426984985) passed on Ubuntu, Windows, and macOS, including build and CTest steps. No T4 code has been merged into `dev`.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -235,7 +235,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 #### T4.0 — Freeze and protect the existing UiCore facade contract
 - [x] Create a public API inventory from `uicore.h`: properties, invokables, signals, defaults, and initialization behavior. The inventory is documented in `docs/ARCHITECTURE.md`.
 - [x] Map every public member to its QML caller and record observable ordering/notification behavior. The QML call sites and signal consumers were rechecked against all eight files in `MainApplication/qml/`.
-- [ ] Add baseline tests for current stable behavior before moving implementation: initialization entry point, playlist selection/index notifications, and exposed collaborator/model references where practical.
+- [x] Add and validate baseline tests for current stable behavior: initialization idempotence/notifications, playlist selection/index notifications, and exposed collaborator/model references. PR #12 adds `uicore_tests`; the Ubuntu, Windows, and macOS Debug build and CTest jobs passed.
 - [x] Decide which existing quirks are compatibility requirements and which are intentional bug fixes; decisions are recorded in the UiCore contract section of `docs/ARCHITECTURE.md`.
 
 **Deliverable:** reviewed UiCore API/caller matrix and a regression baseline.  
@@ -423,10 +423,10 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Git history normalization (2026-11-30)
 
-The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The normalization itself produced **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in that normalized sequence has exactly one parent. Since normalization, five coherent documentation-only maintenance commits (including this handoff refresh) have been added directly to `dev`. GitHub compare reports **15 commits ahead of the original `b9a38e9` baseline** at this update.
+The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The normalized `dev` history contains **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in the sequence has exactly one parent. GitHub compare confirms that current `dev` is **10 commits ahead** of the original `b9a38e9` baseline; no additional T4 work has been merged into `dev`.
 
 - Commit 9, `73b0d1df089fe81c7ac9f9b090548b45e1c79090`, has the exact tree of the pre-rewrite `dev` head `f383686c506b259f29fa2c241591f4ba5436d90b`.
-- Commit 10, current `dev` head `5d8ba2bcf2607a056abe20245d8564a0dd7b1bbe`, changes only `AGENTS.md`, `docs/AI_CONTEXT.md`, and `HANDOFF.md`.
+- Commit 10, current `dev` head `4bab588149002199e880d16e65be234649535688`, changes only `AGENTS.md`, `HANDOFF.md`, `docs/AI_CONTEXT.md`, and `docs/ARCHITECTURE.md`.
 - The original 71-commit history was temporarily protected by `backup/dev-before-linear-history-2026-11-30`; the owner confirmed local synchronization and the backup ref was subsequently deleted.
 - `master` remains unchanged at `56f1c5cdc315d9848c7f778c3d822d729d230c60`.
 
@@ -445,7 +445,7 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Continue T4.0: add deterministic regression coverage for UiCore's existing public contract (initialization entry point, playlist-selection/index notifications, and exposed collaborator/model references). The API/caller matrix and compatibility decisions are now recorded in `docs/ARCHITECTURE.md`.
+1. Review and merge PR #12 after explicit owner approval. Its three-platform Debug build and CTest validation passed; after merge, close T4.0 and begin T4.1 by identifying the smallest injectable seams needed for deterministic UiCore tests.
 2. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
 3. After T4.0 is complete, establish `uicore_tests` and the minimum injectable seams in T4.1; follow the T4.2 → T4.6 sequence.
 4. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries.

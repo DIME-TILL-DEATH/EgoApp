@@ -1,6 +1,6 @@
 # EgoApp Architecture
 
-*Architecture baseline and initial UiCore boundary audit verified against the `dev` source tree on 2026-11-28. Update this document whenever component boundaries, data flow, or public contracts change.*
+*Architecture baseline verified against `dev` on 2026-11-28; the UiCore QML-facing facade contract and caller map were frozen on 2026-11-30 for T4. Update this document whenever component boundaries, data flow, or public contracts change.*
 
 ```mermaid
 flowchart TD

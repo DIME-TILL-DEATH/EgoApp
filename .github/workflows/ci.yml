@@ -89,7 +89,7 @@ jobs:
           set -euo pipefail
           cmake --build build-tests \
             --config Debug \
-            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests \
+            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests uicore_tests \
             --parallel 2 2>&1 | tee build.log
 
       - name: Run tests
