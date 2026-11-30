@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QtAlgorithms>
+#include <utility>
 
 
 PlaylistService::PlaylistService(QObject *parent)
