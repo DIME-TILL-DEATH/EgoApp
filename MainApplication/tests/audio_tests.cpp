@@ -60,7 +60,8 @@ public:
 protected:
     qint64 readData(char *data, qint64 maxSize) override
     {
-        if (m_shortReadOnce) {
+        if (m_shortReadOnce)
+        {
             m_shortReadOnce = false;
             return QBuffer::readData(data, maxSize / 2);
         }
@@ -78,7 +79,8 @@ private:
     {
         QByteArray result(static_cast<qsizetype>(samples.size() * sizeof(qint16)), '\0');
         qsizetype offset = 0;
-        for (qint16 sample : samples) {
+        for (qint16 sample : samples)
+        {
             std::memcpy(result.data() + offset, &sample, sizeof(sample));
             offset += sizeof(sample);
         }
@@ -291,7 +293,8 @@ private slots:
             {std::numeric_limits<float>::quiet_NaN(), 0},
             {std::numeric_limits<float>::infinity(), 0}
         };
-        for (const auto &testCase : cases) {
+        for (const auto &testCase : cases)
+        {
             QBuffer track;
             track.setData(pcm({1000, 1000}));
             QVERIFY(track.open(QIODevice::ReadOnly | QIODevice::Unbuffered));

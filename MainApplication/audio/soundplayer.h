@@ -1,15 +1,15 @@
 #ifndef SOUNDPLAYER_H
 #define SOUNDPLAYER_H
 
-#include <QObject>
 #include <QAudioFormat>
+#include <QObject>
+#include <qqmlintegration.h>
+
 #include <memory>
 
 #include <audiooutput.h>
-
 #include <audiomixer.h>
 #include <decodestream.h>
-#include <qqmlintegration.h>
 
 // QML_ELEMENT types must remain inheritable: Qt generates a QQmlElement<T> wrapper.
 class SoundPlayer : public QObject

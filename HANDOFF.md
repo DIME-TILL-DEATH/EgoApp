@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** active T3 branch `audit/sdcontentmodel-t3` (PR #10 remains open/draft against `dev`; verify the live head before continuing)  
-**Current plan:** T3 SdContentModel audit → T4 UiCore decomposition with focused tests → T5 cross-component integration tests. T1, T2, and T6 are complete and retained below as historical evidence, not active work.
+**Tracking baseline:** `dev` after T3 PR #10 squash merge (`9ce736aa13cab7fe35300c10759e08c6f6ed7ee3`); the formatting-only cleanup below is being committed directly to `dev`  
+**Current plan:** T3 SdContentModel audit is complete. T4 UiCore decomposition is paused by the project owner and must not resume without explicit direction; T5 remains deferred until the relevant component boundaries are approved. T1, T2, and T6 are complete and retained below as historical evidence, not active work.
 
 ## How to use this file
 
@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; all four test targets pass on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | Audit complete; six ordered substeps T4.0–T4.6 now define contract, test harness, workspace, localization, launcher, and facade closure |
+| T4 | Decompose UiCore | **BLOCKED** | Paused at the project owner's request; no T4 implementation or test-harness work is to continue until explicitly restarted |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -145,7 +145,7 @@ One non-blocking CMake warning remains on Qt 6.12.1: Qt's optional `Qt6QmlAssetD
 ## T3 — Audit SdContentModel
 
 **Status:** COMPLETE (2026-11-30)  
-**Verified PR head:** `70c9ca4f09e3c518d33acd7accd89f69744db135` (PR #10, draft; CI run [46415314595](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46415314595)).  
+**Merged PR:** #10, squash commit `9ce736aa13cab7fe35300c10759e08c6f6ed7ee3` on `dev`. CI run [46417482015](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46417482015) passed all four test targets on all three platforms for the same source/build/test tree; the difference from the T3-only PR head was limited to two documentation files.  
 **Relevant code:** `MainApplication/sdcontentmodel.cpp/.h`, `SdProxyModel`, QML callers, WAV import/conversion code, and SoundCore's SD-model integration.  
 **Dependency:** T3 establishes the workspace/media and import contracts before UiCore workspace coordination or T5 assembled flows rely on them.
 
@@ -167,7 +167,7 @@ One non-blocking CMake warning remains on Qt 6.12.1: Qt's optional `Qt6QmlAssetD
 ### Test infrastructure and evidence
 
 - Added `sdcontentmodel_tests` to CMake/CTest and the three-platform Debug CI build matrix.
-- Regression cases cover external deletion/import through a symlinked SONGS root, normal in-workspace deletion, empty-selection and selected-file folder creation, path-traversal rejection, exact SONGS-root filtering, foreign/stale model-index rejection, deletion notification correctness, stale selection rejection, missing-workspace rejection, MIDI import/collision preservation, injected MIDI partial-write/commit failures, injected MIDI source-read failure after a successful 64 KiB block, WAV decoder-failure destination preservation/queue completion, injected WAV partial-write/commit failures, and successful WAV output/header validation. The newly added MIDI source-read failure case awaits CI.
+- Regression cases cover external deletion/import through a symlinked SONGS root, normal in-workspace deletion, empty-selection and selected-file folder creation, path-traversal rejection, exact SONGS-root filtering, foreign/stale model-index rejection, deletion notification correctness, stale selection rejection, missing-workspace rejection, MIDI import/collision preservation, injected MIDI partial-write/commit failures, injected MIDI source-read failure after a successful 64 KiB block, WAV decoder-failure destination preservation/queue completion, injected WAV partial-write/commit failures, and successful WAV output/header validation. All cases passed in the final three-platform CI matrix.
 - Historical audit runs [46170481950](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46170481950), [46237478574](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46237478574), [46238355371](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46238355371), and [46239360002](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46239360002) validated the initial model/index, symlink-component, and workspace-switch fixes. The latest full matrix on the workspace-root/persistent-index fixes passed all four Qt Test targets on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1 in [CI run 46265003070](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46265003070); `sdcontentmodel_tests` reported 29 passed cases on Ubuntu. The MIDI source-read failure test was added after that run and is not yet CI-verified. Windows skips six symlink-specific cases where directory-symlink creation is not guaranteed.
 
 ### Operation contracts and failure semantics
@@ -214,9 +214,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS  
+**Status:** BLOCKED — paused by the project owner on 2026-11-30.  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Dependency:** Begin implementation after T3 has established the SdContentModel boundary. T4 owns focused unit/component tests for each extracted responsibility; T5 owns tests that verify the components together.
+**Resume condition:** Do not continue T4.0/T4.1 or any UiCore implementation until the project owner explicitly asks to resume. The temporary T4 branch/PR work is not part of `dev`; PR #11 was closed.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -430,7 +430,7 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Next action
 
-1. Begin T4.0: freeze the UiCore QML facade contract by inventorying public properties, invokables, signals, defaults, and observable ordering; add baseline tests before extracting any service. T3 is complete; keep the import-service candidate separate from T4.
-2. Once T3's filesystem/import contracts and extraction boundaries are complete, execute T4 in order: T4.0 facade contract baseline; T4.1 test harness; T4.2 workspace transaction contract; T4.3 WorkspaceCoordinator; T4.4 LocalizationService; T4.5 ExternalToolLauncher; T4.6 facade cleanup and acceptance. Each behavior change follows TDD.
-3. Complete T5 after T3/T4 boundaries stabilize: test QML engine ↔ UiCore, assembled workspace ↔ SdContentModel ↔ PlaylistService ↔ filesystem, import-to-assignment, and playlist ↔ SoundCore ↔ SoundPlayer. Do not duplicate T3/T4 unit tests.
+1. T3 is complete and merged into `dev` as PR #10 (squash commit `9ce736aa13cab7fe35300c10759e08c6f6ed7ee3`). Its full three-platform Debug matrix passed.
+2. Complete the current style-only cleanup on `dev`: format AudioMixer/AudioOutput consistently with PlaylistModel, review the remaining C++ modules for style drift, and run the existing regression matrix. Do not change runtime behavior.
+3. Keep T4 paused until the project owner explicitly restarts it. The initial UiCore audit remains useful planning context; no T4 implementation/test harness was merged into `dev`.
 4. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

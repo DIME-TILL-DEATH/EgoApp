@@ -1,15 +1,14 @@
 #ifndef SOUNDCORE_H
 #define SOUNDCORE_H
 
+#include <QModelIndex>
 #include <QObject>
 #include <QQmlEngine>
-
-#include <QModelIndex>
-#include <QPointer>
 #include <QPersistentModelIndex>
-#include <memory>
-
+#include <QPointer>
 #include <QSettings>
+
+#include <memory>
 
 #include <soundplayer.h>
 

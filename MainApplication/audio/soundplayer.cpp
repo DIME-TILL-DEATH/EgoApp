@@ -2,7 +2,8 @@
 
 #include <utility>
 
-namespace {
+namespace
+{
 QAudioFormat playbackFormat()
 {
     QAudioFormat format;
@@ -19,9 +20,9 @@ SoundPlayer::SoundPlayer(QObject *parent)
 }
 
 SoundPlayer::SoundPlayer(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
-    : QObject(parent),
-      m_format(playbackFormat()),
-      m_audioOutput(std::move(audioOutput))
+    : QObject{parent}
+    , m_format{playbackFormat()}
+    , m_audioOutput{std::move(audioOutput)}
 {
     if (!m_audioOutput)
         m_audioOutput = std::make_unique<QAudioSinkOutput>(m_format);
@@ -67,7 +68,8 @@ SoundPlayer::SoundPlayer(std::unique_ptr<AudioOutput> audioOutput, QObject *pare
 
 SoundPlayer::~SoundPlayer()
 {
-    if (m_audioOutput) {
+    if (m_audioOutput)
+    {
         m_audioOutput->setStateChangedHandler({});
         m_audioOutput->stop();
     }
@@ -142,7 +144,10 @@ void SoundPlayer::pauseResume()
     emit playbackStateChanged();
 }
 
-bool SoundPlayer::isPaused() const { return m_paused; }
+bool SoundPlayer::isPaused() const
+{
+    return m_paused;
+}
 
 void SoundPlayer::stop()
 {
