@@ -79,7 +79,7 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
 
     const QString previousPreference =
         m_settingsStore.value(QString::fromLatin1(LanguageSettingKey),
-                              QStringLiteral("en")).toString();
+                              QStringLiteral("autoselect")).toString();
     const bool preferenceChanged = previousPreference != resolvedLanguage;
     const bool needsTranslator = !m_translator
         || m_activeLanguageCode != resolvedLanguage;

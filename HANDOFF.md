@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `fcb339556a239ad007866aae2e7994337509f543`, after squash-merging PR #14. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/workspace-coordinator` (T4.3).  
-**Current plan:** T3, T4.0, and T4.2 are complete. T4.1 established `uicore_tests` and the settings/workspace seams; translator/process seams remain deferred to T4.4/T4.5. T4.3 is active: WorkspaceCoordinator extraction and independent regression coverage. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
+**Tracking baseline:** `dev` at `4e5823d10c9b1a268d243c7c85e70d54cf748385`, after squash-merging PR #15. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/localization-service` (T4.4).  
+**Current plan:** T3, T4.0–T4.3 are complete. T4.1 established `uicore_tests` and the settings/workspace seams. T4.4 LocalizationService extraction and regression coverage are in progress; T4.5 ExternalToolLauncher remains next. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
 
@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | T4.0 and T4.2 complete; T4.1 added `uicore_tests` plus settings/filesystem seams; T4.3 extracts workspace policy into WorkspaceCoordinator |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.3 complete; PR #15 merged; T4.4 LocalizationService implementation and regression tests are in progress, CI pending |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -56,10 +56,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `fcb339556a239ad007866aae2e7994337509f543` | Active integration/development branch |
+| `dev` | `4e5823d10c9b1a268d243c7c85e70d54cf748385` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. The current T4.3 branch is `refactor/workspace-coordinator`.
+`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). The active T4.4 branch is `refactor/localization-service`, created from that `dev` head.
 
 ### Branch workflow
 
@@ -207,9 +207,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS — T4.0 and T4.2 are complete; T4.1 established the UiCore test target and settings/filesystem seams; T4.3 WorkspaceCoordinator extraction is active.  
-**Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three platforms passed [CI run 46440286222](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46440286222). Active T4.3 branch: `refactor/workspace-coordinator`.
+**Status:** IN PROGRESS — T4.0–T4.3 are complete; PR #15 is merged; T4.4 LocalizationService implementation and regression coverage are active.  
+**Relevant code:** `MainApplication/uicore.cpp/.h`, `MainApplication/localizationservice.cpp/.h`, QML callers, settings, process-launching code, PlaylistService, SdContentModel, SoundCore.  
+**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 was squash-merged as `fcb339556a239ad007866aae2e7994337509f543`; PR #15 was squash-merged as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after all three platforms passed [CI run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). Active T4.4 branch: `refactor/localization-service`.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -272,7 +272,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Keep low-level media browsing/import operations inside SdContentModel and playlist lifecycle inside PlaylistService.
 - [x] Implement the T4.2 contract with rollback or staged-apply behavior; coordinator returns explicit success/error/load-diagnostic results and does not publish QML notifications itself.
 - [x] Keep UiCore as a thin adapter: delegate workspace use cases, preserve the established QML error/signal contract, and select the first playlist only after successful commit.
-- [ ] Run `uicore_tests`, playlist tests, SoundCore tests, and the full Debug CI matrix for the final T4.3 head.
+- [x] Run `uicore_tests`, playlist tests, SoundCore tests, and the full Debug CI matrix for the final T4.3 head; Ubuntu, Windows, and macOS passed in [CI run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442).
 
 **Current implementation:** `WorkspaceCoordinator` is a non-QML service constructed with references to settings, filesystem, PlaylistService, and SdContentModel. It owns retryable initialization and the two-phase switch. PlaylistService remains the sole owner of the active workspace path. UiCore owns the coordinator and translates its result into the existing QML error, selection, load-issue, and workspace notifications.
 
@@ -280,15 +280,20 @@ These are source-level findings, not claims that a data-loss incident or every p
 **Exit:** no partial workspace state on tested failures; QML-visible success notifications occur only after a successful switch.
 
 #### T4.4 — Extract LocalizationService
-- [ ] Add tests for loading a valid catalog, unsupported/invalid language, missing/corrupt catalog, `autoselect`, persistence failure, and repeated selection of the active language.
-- [ ] Add a regression test proving a failed language change leaves the currently installed translator and active language unchanged.
-- [ ] Define the order: prepare/load new translator → install new translator → persist preference → notify/retranslate; explicitly decide rollback if persistence fails.
-- [ ] Move catalog discovery, translator lifetime/install/remove, language resolution, and preference persistence into the service.
-- [ ] Keep UiCore's existing QML property, invokable, and signal names; centralize retranslation/notification so every successful path behaves consistently.
-- [ ] Verify language-code consistency across manual selection and `autoselect`.
+- [x] Add deterministic tests for valid catalog loading/replacement, unsupported language, missing/corrupt catalog loading, `autoselect`, unsupported system-locale fallback, persistence failure, and repeated selection.
+- [x] Add regression coverage proving failed catalog load, translator installation, or preference persistence leaves the previously installed translator and active language unchanged.
+- [x] Define the transaction order: prepare/load candidate → install candidate while the old translator remains installed → persist preference → remove old translator → notify/retranslate. On persistence failure, restore the previous preference and remove the candidate; the old translator remains active.
+- [x] Move catalog selection/loading, translator lifetime/install/remove, language resolution, and preference persistence into `LocalizationService`.
+- [x] Keep UiCore's existing QML property, invokable, and signal names; UiCore emits `errorOccured` on failure and performs one retranslate/notification after success.
+- [x] Resolve `autoselect` to the supported `en`/`ru` catalog code (fallback `en`) so manual and automatic selection use the same code and persisted preference.
+- [ ] Run `uicore_tests` and the full three-platform Debug CI matrix; record the final run and address any platform-specific failures.
+
+**Current implementation:** `LocalizationService` owns the current translator and loads a separate candidate before disturbing it. The translator is installed before preference persistence; if persistence fails, the previous preference is restored and the candidate is removed. Only after persistence succeeds is the old translator removed. The production adapter wraps `QTranslator`; tests inject fake translator instances and locale resolution. UiCore retains the existing QML API and is responsible only for error forwarding, one `QQmlEngine::retranslate()` call, and one `translatorChanged(resolvedLanguageCode)` notification after success.
+
+**TDD coverage added:** valid replacement and repeated selection; unsupported language; failed catalog load; failed translator installation; automatic locale resolution and English fallback; settings-sync rollback; UiCore notification/error behavior. CI verification is pending.
 
 **Deliverable:** independently tested localization service and unchanged QML facade.  
-**Exit:** failed changes preserve the prior working language; successful changes notify/retranslate exactly once.
+**Exit:** failed changes preserve the prior working language; successful changes notify/retranslate exactly once and all five test targets pass on the three CI platforms.
 
 #### T4.5 — Extract ExternalToolLauncher
 - [ ] Inventory supported actions and per-platform behavior: opening the manual/document and launching the WAV converter.
@@ -453,9 +458,9 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Finish validation of PR #14: inspect the diff, run `uicore_tests` and the full CTest suite on Ubuntu/macOS/Windows, and fix any platform-specific failures before requesting merge approval.
-2. If CI passes, ask the owner for explicit squash-merge approval; do not merge automatically.
-3. After T4.2 is accepted, proceed to T4.3 WorkspaceCoordinator extraction. Keep translator/catalog and process-launch seams deferred until T4.4/T4.5 need them.
-4. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
-5. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries.
-6. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
+1. Finish T4.4 validation on `refactor/localization-service`: inspect the complete diff and run all five test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
+2. Fix any compile/test failures on the same branch and rerun the matrix; do not claim completion until all three jobs pass.
+3. Open/update the T4.4 PR as a draft with the service contract, TDD coverage, and documentation changes; request explicit squash-merge approval only after CI passes.
+4. After T4.4 is accepted, proceed to T4.5 ExternalToolLauncher; keep process/file adapters and Linux converter behavior isolated from this localization change.
+5. Keep the existing QML API names/signatures stable, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
+6. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

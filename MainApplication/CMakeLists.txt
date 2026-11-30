@@ -144,6 +144,8 @@ qt_add_qml_module(${PROJECT_NAME}
         uicoredependencies.h
         workspacecoordinator.h
         workspacecoordinator.cpp
+        localizationservice.h
+        localizationservice.cpp
         ${RCC_FILES}
 )
 
