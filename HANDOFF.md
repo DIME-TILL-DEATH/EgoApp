@@ -290,7 +290,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 **Current implementation:** `LocalizationService` owns the current translator and loads a separate candidate before disturbing it. The translator is installed before preference persistence; if persistence fails, the previous preference is restored and the candidate is removed. Only after persistence succeeds is the old translator removed. The production adapter wraps `QTranslator`; tests inject fake translator instances and locale resolution. UiCore retains the existing QML API and is responsible only for error forwarding, one `QQmlEngine::retranslate()` call, and one `translatorChanged(resolvedLanguageCode)` notification after success.
 
-**TDD coverage added:** valid replacement and repeated selection; unsupported language; failed catalog load; failed translator installation; automatic locale resolution and English fallback; settings-sync rollback; UiCore notification/error behavior. CI verification is pending.
+**TDD coverage added:** production loading of the bundled English catalog; fake-backed catalog replacement and repeated selection; unsupported language; missing/corrupt catalog load; failed translator installation; automatic locale resolution and English fallback; settings-sync rollback; UiCore notification/error behavior. CI verification is pending.
 
 **Deliverable:** independently tested localization service and unchanged QML facade.  
 **Exit:** failed changes preserve the prior working language; successful changes notify/retranslate exactly once and all five test targets pass on the three CI platforms.

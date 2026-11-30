@@ -587,6 +587,7 @@ if(BUILD_TESTING)
 
     add_executable(uicore_tests
         tests/uicore_tests.cpp
+        translations.qrc
         uicore.cpp
         workspacecoordinator.cpp
         localizationservice.cpp

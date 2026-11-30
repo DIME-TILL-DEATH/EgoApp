@@ -170,6 +170,19 @@ private:
     }
 
 private slots:
+    void productionLocalizationLoadsBundledCatalog()
+    {
+        FakeSettingsStore settings;
+        LocalizationService service(settings);
+
+        const auto result = service.setLanguage(QStringLiteral("en"));
+        QVERIFY2(result.success, qPrintable(result.error));
+        QCOMPARE(result.languageCode, QStringLiteral("en"));
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("en"));
+    }
+
     void localizationLoadsAndReplacesCatalogAndSkipsRepeatedSelection()
     {
         FakeSettingsStore settings;
