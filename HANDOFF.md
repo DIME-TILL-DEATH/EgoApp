@@ -224,7 +224,7 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 2. Workspace switching originally updated collaborators without rollback. T4.2 implementation in PR #14 checks settings sync, restores the previous preference on failure, and preserves PlaylistService models when candidate repository loading fails; exact PR-head CI remains pending.
 3. Language switching removes the current translator before confirming the new catalog loads; the requested language is persisted before success. The autoselect/default translator path bypasses the common QML retranslation call.
 4. Detached process launch results and Android/iOS manual-file copy results are ignored. The Linux legacy converter branch constructs a process but does not start it.
-5. No UiCore-specific test target exists. Current test targets cover playlist, audio, and SoundCore, but not UiCore startup, workspace switching, localization, or external launch.
+5. At the initial audit no UiCore-specific test target existed. PR #12 added uicore_tests and PR #14 extends it with workspace startup/switching failure coverage; localization and external-launch cases remain for T4.4/T4.5.
 
 These are source-level findings, not claims that a data-loss incident or every platform-specific failure has been reproduced. Preserve the existing QML API names/signatures while extracting.
 
