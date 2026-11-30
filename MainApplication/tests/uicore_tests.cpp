@@ -7,6 +7,53 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+class FakeSettingsStore final : public UiCoreSettingsStore
+{
+public:
+    QVariant value(const QString &key,
+                   const QVariant &defaultValue = QVariant()) const override
+    {
+        readKeys.append(key);
+        return values.value(key, defaultValue);
+    }
+
+    void setValue(const QString &key, const QVariant &value) override
+    {
+        values.insert(key, value);
+        writtenKeys.append(key);
+    }
+
+    bool sync() override
+    {
+        ++syncCalls;
+        return syncResult;
+    }
+
+    QVariantMap values;
+    mutable QStringList readKeys;
+    QStringList writtenKeys;
+    int syncCalls{0};
+    bool syncResult{true};
+};
+
+class FakeWorkspaceFileSystem final : public UiCoreWorkspaceFileSystem
+{
+public:
+    QString defaultWorkspacePath() const override
+    {
+        return defaultPath;
+    }
+
+    bool createDirectory(const QString &path) override
+    {
+        createdPaths.append(path);
+        return QDir().mkpath(path);
+    }
+
+    QString defaultPath;
+    QStringList createdPaths;
+};
+
 class UiCoreTests final : public QObject
 {
     Q_OBJECT
@@ -37,6 +84,54 @@ private slots:
         QCoreApplication::setOrganizationName(QStringLiteral("AMT"));
         QCoreApplication::setOrganizationDomain(QStringLiteral("tests.invalid"));
         QCoreApplication::setApplicationName(QStringLiteral("EgoCoreTests"));
+    }
+
+    void initializeUsesInjectedSettingsAndWorkspaceDependencies()
+    {
+        QTemporaryDir temporaryRoot;
+        QVERIFY(temporaryRoot.isValid());
+
+        const QString workspacePath =
+            temporaryRoot.path() + QStringLiteral("/ExistingWorkspace");
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspacePath);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
+
+        UiCore core(settings, fileSystem);
+        core.initialize();
+
+        QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
+        QVERIFY(settings.readKeys.contains(QStringLiteral("workspace_path")));
+        QVERIFY(settings.readKeys.contains(QStringLiteral("application_language")));
+        QVERIFY(settings.writtenKeys.contains(QStringLiteral("application_language")));
+        QCOMPARE(settings.syncCalls, 1);
+        QVERIFY(fileSystem.createdPaths.isEmpty());
+    }
+
+    void initializeCreatesDefaultWorkspaceThroughInjectedFileSystem()
+    {
+        QTemporaryDir temporaryRoot;
+        QVERIFY(temporaryRoot.isValid());
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.defaultPath =
+            temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
+
+        UiCore core(settings, fileSystem);
+        core.initialize();
+
+        QCOMPARE(fileSystem.createdPaths,
+                 QStringList({fileSystem.defaultPath}));
+        QVERIFY(QDir(fileSystem.defaultPath).exists());
+        QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
     }
 
     void initializeIsIdempotentAndPublishesTheWorkspace()
