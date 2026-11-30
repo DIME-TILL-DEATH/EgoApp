@@ -6,6 +6,7 @@
 
 #include "uicoredependencies.h"
 #include "localizationservice.h"
+#include "externaltoollauncher.h"
 #include "workspacecoordinator.h"
 
 #include "sdcontentmodel.h"
@@ -79,6 +80,8 @@ private:
     PlaylistService m_playlistService;
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
+    std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;
+    std::unique_ptr<ExternalToolLauncher> m_externalToolLauncher;
 
     PlaylistModel* m_currentPlaylist{nullptr};
 
