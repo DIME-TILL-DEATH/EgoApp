@@ -34,7 +34,7 @@ The primary audio conversion path uses Qt. Treat the SoX converter as legacy. Do
 Follow `QAbstractItemModel` contracts, matching `begin...`/`end...` calls, valid indexes, and consistent roles. Check bounds before access. Keep complex business and filesystem logic out of QML. Test reorder at boundaries, self-moves, range moves, and empty models.
 
 ## Lifetimes and audio
-Use RAII and explicit ownership. Async operations need success/failure/cancelled states and cleanup on every path. Check decoder/player lifetimes, repeated playback, track changes, and buffer growth. Avoid loading large files wholly into memory when streaming is practical.
+Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, `T&` for mandatory borrowed dependencies, and `QPointer<T>` for non-owning observers of independently destructible QObjects. Keep raw pointers for short-lived borrowed API parameters/returns; avoid storing them in long-lived fields or owning containers. Do not combine QObject parent ownership with a second owner. Async operations need success/failure/cancelled states and cleanup on every path. Check decoder/player lifetimes, repeated playback, track changes, and buffer growth. Avoid loading large files wholly into memory when streaming is practical.
 
 ## Source layout
 - Keep QML presentation files in `MainApplication/qml/`, separate from C++.

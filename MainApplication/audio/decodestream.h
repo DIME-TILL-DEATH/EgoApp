@@ -3,6 +3,7 @@
 
 #include <QAudioDecoder>
 #include <QFile>
+#include <QPointer>
 #include <QMutex>
 #include <QTemporaryFile>
 
@@ -53,9 +54,9 @@ private:
     void reportDuration(qint64 duration);
 
     QString m_sourcePath;
-    QFile *m_sourceFile{nullptr};
+    QPointer<QFile> m_sourceFile;
     std::unique_ptr<QTemporaryFile> m_pcmFile;
-    QAudioDecoder *m_decoder{nullptr};
+    QPointer<QAudioDecoder> m_decoder;
     QAudioFormat m_format;
     qint64 m_reportedDuration{0};
     quint64 m_generation{0};
