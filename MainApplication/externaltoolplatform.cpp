@@ -12,6 +12,7 @@
 #include <QUrl>
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
+#include <QJniEnvironment>
 #include <QtCore/qnativeinterface.h>
 #endif
 namespace {
@@ -38,6 +39,7 @@ public:
  bool fileExists(const QString &p) const override{return QFileInfo::exists(p);}
  bool copyFile(const QString &src,const QString &dst,QString *error) override {
   QFile in(src); if(!in.open(QIODevice::ReadOnly)){if(error)*error=in.errorString();return false;}
+  if(!QDir().mkpath(QFileInfo(dst).absolutePath())){if(error)*error=QStringLiteral("Cannot create destination directory");return false;}
   QSaveFile out(dst); if(!out.open(QIODevice::WriteOnly)){if(error)*error=out.errorString();return false;}
   while(!in.atEnd()){
    const QByteArray chunk=in.read(64*1024);
@@ -56,7 +58,13 @@ public:
   QJniObject::callStaticMethod<void>("com.amtelectronics.utils/JavaFile","openFileExternally",
    "(Ljava/lang/String;Landroid/content/Context;)V",QJniObject::fromString(name).object<jstring>(),
    QNativeInterface::QAndroidApplication::context());
-  Q_UNUSED(error);return true;
+  QJniEnvironment environment;
+  if(environment->ExceptionCheck()) {
+   environment->ExceptionClear();
+   if(error)*error=QStringLiteral("Android could not open the document");
+   return false;
+  }
+  return true;
 #else
   Q_UNUSED(name);if(error)*error=QStringLiteral("Android document opening is unavailable");return false;
 #endif
