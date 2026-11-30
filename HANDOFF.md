@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` after T3 PR #10 squash merge (`9ce736aa13cab7fe35300c10759e08c6f6ed7ee3`); the formatting-only cleanup below is being committed directly to `dev`  
-**Current plan:** T3 SdContentModel audit is complete. T4 UiCore decomposition is paused by the project owner and must not resume without explicit direction; T5 remains deferred until the relevant component boundaries are approved. T1, T2, and T6 are complete and retained below as historical evidence, not active work.
+**Tracking baseline:** `dev` at `8868b7a103707f6ab52fb0777520fbde19ad3c3b`, after linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The temporary backup ref was deleted after the owner confirmed local synchronization; only `dev` and `master` remain.  
+**Current plan:** T3 SdContentModel audit is complete. T4 UiCore decomposition has been explicitly resumed and T4.0 is in progress. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence, not active work.
 
 ## How to use this file
 
@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; all four test targets pass on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **BLOCKED** | Paused at the project owner's request; no T4 implementation or test-harness work is to continue until explicitly restarted |
+| T4 | Decompose UiCore | **IN PROGRESS** | Resumed 2026-11-30; initial API/caller inventory revalidated; T4.0 regression baseline and compatibility decisions remain |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -52,30 +52,23 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ## Repository history and branch policy
 
-**Policy adopted:** 2026-11-27. Preserve the existing history of the two long-lived branches; do not rewrite either branch. The current branch heads were recorded before this documentation update:
+**Current verified refs (2026-11-30):**
 
-| Branch | Verified head before this change | Role |
+| Branch | Head | Role |
 |---|---|---|
-| `dev` | `c2302597c6cb457244eda0856ecd523ad57f2788` | Active integration/development branch (T2 PR #8 merged) |
-| `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; preserve independently |
+| `dev` | `5d8ba2bcf2607a056abe20245d8564a0dd7b1bbe` | Active integration/development branch |
+| `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-These SHAs are historical control points, not branch names or instructions to reset either branch. Updating this handoff creates a normal new commit on `dev`; it does not amend, rebase, or force-update either existing history.
+Only these two branches remain. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. No temporary feature branches or open implementation PRs are part of the current baseline.
 
 ### Branch workflow
 
 - Keep `dev` and `master` as the only long-lived branches.
-- Create feature branches from the current `dev` only when work needs isolation or a reviewable unit.
-- Keep feature branches temporary. Open a pull request targeting `dev`; after review and validation, use **Squash and merge**.
-- Delete a feature branch after its squash-merged changes are verified on `dev`. Do not retain completed work branches as parallel development histories.
-- Do not use merge commits or rebase/force-push to rewrite the history of `dev` or `master`.
-- Do not delete a branch solely because it is old or absent from the current workflow. First verify its unique commits and confirm that all intended content is present on `dev` or deliberately archived.
-- Keep `master` separate from `dev` unless a release operation explicitly calls for a reviewed integration.
-
-### Current branch refs
-
-After PR #9 was squash-merged, the verified long-lived heads are `dev=33cf12d34dcc23b3901ec5e72aa26a7916ed366b` and `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. PR #9 updated the active plan and documentation workflow rules. Current implementation branch: `audit/sdcontentmodel-t3` (draft PR #10 targeting `dev`). The GitHub connection used here does not expose branch deletion; completed temporary branches may therefore require manual cleanup in GitHub. Do not retain feature branches as long-lived development branches.
-
-Keep only `dev` and `master` as long-lived branches. Do not introduce a permanent `pre-release` branch: Release validation is scoped to PRs whose base is `master` and pushes to `master`.
+- Create feature branches from the current `dev` for implementation, tests, and build changes; open PRs targeting `dev`.
+- Use squash merge by default. Avoid merge commits on `dev`; delete topic branches after successful merge.
+- Documentation-only maintenance may be committed directly to the currently active branch.
+- Never rewrite `master`. Rewrite shared `dev` history only with explicit owner authorization, a temporary backup ref, and final tree validation. The 2026-11-30 normalization was explicitly authorized and is complete.
+- Keep `master` separate from `dev` unless an explicitly authorized release integration is requested.
 
 ## T1 — Record and reconcile the current architecture
 
@@ -214,9 +207,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** BLOCKED — paused by the project owner on 2026-11-30.  
+**Status:** IN PROGRESS — explicitly resumed by the project owner on 2026-11-30; T4.0 is active.  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Resume condition:** Do not continue T4.0/T4.1 or any UiCore implementation until the project owner explicitly asks to resume. The temporary T4 branch/PR work is not part of `dev`; PR #11 was closed.
+**Current branch baseline:** `dev` at `8868b7a103707f6ab52fb0777520fbde19ad3c3b`; PR #11 remains closed and no T4 implementation/test-harness changes are present in `dev`.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -237,13 +230,13 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ### Detailed decomposition work breakdown (T4)
 
-**Entry condition:** T3 has completed its SdContentModel responsibility and import/filesystem audit, and the resulting workspace/media contracts are documented. T4 may prepare test infrastructure earlier, but must not finalize workspace coordination semantics against an unaudited collaborator contract.
+**Entry condition:** T3 has completed its SdContentModel responsibility and import/filesystem audit, and the resulting workspace/media contracts are documented. This condition is met on the current `dev` baseline.
 
 #### T4.0 — Freeze and protect the existing UiCore facade contract
-- [ ] Create a public API inventory from `uicore.h`: properties, invokables, signals, defaults, and initialization behavior.
-- [ ] Map every public member to its QML caller and record observable ordering/notification behavior.
+- [x] Create a public API inventory from `uicore.h`: properties, invokables, signals, defaults, and initialization behavior. The inventory is documented in `docs/ARCHITECTURE.md`.
+- [x] Map every public member to its QML caller and record observable ordering/notification behavior. The QML call sites and signal consumers were rechecked against all eight files in `MainApplication/qml/`.
 - [ ] Add baseline tests for current stable behavior before moving implementation: initialization entry point, playlist selection/index notifications, and exposed collaborator/model references where practical.
-- [ ] Decide which existing quirks are compatibility requirements and which are intentional bug fixes; do not silently change QML-visible behavior during extraction.
+- [x] Decide which existing quirks are compatibility requirements and which are intentional bug fixes; decisions are recorded in the UiCore contract section of `docs/ARCHITECTURE.md`.
 
 **Deliverable:** reviewed UiCore API/caller matrix and a regression baseline.  
 **Exit:** existing QML contract is captured by tests or explicitly documented manual coverage.
@@ -428,9 +421,32 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 **Open design decisions:** exact warning scope and wording; whether firmware version is entered manually or obtained through a reliable device/SD metadata source; capability granularity and how unknown/newer firmware versions are handled. These decisions are intentionally not made in this planning entry.
 
+## Git history normalization (2026-11-30)
+
+The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The normalization itself produced **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in that normalized sequence has exactly one parent. Since normalization, five coherent documentation-only maintenance commits (including this handoff refresh) have been added directly to `dev`. GitHub compare reports **15 commits ahead of the original `b9a38e9` baseline** at this update.
+
+- Commit 9, `73b0d1df089fe81c7ac9f9b090548b45e1c79090`, has the exact tree of the pre-rewrite `dev` head `f383686c506b259f29fa2c241591f4ba5436d90b`.
+- Commit 10, current `dev` head `5d8ba2bcf2607a056abe20245d8564a0dd7b1bbe`, changes only `AGENTS.md`, `docs/AI_CONTEXT.md`, and `HANDOFF.md`.
+- The original 71-commit history was temporarily protected by `backup/dev-before-linear-history-2026-11-30`; the owner confirmed local synchronization and the backup ref was subsequently deleted.
+- `master` remains unchanged at `56f1c5cdc315d9848c7f778c3d822d729d230c60`.
+
+The ten commits in the original normalized sequence, in order, are:
+
+1. `30beea3` — `fix: stabilize playlist editing and media selection`.
+2. `28c597e` — `build: reorganize QML sources and harden packaging`.
+3. `0641528` — `refactor: introduce playlist storage and repository layers`.
+4. `b5e0055` — `fix: harden playlist model, persistence, and playback contracts`.
+5. `64e9f62` — `refactor: extract asynchronous audio playback subsystem`.
+6. `e04f221` — `test: harden audio playback lifecycle and integration`.
+7. `760edbc` — `ci: establish cross-platform validation and engineering docs`.
+8. `882d80b` — `fix: harden SdContentModel filesystem and import operations`.
+9. `73b0d1d` — `style: unify C++ formatting across audio modules`.
+10. `5d8ba2b` — `docs: record linear dev history and PR workflow`.
+
 ## Next action
 
-1. T3 is complete and merged into `dev` as PR #10 (squash commit `9ce736aa13cab7fe35300c10759e08c6f6ed7ee3`). Its full three-platform Debug matrix passed.
-2. Complete the current style-only cleanup on `dev`: format AudioMixer/AudioOutput consistently with PlaylistModel, review the remaining C++ modules for style drift, and run the existing regression matrix. Do not change runtime behavior.
-3. Keep T4 paused until the project owner explicitly restarts it. The initial UiCore audit remains useful planning context; no T4 implementation/test harness was merged into `dev`.
-4. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
+1. Continue T4.0: add deterministic regression coverage for UiCore's existing public contract (initialization entry point, playlist-selection/index notifications, and exposed collaborator/model references). The API/caller matrix and compatibility decisions are now recorded in `docs/ARCHITECTURE.md`.
+2. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
+3. After T4.0 is complete, establish `uicore_tests` and the minimum injectable seams in T4.1; follow the T4.2 → T4.6 sequence.
+4. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries.
+5. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

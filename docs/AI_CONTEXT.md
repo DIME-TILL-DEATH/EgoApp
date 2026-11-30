@@ -72,7 +72,7 @@ These are areas to re-check, not confirmed defects in current HEAD:
 - Preserving previous destination on failed import.
 - Import queue terminal state after errors.
 - Player/decoder lifetime and memory growth.
-- Remaining T3/T4 responsibility split: SdContentModel import/filesystem policy and UiCore workspace/localization/external-launch coordination are under audit; no broad extraction is assumed until tests and failure contracts are defined.
+- T3 SdContentModel filesystem/import audit is complete. T4 UiCore decomposition is active from T4.0: the facade API and QML caller inventory are recorded in `docs/ARCHITECTURE.md`; regression tests and explicit compatibility decisions are the remaining T4.0 work. Do not begin broad extraction until the relevant tests and failure contracts are defined.
 - Automated playlist tests for storage, repository, service, and Qt Model/View behavior are implemented with Qt Test in `MainApplication/tests/playlist_tests.cpp`; see the test instructions below.
 
 
@@ -184,3 +184,9 @@ T5 must not duplicate T3/T4 unit tests. It verifies assembled flows using tempor
 - PlaylistModel ↔ SoundCore ↔ SoundPlayer: verify representative playback, source switching, stop, completion, and terminal error propagation.
 
 T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
+
+## Git history and pull-request workflow
+- `dev` is the integration branch; `master` is the release branch.
+- Work on short-lived topic branches from `dev`, open PRs targeting `dev`, and squash-merge each logical task. Do not add merge commits to `dev` during normal feature work.
+- Delete topic branches after successful merge. Keep direct commits to `dev` for documentation-only maintenance or explicit owner-approved exceptions.
+- Do not rewrite `master`. Rewriting `dev` requires explicit owner approval, a backup ref, and verification that the resulting tree preserves the pre-rewrite content.

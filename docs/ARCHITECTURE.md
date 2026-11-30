@@ -87,13 +87,55 @@ The audit is based on `MainApplication/uicore.h/.cpp`, the current QML callers, 
 
 ### QML-facing contract and callers
 
-- Properties: `sdContentModel`, `currentPlaylist`, `avaliablePlaylists`, `workspacePath`, `currentPlaylistIndex`, and `appLanguageCode`.
-- Invokables: `initialize()` (called by `Main.qml` on component completion); `setWorkspace()` (workspace `FolderDialog`); `addPlaylist()` / `deletePlaylist()` / `checkPlaylist()` (playlist editor); `setLanguage()`, `openManualExternally()`, and `runWavConvertor()` (main menu).
-- Signals: `workspaceChanged`, `errorOccured`, `currentPlaylistChanged`, `currentPlaylistIndexChanged`, `checkingPlaylistsFinished`, `playlistLoadIssuesFound`, and `translatorChanged`. The results window consumes the two playlist-result signals; the root window consumes `errorOccured`.
-- `Main.qml` and `SdContentEditor.qml` call the exposed `SdContentModel` directly for filtering, selection, folder/file operations, import, and decode progress. UiCore is not the intermediary for those operations.
-- `PlaylistEditor.qml` uses UiCore for playlist enumeration/selection and lifecycle, but mutates the selected `PlaylistModel` directly. `SoundCore` is a separate QML-facing playback facade.
+The contract below is taken from `MainApplication/uicore.h` and checked against the compiled QML source files on `dev`. Names and signatures are compatibility-sensitive; existing misspellings are intentional API spellings until a separately versioned/deprecated replacement is designed.
 
-Keep the existing QML names and signatures stable during any extraction; in particular, the current misspellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured` are already part of the exposed contract.
+#### Properties
+
+| QML property | C++ declaration | Caller / purpose | Observable notification |
+|---|---|---|---|
+| `sdContentModel` | `SdContentModel* sdContentModel READ sdContentModel CONSTANT` | `Main.qml`, `SdContentEditor.qml`, `PlaylistEditor.qml`: media browser/import and track assignment | Constant object identity; its own signals/properties report changes |
+| `currentPlaylist` | `PlaylistModel* currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL` | `PlaylistEditor.qml`: selected playlist model | `currentPlaylistChanged` is emitted by every `setCurrentPlaylistIndex()` call, including calls that resolve to the same pointer |
+| `avaliablePlaylists` | `QStringList avaliablePlaylists READ avaliablePlaylists NOTIFY workspaceChanged FINAL` | `PlaylistEditor.qml`: playlist selector model | `workspaceChanged` after workspace or playlist-list mutation |
+| `workspacePath` | `QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL` | `Main.qml`: selected workspace display | `workspaceChanged` after initialization/switch and successful playlist create/remove |
+| `currentPlaylistIndex` | `int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY currentPlaylistIndexChanged FINAL` | `PlaylistEditor.qml`: selector index | `currentPlaylistIndexChanged` is emitted by every setter call; empty list maps the index to `-1` |
+| `appLanguageCode` | `QString appLanguageCode READ appLanguageCode NOTIFY translatorChanged` | `MainMenu.qml`: language menu checked state | `translatorChanged(languageCode)` only when a catalog is successfully loaded/installed |
+
+#### Invokable and callable methods
+
+| Method | C++ signature | QML caller | Current behavior |
+|---|---|---|---|
+| `initialize` | `Q_INVOKABLE void initialize()` | `Main.qml`, `Component.onCompleted` | Idempotence guard; loads workspace preference/default, applies workspace to both collaborators, selects playlist index 0, resolves language and emits `workspaceChanged` |
+| `setWorkspace` | `Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath)` | `Main.qml`, workspace `FolderDialog` | Converts URL path, validates it, updates SdContentModel, persists setting, updates PlaylistService, selects index 0, emits `workspaceChanged`; invalid path emits `errorOccured` and returns |
+| `addPlaylist` | `Q_INVOKABLE void addPlaylist(QString playlistPath)` | `PlaylistEditor.qml`, create dialog | Creates through PlaylistService; on success emits `workspaceChanged`, then selects the created playlist if found |
+| `deletePlaylist` | `Q_INVOKABLE void deletePlaylist(quint16 index)` | `PlaylistEditor.qml`, delete action | Removes selected playlist through PlaylistService; on success emits `workspaceChanged`, then selects index 0 |
+| `checkPlaylist` | `Q_INVOKABLE void checkPlaylist(const QString &playlistPath)` | `PlaylistEditor.qml`, check action | Synchronously emits `checkingPlaylistsFinished(results)` with PlaylistService validation output |
+| `setLanguage` | `Q_INVOKABLE void setLanguage(QString languageCode)` | `MainMenu.qml`, language actions | Persists preference and synchronously attempts translator replacement; failure currently has no error signal |
+| `openManualExternally` | `Q_INVOKABLE void openManualExternally(QString fileName)` | `MainMenu.qml`, manual action | Resolves language-specific PDF and performs platform-specific copy/open/process operation |
+| `runWavConvertor` | `Q_INVOKABLE void runWavConvertor()` | `MainMenu.qml`, converter action | Starts platform converter on Windows/macOS; Linux branch currently does not start its configured process |
+
+`sdContentModel()`, `workspacePath()`, `avaliablePlaylists()`, `currentPlaylist()`, `currentPlaylistIndex()`, and `appLanguageCode()` are C++ getters (not invokable methods). The selected `PlaylistModel` is intentionally exposed for direct model operations from QML; `PlaylistEditor.qml` also invokes its model methods and reads its roles. `SoundCore` remains a separate playback facade.
+
+#### Signals and ordering
+
+| Signal | Current emission/consumer contract |
+|---|---|
+| `workspaceChanged()` | Emitted after successful `initialize()` and `setWorkspace()`; after successful playlist create/remove it is emitted before the subsequent current-playlist selection signals |
+| `errorOccured(QString)` | Relays `SdContentModel::errorOccured` and `PlaylistService::errorOccurred`; also emitted by UiCore for an invalid workspace; consumed by `Main.qml` |
+| `currentPlaylistChanged()` | Emitted before `currentPlaylistIndexChanged()` by each `setCurrentPlaylistIndex()` call |
+| `currentPlaylistIndexChanged()` | Emitted after `currentPlaylistChanged()` by each setter call |
+| `checkingPlaylistsFinished(QStringList)` | Emitted synchronously by `checkPlaylist()`; consumed by `CheckResultWindow.qml` |
+| `playlistLoadIssuesFound(const QStringList &)` | Directly forwards PlaylistService load diagnostics; consumed by `CheckResultWindow.qml` |
+| `translatorChanged(QString)` | Emitted after successful translator installation; manual language selection passes the language code, while autoselect currently passes `QLocale().nativeLanguageName()` |
+
+#### Compatibility decisions for T4
+
+- Preserve all current QML property, method, and signal names/signatures during extraction, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`. Renaming can be considered separately with an explicit compatibility/deprecation path.
+- Preserve successful-path notification ordering unless a documented regression test demonstrates that QML depends on a different contract. In particular: playlist create/remove emits `workspaceChanged` before playlist-selection notifications; the selection setter emits `currentPlaylistChanged` before `currentPlaylistIndexChanged`.
+- Treat repeated setter notifications, empty-playlist index `-1`, and direct exposure of the collaborator/model pointers as observable behavior until tests establish whether they can safely be narrowed.
+- Failure handling is not frozen as a requirement to retain defects. T4 may intentionally change failure semantics where the current API silently loses state or ignores errors, but must preserve the QML surface or introduce any necessary extension deliberately and cover it with tests.
+- Initialization currently sets its idempotence flag before setup succeeds. The existing behavior is recorded as baseline evidence, not endorsed as the desired final contract; T4.2 will define retryable initialization states and TDD coverage.
+- T4.0 contract inventory and caller mapping are complete. Deterministic automated baseline tests remain open; they will be implemented before behavior extraction, with the isolated-settings and filesystem seams established as part of T4.1 where required to avoid touching developer data.
+
 
 ### Responsibility map
 

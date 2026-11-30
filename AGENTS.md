@@ -66,6 +66,13 @@ Baseline observed during the 2026-11-29 review (EgoGIG `main`, commit `0de5fa0ed
 - Thus long-file-name support is enabled and the configured OEM code page is Cyrillic CP866, but FatFs' application-facing name API is not configured for UTF-8. This is not equivalent to full Unicode support and does not establish that the LCD/UI renders every Cyrillic or other non-ASCII name.
 - Treat this as a snapshot of `main`, not a statement about every released tag. Verify the selected tag's configuration before drawing compatibility conclusions.
 
+## Git history and pull-request workflow
+- Treat `dev` as the integration branch and `master` as the release branch.
+- Implement features, fixes, tests, and build changes on short-lived topic branches created from `dev`; integrate them through pull requests targeting `dev`.
+- Use squash merge by default so each PR becomes one logical commit on `dev`. Avoid merge commits on `dev`; delete the topic branch after a successful merge.
+- Direct commits to `dev` are reserved for documentation-only maintenance or explicit owner authorization.
+- Never rewrite `master`. Rewrite shared `dev` history only with explicit owner authorization, preserve a backup ref first, and verify that the resulting tree is identical to the pre-rewrite tree unless content changes were separately requested.
+
 ## Workflow
 Before continuing planned work, read the root `HANDOFF.md` and verify its status against the current branch. Keep it updated with each coherent implementation group. Trace data flow before editing; keep changes local; add tests; test Debug/Release for resource-lifetime changes; update docs. Report changes, checks, and limitations.
 
