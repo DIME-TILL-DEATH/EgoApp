@@ -242,17 +242,17 @@ These are source-level findings, not claims that a data-loss incident or every p
 #### T4.0 — Freeze and protect the existing UiCore facade contract
 - [x] Create a public API inventory from `uicore.h`: properties, invokables, signals, defaults, and initialization behavior; recorded in `docs/ARCHITECTURE.md`.
 - [x] Map every public member to its QML caller and record observable ordering/notification behavior in `docs/ARCHITECTURE.md`.
-- [ ] Add baseline tests for current stable behavior: initialization entry point, playlist selection/index notifications, and exposed collaborator/model references. The test target/seams are the first T4.1 deliverable and will host these T4.0 baseline cases.
+- [x] Add baseline tests for initialization idempotence, stable SdContentModel reference, workspace notification ordering, playlist selection/index clamping and notification ordering, playlist deletion, and synchronous check-result delivery. Implemented in `uicore_tests`.
 - [x] Classify compatibility constraints versus intentional fixes: preserve QML names/signatures and collaborator ownership; record notification order as baseline; treat translator rollback/retranslation, unchecked side effects, and Linux converter no-op as defects to fix under TDD.
 
 **Deliverable:** reviewed UiCore API/caller matrix and a regression baseline.  
 **Exit:** existing QML contract is captured by tests or explicitly documented manual coverage.
 
 #### T4.1 — Establish the UiCore test target and dependency seams
-- [ ] Add `uicore_tests` to CMake/CTest and the existing three-platform Debug CI matrix.
-- [ ] Make UiCore constructible in tests without real application-global settings, user directories, desktop applications, or a physical workspace.
+- [x] Add `uicore_tests` to CMake/CTest and the existing three-platform Debug CI matrix; the target builds UiCore with its real collaborators and uses temporary workspace/settings fixtures. The first cross-platform CI run for this target is pending.
+- [x] Make UiCore test construction independent of real user settings/directories, desktop applications, and physical media by setting an isolated INI settings path and temporary workspace before constructing UiCore.
 - [ ] Introduce the smallest useful seams for settings access, workspace/filesystem operations, translator/catalog loading, and process launching. Prefer narrow interfaces or injected callables over a generic service framework.
-- [ ] Ensure test fixtures use temporary directories and isolated settings namespaces; verify cleanup on success and failure.
+- [x] Ensure test fixtures use temporary directories and an isolated settings namespace; fixtures clean up after each case.
 
 **Deliverable:** deterministic test harness that can instantiate UiCore and substitute side effects.  
 **Exit:** `uicore_tests` runs in clean checkout and CI without touching user data or launching external applications.
@@ -430,7 +430,7 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Next action
 
-1. Begin T4.0: freeze the UiCore QML facade contract by inventorying public properties, invokables, signals, defaults, and observable ordering; add baseline tests before extracting any service. T3 is complete; keep the import-service candidate separate from T4.
+1. Continue T4.1: introduce only the narrow dependency seams required by the next failing tests (settings, workspace/filesystem, translator/catalog, process/file launch). Keep each seam small and avoid a generic framework; T4.0's facade inventory and baseline tests are now recorded.
 2. Once T3's filesystem/import contracts and extraction boundaries are complete, execute T4 in order: T4.0 facade contract baseline; T4.1 test harness; T4.2 workspace transaction contract; T4.3 WorkspaceCoordinator; T4.4 LocalizationService; T4.5 ExternalToolLauncher; T4.6 facade cleanup and acceptance. Each behavior change follows TDD.
 3. Complete T5 after T3/T4 boundaries stabilize: test QML engine ↔ UiCore, assembled workspace ↔ SdContentModel ↔ PlaylistService ↔ filesystem, import-to-assignment, and playlist ↔ SoundCore ↔ SoundPlayer. Do not duplicate T3/T4 unit tests.
 4. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

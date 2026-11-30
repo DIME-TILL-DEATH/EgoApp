@@ -579,4 +579,34 @@ if(BUILD_TESTING)
 
     add_test(NAME sdcontentmodel_tests COMMAND sdcontentmodel_tests)
     set_tests_properties(sdcontentmodel_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(uicore_tests
+        tests/uicore_tests.cpp
+        uicore.cpp
+        sdcontentmodel.cpp
+        playlists/playlistmodel.cpp
+        playlists/playlistrepository.cpp
+        playlists/playlistservice.cpp
+        playlists/playliststorage.cpp
+        playlists/song.cpp
+    )
+
+    target_include_directories(uicore_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/playlists
+    )
+
+    target_link_libraries(uicore_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Widgets
+            Qt6::Qml
+            Qt6::Multimedia
+            Qt6::Test
+    )
+
+    add_test(NAME uicore_tests COMMAND uicore_tests)
+    set_tests_properties(uicore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
