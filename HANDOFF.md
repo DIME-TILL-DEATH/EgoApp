@@ -458,7 +458,7 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Start T4.5 — extract `ExternalToolLauncher` from UiCore using TDD: first inventory current manual-opening and WAV-converter launch behavior, then add fake-backed tests for process invocation and resource staging before implementation.
-2. Include regression coverage for missing resources, copy/destination errors, unsupported actions/platforms, process-start failure, and successful launch requests. Fix the Linux WAV-converter path so the configured process is actually started; check all `QProcess`/copy results.
-3. Preserve existing QML API names/signatures, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`; update architecture/context docs alongside implementation.
-4. After T4.5, complete T4.6 final UiCore facade audit and regression coverage. Keep T5 and firmware-aware naming/version capability work deferred; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks as separate manual acceptance items.
+1. Verify the current T4.5 branch compiles and run `uicore_tests` plus all five CTest targets; resolve any cross-platform compiler or Qt-version issues.
+2. Inspect the final diff for platform path/resource correctness, Android JNI behavior, safe copy semantics, and preservation of QML API names/signatures. Run the three-platform Debug CI matrix and record its exact run/head.
+3. After CI and final review, request explicit squash-merge approval for the T4.5 PR; do not merge without the owner’s approval.
+4. After T4.5 is merged, proceed to T4.6 final UiCore facade audit. Keep T5 and firmware-aware naming/version capability work deferred; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
