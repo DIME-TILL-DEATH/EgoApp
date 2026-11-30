@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.3 complete; PR #15 merged; T4.4 LocalizationService implementation and regression tests are in progress, CI pending |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.3 complete; PR #15 merged; T4.4 implementation and regression coverage complete, three-platform Debug CI passed; awaiting PR #16 acceptance |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -286,11 +286,11 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Move catalog selection/loading, translator lifetime/install/remove, language resolution, and preference persistence into `LocalizationService`.
 - [x] Keep UiCore's existing QML property, invokable, and signal names; UiCore emits `errorOccured` on failure and performs one retranslate/notification after success.
 - [x] Resolve `autoselect` to the supported `en`/`ru` catalog code (fallback `en`) so manual and automatic selection use the same code and persisted preference.
-- [ ] Run `uicore_tests` and the full three-platform Debug CI matrix; record the final run and address any platform-specific failures.
+- [x] Run all five test targets and the full three-platform Debug CI matrix; Ubuntu 22.04, Windows Server 2022, and macOS 15 Intel passed in [CI run 46451635125](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46451635125).
 
 **Current implementation:** `LocalizationService` owns the current translator and loads a separate candidate before disturbing it. The translator is installed before preference persistence; if persistence fails, the previous preference is restored and the candidate is removed. Only after persistence succeeds is the old translator removed. The production adapter wraps `QTranslator`; tests inject fake translator instances and locale resolution. UiCore retains the existing QML API and is responsible only for error forwarding, one `QQmlEngine::retranslate()` call, and one `translatorChanged(resolvedLanguageCode)` notification after success.
 
-**TDD coverage added:** production loading of the bundled empty English catalog and installation of the non-empty Russian catalog; fake-backed catalog replacement and repeated selection; unsupported language; missing/corrupt catalog load; failed translator installation; automatic locale resolution and English fallback; settings-sync rollback; UiCore notification/error behavior. CI verification is pending.
+**TDD coverage added:** production loading of the bundled empty English catalog and installation of the non-empty Russian catalog; fake-backed catalog replacement and repeated selection; unsupported language; missing/corrupt catalog load; failed translator installation; automatic locale resolution and English fallback; settings-sync rollback; UiCore notification/error behavior. CI passed on Ubuntu 22.04 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, and macOS 15 Intel / Qt 6.7.3 in [run 46451635125](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46451635125).
 
 **Deliverable:** independently tested localization service and unchanged QML facade.  
 **Exit:** failed changes preserve the prior working language; successful changes notify/retranslate exactly once and all five test targets pass on the three CI platforms.
@@ -458,9 +458,7 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Finish T4.4 validation on `refactor/localization-service`: inspect the complete diff and run all five test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
-2. Fix any compile/test failures on the same branch and rerun the matrix; do not claim completion until all three jobs pass.
-3. Open/update the T4.4 PR as a draft with the service contract, TDD coverage, and documentation changes; request explicit squash-merge approval only after CI passes.
-4. After T4.4 is accepted, proceed to T4.5 ExternalToolLauncher; keep process/file adapters and Linux converter behavior isolated from this localization change.
-5. Keep the existing QML API names/signatures stable, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
-6. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
+1. Request explicit squash-merge approval for PR #16 after the completed three-platform CI run; do not merge without the owner's approval.
+2. After PR #16 is accepted, proceed to T4.5 ExternalToolLauncher using TDD; keep process/file adapters and Linux converter behavior isolated from localization.
+3. Keep the existing QML API names/signatures stable, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
+4. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
