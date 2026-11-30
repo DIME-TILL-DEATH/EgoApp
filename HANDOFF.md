@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `4f0b7b722004a9acdfb82601e85d9076ffc948c8`, after squash-merging PR #17 (T4.5). Active topic branch: `refactor/uicore-facade-closure`; [draft PR #18](https://github.com/DIME-TILL-DEATH/EgoApp/pull/18) contains the T4.6 final facade audit and regression tests. Code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed the three-platform Debug matrix in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778); documentation updates are being finalized in this PR. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; `dev` and `master` remain the only permanent branches.  
+**Tracking baseline:** `dev` at `4f0b7b722004a9acdfb82601e85d9076ffc948c8`, after squash-merging PR #17 (T4.5). Active topic branch: `refactor/uicore-facade-closure`; [draft PR #18](https://github.com/DIME-TILL-DEATH/EgoApp/pull/18) contains the T4.6 final facade audit and regression tests. Code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed the three-platform Debug matrix in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778); subsequent commits only reconcile architecture/context/handoff documentation. Current PR head: `c79580f72a4365b7e15555f33ce6a1b1f5120aab`. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; `dev` and `master` remain the only permanent branches.  
 **Current plan:** T3 and T4.0–T4.5 are complete and merged. T4.6 implementation and three-platform regression tests are complete on PR #18; documentation/final review and owner merge approval remain. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
@@ -207,9 +207,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS — T4.0–T4.3 are complete; PR #15 is merged; T4.4 LocalizationService implementation and regression coverage are active.  
-**Relevant code:** `MainApplication/uicore.cpp/.h`, `MainApplication/localizationservice.cpp/.h`, QML callers, settings, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 was squash-merged as `fcb339556a239ad007866aae2e7994337509f543`; PR #15 was squash-merged as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after all three platforms passed [CI run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). Active T4.4 branch: `refactor/localization-service`.
+**Status:** IN PROGRESS — T4.0–T4.5 are complete and merged; T4.6 implementation, tests, and documentation are complete on PR #18 and await owner squash-merge approval.  
+**Relevant code:** `MainApplication/uicore.cpp/.h`, `uicoredependencies.h`, `workspacecoordinator.cpp/.h`, `localizationservice.cpp/.h`, `externaltoollauncher.cpp/.h`, `externaltoolplatform.cpp`, QML callers, PlaylistService, SdContentModel, SoundCore.  
+**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 as `fcb339556a239ad007866aae2e7994337509f543`; PR #15 as `4e5823d10c9b1a268d243c7c85e70d54cf748385`; PR #16 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504`; PR #17 as `4f0b7b722004a9acdfb82601e85d9076ffc948c8`. PR #18 is active on `refactor/uicore-facade-closure`; code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed all five test targets on Ubuntu, Windows, and macOS in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778).
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
