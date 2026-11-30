@@ -1,12 +1,14 @@
 #include "uicore.h"
 #include "workspacecoordinator.h"
 #include "localizationservice.h"
+#include "externaltoollauncher.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <functional>
@@ -145,6 +147,54 @@ public:
     bool nextInstallResult{true};
 };
 
+class FakeExternalToolPlatform final : public ExternalToolPlatform
+{
+public:
+    Platform platform() const override { return currentPlatform; }
+    QString applicationDirPath() const override { return appDir; }
+    QString writableLocation(Location location) const override
+    { return location == Location::AppLocalData ? appLocalPath : temporaryPath; }
+    QString systemLocale() const override { return locale; }
+    bool fileExists(const QString &path) const override { return existingFiles.contains(path); }
+    bool copyFile(const QString &source, const QString &destination, QString *error) override
+    {
+        copiedSource = source; copiedDestination = destination;
+        if (!copyResult && error) *error = QStringLiteral("copy failed");
+        return copyResult;
+    }
+    bool openLocalFile(const QString &path, QString *error) override
+    {
+        openedPath = path;
+        if (!openResult && error) *error = QStringLiteral("open failed");
+        return openResult;
+    }
+    bool openAndroidFile(const QString &fileName, QString *error) override
+    {
+        androidFileName = fileName;
+        if (!openResult && error) *error = QStringLiteral("Android open failed");
+        return openResult;
+    }
+    bool startDetached(const QString &program, const QStringList &arguments,
+                       const QString &workingDirectory, bool removeLdLibraryPath,
+                       QString *error) override
+    {
+        startedProgram = program; startedArguments = arguments;
+        startedWorkingDirectory = workingDirectory; removedLdLibraryPath = removeLdLibraryPath;
+        if (!startResult && error) *error = QStringLiteral("start failed");
+        return startResult;
+    }
+    Platform currentPlatform{Platform::Linux};
+    QString appDir{QStringLiteral("/opt/EgoGIG/bin")};
+    QString appLocalPath{QStringLiteral("/app/data")};
+    QString temporaryPath{QStringLiteral("/tmp")};
+    QString locale{QStringLiteral("ru_RU")};
+    QSet<QString> existingFiles;
+    bool copyResult{true}, openResult{true}, startResult{true}, removedLdLibraryPath{false};
+    QString copiedSource, copiedDestination, openedPath, androidFileName;
+    QString startedProgram, startedWorkingDirectory;
+    QStringList startedArguments;
+};
+
 class UiCoreTests final : public QObject
 {
     Q_OBJECT
@@ -170,6 +220,95 @@ private:
     }
 
 private slots:
+    void externalLauncherOpensLocalizedManualAndFallsBackToCommonOnAndroid()
+    {
+        FakeExternalToolPlatform platform;
+        platform.currentPlatform = ExternalToolPlatform::Platform::Android;
+        platform.existingFiles.insert(QStringLiteral(":/docs/Guide.pdf"));
+        ExternalToolLauncher launcher(platform);
+        const auto result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("autoselect"));
+        QVERIFY2(result.success, qPrintable(result.error));
+        QCOMPARE(platform.copiedSource, QStringLiteral(":/docs/Guide.pdf"));
+        QCOMPARE(platform.copiedDestination, QStringLiteral("/app/data/Guide.pdf"));
+        QCOMPARE(platform.androidFileName, QStringLiteral("Guide.pdf"));
+    }
+
+    void externalLauncherStagesIosManualAndReportsCopyFailure()
+    {
+        FakeExternalToolPlatform platform;
+        platform.currentPlatform = ExternalToolPlatform::Platform::IOS;
+        platform.existingFiles.insert(QStringLiteral(":/docs/Guide_ru.pdf"));
+        ExternalToolLauncher launcher(platform);
+        auto result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
+        QVERIFY(result.success);
+        QCOMPARE(platform.copiedDestination, QStringLiteral("/tmp/Guide_ru.pdf"));
+        QCOMPARE(platform.openedPath, QStringLiteral("/tmp/Guide_ru.pdf"));
+        platform.copyResult = false;
+        result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
+        QVERIFY(!result.success);
+        QVERIFY(result.error.contains(QStringLiteral("copy failed")));
+    }
+
+    void externalLauncherUsesEvinceAndReportsMissingManualOrStartFailure()
+    {
+        FakeExternalToolPlatform platform;
+        platform.currentPlatform = ExternalToolPlatform::Platform::Linux;
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/../docs/Guide_ru.pdf"));
+        ExternalToolLauncher launcher(platform);
+        auto result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
+        QVERIFY(result.success);
+        QCOMPARE(platform.startedProgram, QStringLiteral("evince"));
+        QCOMPARE(platform.startedArguments, QStringList({QStringLiteral("/opt/EgoGIG/bin/../docs/Guide_ru.pdf")}));
+        QVERIFY(platform.removedLdLibraryPath);
+        platform.startResult = false;
+        result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
+        QVERIFY(!result.success);
+        QVERIFY(result.error.contains(QStringLiteral("start failed")));
+        platform.existingFiles.clear();
+        result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
+        QVERIFY(!result.success);
+        QVERIFY(result.error.contains(QStringLiteral("not found")));
+    }
+
+    void externalLauncherStartsPlatformConverterAndRejectsUnsupportedPlatforms()
+    {
+        FakeExternalToolPlatform platform;
+        ExternalToolLauncher launcher(platform);
+        platform.currentPlatform = ExternalToolPlatform::Platform::Windows;
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/WavConverter.exe"));
+        auto result = launcher.runWavConverter();
+        QVERIFY(result.success);
+        QCOMPARE(platform.startedProgram, QStringLiteral("/opt/EgoGIG/bin/WavConverter.exe"));
+        QCOMPARE(platform.startedWorkingDirectory, platform.appDir);
+        platform.currentPlatform = ExternalToolPlatform::Platform::MacOS;
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/wavconverter"));
+        result = launcher.runWavConverter();
+        QVERIFY(result.success);
+        QCOMPARE(platform.startedProgram, QStringLiteral("/opt/EgoGIG/bin/wavconverter"));
+        platform.currentPlatform = ExternalToolPlatform::Platform::Linux;
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/IrConverter"));
+        result = launcher.runWavConverter();
+        QVERIFY(result.success);
+        QCOMPARE(platform.startedProgram, QStringLiteral("/opt/EgoGIG/bin/IrConverter"));
+        QVERIFY(platform.removedLdLibraryPath);
+        platform.currentPlatform = ExternalToolPlatform::Platform::Android;
+        result = launcher.runWavConverter();
+        QVERIFY(!result.success);
+        QVERIFY(result.error.contains(QStringLiteral("not supported")));
+    }
+
+    void externalLauncherReportsConverterStartFailure()
+    {
+        FakeExternalToolPlatform platform;
+        platform.currentPlatform = ExternalToolPlatform::Platform::Linux;
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/IrConverter"));
+        platform.startResult = false;
+        ExternalToolLauncher launcher(platform);
+        const auto result = launcher.runWavConverter();
+        QVERIFY(!result.success);
+        QVERIFY(result.error.contains(QStringLiteral("start failed")));
+    }
+
     void productionLocalizationLoadsBundledCatalog()
     {
         FakeSettingsStore settings;
