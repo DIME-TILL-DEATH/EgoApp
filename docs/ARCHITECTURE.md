@@ -165,7 +165,7 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 - Empty-playlist index `-1` and the direct exposure of UI-facing model pointers are intentional QML contracts. Repeated notifications for an unchanged selection are not useful and are suppressed; regression tests cover this behavior.
 - Failure handling is not frozen as a requirement to retain defects. T4 may intentionally change failure semantics where the current API silently loses state or ignores errors, but must preserve the QML surface or introduce any necessary extension deliberately and cover it with tests.
 - The T4.0 baseline set the initialization flag before setup succeeded. T4.2/PR #14 makes setup retryable and reports failures through `errorOccured`; T4.3/PR #15 extracts the policy into WorkspaceCoordinator.
-- T4.0 contract inventory and facade regression tests are complete (PR #12). T4.1 established `uicore_tests` and settings/filesystem seams. T4.4 adds LocalizationService with an injectable translator factory and direct transactional regression coverage; external-process seams remain deferred to T4.5.
+- T4.0 contract inventory and facade regression tests are complete (PR #12). T4.1 established `uicore_tests` and settings/filesystem seams. T4.4 and T4.5 have extracted localization and external-launch policy behind tested services. T4.6 completes the facade audit, including QPointer-based selected-model lifetime tracking and notification regression coverage.
 
 
 ### Responsibility map
@@ -174,7 +174,7 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 |---|---|---|
 | QML API, collaborator wiring, selected-playlist pointer/index | UiCore | Appropriate facade/composition-root responsibility |
 | Playlist discovery, create/remove, model construction, validation | PlaylistService + repository/storage | Already extracted; keep domain logic out of UiCore |
-| Filesystem tree, selection/filter state, media import/decode | SdContentModel | Existing boundary; T3 must finish its audit before moving import responsibilities |
+| Filesystem tree, selection/filter state, media import/decode | SdContentModel | T3 audit is complete; keep the UI-facing browser/import contract here unless a separately scoped MediaImportService extraction is justified |
 | Workspace path policy, default path creation, persistence, collaborator switching | WorkspaceCoordinator | Extracted in T4.3; UiCore translates results and preserves QML notification order |
 | Language preference, language resolution, QTranslator lifecycle | LocalizationService | Extracted in T4.4; UiCore retains error forwarding and QML retranslation/notification |
 | Manual document resolution/opening and legacy converter launch | ExternalToolLauncher + ExternalToolPlatform | Extracted in T4.5; UiCore forwards structured failures through `errorOccured` |
@@ -188,7 +188,7 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 4. **External launch/copy outcomes (resolved in T4.5).** ExternalToolLauncher now owns platform selection, resource staging, file opening, and detached process startup behind an injectable platform contract. Copy/open/start failures return structured errors that UiCore forwards through `errorOccured`; Linux starts `IrConverter` and launches Evince without the application `LD_LIBRARY_PATH`.
 5. **UiCore test coverage (completed in T4).** PR #12 added `uicore_tests`; PRs #14–#18 cover workspace coordination, localization, external launching, playlist lifecycle/selection, notification ordering, and failure forwarding. All five CTest targets passed on Ubuntu 22.04, Windows Server 2022, and macOS 15 Intel in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778); `uicore_tests` reported 35 passing cases on Ubuntu.
 
-These findings were source-confirmed at the initial audit; T4.2 has addressed the workspace items and T4.1/T4.2 have added UiCore coverage. They are not evidence of a reproduced user-data-loss incident or a validated runtime failure on every platform.
+These findings were source-confirmed at the initial audit. T4.2–T4.6 have addressed the identified UiCore ownership and regression-coverage gaps. They are not evidence of a reproduced user-data-loss incident or a validated runtime failure on every platform.
 
 ### Final T4.6 assessment — retain UiCore as the QML facade
 
