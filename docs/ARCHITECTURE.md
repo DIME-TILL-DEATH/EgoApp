@@ -83,7 +83,7 @@ A separate `MediaImportService` is the medium-priority extraction candidate. If 
 
 ## UiCore boundary audit (T4 — initial findings)
 
-The audit is based on `MainApplication/uicore.h/.cpp`, the current QML callers, `PlaylistService`, `SdContentModel`, and the application/test CMake targets. It is an initial source-level audit, not a completed refactor or runtime validation.
+The audit is based on `MainApplication/uicore.h/.cpp`, the current QML callers, `PlaylistService`, `SdContentModel`, and the application/test CMake targets. T3 has established the media/workspace boundary. T4.0 is freezing the existing QML contract before the test harness and extractions; no UiCore refactor has started.
 
 ### QML-facing contract and callers
 
@@ -95,13 +95,36 @@ The audit is based on `MainApplication/uicore.h/.cpp`, the current QML callers, 
 
 Keep the existing QML names and signatures stable during any extraction; in particular, the current misspellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured` are already part of the exposed contract.
 
+### Observable API baseline (T4.0)
+
+| Public member | Current contract / default | QML caller |
+|---|---|---|
+| `sdContentModel` | Constant pointer to the owned SdContentModel; never replaced during UiCore lifetime. | Main.qml, SdContentEditor.qml, PlaylistEditor.qml |
+| `currentPlaylist` | Current PlaylistModel pointer; null when there are no playlists. | PlaylistEditor.qml |
+| `avaliablePlaylists` | Ordered `PlaylistService::playlistPaths()` list; notify is `workspaceChanged`. Spelling is part of the QML API. | PlaylistEditor.qml |
+| `workspacePath` | Delegates to PlaylistService; notify is `workspaceChanged`. | Main.qml |
+| `currentPlaylistIndex` | Initially stored as 0, but set to -1 when the service has no playlists; otherwise clamped to the current valid range. QML writes the property. | PlaylistEditor.qml |
+| `appLanguageCode` | Reads `application_language` from QSettings, default `"en"`; notify is `translatorChanged`. | MainMenu.qml |
+| `initialize()` | Idempotent after the first call; invoked by Main.qml's `Component.onCompleted`. | Main.qml |
+| `setWorkspace(QUrl)` | Rejects an unsafe lexical path with `errorOccured`; otherwise updates SdContentModel, persists the path, updates PlaylistService, selects index 0, then emits `workspaceChanged`. | Main.qml |
+| `addPlaylist(QString)` | Delegates creation to PlaylistService; on success emits `workspaceChanged`, then selects the new path if found. | PlaylistEditor.qml |
+| `deletePlaylist(quint16)` | Invalid index is a no-op; on successful removal emits `workspaceChanged`, then selects index 0. | PlaylistEditor.qml |
+| `checkPlaylist(QString)` | Synchronously calls PlaylistService and emits `checkingPlaylistsFinished(result)`. | PlaylistEditor.qml |
+| `setLanguage(QString)` | Persists preference and calls `QSettings::sync()` before attempting translator load; current failure behavior is not transactional. | MainMenu.qml |
+| `openManualExternally(QString)` | Resolves language-specific manual and invokes platform-specific copy/open or detached process behavior. | MainMenu.qml |
+| `runWavConvertor()` | Platform-specific legacy converter entry point; Windows/macOS start a process, Linux currently does not. | MainMenu.qml |
+
+The signal contract is also observable. `setCurrentPlaylistIndex()` always emits `currentPlaylistChanged` followed by `currentPlaylistIndexChanged`, even when the effective selection did not change. On successful `setWorkspace()`, those two signals precede `workspaceChanged`; on successful add/delete playlist, `workspaceChanged` precedes the selection notifications. During `initialize()`, selection notifications occur before language setup and the final `workspaceChanged`. `checkPlaylist()` emits its result synchronously. Error paths generally emit `errorOccured` and return without the success notifications.
+
+Compatibility constraints: retain the existing QML property/method/signal names and signatures, including historical misspellings, and preserve the stable model/reference ownership. Notification ordering and failure semantics are captured as baseline behavior, but may be changed deliberately when a focused regression test documents the corrected contract. Known defects are not compatibility requirements: translator replacement before load success, the autoselect retranslation omission, unchecked settings sync/copy/process results, and the Linux converter no-op are planned T4 fixes.
+
 ### Responsibility map
 
 | Responsibility | Current owner | Boundary assessment |
 |---|---|---|
 | QML API, collaborator wiring, selected-playlist pointer/index | UiCore | Appropriate facade/composition-root responsibility |
 | Playlist discovery, create/remove, model construction, validation | PlaylistService + repository/storage | Already extracted; keep domain logic out of UiCore |
-| Filesystem tree, selection/filter state, media import/decode | SdContentModel | Existing boundary; T3 must finish its audit before moving import responsibilities |
+| Filesystem tree, selection/filter state, media import/decode | SdContentModel | T3 completed; retain this boundary during T4. A separate MediaImportService remains a future, independently staged candidate |
 | Workspace path policy, default path creation, persistence, collaborator switching | UiCore | Candidate for a dedicated workspace coordinator/context |
 | Language preference, QTranslator lifecycle, QML retranslation | UiCore | Candidate for a localization controller/service |
 | Manual document resolution/opening and legacy converter launch | UiCore | Candidate for a platform-aware external-tool/document launcher |

@@ -240,10 +240,10 @@ These are source-level findings, not claims that a data-loss incident or every p
 **Entry condition:** T3 has completed its SdContentModel responsibility and import/filesystem audit, and the resulting workspace/media contracts are documented. T4 may prepare test infrastructure earlier, but must not finalize workspace coordination semantics against an unaudited collaborator contract.
 
 #### T4.0 — Freeze and protect the existing UiCore facade contract
-- [ ] Create a public API inventory from `uicore.h`: properties, invokables, signals, defaults, and initialization behavior.
-- [ ] Map every public member to its QML caller and record observable ordering/notification behavior.
-- [ ] Add baseline tests for current stable behavior before moving implementation: initialization entry point, playlist selection/index notifications, and exposed collaborator/model references where practical.
-- [ ] Decide which existing quirks are compatibility requirements and which are intentional bug fixes; do not silently change QML-visible behavior during extraction.
+- [x] Create a public API inventory from `uicore.h`: properties, invokables, signals, defaults, and initialization behavior; recorded in `docs/ARCHITECTURE.md`.
+- [x] Map every public member to its QML caller and record observable ordering/notification behavior in `docs/ARCHITECTURE.md`.
+- [ ] Add baseline tests for current stable behavior: initialization entry point, playlist selection/index notifications, and exposed collaborator/model references. The test target/seams are the first T4.1 deliverable and will host these T4.0 baseline cases.
+- [x] Classify compatibility constraints versus intentional fixes: preserve QML names/signatures and collaborator ownership; record notification order as baseline; treat translator rollback/retranslation, unchecked side effects, and Linux converter no-op as defects to fix under TDD.
 
 **Deliverable:** reviewed UiCore API/caller matrix and a regression baseline.  
 **Exit:** existing QML contract is captured by tests or explicitly documented manual coverage.
