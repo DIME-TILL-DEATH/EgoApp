@@ -17,11 +17,18 @@ public:
         const QString catalogPath = languageCode == QStringLiteral("ru")
             ? QStringLiteral(":/translations/EgoGIG_ru.qm")
             : QStringLiteral(":/translations/EgoGIG_en.qm");
-        return m_translator.load(catalogPath);
+        const bool loaded = m_translator.load(catalogPath);
+        m_empty = loaded && m_translator.isEmpty();
+        return loaded;
     }
 
     bool install() override
     {
+        // The source-language catalog can be valid but contain no translations.
+        // In that case the UI already displays the requested language.
+        if (m_empty)
+            return true;
+
         m_installed = QCoreApplication::installTranslator(&m_translator);
         return m_installed;
     }
@@ -41,6 +48,7 @@ public:
 
 private:
     QTranslator m_translator;
+    bool m_empty{false};
     bool m_installed{false};
 };
 }

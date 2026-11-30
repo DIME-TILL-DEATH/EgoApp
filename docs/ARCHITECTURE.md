@@ -137,8 +137,8 @@ The contract below is taken from `MainApplication/uicore.h` and checked against 
 
 A language change is transactional:
 1. Validate/resolve the requested language. Manual codes are `en` and `ru`; `autoselect` resolves the system locale to one of those codes and falls back to `en`.
-2. Load a separate candidate translator. A missing or corrupt catalog leaves the active translator untouched.
-3. Install the candidate while the previous translator remains installed.
+2. Load a separate candidate translator. A missing or corrupt catalog leaves the active translator untouched. A valid empty source-language catalog (English) is accepted as a no-op because the source strings are already English.
+3. Install a non-empty candidate while the previous translator remains installed; an empty catalog is activated without registering an empty QTranslator.
 4. Persist the resolved language code. If synchronization fails, restore the previous preference and remove the candidate; do not remove the previous translator.
 5. After persistence succeeds, remove the previous translator and make the candidate active.
 6. UiCore emits `errorOccured` on failure. On a successful change it calls `QQmlEngine::retranslate()` once (when an engine exists) and emits `translatorChanged(resolvedLanguageCode)` once. Repeating the already active language is a no-op.
