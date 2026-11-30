@@ -96,7 +96,7 @@ Injected writer failures provide deterministic coverage for output-write/commit 
 
 Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-rooted `QFileSystemModel`, `SdProxyModel`, selection/filter state, index validation, folder/deletion operations, and QML notifications. The model currently also orchestrates MIDI copying and asynchronous WAV decoding.
 
-A separate `MediaImportService` is the medium-priority extraction candidate. If pursued later, migrate in stages: (1) define and unit-test per-file and batch result/cancellation contracts; (2) move MIDI copy and transactional output; (3) move WAV queue/decoder orchestration; (4) leave SdContentModel delegating while preserving the existing QML API and signal behavior. No broad extraction is needed before T4, and this work must remain separate from UiCore decomposition.
+A separate `MediaImportService` is the medium-priority extraction candidate. If pursued later, migrate in stages: (1) define and unit-test per-file and batch result/cancellation contracts; (2) move MIDI copy and transactional output; (3) move WAV queue/decoder orchestration; (4) leave SdContentModel delegating while preserving the existing QML API and signal behavior. T4 is complete; pursue this only as a separately prioritized workstream, with its own acceptance criteria and tests.
 
 ## UiCore boundary audit (T4 — final assessment)
 
