@@ -556,4 +556,27 @@ if(BUILD_TESTING)
 
     add_test(NAME soundcore_tests COMMAND soundcore_tests)
     set_tests_properties(soundcore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(sdcontentmodel_tests
+        tests/sdcontentmodel_tests.cpp
+        sdcontentmodel.cpp
+    )
+
+    target_include_directories(sdcontentmodel_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+
+    target_link_libraries(sdcontentmodel_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Widgets
+            Qt6::Qml
+            Qt6::Multimedia
+            Qt6::Test
+    )
+
+    add_test(NAME sdcontentmodel_tests COMMAND sdcontentmodel_tests)
+    set_tests_properties(sdcontentmodel_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

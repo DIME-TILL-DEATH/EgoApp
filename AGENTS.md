@@ -50,6 +50,22 @@ Use RAII and explicit ownership. Async operations need success/failure/cancelled
 - Keep claims evidence-based. Distinguish implemented behavior, automated CI coverage, manual validation, supported targets, and proposals. Never describe a planned check or unverified OS/distribution as supported or tested.
 - When a change makes a statement obsolete, remove or rewrite it rather than appending a contradictory note. Keep duplicate agent instruction files aligned with this file.
 - Documentation-only changes do not need a dedicated branch or pull request: commit them directly to the branch currently used for the active work. When documentation accompanies code/configuration changes, include it in the same logical change and pull request. Create a documentation-only PR only when the user explicitly requests one.
+## Firmware repository (EgoGIG)
+
+The companion firmware is developed in the public repository [DIME-TILL-DEATH/EgoGIG](https://github.com/DIME-TILL-DEATH/EgoGIG). Its `main` branch is the current development source. EgoApp and EgoGIG are maintained together; when a question depends on device behavior, firmware implementation is a first-class source of truth, not merely the vendor manual.
+
+Before making or documenting a firmware-compatibility claim:
+- Inspect the [firmware tags](https://github.com/DIME-TILL-DEATH/EgoGIG/tags) and identify the newest relevant version tag. Use the tagged source when describing behavior of a released firmware version; inspect `main` separately for unreleased development changes. Do not assume the branch head and latest released tag are identical.
+- Read `src/options.mk` at the selected ref and verify `FIRMWARE_VER`; cross-check it against the tag name rather than relying only on commit messages or external manuals.
+- Inspect the relevant implementation under `src/application/` and configuration under `src/include/`. In particular, `src/include/ffconf.h` is the FatFs configuration; trace the application/UI path as well when the question concerns how names or other data are displayed.
+- Cite the exact ref (tag or commit) in investigation notes when a finding is version-sensitive. Re-check tags and source before future decisions; do not treat values recorded here as permanently current.
+- Separate filesystem capability from user-visible device behavior. FatFs accepting/storing a name does not by itself prove that the device UI can decode or render it correctly. Do not generalize support for one path component or file type to all names without tracing and testing the relevant code.
+
+Baseline observed during the 2026-11-29 review (EgoGIG `main`, commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`; `src/options.mk` sets `FIRMWARE_VER=1.04.08`):
+- `src/include/ffconf.h`: `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, and `FF_LFN_UNICODE=0`.
+- Thus long-file-name support is enabled and the configured OEM code page is Cyrillic CP866, but FatFs' application-facing name API is not configured for UTF-8. This is not equivalent to full Unicode support and does not establish that the LCD/UI renders every Cyrillic or other non-ASCII name.
+- Treat this as a snapshot of `main`, not a statement about every released tag. Verify the selected tag's configuration before drawing compatibility conclusions.
+
 ## Workflow
 Before continuing planned work, read the root `HANDOFF.md` and verify its status against the current branch. Keep it updated with each coherent implementation group. Trace data flow before editing; keep changes local; add tests; test Debug/Release for resource-lifetime changes; update docs. Report changes, checks, and limitations.
 

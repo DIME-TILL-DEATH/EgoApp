@@ -3,8 +3,8 @@
 > **Purpose:** persistent checkpoint for continuing the engineering plan across work sessions.
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
-**Last verified:** 2026-11-28  
-**Tracking baseline:** `dev` at `c2302597c6cb457244eda0856ecd523ad57f2788` (T2 PR #8 squash-merged; documentation refresh follows)  
+**Last verified:** 2026-11-30  
+**Tracking baseline:** active T3 branch `audit/sdcontentmodel-t3` (PR #10 remains open/draft against `dev`; verify the live head before continuing)  
 **Current plan:** T3 SdContentModel audit → T4 UiCore decomposition with focused tests → T5 cross-component integration tests. T1, T2, and T6 are complete and retained below as historical evidence, not active work.
 
 ## How to use this file
@@ -30,11 +30,18 @@
 
 Use these labels consistently. A checked box means the specific subtask is complete, not merely investigated.
 
+## Companion firmware repository
+
+- Firmware source: [DIME-TILL-DEATH/EgoGIG](https://github.com/DIME-TILL-DEATH/EgoGIG), default branch `main`.
+- For released behavior, inspect the newest relevant [tag](https://github.com/DIME-TILL-DEATH/EgoGIG/tags); compare with `main` for unreleased changes. Verify `FIRMWARE_VER` in `src/options.mk` at the exact ref and record the tag/commit used.
+- Key inspection points: `src/include/ffconf.h` (FatFs configuration), `src/application/` (device application and UI), `src/include/` (firmware configuration and shared definitions).
+- Snapshot checked 2026-11-29: `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`, `FIRMWARE_VER=1.04.08`; FatFs has `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, `FF_LFN_UNICODE=0`. Long names and CP866 are configured, but the FatFs API is not UTF-8; UI rendering must be audited separately. This snapshot is not a substitute for checking the latest released tag.
+
 ## Current status at a glance
 
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
-| T3 | Audit SdContentModel | **NOT STARTED** | Confirm import/file-operation failure semantics and extraction boundaries |
+| T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; all four test targets pass on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
 | T4 | Decompose UiCore | **IN PROGRESS** | Audit complete; six ordered substeps T4.0–T4.6 now define contract, test harness, workspace, localization, launcher, and facade closure |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
@@ -66,7 +73,7 @@ These SHAs are historical control points, not branch names or instructions to re
 
 ### Current branch refs
 
-After T2 PR #8 integration, the verified long-lived heads before this HANDOFF refresh are `dev=c2302597c6cb457244eda0856ecd523ad57f2788` and `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. PR #5 (documentation) and PR #7 (T6 implementation) are squash-merged into `dev`; validation-only PR #6 targeting `master` is closed without merging. Temporary branches `docs/t1-documentation` and `ci/t6-release-build` may still exist: the available GitHub connection does not expose a branch-delete operation, so cleanup remains a manual GitHub action. Do not retain them as long-lived development branches.
+After PR #9 was squash-merged, the verified long-lived heads are `dev=33cf12d34dcc23b3901ec5e72aa26a7916ed366b` and `master=56f1c5cdc315d9848c7f778c3d822d729d230c60`. PR #9 updated the active plan and documentation workflow rules. Current implementation branch: `audit/sdcontentmodel-t3` (draft PR #10 targeting `dev`). The GitHub connection used here does not expose branch deletion; completed temporary branches may therefore require manual cleanup in GitHub. Do not retain feature branches as long-lived development branches.
 
 Keep only `dev` and `master` as long-lived branches. Do not introduce a permanent `pre-release` branch: Release validation is scoped to PRs whose base is `master` and pushes to `master`.
 
@@ -137,34 +144,71 @@ One non-blocking CMake warning remains on Qt 6.12.1: Qt's optional `Qt6QmlAssetD
 
 ## T3 — Audit SdContentModel
 
-**Status:** NOT STARTED  
-**Relevant code:** `MainApplication/sdcontentmodel.cpp/.h`, related proxy/model classes, WAV import/conversion code, and their callers.  
-**Dependency:** T3 establishes which media/import responsibilities remain in SdContentModel before UiCore or integration work relies on those boundaries.
+**Status:** COMPLETE (2026-11-30)  
+**Verified PR head:** `70c9ca4f09e3c518d33acd7accd89f69744db135` (PR #10, draft; CI run [46415314595](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46415314595)).  
+**Relevant code:** `MainApplication/sdcontentmodel.cpp/.h`, `SdProxyModel`, QML callers, WAV import/conversion code, and SoundCore's SD-model integration.  
+**Dependency:** T3 establishes the workspace/media and import contracts before UiCore workspace coordination or T5 assembled flows rely on them.
 
-### Preliminary observations (source inspection only; not yet confirmed by focused tests)
+### Completed initial responsibility and call-flow map (2026-11-28)
 
-- The current import path opens/creates the destination WAV before asynchronous decoding has succeeded; opening an existing destination with `WriteOnly` may truncate it. Confirm the exact behavior and add a regression test before changing it.
-- `slBufferReady()` writes decoded blocks without checking the returned byte count; final header/copy operations and MIDI copy results also need failure-path review.
-- Decoder errors are currently forwarded as a signal; verify cleanup and terminal queue/state behavior.
+- `SdProxyModel` filters the `QFileSystemModel` tree for the workspace media browser.
+- `SdContentModel` owns the workspace root presented to the file model, selected-path/filter/track-selection state, folder and file operations, MIDI copying, asynchronous `QAudioDecoder` WAV preparation, and QML progress/error/completion signals.
+- `UiCore::initialize()` and `UiCore::setWorkspace()` pass the selected workspace to `SdContentModel::setWorkspace()`; the model is also used directly by `Main.qml` and `SdContentEditor.qml` for filtering, selection, folder/file operations, import, and progress.
+- `SoundCore` consumes the SD proxy model at the playback integration boundary. Proxy indexes are transient and must be reacquired after model changes.
 
-These are audit leads, not completed findings or evidence that a specific user-data-loss scenario has been reproduced.
+### Confirmed filesystem findings and fixes
+
+1. **Deletion through a symlinked SONGS root could remove data outside the workspace.** The previous check canonicalized both the selected item and `<workspace>/SONGS`, but did not prove that SONGS itself was a real directory directly under the canonical workspace. A failing regression test reproduced deletion of an external file on Ubuntu. `deleteObject()` now rejects a symlinked/non-directory SONGS root, validates its canonical location against the workspace, and rejects targets outside the root. Tests cover the symlink case on Linux/macOS and normal in-workspace deletion; the symlink test is skipped on Windows runners where directory-symlink creation is not guaranteed.
+2. **Folder creation had incorrect destination semantics and accepted traversal.** Focused tests reproduced failure to create a folder with an empty selection when SONGS already existed, failure when a file was selected, and creation of `../Escape` outside SONGS. `addFolder()` now defaults an empty selection to SONGS, uses the selected file's parent directory, validates a single path component, checks the destination directory's canonical containment, and reports creation failures.
+3. **Content import could write through an unsafe SONGS root and silently hide MIDI copy failures.** Tests reproduced copying a MIDI file through a symlinked SONGS root and an unreported name collision. `addContent()` now validates the workspace/root, requires the selected index to belong to its proxy model, resolves file selections to their parent directory, and checks canonical destination containment before importing. `addMidi()` checks the source, rejects existing/dangling destination paths without overwriting them, and reports failed copies.
+4. **WAV import could truncate an existing destination before decode success and leave the progress queue unfinished after decoder errors.** A failing test reproduced both destination loss and missing `decodingFinished`. WAV output now uses `QSaveFile` beside the destination: a placeholder header and decoded PCM are written to the temporary file, the final RIFF header and size/alignment limits are validated, and only then is the file committed. Invalid buffers/partial writes, decoder errors, output-open failures, and finalization failures cancel the temporary file and report errors; decoder failure advances the queue so completion is eventually emitted. Overlapping `addContent()` batches are rejected while a WAV batch is active.
+5. **The media browser and model-index boundaries had Qt Model/View contract defects.** The proxy filter used a substring match and exposed `MYSONGS` alongside `SONGS`; it now exposes only an actual directory named exactly `SONGS` at the workspace root. `deleteObject()` and `fileNameAt()` now reject indexes not owned by the proxy model before mapping them. Successful deletion no longer emits `dataChanged` for the removed row, and a failed remove returns without invalidating the proxy as if deletion succeeded.
+
+### Test infrastructure and evidence
+
+- Added `sdcontentmodel_tests` to CMake/CTest and the three-platform Debug CI build matrix.
+- Regression cases cover external deletion/import through a symlinked SONGS root, normal in-workspace deletion, empty-selection and selected-file folder creation, path-traversal rejection, exact SONGS-root filtering, foreign/stale model-index rejection, deletion notification correctness, stale selection rejection, missing-workspace rejection, MIDI import/collision preservation, injected MIDI partial-write/commit failures, injected MIDI source-read failure after a successful 64 KiB block, WAV decoder-failure destination preservation/queue completion, injected WAV partial-write/commit failures, and successful WAV output/header validation. The newly added MIDI source-read failure case awaits CI.
+- Historical audit runs [46170481950](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46170481950), [46237478574](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46237478574), [46238355371](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46238355371), and [46239360002](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46239360002) validated the initial model/index, symlink-component, and workspace-switch fixes. The latest full matrix on the workspace-root/persistent-index fixes passed all four Qt Test targets on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1 in [CI run 46265003070](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46265003070); `sdcontentmodel_tests` reported 29 passed cases on Ubuntu. The MIDI source-read failure test was added after that run and is not yet CI-verified. Windows skips six symlink-specific cases where directory-symlink creation is not guaranteed.
+
+### Operation contracts and failure semantics
+
+| Operation | Success | Failure / cancellation | Batch semantics |
+|---|---|---|---|
+| `addFolder()` | Creates one validated folder under SONGS or the selected folder (a selected file resolves to its parent). | Invalid name/index/workspace, symlink traversal, existing name, or mkdir failure emits `errorOccured`; no folder is created outside the canonical SONGS tree. | Synchronous, one operation; no partial batch. |
+| `deleteObject()` | Removes one existing item inside the canonical SONGS tree. | Foreign/stale index, unsafe root/target, symlink component, or remove failure is rejected; no outside target is removed. | Synchronous, one item. |
+| MIDI import | Each source is copied to a same-directory `QSaveFile` and committed only after complete input/output. | Source open/read, destination open/write, collision, or commit failure cancels the temporary destination; source and any previous destination remain intact. | Files are independent: successful earlier copies remain when a later item fails; errors are reported and processing continues. |
+| WAV/MP3 preparation | Each decoded source is written to a same-directory `QSaveFile`; the RIFF header is finalized and committed only after successful decode and validation. | Decoder, output-open/write/flush/commit, invalid buffer, RIFF limit/alignment, or workspace-switch cancellation cancels the current temporary file. | WAV items run sequentially; a failed item reports an error and the queue advances. Completed items remain. Workspace change cancels the active item and drops pending items, then emits terminal `decodingFinished`. |
+| `addContent()` | Validates the active workspace and destination, processes MIDI first, then starts the WAV queue. | Missing workspace, unsafe SONGS/destination, foreign index, or overlapping import is rejected before processing. | Explicit partial success: committed MIDI and completed WAVs are retained; failed items do not roll back earlier successes. |
+
+The tests exercise source-read failure after a successful 64 KiB MIDI read, MIDI/WAV partial output writes and commit failures, WAV decoder failure, workspace-switch cancellation, mixed MIDI/WAV partial success, collision preservation, missing workspace, and path/index/symlink failures. The new MIDI source-read regression and all four test targets passed in CI run [46415314595](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46415314595): 30 `sdcontentmodel_tests` cases passed on Ubuntu and macOS; Windows CTest passed all four targets. Six symlink-specific cases are conditionally skipped on Windows when directory-symlink creation is unavailable.
+
+Injected writer failures are the deterministic CI representation of storage write/commit failures (including the relevant low-space failure path); they do not simulate a real filesystem returning ENOSPC. Physical SD removal/mount loss cannot be reliably reproduced by generic hosted runners and remains a device-level manual acceptance item. A mounted directory path can remain present after the underlying device is removed, so `QFileInfo::isDir()` alone is not a complete mount-health detector.
+
+### Responsibility boundary and extraction decision
+
+Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-rooted `QFileSystemModel`, `SdProxyModel`, selection/filter state, index validation, folder/deletion operations, and QML notifications. It currently also orchestrates MIDI copying and asynchronous WAV decoding. The audit found no need for a broad extraction before UiCore work; doing so now would enlarge the change surface without fixing a remaining contract defect.
+
+**Future extraction candidate (medium priority):** a `MediaImportService` owning MIDI/WAV preparation, per-file transactional output, queue/cancellation state, and injectable reader/writer/decoder adapters. If pursued later, migrate in stages: (1) specify and unit-test the service API and per-item/batch outcomes; (2) move MIDI copy and transaction handling; (3) move WAV queue/decoder orchestration; (4) leave `SdContentModel` delegating while preserving its existing QML properties, invokables, and signals. Do not combine this extraction with T4 UiCore decomposition.
 
 ### Work items
 
-- [ ] Map every responsibility and public entry point: directory enumeration, filtering, selection, file operations, import, WAV conversion, and model notifications.
-- [ ] Trace each operation from QML/UiCore to filesystem/converter and back. Identify duplicated policy and hidden cross-layer dependencies.
-- [ ] Audit filesystem failure handling: unreadable/missing workspace, SD removal, partial reads/writes, rename/remove failures, low disk space, cancellation, and stale indexes.
-- [ ] Audit WAV import/conversion and destination assignment. Preserve source files and previous assignments on failure; define batch partial-success behavior.
-- [ ] Identify cohesive extraction boundaries only after the responsibility and data-flow map is complete. Avoid a broad refactor before the audit has evidence.
-- [ ] Add/adjust tests before changing behavior. Prefer injectable filesystem/conversion seams where they materially improve deterministic tests.
+- [x] Map responsibilities and public entry points across the model, proxy, QML, UiCore, and SoundCore integration.
+- [x] Trace the current QML/UiCore call flow for workspace selection, browsing, folder operations, deletion, import, and playback.
+- [x] Audit filesystem/import failure paths: missing workspace, unreadable sources, partial reads/writes, destination collisions, commit failures, symlink traversal, and cancellation. Low-space write/commit failure is covered through injected writers; physical SD removal is documented as device-only validation.
+- [x] Correct exact SONGS-root filtering, foreign/stale index handling, deletion notifications, nested symlink traversal, and workspace-root validation.
+- [x] Verify transactional WAV and MIDI output, including source-read failure after a successful block, partial writes, and commit failures.
+- [x] Define success, failure, cancellation, and partial-success semantics for single and batch operations.
+- [x] Identify and prioritize the MediaImportService extraction candidate; defer implementation until separately authorized/planned.
 
 ### Acceptance criteria
 
-- [ ] A responsibility map identifies what stays in SdContentModel and what belongs elsewhere.
-- [ ] Each significant file/import operation has documented success, failure, cancellation, and partial-success semantics.
-- [ ] Risks and extraction candidates are prioritized and justified.
-- [ ] Tests cover critical error paths and preserve user data.
-- [ ] Any proposed refactor has a staged migration plan and does not change unrelated behavior.
+- [x] Initial responsibility and QML/data-flow map recorded.
+- [x] Significant folder, delete, MIDI, WAV, and mixed-batch operations have documented success/failure/cancellation/partial-success semantics.
+- [x] Risks and extraction candidates are prioritized and justified.
+- [x] Tests cover critical error paths and preserve source files and previous destinations.
+- [x] No unrelated refactor is introduced; any future import-service migration has a staged plan.
+
+**T3 outcome:** complete for the software-level contracts and automated regression scope. Physical SD removal and real-device low-space behavior remain on the device acceptance checklist; they are not represented as CI-certified.
 
 ---
 
@@ -371,9 +415,22 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 - Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and `docs/PLATFORM_SUPPORT.md` when their respective facts change.
 - Prefer one commit per coherent group of changes, not one commit per mechanical step.
 
+## Deferred product work — firmware-aware naming and capabilities
+
+**Status: DEFERRED.** Do not interrupt the current T3 → T4 → T5 engineering plan for this feature. Revisit it as a separate product task after the current audit/integration work, unless the user reprioritizes it.
+
+- [ ] Investigate and implement user-facing warnings for folder and media-file names containing characters outside the supported character set. Do not treat all path components alike: verify the exact rules for folder names versus WAV/MIDI basenames against the newest relevant EgoGIG release tag and its implementation. In particular, do not infer that Cyrillic folder support implies Cyrillic audio-file-name support.
+- [ ] Design firmware-version awareness in EgoApp. Establish how the app learns the device firmware version (automatic detection only if a reliable, documented source/protocol exists; otherwise consider an explicit user-selected version/profile). Define safe behavior when the version is unknown or cannot be verified.
+- [ ] Introduce a versioned firmware capability/profile model so application behavior and available operations are determined by the capabilities supported by the selected firmware version, rather than scattered hard-coded version comparisons. Keep the model extensible for future firmware features and compatibility exceptions.
+- [ ] Map each relevant capability to evidence in EgoGIG tags/source and document the first supported version, limitations, and any relevant device-side behavior. Compare released tags with main; record exact tag/commit for version-sensitive conclusions.
+- [ ] Add tests for version/profile resolution, unknown versions, capability gates, and warning conditions. Follow TDD and keep the existing .ego format and media-path contracts backward compatible.
+- [ ] Update user documentation and the relevant project/agent context once the behavior and compatibility matrix are established.
+
+**Open design decisions:** exact warning scope and wording; whether firmware version is entered manually or obtained through a reliable device/SD metadata source; capability granularity and how unknown/newer firmware versions are handled. These decisions are intentionally not made in this planning entry.
+
 ## Next action
 
-1. Start T3 — SdContentModel audit. Confirm the import destination-preservation, partial-write, decoder terminal-cleanup, cancellation, and stale-index leads with focused tests before changing behavior.
-2. After T3, execute T4 in order: T4.0 facade contract baseline; T4.1 test harness; T4.2 workspace transaction contract; T4.3 WorkspaceCoordinator; T4.4 LocalizationService; T4.5 ExternalToolLauncher; T4.6 facade cleanup and acceptance. Each behavior change follows TDD.
+1. Begin T4.0: freeze the UiCore QML facade contract by inventorying public properties, invokables, signals, defaults, and observable ordering; add baseline tests before extracting any service. T3 is complete; keep the import-service candidate separate from T4.
+2. Once T3's filesystem/import contracts and extraction boundaries are complete, execute T4 in order: T4.0 facade contract baseline; T4.1 test harness; T4.2 workspace transaction contract; T4.3 WorkspaceCoordinator; T4.4 LocalizationService; T4.5 ExternalToolLauncher; T4.6 facade cleanup and acceptance. Each behavior change follows TDD.
 3. Complete T5 after T3/T4 boundaries stabilize: test QML engine ↔ UiCore, assembled workspace ↔ SdContentModel ↔ PlaylistService ↔ filesystem, import-to-assignment, and playlist ↔ SoundCore ↔ SoundPlayer. Do not duplicate T3/T4 unit tests.
 4. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
