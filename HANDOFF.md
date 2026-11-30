@@ -220,8 +220,8 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ### Findings to address before extraction
 
-1. Workspace startup marks `m_initialized` before setup completes and ignores default-directory `mkpath()` failure. The public initialization API has no success/error result.
-2. Workspace switching updates SdContentModel, settings, and PlaylistService in sequence without a result/rollback contract. Define how the previous workspace remains active if a collaborator or settings operation fails.
+1. Workspace startup originally marked `m_initialized` before setup and ignored default-directory `mkpath()` failure. T4.2 implementation in PR #14 checks creation/validation, reports failure, and leaves initialization retryable.
+2. Workspace switching originally updated collaborators without rollback. T4.2 implementation in PR #14 checks settings sync, restores the previous preference on failure, and preserves PlaylistService models when candidate repository loading fails; exact PR-head CI remains pending.
 3. Language switching removes the current translator before confirming the new catalog loads; the requested language is persisted before success. The autoselect/default translator path bypasses the common QML retranslation call.
 4. Detached process launch results and Android/iOS manual-file copy results are ignored. The Linux legacy converter branch constructs a process but does not start it.
 5. No UiCore-specific test target exists. Current test targets cover playlist, audio, and SoundCore, but not UiCore startup, workspace switching, localization, or external launch.
@@ -452,6 +452,6 @@ The ten commits in the original normalized sequence, in order, are:
 1. Finish validation of PR #14: inspect the diff, run `uicore_tests` and the full CTest suite on Ubuntu/macOS/Windows, and fix any platform-specific failures before requesting merge approval.
 2. If CI passes, ask the owner for explicit squash-merge approval; do not merge automatically.
 3. After T4.2 is accepted, proceed to T4.3 WorkspaceCoordinator extraction. Keep translator/catalog and process-launch seams deferred until T4.4/T4.5 need them.
-3. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
-4. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries.
-5. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
+4. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
+5. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries.
+6. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
