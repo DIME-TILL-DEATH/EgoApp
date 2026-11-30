@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "uicoredependencies.h"
+#include "workspacecoordinator.h"
 
 #include "sdcontentmodel.h"
 #include "playlists/playlistservice.h"
@@ -72,7 +73,7 @@ private:
     UiCoreSettingsStore *m_settingsStore{nullptr};
     UiCoreWorkspaceFileSystem *m_workspaceFileSystem{nullptr};
     PlaylistService m_playlistService;
-    bool m_initialized{false};
+    std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
 
     QTranslator m_translator;
     QMap<QString, QString> pathFromCode

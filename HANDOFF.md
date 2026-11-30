@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `b32475850624746c9fb8021bcd1d95b4f8f12f1d`, after squash-merging PR #13. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/uicore-workspace-transactions` (PR #14).  
-**Current plan:** T3 and T4.0 are complete. T4.1 established the UiCore test target and settings/workspace seams; translator/process seams remain deferred to T4.4/T4.5. T4.2 workspace transaction behavior is in progress. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence, not active work.
+**Tracking baseline:** `dev` at `fcb339556a239ad007866aae2e7994337509f543`, after squash-merging PR #14. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/workspace-coordinator` (T4.3).  
+**Current plan:** T3, T4.0, and T4.2 are complete. T4.1 established `uicore_tests` and the settings/workspace seams; translator/process seams remain deferred to T4.4/T4.5. T4.3 is active: WorkspaceCoordinator extraction and independent regression coverage. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
 
@@ -41,8 +41,8 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
-| T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; all four test targets pass on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | T4.0 complete; T4.1 adds injected settings and workspace-filesystem seams with fake-based tests; translator/process seams and CI validation remain |
+| T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0 and T4.2 complete; T4.1 added `uicore_tests` plus settings/filesystem seams; T4.3 extracts workspace policy into WorkspaceCoordinator |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -56,10 +56,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `b32475850624746c9fb8021bcd1d95b4f8f12f1d` | Active integration/development branch |
+| `dev` | `fcb339556a239ad007866aae2e7994337509f543` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`. PR #14 is the active T4.2 topic branch.
+`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. The current T4.3 branch is `refactor/workspace-coordinator`.
 
 ### Branch workflow
 
@@ -207,9 +207,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS — T4.0 is complete; T4.1 established the UiCore test target and the workspace/settings seams; T4.2 workspace transaction behavior is active.  
+**Status:** IN PROGRESS — T4.0 and T4.2 are complete; T4.1 established the UiCore test target and settings/filesystem seams; T4.3 WorkspaceCoordinator extraction is active.  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d` after three-platform CI run [46432139137](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46432139137) passed. Active T4.2 branch: `refactor/uicore-workspace-transactions`, PR #14.
+**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three platforms passed [CI run 46440286222](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46440286222). Active T4.3 branch: `refactor/workspace-coordinator`.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -220,8 +220,8 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ### Findings to address before extraction
 
-1. Workspace startup originally marked `m_initialized` before setup and ignored default-directory `mkpath()` failure. T4.2 implementation in PR #14 checks creation/validation, reports failure, and leaves initialization retryable.
-2. Workspace switching originally updated collaborators without rollback. T4.2 implementation in PR #14 checks settings sync, restores the previous preference on failure, and preserves PlaylistService models when candidate repository loading fails; exact PR-head CI remains pending.
+1. Workspace startup originally marked `m_initialized` before setup and ignored default-directory `mkpath()` failure. T4.2 implementation (PR #14) checks creation/validation, reports failure, and leaves initialization retryable; T4.3 moves that policy into WorkspaceCoordinator.
+2. Workspace switching originally updated collaborators without rollback. T4.2 implementation (PR #14) checks settings sync, restores the previous preference on failure, and preserves PlaylistService models when candidate repository loading fails; PR-head CI passed on Ubuntu, macOS, and Windows.
 3. Language switching removes the current translator before confirming the new catalog loads; the requested language is persisted before success. The autoselect/default translator path bypasses the common QML retranslation call.
 4. Detached process launch results and Android/iOS manual-file copy results are ignored. The Linux legacy converter branch constructs a process but does not start it.
 5. At the initial audit no UiCore-specific test target existed. PR #12 added uicore_tests and PR #14 extends it with workspace startup/switching failure coverage; localization and external-launch cases remain for T4.4/T4.5.
@@ -260,19 +260,21 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Define the two-phase switch: prepare PlaylistService snapshot without mutation → persist/sync preference → commit PlaylistService and SdContentModel → publish notifications.
 - [x] Preserve the single workspace source of truth: PlaylistService owns the path; UiCore coordinates it with SdContentModel without caching a duplicate.
 - [x] Add regression tests for default creation failure/retry, unreadable initialization/retry, missing selected root, PlaylistRepository preparation failure, settings sync failure/rollback, successful retry, and publication ordering.
-- [ ] Verify uicore_tests and the complete CTest suite on all three CI platforms for the exact final PR head.
+- [x] Verify `uicore_tests` and the complete CTest suite on all three CI platforms for the exact PR #14 head SHA `0eaa8a340c7c6c15ddf3d6bd217a8b6bb2cc8fab`; workflow runs [46440286222](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46440286222) and [46440300056](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46440300056) passed on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
 
-**Current implementation:** PlaylistService::prepareWorkspacePath() loads a complete candidate snapshot without touching active models; commitWorkspace() swaps the prepared models only after UiCore has persisted the selected preference. UiCore applies the SdContentModel root and publishes load diagnostics/workspaceChanged only after the commit. The public QML setWorkspace(QUrl) signature remains unchanged; failures are reported through errorOccured. A failed settings sync attempts to restore the previous preference and reports when restoration cannot be confirmed.
+**T4.2 implementation (retained by T4.3):** PlaylistService::prepareWorkspacePath() loads a complete candidate snapshot without touching active models; commitWorkspace() swaps the prepared models only after preference persistence succeeds. WorkspaceCoordinator now owns this sequence and applies the SdContentModel root; UiCore publishes load diagnostics/workspaceChanged only after the coordinator returns success. The public QML setWorkspace(QUrl) signature remains unchanged; failures are reported through errorOccured. A failed settings sync attempts to restore the previous preference and reports when restoration cannot be confirmed.
 
 **Deliverable:** documented retryable initialization and two-phase workspace transaction contract with regression tests.  
 **Exit:** all failure/success expectations pass on the three-platform CI matrix; no tested failure leaves collaborators on different roots.
 
 #### T4.3 — Extract WorkspaceCoordinator
-- [ ] Move workspace startup policy, default-workspace selection/creation, validation, switching orchestration, and persistence coordination out of UiCore.
-- [ ] Keep low-level media browsing/import operations inside SdContentModel and playlist lifecycle inside PlaylistService.
-- [ ] Implement the T4.2 contract with rollback or staged-apply behavior; do not publish workspaceChanged until all required participants have committed.
-- [ ] Keep UiCore as a thin adapter: call coordinator, expose result/error through the established QML contract, and relay successful state changes.
-- [ ] Run `uicore_tests`, playlist tests, SoundCore tests, and the full Debug CI matrix.
+- [x] Move workspace startup policy, default-workspace selection/creation, validation, switching orchestration, and persistence coordination out of UiCore.
+- [x] Keep low-level media browsing/import operations inside SdContentModel and playlist lifecycle inside PlaylistService.
+- [x] Implement the T4.2 contract with rollback or staged-apply behavior; coordinator returns explicit success/error/load-diagnostic results and does not publish QML notifications itself.
+- [x] Keep UiCore as a thin adapter: delegate workspace use cases, preserve the established QML error/signal contract, and select the first playlist only after successful commit.
+- [ ] Run `uicore_tests`, playlist tests, SoundCore tests, and the full Debug CI matrix for the final T4.3 head.
+
+**Current implementation:** `WorkspaceCoordinator` is a non-QML service constructed with references to settings, filesystem, PlaylistService, and SdContentModel. It owns retryable initialization and the two-phase switch. PlaylistService remains the sole owner of the active workspace path. UiCore owns the coordinator and translates its result into the existing QML error, selection, load-issue, and workspace notifications.
 
 **Deliverable:** independently testable workspace coordinator with UiCore facade delegation.  
 **Exit:** no partial workspace state on tested failures; QML-visible success notifications occur only after a successful switch.
@@ -303,7 +305,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [ ] Remove implementation details that now belong to the extracted services; retain QML-facing properties, methods, signals, collaborator wiring, and high-level orchestration.
 - [ ] Review each remaining UiCore method against the facade rule: it should expose state, delegate a use case, or coordinate collaborators—not implement filesystem, translator, or platform-process policy.
 - [ ] Add/complete facade regression tests for signal ordering, unchanged property/method names, playlist selection notifications, and error propagation.
-- [ ] Run all four test targets on all three CI platforms and build the full application where the existing workflow permits.
+- [ ] Run all five test targets on all three CI platforms and build the full application where the existing workflow permits.
 - [ ] Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and this HANDOFF with final class responsibilities, dependency direction, test evidence, and deferred platform limitations.
 
 **Deliverable:** thin UiCore facade, extracted services, documented dependency graph, and passing regression suite.  
