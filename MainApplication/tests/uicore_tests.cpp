@@ -7,6 +7,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUrl>
+#include <functional>
 #include <QtTest>
 
 class FakeSettingsStore final : public UiCoreSettingsStore
@@ -28,6 +29,8 @@ public:
     bool sync() override
     {
         ++syncCalls;
+        if (syncCallback)
+            syncCallback();
         return syncResult;
     }
 
@@ -43,6 +46,7 @@ public:
     int syncCalls{0};
     bool syncResult{true};
     QStringList removedKeys;
+    std::function<void()> syncCallback;
 };
 
 class FakeWorkspaceFileSystem final : public UiCoreWorkspaceFileSystem
@@ -237,6 +241,51 @@ private slots:
         QCOMPARE(core.currentPlaylist(), oldPlaylist);
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
         QVERIFY(errors.count() >= 1);
+    }
+
+    void setWorkspacePreparesBeforePersistenceAndPublishesConsistentState()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceOrder-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        const QString oldWorkspace = temporaryRoot.path() + QStringLiteral("/OldWorkspace");
+        const QString newWorkspace = temporaryRoot.path() + QStringLiteral("/NewWorkspace");
+        QVERIFY(QDir().mkpath(oldWorkspace));
+        QVERIFY(QDir().mkpath(QDir(newWorkspace).filePath(QStringLiteral("PLAYLIST/Beta"))));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+
+        FakeWorkspaceFileSystem fileSystem;
+        UiCore core(settings, fileSystem);
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        PlaylistModel *const oldPlaylist = core.currentPlaylist();
+        QVERIFY(oldPlaylist);
+
+        bool oldStateDuringPersistence = false;
+        settings.syncCallback = [&]() {
+            oldStateDuringPersistence =
+                core.workspacePath() == QDir(oldWorkspace).absolutePath()
+                && core.sdContentModel()->rootPath() == QDir(oldWorkspace).absolutePath()
+                && core.currentPlaylist() == oldPlaylist;
+        };
+
+        bool consistentWhenPublished = false;
+        connect(&core, &UiCore::workspaceChanged, &core, [&]() {
+            consistentWhenPublished =
+                core.workspacePath() == QDir(newWorkspace).absolutePath()
+                && core.sdContentModel()->rootPath() == QDir(newWorkspace).absolutePath()
+                && core.currentPlaylist()
+                && core.currentPlaylist()->playlistPath() == QStringLiteral("Beta");
+        });
+
+        core.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+
+        QVERIFY(oldStateDuringPersistence);
+        QVERIFY(consistentWhenPublished);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), newWorkspace);
     }
 
     void setWorkspaceRollsBackWhenSettingsSyncFailsAndCanRetry()
