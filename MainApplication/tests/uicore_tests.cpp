@@ -243,6 +243,11 @@ private slots:
         QVERIFY(result.success);
         QCOMPARE(platform.copiedDestination, QStringLiteral("/tmp/Guide_ru.pdf"));
         QCOMPARE(platform.openedPath, QStringLiteral("/tmp/Guide_ru.pdf"));
+        platform.openResult = false;
+        result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
+        QVERIFY(!result.success);
+        QVERIFY(result.error.contains(QStringLiteral("open failed")));
+        platform.openResult = true;
         platform.copyResult = false;
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(!result.success);
@@ -295,6 +300,25 @@ private slots:
         result = launcher.runWavConverter();
         QVERIFY(!result.success);
         QVERIFY(result.error.contains(QStringLiteral("not supported")));
+    }
+
+    void externalLauncherResolvesDesktopManualPaths()
+    {
+        FakeExternalToolPlatform platform;
+        ExternalToolLauncher launcher(platform);
+
+        platform.currentPlatform = ExternalToolPlatform::Platform::MacOS;
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/../Resources/docs/Guide_ru.pdf"));
+        auto result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
+        QVERIFY(result.success);
+        QCOMPARE(platform.openedPath, QStringLiteral("/opt/EgoGIG/bin/../Resources/docs/Guide_ru.pdf"));
+
+        platform.currentPlatform = ExternalToolPlatform::Platform::Windows;
+        platform.existingFiles.clear();
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/docs/Guide_en.pdf"));
+        result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("en"));
+        QVERIFY(result.success);
+        QCOMPARE(platform.openedPath, QStringLiteral("/opt/EgoGIG/bin/docs/Guide_en.pdf"));
     }
 
     void externalLauncherReportsConverterStartFailure()
