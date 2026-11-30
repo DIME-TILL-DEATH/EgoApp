@@ -1,5 +1,6 @@
 #include "uicore.h"
 #include "workspacecoordinator.h"
+#include "localizationservice.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -9,6 +10,8 @@
 #include <QTemporaryDir>
 #include <QUrl>
 #include <functional>
+#include <memory>
+#include <utility>
 #include <QtTest>
 
 class FakeSettingsStore final : public UiCoreSettingsStore
@@ -76,6 +79,72 @@ public:
     bool createDirectoryResult{true};
 };
 
+struct FakeTranslatorState
+{
+    bool loadResult{true};
+    bool installResult{true};
+    bool installed{false};
+    int loadCalls{0};
+    int installCalls{0};
+    int removeCalls{0};
+    QString languageCode;
+};
+
+class FakeLocalizationTranslator final : public LocalizationTranslator
+{
+public:
+    explicit FakeLocalizationTranslator(std::shared_ptr<FakeTranslatorState> state)
+        : m_state(std::move(state))
+    {
+    }
+
+    bool load(const QString &languageCode) override
+    {
+        ++m_state->loadCalls;
+        m_state->languageCode = languageCode;
+        return m_state->loadResult;
+    }
+
+    bool install() override
+    {
+        ++m_state->installCalls;
+        m_state->installed = m_state->installResult;
+        return m_state->installResult;
+    }
+
+    void remove() override
+    {
+        if (!m_state->installed)
+            return;
+        ++m_state->removeCalls;
+        m_state->installed = false;
+    }
+
+private:
+    std::shared_ptr<FakeTranslatorState> m_state;
+};
+
+class FakeLocalizationFactory
+{
+public:
+    LocalizationService::TranslatorFactory factory()
+    {
+        return [this] {
+            auto state = std::make_shared<FakeTranslatorState>();
+            state->loadResult = nextLoadResult;
+            state->installResult = nextInstallResult;
+            nextLoadResult = true;
+            nextInstallResult = true;
+            states.append(state);
+            return std::make_unique<FakeLocalizationTranslator>(state);
+        };
+    }
+
+    QList<std::shared_ptr<FakeTranslatorState>> states;
+    bool nextLoadResult{true};
+    bool nextInstallResult{true};
+};
+
 class UiCoreTests final : public QObject
 {
     Q_OBJECT
@@ -101,6 +170,189 @@ private:
     }
 
 private slots:
+    void productionLocalizationLoadsBundledCatalog()
+    {
+        FakeSettingsStore settings;
+        LocalizationService service(settings);
+
+        const auto result = service.setLanguage(QStringLiteral("en"));
+        QVERIFY2(result.success, qPrintable(result.error));
+        QCOMPARE(result.languageCode, QStringLiteral("en"));
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("en"));
+
+        const auto russian = service.setLanguage(QStringLiteral("ru"));
+        QVERIFY2(russian.success, qPrintable(russian.error));
+        QCOMPARE(russian.languageCode, QStringLiteral("ru"));
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+    }
+
+    void localizationLoadsAndReplacesCatalogAndSkipsRepeatedSelection()
+    {
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [] {
+            return QStringLiteral("ru_RU");
+        });
+
+        const auto russian = service.setLanguage(QStringLiteral("ru"));
+        QVERIFY(russian.success);
+        QVERIFY(russian.changed);
+        QCOMPARE(russian.languageCode, QStringLiteral("ru"));
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("ru"));
+        QCOMPARE(factory.states.size(), 1);
+        QVERIFY(factory.states.at(0)->installed);
+
+        const auto repeated = service.setLanguage(QStringLiteral("ru"));
+        QVERIFY(repeated.success);
+        QVERIFY(!repeated.changed);
+        QCOMPARE(factory.states.size(), 1);
+
+        const auto english = service.setLanguage(QStringLiteral("en"));
+        QVERIFY(english.success);
+        QVERIFY(english.changed);
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
+        QVERIFY(!factory.states.at(0)->installed);
+        QCOMPARE(factory.states.at(0)->removeCalls, 1);
+        QVERIFY(factory.states.at(1)->installed);
+    }
+
+    void localizationRejectsUnsupportedAndMissingCatalogWithoutLosingActiveTranslator()
+    {
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [] {
+            return QStringLiteral("en");
+        });
+
+        QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
+        const auto activeTranslator = factory.states.at(0);
+
+        const auto unsupported = service.setLanguage(QStringLiteral("de"));
+        QVERIFY(!unsupported.success);
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        QVERIFY(activeTranslator->installed);
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("ru"));
+
+        factory.nextLoadResult = false;
+        const auto missingCatalog = service.setLanguage(QStringLiteral("en"));
+        QVERIFY(!missingCatalog.success);
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        QVERIFY(activeTranslator->installed);
+        QCOMPARE(activeTranslator->removeCalls, 0);
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("ru"));
+    }
+
+    void localizationAutoselectResolvesToSupportedLanguageCode()
+    {
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [] {
+            return QStringLiteral("ru_RU");
+        });
+
+        const auto result = service.setLanguage(QStringLiteral("autoselect"));
+        QVERIFY(result.success);
+        QCOMPARE(result.languageCode, QStringLiteral("ru"));
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        QCOMPARE(service.preferredLanguageCode(), QStringLiteral("ru"));
+        QCOMPARE(factory.states.size(), 1);
+        QCOMPARE(factory.states.first()->languageCode, QStringLiteral("ru"));
+    }
+
+    void localizationFallsBackToEnglishForUnsupportedSystemLocale()
+    {
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [] {
+            return QStringLiteral("de_DE");
+        });
+
+        const auto result = service.setLanguage(QStringLiteral("autoselect"));
+        QVERIFY(result.success);
+        QCOMPARE(result.languageCode, QStringLiteral("en"));
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
+    }
+
+    void localizationInstallFailureKeepsPreviousTranslatorInstalled()
+    {
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [] {
+            return QStringLiteral("en");
+        });
+
+        QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
+        const auto previousTranslator = factory.states.first();
+        factory.nextInstallResult = false;
+
+        const auto failed = service.setLanguage(QStringLiteral("en"));
+        QVERIFY(!failed.success);
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        QVERIFY(previousTranslator->installed);
+        QCOMPARE(previousTranslator->removeCalls, 0);
+        QVERIFY(!factory.states.last()->installed);
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("ru"));
+    }
+
+    void localizationPersistenceFailureRollsBackCandidateAndKeepsPreviousTranslator()
+    {
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [] {
+            return QStringLiteral("en");
+        });
+
+        QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
+        const auto previousTranslator = factory.states.at(0);
+        settings.syncResult = false;
+
+        const auto failed = service.setLanguage(QStringLiteral("en"));
+        QVERIFY(!failed.success);
+        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        QVERIFY(previousTranslator->installed);
+        QCOMPARE(previousTranslator->removeCalls, 0);
+        QCOMPARE(factory.states.size(), 2);
+        QVERIFY(!factory.states.at(1)->installed);
+        QCOMPARE(factory.states.at(1)->removeCalls, 1);
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
+                 QStringLiteral("ru"));
+    }
+
+    void uiCorePublishesLanguageChangeOnceAndReportsFailure()
+    {
+        FakeSettingsStore settings;
+        FakeWorkspaceFileSystem fileSystem;
+        FakeLocalizationFactory factory;
+        UiCore core(settings, fileSystem, factory.factory());
+
+        QSignalSpy languageChanges(&core, &UiCore::translatorChanged);
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QVERIFY(languageChanges.isValid());
+        QVERIFY(errors.isValid());
+
+        core.setLanguage(QStringLiteral("ru"));
+        QCOMPARE(languageChanges.count(), 1);
+        QCOMPARE(languageChanges.takeFirst().at(0).toString(), QStringLiteral("ru"));
+        QCOMPARE(core.appLanguageCode(), QStringLiteral("ru"));
+
+        core.setLanguage(QStringLiteral("ru"));
+        QCOMPARE(languageChanges.count(), 0);
+
+        factory.nextLoadResult = false;
+        core.setLanguage(QStringLiteral("en"));
+        QCOMPARE(languageChanges.count(), 0);
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(core.appLanguageCode(), QStringLiteral("ru"));
+        QVERIFY(factory.states.first()->installed);
+    }
+
     void coordinatorInitializationFailureRemainsRetryable()
     {
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorRetry-XXXXXX"));

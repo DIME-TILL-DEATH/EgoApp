@@ -2,10 +2,10 @@
 #define UICORE_H
 
 #include <QSettings>
-#include <QTranslator>
 #include <memory>
 
 #include "uicoredependencies.h"
+#include "localizationservice.h"
 #include "workspacecoordinator.h"
 
 #include "sdcontentmodel.h"
@@ -28,6 +28,10 @@ public:
     explicit UiCore(QObject *parent = nullptr);
     UiCore(UiCoreSettingsStore &settingsStore,
            UiCoreWorkspaceFileSystem &workspaceFileSystem,
+           QObject *parent = nullptr);
+    UiCore(UiCoreSettingsStore &settingsStore,
+           UiCoreWorkspaceFileSystem &workspaceFileSystem,
+           LocalizationService::TranslatorFactory translatorFactory,
            QObject *parent = nullptr);
 
     SdContentModel* sdContentModel() {return &m_sdContentModel;};
@@ -74,20 +78,12 @@ private:
     UiCoreWorkspaceFileSystem *m_workspaceFileSystem{nullptr};
     PlaylistService m_playlistService;
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
-
-    QTranslator m_translator;
-    QMap<QString, QString> pathFromCode
-    {
-        {"en", ":/translations/EgoGIG_en.qm"},
-        {"ru", ":/translations/EgoGIG_ru.qm"},
-    };
+    std::unique_ptr<LocalizationService> m_localizationService;
 
     PlaylistModel* m_currentPlaylist{nullptr};
 
     int m_currentPlaylistIndex{0};
 
-    void loadTranslator(QString languageCode);
-    void loadDefaultTranslator();
 };
 
 #endif // UICORE_H

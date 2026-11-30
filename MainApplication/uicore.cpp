@@ -79,10 +79,20 @@ UiCore::UiCore(QObject *parent)
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
         *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
+    m_localizationService = std::make_unique<LocalizationService>(*m_settingsStore);
 }
 
 UiCore::UiCore(UiCoreSettingsStore &settingsStore,
                UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               QObject *parent)
+    : UiCore(settingsStore, workspaceFileSystem,
+             LocalizationService::TranslatorFactory{}, parent)
+{
+}
+
+UiCore::UiCore(UiCoreSettingsStore &settingsStore,
+               UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               LocalizationService::TranslatorFactory translatorFactory,
                QObject *parent)
     : QObject{parent}
     , m_settingsStore(&settingsStore)
@@ -93,6 +103,8 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
         *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
+    m_localizationService = std::make_unique<LocalizationService>(
+        *m_settingsStore, std::move(translatorFactory));
 }
 
 void UiCore::initialize()
@@ -110,11 +122,7 @@ void UiCore::initialize()
     if (!result.loadIssues.isEmpty())
         emit playlistLoadIssuesFound(result.loadIssues);
 
-    QString appLanguage = m_settingsStore->value("application_language", "autoselect").toString();
-    if (appLanguage == "autoselect")
-        appLanguage = QLocale().name().left(2);
-
-    setLanguage(appLanguage);
+    setLanguage(m_localizationService->preferredLanguageCode());
     emit workspaceChanged();
 }
 
@@ -221,48 +229,26 @@ void UiCore::checkPlaylist(const QString &playlistPath)
 
 void UiCore::setLanguage(QString languageCode)
 {
-    m_settingsStore->setValue("application_language", languageCode);
-    (void)m_settingsStore->sync();
+    const LocalizationService::Result result =
+        m_localizationService->setLanguage(languageCode);
+    if (!result.success)
+    {
+        emit errorOccured(result.error);
+        return;
+    }
 
-    loadTranslator(languageCode);
+    if (!result.changed)
+        return;
+
+    if (QQmlEngine *engine = qmlEngine(this))
+        engine->retranslate();
+
+    emit translatorChanged(result.languageCode);
 }
 
 QString UiCore::appLanguageCode()
 {
     return m_settingsStore->value("application_language", "en").toString();
-}
-
-void UiCore::loadTranslator(QString languageCode)
-{
-    QCoreApplication::removeTranslator(&m_translator);
-
-    if(languageCode=="autoselect")
-    {
-        loadDefaultTranslator();
-        return;
-    }
-
-    if (m_translator.load(pathFromCode.value(languageCode)))
-    {
-        QCoreApplication::installTranslator(&m_translator);
-
-        emit translatorChanged(languageCode);
-    }
-
-    QQmlEngine* engine = qmlEngine(this);
-    if(engine)
-    {
-        engine->retranslate();
-    }
-}
-
-void UiCore::loadDefaultTranslator()
-{
-    if (m_translator.load(QLocale(), QLatin1String("EgoGIG"), QLatin1String("_"), ":/translations/"))
-    {
-        QCoreApplication::installTranslator(&m_translator);
-        emit translatorChanged(QLocale().nativeLanguageName());
-    }
 }
 
 void UiCore::openManualExternally(QString fileName)

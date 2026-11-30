@@ -7,6 +7,8 @@ flowchart TD
  QML[QML UI] --> CORE[UiCore]
  QML --> SOUNDCORE[SoundCore]
  CORE --> COORD[WorkspaceCoordinator]
+ CORE --> LOC[LocalizationService]
+ LOC --> TR[QTranslator]
  COORD --> SERVICE[PlaylistService]
  COORD --> SD[SdContentModel]
  SERVICE --> REPO[PlaylistRepository]
@@ -33,7 +35,7 @@ This is a conceptual diagram, not a complete call graph.
 
 ## Source layout
 - MainApplication/qml/: QML presentation files compiled into the EgoApp module.
-- MainApplication/: C++ entry point, application bridge objects, workspace coordinator, and media model.
+- MainApplication/: C++ entry point, application bridge objects, workspace coordinator, localization service, and media model.
 - MainApplication/audio/: audio playback module (SoundCore, SoundPlayer, AudioOutput adapter, DecodeStream, and AudioMixer).
 - MainApplication/playlists/: playlist feature module (PlaylistService, PlaylistModel, PlaylistRepository, PlaylistStorage, and Song). QML-facing type names and the .ego file format remain unchanged.
 - MainApplication/icons/, translations/, and docs/: runtime resources; their resource paths remain unchanged.
@@ -123,13 +125,27 @@ The contract below is taken from `MainApplication/uicore.h` and checked against 
 | `addPlaylist` | `Q_INVOKABLE void addPlaylist(QString playlistPath)` | `PlaylistEditor.qml`, create dialog | Creates through PlaylistService; on success emits `workspaceChanged`, then selects the created playlist if found |
 | `deletePlaylist` | `Q_INVOKABLE void deletePlaylist(quint16 index)` | `PlaylistEditor.qml`, delete action | Removes selected playlist through PlaylistService; on success emits `workspaceChanged`, then selects index 0 |
 | `checkPlaylist` | `Q_INVOKABLE void checkPlaylist(const QString &playlistPath)` | `PlaylistEditor.qml`, check action | Synchronously emits `checkingPlaylistsFinished(results)` with PlaylistService validation output |
-| `setLanguage` | `Q_INVOKABLE void setLanguage(QString languageCode)` | `MainMenu.qml`, language actions | Persists preference and synchronously attempts translator replacement; failure currently has no error signal |
+| `setLanguage` | `Q_INVOKABLE void setLanguage(QString languageCode)` | `MainMenu.qml`, language actions | Delegates to LocalizationService; failed changes emit `errorOccured` and preserve the previous translator/preference; success retranslates and emits `translatorChanged` once |
 | `openManualExternally` | `Q_INVOKABLE void openManualExternally(QString fileName)` | `MainMenu.qml`, manual action | Resolves language-specific PDF and performs platform-specific copy/open/process operation |
 | `runWavConvertor` | `Q_INVOKABLE void runWavConvertor()` | `MainMenu.qml`, converter action | Starts platform converter on Windows/macOS; Linux branch currently does not start its configured process |
 
 `sdContentModel()`, `workspacePath()`, `avaliablePlaylists()`, `currentPlaylist()`, `currentPlaylistIndex()`, and `appLanguageCode()` are C++ getters (not invokable methods). The selected `PlaylistModel` is intentionally exposed for direct model operations from QML; `PlaylistEditor.qml` also invokes its model methods and reads its roles. `SoundCore` remains a separate playback facade.
 
-#### Signals and ordering
+#### LocalizationService contract (T4.4)
+
+`LocalizationService` is a non-QML application service owned by UiCore. It owns supported-language resolution, catalog loading, the active translator lifetime, translator installation/removal, and persistence of the resolved language preference. The production translator adapter wraps `QTranslator`; tests inject a factory and a locale resolver.
+
+A language change is transactional:
+1. Validate/resolve the requested language. Manual codes are `en` and `ru`; `autoselect` resolves the system locale to one of those codes and falls back to `en`.
+2. Load a separate candidate translator. A missing or corrupt catalog leaves the active translator untouched. A valid empty source-language catalog (English) is accepted as a no-op because the source strings are already English.
+3. Install a non-empty candidate while the previous translator remains installed; an empty catalog is activated without registering an empty QTranslator.
+4. Persist the resolved language code. If synchronization fails, restore the previous preference and remove the candidate; do not remove the previous translator.
+5. After persistence succeeds, remove the previous translator and make the candidate active.
+6. UiCore emits `errorOccured` on failure. On a successful change it calls `QQmlEngine::retranslate()` once (when an engine exists) and emits `translatorChanged(resolvedLanguageCode)` once. Repeating the already active language is a no-op.
+
+The QML-facing property, invokable, and signal names/signatures remain unchanged. The signal argument is now consistently the resolved language code for both manual and automatic selection.
+
+### Signals and ordering
 
 | Signal | Current emission/consumer contract |
 |---|---|
@@ -139,7 +155,7 @@ The contract below is taken from `MainApplication/uicore.h` and checked against 
 | `currentPlaylistIndexChanged()` | Emitted after `currentPlaylistChanged()` by each setter call |
 | `checkingPlaylistsFinished(QStringList)` | Emitted synchronously by `checkPlaylist()`; consumed by `CheckResultWindow.qml` |
 | `playlistLoadIssuesFound(const QStringList &)` | Directly forwards PlaylistService load diagnostics; consumed by `CheckResultWindow.qml` |
-| `translatorChanged(QString)` | Emitted after successful translator installation; manual language selection passes the language code, while autoselect currently passes `QLocale().nativeLanguageName()` |
+| `translatorChanged(QString)` | Emitted once after a successful language/preference change; always carries the resolved supported language code (`en` or `ru`), including autoselect |
 
 #### Compatibility decisions for T4
 
@@ -147,8 +163,8 @@ The contract below is taken from `MainApplication/uicore.h` and checked against 
 - Preserve successful-path notification ordering unless a documented regression test demonstrates that QML depends on a different contract. In particular: playlist create/remove emits `workspaceChanged` before playlist-selection notifications; the selection setter emits `currentPlaylistChanged` before `currentPlaylistIndexChanged`.
 - Treat repeated setter notifications, empty-playlist index `-1`, and direct exposure of the collaborator/model pointers as observable behavior until tests establish whether they can safely be narrowed.
 - Failure handling is not frozen as a requirement to retain defects. T4 may intentionally change failure semantics where the current API silently loses state or ignores errors, but must preserve the QML surface or introduce any necessary extension deliberately and cover it with tests.
-- The T4.0 baseline set the initialization flag before setup succeeded. PR #14 changes this: the flag is set only after workspace validation and both collaborators are configured; failures remain retryable and are reported through `errorOccured`.
-- T4.0 contract inventory, QML caller mapping, and facade regression tests are complete (PR #12). The T4.1 `uicore_tests` target and isolated settings/filesystem seams are in place; translator/process seams remain deferred until T4.4/T4.5.
+- The T4.0 baseline set the initialization flag before setup succeeded. T4.2/PR #14 makes setup retryable and reports failures through `errorOccured`; T4.3/PR #15 extracts the policy into WorkspaceCoordinator.
+- T4.0 contract inventory and facade regression tests are complete (PR #12). T4.1 established `uicore_tests` and settings/filesystem seams. T4.4 adds LocalizationService with an injectable translator factory and direct transactional regression coverage; external-process seams remain deferred to T4.5.
 
 
 ### Responsibility map
@@ -159,7 +175,7 @@ The contract below is taken from `MainApplication/uicore.h` and checked against 
 | Playlist discovery, create/remove, model construction, validation | PlaylistService + repository/storage | Already extracted; keep domain logic out of UiCore |
 | Filesystem tree, selection/filter state, media import/decode | SdContentModel | Existing boundary; T3 must finish its audit before moving import responsibilities |
 | Workspace path policy, default path creation, persistence, collaborator switching | UiCore | Candidate for a dedicated workspace coordinator/context |
-| Language preference, QTranslator lifecycle, QML retranslation | UiCore | Candidate for a localization controller/service |
+| Language preference, language resolution, QTranslator lifecycle | LocalizationService | Extracted in T4.4; UiCore retains error forwarding and QML retranslation/notification |
 | Manual document resolution/opening and legacy converter launch | UiCore | Candidate for a platform-aware external-tool/document launcher |
 | Playback and playback settings | SoundCore | Separate facade; do not merge into UiCore |
 
@@ -167,7 +183,7 @@ The contract below is taken from `MainApplication/uicore.h` and checked against 
 
 1. **Workspace initialization failure semantics (addressed in T4.2).** The initial audit found that `initialize()` set `m_initialized` before setup and ignored default-directory creation failure. PR #14 checks creation and root validation, reports failure, and sets the flag only after both collaborators are configured. Failed initialization can be retried.
 2. **Workspace switching transaction (addressed in T4.2, with a documented limit).** The initial audit found that `setWorkspace()` mutated collaborators without checking persistence or repository loading. PR #14 validates an existing readable root, checks settings sync, restores the prior preference on failure, and makes PlaylistService retain its old models if candidate loading fails. The public QML method remains `void` and reports errors through `errorOccured`. Validation still does not prove physical mount health or crash-atomicity across settings and in-memory models.
-3. **Localization failure can discard the current translator.** `loadTranslator()` removes the installed translator before checking whether the requested catalog loads. `setLanguage()` persists the requested code before load success is known and ignores the result of `QSettings::sync()`. The `autoselect` path returns through `loadDefaultTranslator()` before the common `QQmlEngine::retranslate()` call; the default-loading helper itself does not retranslate. These paths need explicit success/failure semantics and tests.
+3. **Localization transaction (addressed in T4.4).** LocalizationService prepares and installs a candidate translator while the previous translator remains installed, then persists the resolved language code. Catalog/install/persistence failures preserve the previous active translator; persistence failure also restores the previous preference. UiCore forwards errors and performs one retranslate/notification after success. Autoselect resolves to the supported locale code (`en`/`ru`, with English fallback).
 4. **External launch/copy outcomes are not surfaced.** Detached process launch results are ignored. Android/iOS manual-file copies are unchecked. The Linux `runWavConvertor()` branch currently constructs a process/path but does not start it. Platform-specific behavior is embedded in UiCore and has no injectable process/file seam in the current test targets.
 5. **UiCore test coverage (partially addressed).** The initial audit found no UiCore target. PR #12 added `uicore_tests` to CMake/CTest and the three-platform Debug matrix; PR #14 adds initialization/retry and workspace-failure regression cases. Localization and external-launch behavior remain uncovered until T4.4/T4.5.
 
