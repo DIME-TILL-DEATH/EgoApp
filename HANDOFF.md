@@ -41,7 +41,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
-| T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; all four test targets pass on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
+| T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
 | T4 | Decompose UiCore | **IN PROGRESS** | T4.0 and T4.2 complete; T4.1 added `uicore_tests` plus settings/filesystem seams; T4.3 extracts workspace policy into WorkspaceCoordinator |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
@@ -262,7 +262,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Add regression tests for default creation failure/retry, unreadable initialization/retry, missing selected root, PlaylistRepository preparation failure, settings sync failure/rollback, successful retry, and publication ordering.
 - [x] Verify `uicore_tests` and the complete CTest suite on all three CI platforms for the exact PR #14 head SHA `0eaa8a340c7c6c15ddf3d6bd217a8b6bb2cc8fab`; workflow runs [46440286222](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46440286222) and [46440300056](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46440300056) passed on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
 
-**Current implementation:** PlaylistService::prepareWorkspacePath() loads a complete candidate snapshot without touching active models; commitWorkspace() swaps the prepared models only after UiCore has persisted the selected preference. UiCore applies the SdContentModel root and publishes load diagnostics/workspaceChanged only after the commit. The public QML setWorkspace(QUrl) signature remains unchanged; failures are reported through errorOccured. A failed settings sync attempts to restore the previous preference and reports when restoration cannot be confirmed.
+**T4.2 implementation (retained by T4.3):** PlaylistService::prepareWorkspacePath() loads a complete candidate snapshot without touching active models; commitWorkspace() swaps the prepared models only after preference persistence succeeds. WorkspaceCoordinator now owns this sequence and applies the SdContentModel root; UiCore publishes load diagnostics/workspaceChanged only after the coordinator returns success. The public QML setWorkspace(QUrl) signature remains unchanged; failures are reported through errorOccured. A failed settings sync attempts to restore the previous preference and reports when restoration cannot be confirmed.
 
 **Deliverable:** documented retryable initialization and two-phase workspace transaction contract with regression tests.  
 **Exit:** all failure/success expectations pass on the three-platform CI matrix; no tested failure leaves collaborators on different roots.
@@ -305,7 +305,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [ ] Remove implementation details that now belong to the extracted services; retain QML-facing properties, methods, signals, collaborator wiring, and high-level orchestration.
 - [ ] Review each remaining UiCore method against the facade rule: it should expose state, delegate a use case, or coordinate collaborators—not implement filesystem, translator, or platform-process policy.
 - [ ] Add/complete facade regression tests for signal ordering, unchanged property/method names, playlist selection notifications, and error propagation.
-- [ ] Run all four test targets on all three CI platforms and build the full application where the existing workflow permits.
+- [ ] Run all five test targets on all three CI platforms and build the full application where the existing workflow permits.
 - [ ] Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and this HANDOFF with final class responsibilities, dependency direction, test evidence, and deferred platform limitations.
 
 **Deliverable:** thin UiCore facade, extracted services, documented dependency graph, and passing regression suite.  
