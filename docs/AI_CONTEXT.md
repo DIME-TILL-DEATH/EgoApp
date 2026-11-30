@@ -38,7 +38,7 @@ Verify paths against the current tree.
 |---|---|
 | Playlist feature | MainApplication/playlists/playlistservice.cpp/.h, playlistmodel.cpp/.h, playlistrepository.cpp/.h, playliststorage.cpp/.h, song.cpp/.h |
 | SdContentModel | MainApplication/sdcontentmodel.cpp/.h |
-| UiCore | MainApplication/uicore.cpp/.h, uicoredependencies.h |
+| UiCore and workspace coordination | MainApplication/uicore.cpp/.h, uicoredependencies.h, workspacecoordinator.cpp/.h |
 | Audio subsystem | MainApplication/audio/soundcore.cpp/.h, soundplayer.cpp/.h, decodestream.cpp/.h, audiomixer.cpp/.h |
 | QML UI | MainApplication/qml/*.qml, compiled as the EgoApp module |
 | Entry point | MainApplication/main.cpp |
@@ -140,7 +140,7 @@ Mixer tests use QBuffer fixtures; decoder lifecycle tests use generated PCM WAV 
 
 ## GitHub Actions CI
 
-The workflow in `.github/workflows/ci.yml` runs on every push and pull request. It builds and runs all four Qt Test targets (`playlist_tests`, `audio_tests`, `soundcore_tests`, and `sdcontentmodel_tests`) with this pinned matrix:
+The workflow in `.github/workflows/ci.yml` runs on every push and pull request. It builds and runs all five Qt Test targets (`playlist_tests`, `audio_tests`, `soundcore_tests`, `sdcontentmodel_tests`, and `uicore_tests`) with this pinned matrix:
 
 | Runner | Qt | Kit |
 |---|---:|---|
@@ -148,7 +148,7 @@ The workflow in `.github/workflows/ci.yml` runs on every push and pull request. 
 | macOS 15 Intel | 6.7.3 | `clang_64` |
 | Windows Server 2022 | 6.12.1 | `win64_msvc2022_64` |
 
-The Debug workflow verifies the installed Qt version, configures the four Qt Test targets, and uploads configure/build/CTest logs for 14 days even when a job fails. Ubuntu installs the VA-API runtime libraries required by the Qt Multimedia linker dependencies. Debug CI configures with `EGOGIG_BUILD_CONVERTER=OFF`; the standalone converter is not part of those test jobs, while normal application builds keep it enabled by default.
+The Debug workflow verifies the installed Qt version, configures the five Qt Test targets, and uploads configure/build/CTest logs for 14 days even when a job fails. Ubuntu installs the VA-API runtime libraries required by the Qt Multimedia linker dependencies. Debug CI configures with `EGOGIG_BUILD_CONVERTER=OFF`; the standalone converter is not part of those test jobs, while normal application builds keep it enabled by default.
 
 A separate `release-build` job runs only for pull requests targeting `master` and pushes to `master`. It builds the full application and converter targets in Release mode on Ubuntu 22.04 and Windows Server 2022 with Qt 6.12.1, with `BUILD_TESTING=OFF`. It passes `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF` to skip deployment, installer, and signing post-build commands and uploads configure/build logs for 14 days. The option is defined at the repository root, defaults to `ON`, and gates packaging hooks in `MainApplication`, `WavConverterShell`, and `WavConverterLib`.
 

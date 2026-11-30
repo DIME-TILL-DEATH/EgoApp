@@ -1,4 +1,5 @@
 #include "uicore.h"
+#include "workspacecoordinator.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -100,6 +101,112 @@ private:
     }
 
 private slots:
+    void coordinatorInitializationFailureRemainsRetryable()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorRetry-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        FakeSettingsStore settings;
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
+        fileSystem.createDirectoryResult = false;
+        PlaylistService playlists;
+        SdContentModel sdModel;
+        WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
+
+        const auto failed = coordinator.initialize();
+        QVERIFY(!failed.success);
+        QVERIFY(!coordinator.isInitialized());
+        QVERIFY(!failed.error.isEmpty());
+        QVERIFY(playlists.workspacePath().isEmpty());
+
+        fileSystem.createDirectoryResult = true;
+        const auto initialized = coordinator.initialize();
+        QVERIFY(initialized.success);
+        QVERIFY(initialized.changed);
+        QVERIFY(coordinator.isInitialized());
+        QCOMPARE(playlists.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
+        QCOMPARE(sdModel.rootPath(), QDir(fileSystem.defaultPath).absolutePath());
+    }
+
+    void coordinatorPreparesBeforePersistingAndPreservesActiveStateOnRepositoryFailure()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorPrepare-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        const QString oldWorkspace = temporaryRoot.path() + QStringLiteral("/OldWorkspace");
+        const QString invalidWorkspace = temporaryRoot.path() + QStringLiteral("/InvalidWorkspace");
+        QVERIFY(QDir().mkpath(oldWorkspace));
+        QVERIFY(QDir().mkpath(invalidWorkspace));
+        QFile playlistRoot(QDir(invalidWorkspace).filePath(QStringLiteral("PLAYLIST")));
+        QVERIFY(playlistRoot.open(QIODevice::WriteOnly));
+        playlistRoot.write("not a directory");
+        playlistRoot.close();
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        FakeWorkspaceFileSystem fileSystem;
+        PlaylistService playlists;
+        SdContentModel sdModel;
+        WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
+
+        const auto initialized = coordinator.initialize();
+        QVERIFY(initialized.success);
+        QVERIFY(playlists.createPlaylist(QStringLiteral("Alpha")));
+        PlaylistModel *const oldPlaylist = playlists.playlistAt(0);
+        QVERIFY(oldPlaylist);
+        const int syncCallsBeforeSwitch = settings.syncCalls;
+
+        const auto failed = coordinator.setWorkspace(QUrl::fromLocalFile(invalidWorkspace));
+
+        QVERIFY(!failed.success);
+        QVERIFY(!failed.error.isEmpty());
+        QCOMPARE(settings.syncCalls, syncCallsBeforeSwitch);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QCOMPARE(playlists.workspacePath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(sdModel.rootPath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(playlists.playlistAt(0), oldPlaylist);
+    }
+
+    void coordinatorRollsBackPreferenceFailureAndCommitsSuccessfulSwitch()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorCommit-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+
+        const QString oldWorkspace = temporaryRoot.path() + QStringLiteral("/OldWorkspace");
+        const QString newWorkspace = temporaryRoot.path() + QStringLiteral("/NewWorkspace");
+        QVERIFY(QDir().mkpath(oldWorkspace));
+        QVERIFY(QDir().mkpath(QDir(newWorkspace).filePath(QStringLiteral("PLAYLIST/Beta"))));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        FakeWorkspaceFileSystem fileSystem;
+        PlaylistService playlists;
+        SdContentModel sdModel;
+        WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
+
+        QVERIFY(coordinator.initialize().success);
+        QVERIFY(playlists.createPlaylist(QStringLiteral("Alpha")));
+        PlaylistModel *const oldPlaylist = playlists.playlistAt(0);
+
+        settings.syncResult = false;
+        const auto failed = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+        QVERIFY(!failed.success);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QCOMPARE(playlists.workspacePath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(sdModel.rootPath(), QDir(oldWorkspace).absolutePath());
+        QCOMPARE(playlists.playlistAt(0), oldPlaylist);
+
+        settings.syncResult = true;
+        const auto switched = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+        QVERIFY(switched.success);
+        QVERIFY(switched.changed);
+        QCOMPARE(playlists.workspacePath(), QDir(newWorkspace).absolutePath());
+        QCOMPARE(sdModel.rootPath(), QDir(newWorkspace).absolutePath());
+        QCOMPARE(playlists.playlistPaths(), QStringList({QStringLiteral("Beta")}));
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), newWorkspace);
+    }
+
     void initTestCase()
     {
         QCoreApplication::setOrganizationName(QStringLiteral("AMT"));

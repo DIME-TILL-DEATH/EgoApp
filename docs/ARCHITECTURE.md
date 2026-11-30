@@ -6,8 +6,9 @@
 flowchart TD
  QML[QML UI] --> CORE[UiCore]
  QML --> SOUNDCORE[SoundCore]
- CORE --> SERVICE[PlaylistService]
- CORE --> SD[SdContentModel]
+ CORE --> COORD[WorkspaceCoordinator]
+ COORD --> SERVICE[PlaylistService]
+ COORD --> SD[SdContentModel]
  SERVICE --> REPO[PlaylistRepository]
  SERVICE --> PL[PlaylistModel]
  REPO --> STORAGE[PlaylistStorage]
@@ -32,7 +33,7 @@ This is a conceptual diagram, not a complete call graph.
 
 ## Source layout
 - MainApplication/qml/: QML presentation files compiled into the EgoApp module.
-- MainApplication/: C++ entry point, application bridge objects, and media model.
+- MainApplication/: C++ entry point, application bridge objects, workspace coordinator, and media model.
 - MainApplication/audio/: audio playback module (SoundCore, SoundPlayer, AudioOutput adapter, DecodeStream, and AudioMixer).
 - MainApplication/playlists/: playlist feature module (PlaylistService, PlaylistModel, PlaylistRepository, PlaylistStorage, and Song). QML-facing type names and the .ego file format remain unchanged.
 - MainApplication/icons/, translations/, and docs/: runtime resources; their resource paths remain unchanged.
@@ -48,15 +49,16 @@ SoundCore publishes the selected playback metadata before starting asynchronous 
 - A saved workspace path that is lexically unsafe falls back to the default workspace as before. A safe saved path that is missing, is not a directory, or is unreadable fails initialization explicitly; it is not silently replaced with a different workspace.
 - Default-workspace creation is checked. The resulting path must be a safe, existing, readable directory before playlist discovery or model publication. A failed creation/validation can be retried by calling `initialize()` again.
 - A user-selected workspace is never implicitly created. It must be a safe, existing, readable directory.
-- Switching order: validate the selected root → prepare a complete PlaylistService snapshot without mutating active models → write and sync the new preference → commit the prepared PlaylistService snapshot → set the SdContentModel root → reset playlist selection → publish load diagnostics and emit `workspaceChanged()`. All fallible validation/loading is completed before persistence; after a successful settings sync, collaborator commits are in-memory operations with no expected failure.
-- If preparation fails, neither settings nor collaborators are changed. If settings sync fails, UiCore restores the previous preference and neither collaborator is changed. Only after both stages succeed are the prepared playlist snapshot and SD root applied.
+- Switching order: `WorkspaceCoordinator` validates the selected root → prepares a complete PlaylistService snapshot without mutating active models → writes and syncs the new preference → commits the prepared PlaylistService snapshot → sets the SdContentModel root. UiCore then resets playlist selection and publishes load diagnostics/`workspaceChanged()`. All fallible validation/loading is completed before persistence; after a successful settings sync, collaborator commits are in-memory operations with no expected failure.
+- If preparation fails, neither settings nor collaborators are changed. If settings sync fails, WorkspaceCoordinator restores the previous preference and neither collaborator is changed. Only after both stages succeed are the prepared playlist snapshot and SD root applied.
 - `workspaceChanged()` is emitted only after both collaborators have accepted the new workspace. The public QML `setWorkspace(QUrl)` signature remains unchanged; failures are reported through `errorOccured(QString)`.
 - QSettings sync failure is reported. If the follow-up sync that restores the previous preference also fails, the error explicitly says restoration could not be confirmed; the application does not claim that persistence is healthy.
 - This contract prevents detected preparation/persistence failures from leaving a mixed active workspace. It does not claim crash-atomicity across the settings store and two in-memory Qt models, nor does it restore an in-flight WAV import after a successfully committed workspace switch (SdContentModel intentionally cancels that import).
 
 ## Responsibility areas
 - QML: presentation and lightweight coordination.
-- UiCore: QML-facing application facade and composition root. Its constructor wires `SdContentModel` and `PlaylistService` error/load signals to the QML-facing signals. `Main.qml` calls `initialize()` from `Component.onCompleted`; UiCore restores or creates the workspace, configures both collaborators, selects the first playlist, and applies the saved language. It exposes playlist selection and operations, workspace selection, playlist checks, language selection, and manual/converter launch. `PlaylistService` remains authoritative for the active workspace path; UiCore does not retain a duplicate workspace-directory object. Settings access and default-workspace directory creation now pass through the narrow `UiCoreSettingsStore` and `UiCoreWorkspaceFileSystem` contracts. The normal QML constructor owns the production `QSettings`/Qt-filesystem adapters; a test constructor borrows injected implementations, which must outlive UiCore. These are test seams only: workspace policy and transaction orchestration remain in UiCore for T4.2; extraction into WorkspaceCoordinator is T4.3. Translator lifecycle and platform-specific external-process/document launching remain extraction candidates.
+- UiCore: QML-facing application facade and composition root. Its constructor wires `SdContentModel` and `PlaylistService` error/load signals to the QML-facing signals and constructs WorkspaceCoordinator from the settings/filesystem contracts and both collaborators. `Main.qml` calls `initialize()` from `Component.onCompleted`; UiCore delegates workspace setup/switching, selects the first playlist after successful operations, and applies the saved language. It exposes playlist selection and operations, workspace selection, playlist checks, language selection, and manual/converter launch. It retains no duplicate workspace path or startup policy. The normal QML constructor owns the production `QSettings`/Qt-filesystem adapters; a test constructor borrows injected implementations, which must outlive UiCore. UiCore translates coordinator results into the established QML error and notification contract.
+- WorkspaceCoordinator: non-QML application service that owns retryable workspace initialization, safe-root/default-directory policy, and two-phase switching. It coordinates the `UiCoreSettingsStore`, `UiCoreWorkspaceFileSystem`, PlaylistService, and SdContentModel through explicit constructor references. It returns a result containing success/error/load diagnostics; UiCore remains responsible for playlist selection and QML-facing signal order. It does not duplicate the active workspace path, which remains owned by PlaylistService.
 - PlaylistService: coordinates playlist discovery, creation/removal, model construction, and model lifetimes for the active workspace. It also validates an individual playlist by its stable relative path, loading song records through PlaylistRepository/PlaylistStorage and resolving media paths against its workspace root; validation does not inspect PlaylistModel roles or indexes. It is independent of QML and exposes the playlist models to UiCore.
 - PlaylistRepository: recursively discovers playlist directories and safely creates/removes slash-separated relative paths under PLAYLIST/. It returns plain PlaylistData records and has no QML or Qt item-model dependency.
 - PlaylistStorage: reads and writes numbered .ego files and preserves their existing two-line format (including the optional > marker). The .ego format is immutable for this work.

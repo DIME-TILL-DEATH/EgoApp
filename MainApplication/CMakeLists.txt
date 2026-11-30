@@ -142,6 +142,8 @@ qt_add_qml_module(${PROJECT_NAME}
         uicore.h
         uicore.cpp
         uicoredependencies.h
+        workspacecoordinator.h
+        workspacecoordinator.cpp
         ${RCC_FILES}
 )
 
@@ -584,6 +586,7 @@ if(BUILD_TESTING)
     add_executable(uicore_tests
         tests/uicore_tests.cpp
         uicore.cpp
+        workspacecoordinator.cpp
         sdcontentmodel.cpp
         playlists/playlistmodel.cpp
         playlists/playlistrepository.cpp

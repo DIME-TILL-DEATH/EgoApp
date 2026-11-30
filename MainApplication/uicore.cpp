@@ -67,27 +67,6 @@ public:
 };
 }
 
-// Рабочая папка не должна быть корнем, домашней папкой или системной/библиотечной
-// директорией: приложение создаёт там SONGS/PLAYLIST и умеет удалять их содержимое.
-static bool isSafeWorkspace(const QString &path)
-{
-    const QString p = QDir::cleanPath(path);
-    if(p.isEmpty() || p == "/" || p == ".") return false;
-
-    const QString home = QDir::cleanPath(QDir::homePath());
-    if(p == home) return false;
-
-#if defined(Q_OS_MACOS) || defined(Q_OS_LINUX)
-    static const QStringList forbidden = {"/System", "/Library", "/Applications", "/usr",
-                                          "/bin", "/sbin", "/etc", "/var", "/private", "/opt"};
-    for(const QString &f : forbidden)
-        if(p == f || p.startsWith(f + "/")) return false;
-
-    if(p == home + "/Library" || p.startsWith(home + "/Library/")) return false;
-#endif
-    return true;
-}
-
 UiCore::UiCore(QObject *parent)
     : QObject{parent}
     , m_ownedSettingsStore(std::make_unique<QSettingsStore>())
@@ -98,6 +77,8 @@ UiCore::UiCore(QObject *parent)
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+    m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
+        *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
 }
 
 UiCore::UiCore(UiCoreSettingsStore &settingsStore,
@@ -110,123 +91,53 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+    m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
+        *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
 }
 
 void UiCore::initialize()
 {
-    if (m_initialized)
-        return;
-
-    QString workspacePath = m_settingsStore->value("workspace_path").toString();
-
-    if (!workspacePath.isEmpty() && !isSafeWorkspace(workspacePath))
-        workspacePath.clear(); // Unsafe legacy path -> default workspace.
-
-    if (workspacePath.isEmpty())
+    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->initialize();
+    if (!result.success)
     {
-        workspacePath = m_workspaceFileSystem->defaultWorkspacePath();
-        if (!m_workspaceFileSystem->createDirectory(workspacePath))
-        {
-            emit errorOccured(QObject::tr("Can't create the default workspace folder"));
-            return;
-        }
-    }
-
-    workspacePath = QDir::cleanPath(QDir(workspacePath).absolutePath());
-    if (!isSafeWorkspace(workspacePath)
-        || !m_workspaceFileSystem->isDirectory(workspacePath)
-        || !m_workspaceFileSystem->isReadable(workspacePath))
-    {
-        emit errorOccured(QObject::tr("The workspace folder is unavailable or unreadable"));
+        emit errorOccured(result.error);
         return;
     }
-
-    PlaylistService::PreparedWorkspace preparedWorkspace;
-    QString playlistError;
-    if (!m_playlistService.prepareWorkspacePath(workspacePath,
-                                                &preparedWorkspace,
-                                                &playlistError))
-    {
-        emit errorOccured(playlistError.isEmpty()
-                              ? QObject::tr("Can't initialize the workspace")
-                              : playlistError);
+    if (!result.changed)
         return;
-    }
 
-    const QStringList loadIssues =
-        m_playlistService.commitWorkspace(std::move(preparedWorkspace));
-    m_sdContentModel.setWorkspace(QDir(workspacePath));
     setCurrentPlaylistIndex(0);
-    if (!loadIssues.isEmpty())
-        emit playlistLoadIssuesFound(loadIssues);
+    if (!result.loadIssues.isEmpty())
+        emit playlistLoadIssuesFound(result.loadIssues);
 
     QString appLanguage = m_settingsStore->value("application_language", "autoselect").toString();
     if (appLanguage == "autoselect")
         appLanguage = QLocale().name().left(2);
 
     setLanguage(appLanguage);
-
-    m_initialized = true;
     emit workspaceChanged();
 }
 
 void UiCore::setWorkspace(QUrl workspaceFolderPath)
 {
-    QString path = workspaceFolderPath.path();
-#ifdef Q_OS_WINDOWS
-    path = path.removeFirst();
-#endif
-    path = QDir::cleanPath(QDir(path).absolutePath());
-
-    if (!isSafeWorkspace(path)
-        || !m_workspaceFileSystem->isDirectory(path)
-        || !m_workspaceFileSystem->isReadable(path))
+    const WorkspaceCoordinator::Result result =
+        m_workspaceCoordinator->setWorkspace(workspaceFolderPath);
+    if (!result.success)
     {
-        emit errorOccured(QObject::tr("This folder can't be used as a workspace"));
+        emit errorOccured(result.error);
         return;
     }
-
-    PlaylistService::PreparedWorkspace preparedWorkspace;
-    QString playlistError;
-    if (!m_playlistService.prepareWorkspacePath(path, &preparedWorkspace, &playlistError))
-    {
-        emit errorOccured(playlistError.isEmpty()
-                              ? QObject::tr("Can't prepare the selected workspace")
-                              : playlistError);
+    if (!result.changed)
         return;
-    }
 
-    const QVariant previousWorkspaceSetting =
-        m_settingsStore->value(QStringLiteral("workspace_path"));
-    const auto restoreWorkspacePreference = [this, &previousWorkspaceSetting]() {
-        if (previousWorkspaceSetting.isValid())
-            m_settingsStore->setValue(QStringLiteral("workspace_path"), previousWorkspaceSetting);
-        else
-            m_settingsStore->remove(QStringLiteral("workspace_path"));
-        return m_settingsStore->sync();
-    };
-
-    // All fallible workspace validation and playlist loading has completed.
-    // Persist before the non-failing in-memory commit of both collaborators.
-    m_settingsStore->setValue(QStringLiteral("workspace_path"), path);
-    if (!m_settingsStore->sync())
-    {
-        const bool restored = restoreWorkspacePreference();
-        QString error = QObject::tr("Can't save the workspace preference");
-        if (!restored)
-            error += QObject::tr("; unable to confirm restoration of the previous preference");
-        emit errorOccured(error);
-        return;
-    }
-
+    // The coordinator has replaced the old playlist models. Drop the borrowed
+    // pointer before selecting from the new model set.
     m_currentPlaylist = nullptr;
     m_currentPlaylistIndex = -1;
-    const QStringList loadIssues =
-        m_playlistService.commitWorkspace(std::move(preparedWorkspace));
-    m_sdContentModel.setWorkspace(QDir(path));
     setCurrentPlaylistIndex(0);
-    if (!loadIssues.isEmpty())
-        emit playlistLoadIssuesFound(loadIssues);
+
+    if (!result.loadIssues.isEmpty())
+        emit playlistLoadIssuesFound(result.loadIssues);
     emit workspaceChanged();
 }
 
