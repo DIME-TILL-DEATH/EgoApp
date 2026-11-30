@@ -5,7 +5,6 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
-#include <QtAlgorithms>
 #include <utility>
 
 
@@ -54,25 +53,25 @@ QStringList PlaylistService::commitWorkspace(PreparedWorkspace &&prepared)
     if (!prepared.isValid)
         return {};
 
-    QList<PlaylistModel *> newPlaylists;
+    std::vector<std::unique_ptr<PlaylistModel>> newPlaylists;
     QStringList loadIssues;
-    newPlaylists.reserve(prepared.playlists.size());
+    newPlaylists.reserve(static_cast<std::size_t>(prepared.playlists.size()));
 
     for (const PlaylistData &playlist : prepared.playlists)
     {
         for (const QString &loadError : playlist.loadErrors)
             loadIssues.append(playlist.relativePath + QStringLiteral(": ") + loadError);
 
-        auto *model = new PlaylistModel(playlist.songs, this);
+        auto model = std::make_unique<PlaylistModel>(playlist.songs);
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(prepared.workspacePath);
         model->setCorrupted(!playlist.loadErrors.isEmpty());
         model->setDir(QDir(playlist.directoryPath));
 
-        connect(model, &PlaylistModel::errorOccured,
+        connect(model.get(), &PlaylistModel::errorOccured,
                 this, &PlaylistService::errorOccurred);
-        newPlaylists.append(model);
+        newPlaylists.push_back(std::move(model));
     }
 
     clearModels();
@@ -100,15 +99,19 @@ QString PlaylistService::workspacePath() const
 
 QList<PlaylistModel *> PlaylistService::playlists() const
 {
-    return m_playlists;
+    QList<PlaylistModel *> result;
+    result.reserve(static_cast<qsizetype>(m_playlists.size()));
+    for (const auto &playlist : m_playlists)
+        result.append(playlist.get());
+    return result;
 }
 
 QStringList PlaylistService::playlistPaths() const
 {
     QStringList paths;
-    paths.reserve(m_playlists.size());
+    paths.reserve(static_cast<qsizetype>(m_playlists.size()));
 
-    for (const PlaylistModel *playlist : m_playlists)
+    for (const auto &playlist : m_playlists)
         paths.append(playlist->playlistPath());
 
     return paths;
@@ -116,18 +119,18 @@ QStringList PlaylistService::playlistPaths() const
 
 PlaylistModel *PlaylistService::playlistAt(int index) const
 {
-    if (index < 0 || index >= m_playlists.size())
+    if (index < 0 || static_cast<std::size_t>(index) >= m_playlists.size())
         return nullptr;
 
-    return m_playlists.at(index);
+    return m_playlists.at(static_cast<std::size_t>(index)).get();
 }
 
 int PlaylistService::indexOfPath(const QString &relativePath) const
 {
-    for (int i = 0; i < m_playlists.size(); ++i)
+    for (std::size_t i = 0; i < m_playlists.size(); ++i)
     {
         if (m_playlists.at(i)->playlistPath() == relativePath)
-            return i;
+            return static_cast<int>(i);
     }
 
     return -1;
@@ -278,7 +281,7 @@ void PlaylistService::reload()
 
     QString repositoryError;
     const QList<PlaylistData> playlistData = m_repository.load(m_workspacePath, &repositoryError);
-    m_playlists.reserve(playlistData.size());
+    m_playlists.reserve(static_cast<std::size_t>(playlistData.size()));
     QStringList loadIssues;
 
     if (!repositoryError.isEmpty())
@@ -290,7 +293,7 @@ void PlaylistService::reload()
         for (const QString &loadError : playlist.loadErrors)
             loadIssues.append(playlist.relativePath + QStringLiteral(": ") + loadError);
 
-        auto *model = new PlaylistModel(playlist.songs, this);
+        auto model = std::make_unique<PlaylistModel>(playlist.songs);
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(m_workspacePath);
@@ -299,10 +302,10 @@ void PlaylistService::reload()
         model->setCorrupted(!playlist.loadErrors.isEmpty());
         model->setDir(QDir(playlist.directoryPath));
 
-        connect(model, &PlaylistModel::errorOccured,
+        connect(model.get(), &PlaylistModel::errorOccured,
                 this, &PlaylistService::errorOccurred);
 
-        m_playlists.append(model);
+        m_playlists.push_back(std::move(model));
     }
 
     if (!loadIssues.isEmpty())
@@ -311,7 +314,6 @@ void PlaylistService::reload()
 
 void PlaylistService::clearModels()
 {
-    qDeleteAll(m_playlists);
     m_playlists.clear();
 }
 

@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `813816b6acfeea59e54c937960d4d2061c90ea6c`, after squash-merging PR #18 (T4.6). PR #18 was merged on 2026-11-30; its final code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed all five CTest targets on Ubuntu, Windows, and macOS in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778), and the documentation-only final head passed the same three-platform matrix in [runs 46468524535](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468524535) and [46468535780](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468535780). Post-merge CI for exact `dev` head `813816b6acfeea59e54c937960d4d2061c90ea6c` is running as [run 46482969729](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46482969729). The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact. Only `dev` and `master` are intended permanent branches; three merged topic refs are still visible and require cleanup when branch deletion is available.
-**Current plan:** T3 and T4 are DONE. T5 integration testing is the next engineering workstream but has not been started beyond its existing SoundCore coverage. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. T1, T2, T3, T4, and T6 are complete and retained below as historical evidence.
+**Tracking baseline:** `dev` at `425db0dc3d2fcdf588b9d01e5dc9beecf21b3ce3`, after PR #18 (T4.6) and the documentation-only handoff refresh. The exact docs head passed the three-platform Debug CI matrix in [run 46483144356](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46483144356). PR #18's code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed all five CTest targets on Ubuntu, Windows, and macOS in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778); the documentation-only final head passed the same matrix in [runs 46468524535](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468524535) and [46468535780](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468535780). The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact. Only `dev` and `master` are intended permanent branches; three merged topic refs are still visible and require cleanup when branch deletion is available.
+**Current plan:** T3 and T4 are DONE. T4.7 pointer-lifetime and ownership cleanup is IN PROGRESS on `refactor/pointer-lifetimes`; it must be completed and merged before T5. T5 integration testing remains NOT STARTED beyond existing SoundCore coverage. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. T1, T2, T3, T4, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
 
@@ -43,7 +43,8 @@ Use these labels consistently. A checked box means the specific subtask is compl
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
 | T4 | Decompose UiCore | **DONE** | T4.0–T4.6 merged; UiCore remains the QML facade/composition root, extracted services own internal policies, all five CTest targets passed on Ubuntu, Windows, and macOS |
-| T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
+| T4.7 | Pointer lifetime and ownership audit | **IN PROGRESS** | Replace long-lived borrowed raw pointers with references/QPointer and make PlaylistService model ownership explicit; add lifecycle regression coverage |
+| T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage is retained; remaining QML, workspace/import, and end-to-end flows are deferred until T4.7 closes |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
 
@@ -56,7 +57,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `813816b6acfeea59e54c937960d4d2061c90ea6c` | Active integration/development branch |
+| `dev` | `425db0dc3d2fcdf588b9d01e5dc9beecf21b3ce3` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
 `dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). PR #16 (`refactor/localization-service`) was squash-merged on 2026-11-30 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504` after all three CI platforms passed for the exact PR head `8bcda6615f25c770bd222252ad0f53ffc6c5af5a` in [run 46454539236](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46454539236). PR #17 (`refactor/external-tool-launcher`) was squash-merged as `4f0b7b722004a9acdfb82601e85d9076ffc948c8` after Ubuntu, Windows, and macOS passed in [run 46459698706](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46459698706). T4.5 is complete. PR #18 (`refactor/uicore-facade-closure`) was squash-merged on 2026-11-30 as `813816b6acfeea59e54c937960d4d2061c90ea6c`; all five CTest targets passed on all three platforms for code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` in [run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778), and final docs-only head `d247606b2ba2d3cbdf165864f0004f693dd634e3` passed in [runs 46468524535](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468524535) and [46468535780](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468535780). T4 is DONE.
@@ -330,6 +331,33 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] No QML-facing contract changes; the existing QML contract is preserved and C++ facade regressions pass.
 
 ---
+## T4.7 — Pointer lifetime and ownership audit
+
+**Status:** IN PROGRESS  
+**Branch:** `refactor/pointer-lifetimes`  
+**Scope:** main application only; legacy SoX static C handles remain a separate audit.
+
+### Decisions and implementation checklist
+
+- [x] Add regression coverage for PlaylistService model ownership/reload destruction and DecodeStream's deferred decoder/source destruction.
+- [x] Replace UiCore's mandatory borrowed settings/filesystem pointer fields with references; keep production adapters uniquely owned and ensure member initialization order establishes owners before references.
+- [x] Store DecodeStream's decoder and decoder-owned source QFile as QPointer observers; retain unique_ptr ownership of the PCM spool.
+- [x] Make PlaylistService the sole explicit owner of parentless PlaylistModel instances via `std::vector<std::unique_ptr<PlaylistModel>>`; preserve existing raw-pointer/list API as non-owning views and preserve model replacement behavior.
+- [x] Verify SoundCore/AudioMixer QPointer use and all existing unique_ptr ownership sites; scan all application headers for retained raw-pointer fields. No such fields remain in MainApplication. The legacy `WavUtils` header has unused pointer placeholders in a stack-local header struct; the SoX converter still has static raw C handles and remains a separate audit.
+- [x] Run all five CTest targets in Debug on Ubuntu 22.04, Windows Server 2022, and macOS 15 in [CI run 46491934962](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46491934962).
+- [ ] Run the full-application Release build on Ubuntu and Windows; the CI release-build job is being enabled for PRs targeting `dev`.
+- [x] Update architecture, project context, agent lifetime rules, platform/test documentation, and this handoff with verified evidence.
+
+### Ownership policy
+
+`std::unique_ptr<T>` owns; `T&` expresses a mandatory borrowed dependency; `QPointer<T>` observes a QObject that can be destroyed independently; raw `T*` is reserved for short-lived borrowed API parameters/results. Do not combine QObject parent ownership with a second owner. The SoX converter's legacy static C handles are excluded pending a separate resource-lifecycle audit.
+
+### Next action
+
+Run the Release build matrix for this PR. T5 remains deferred until T4.7 is closed.
+
+---
+
 ## T5 — Add integration tests
 
 **Status:** PARTIAL  

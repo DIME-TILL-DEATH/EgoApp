@@ -4,6 +4,9 @@
 #include <QObject>
 #include <QStringList>
 
+#include <memory>
+#include <vector>
+
 #include "playlistmodel.h"
 #include "playlistrepository.h"
 
@@ -49,7 +52,7 @@ private:
 
     QString m_workspacePath;
     PlaylistRepository m_repository;
-    QList<PlaylistModel *> m_playlists;
+    std::vector<std::unique_ptr<PlaylistModel>> m_playlists;
 };
 
 #endif // PLAYLISTSERVICE_H

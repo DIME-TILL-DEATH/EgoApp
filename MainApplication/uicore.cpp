@@ -64,15 +64,15 @@ UiCore::UiCore(QObject *parent)
     : QObject{parent}
     , m_ownedSettingsStore(std::make_unique<QSettingsStore>())
     , m_ownedWorkspaceFileSystem(std::make_unique<QtWorkspaceFileSystem>())
-    , m_settingsStore(m_ownedSettingsStore.get())
-    , m_workspaceFileSystem(m_ownedWorkspaceFileSystem.get())
+    , m_settingsStore(*m_ownedSettingsStore)
+    , m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
 {
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
-        *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
-    m_localizationService = std::make_unique<LocalizationService>(*m_settingsStore);
+        m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel);
+    m_localizationService = std::make_unique<LocalizationService>(m_settingsStore);
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
@@ -90,16 +90,16 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
                LocalizationService::TranslatorFactory translatorFactory,
                QObject *parent)
     : QObject{parent}
-    , m_settingsStore(&settingsStore)
-    , m_workspaceFileSystem(&workspaceFileSystem)
+    , m_settingsStore(settingsStore)
+    , m_workspaceFileSystem(workspaceFileSystem)
 {
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
-        *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
+        m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel);
     m_localizationService = std::make_unique<LocalizationService>(
-        *m_settingsStore, std::move(translatorFactory));
+        m_settingsStore, std::move(translatorFactory));
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
@@ -246,13 +246,13 @@ void UiCore::setLanguage(QString languageCode)
 
 QString UiCore::appLanguageCode()
 {
-    return m_settingsStore->value("application_language", "en").toString();
+    return m_settingsStore.value("application_language", "en").toString();
 }
 
 void UiCore::openManualExternally(QString fileName)
 {
     const auto result = m_externalToolLauncher->openManual(
-        fileName, m_settingsStore->value("application_language", "autoselect").toString());
+        fileName, m_settingsStore.value("application_language", "autoselect").toString());
     if (!result.success)
         emit errorOccured(result.error);
 }

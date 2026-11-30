@@ -15,6 +15,7 @@
 #include "decodestream.h"
 #include "soundplayer.h"
 
+#include <type_traits>
 #include <utility>
 
 
@@ -413,6 +414,8 @@ private slots:
         decoder.setFormat(pcmFormat());
         QVERIFY(decoder.open(wave->fileName()));
 
+        static_assert(std::is_same_v<decltype(decoder.m_decoder), QPointer<QAudioDecoder>>);
+        static_assert(std::is_same_v<decltype(decoder.m_sourceFile), QPointer<QFile>>);
         QPointer<QAudioDecoder> decoderObject = decoder.m_decoder;
         QPointer<QFile> sourceObject = decoder.m_sourceFile;
         QVERIFY(decoderObject);

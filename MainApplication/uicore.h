@@ -76,8 +76,8 @@ private:
     SdContentModel m_sdContentModel{this};
     std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
     std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
-    UiCoreSettingsStore *m_settingsStore{nullptr};
-    UiCoreWorkspaceFileSystem *m_workspaceFileSystem{nullptr};
+    UiCoreSettingsStore &m_settingsStore;
+    UiCoreWorkspaceFileSystem &m_workspaceFileSystem;
     PlaylistService m_playlistService;
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
