@@ -9,10 +9,13 @@
 #include "playliststorage.h"
 #include "song.h"
 
+class PlaylistService;
+
 class PlaylistModel : public QAbstractListModel
 {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(bool corrupted READ isCorrupted CONSTANT)
 
 public:
     enum ListRoles {
@@ -36,8 +39,6 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    void refreshModel(const QList<Song> &songList);
-
     QString playlistName() const { return m_playlistName; }
     void setPlaylistName(const QString &newName) { m_playlistName = newName; }
 
@@ -45,15 +46,17 @@ public:
     void setPlaylistPath(const QString &newPath) { m_playlistPath = newPath; }
 
     void setWorkspacePath(const QString &workspacePath);
+    bool isCorrupted() const { return m_corrupted; }
+    bool resolveMediaPath(const QString &storedPath, QString *resolvedPath) const;
 
     Q_INVOKABLE bool insertRows(int position, int count,
                                 const QModelIndex &parent = QModelIndex()) override;
     Q_INVOKABLE bool removeRows(int position, int count,
                                 const QModelIndex &parent = QModelIndex()) override;
-    Q_INVOKABLE void moveSong(quint16 fromPosition, quint16 toPosition);
+    Q_INVOKABLE bool moveSong(int fromPosition, int toPosition);
 
-    Q_INVOKABLE void setLink(const QModelIndex &index, quint8 trackNum, QString path);
-    Q_INVOKABLE void setPlayNext(const QModelIndex &index, bool state);
+    Q_INVOKABLE bool setLink(const QModelIndex &index, quint8 trackNum, QString path);
+    Q_INVOKABLE bool setPlayNext(const QModelIndex &index, bool state);
 
     QDir dir() const;
     void setDir(const QDir &newDir);
@@ -62,16 +65,22 @@ signals:
     void errorOccured(QString errorString);
 
 private:
+    friend class PlaylistService;
+
+    void setCorrupted(bool corrupted);
+    bool ensureEditable();
+
     QString m_playlistName;
     QString m_playlistPath;
     QString m_workspacePath;
     QList<Song> m_songList;
     QDir m_dir;
     PlaylistStorage m_storage;
+    bool m_persistenceEnabled{true};
+    bool m_corrupted{false};
 
-    QString workspaceFilePath(const QString &relativePath) const;
     bool isTrackMissing(const QString &path) const;
-    bool persistSongList(const QList<Song> &songList);
+    bool persistSongRange(const QList<Song> &songList, int firstIndex, int lastIndex);
 
     bool moveRows(const QModelIndex &sourceParent, int sourceRow, int count,
                   const QModelIndex &destinationParent, int destinationChild) override;
