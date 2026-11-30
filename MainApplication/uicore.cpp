@@ -22,17 +22,17 @@ public:
     QVariant value(const QString &key,
                    const QVariant &defaultValue = QVariant()) const override
     {
-        return m_settingsStore->value(key, defaultValue);
+        return m_settings.value(key, defaultValue);
     }
 
     void setValue(const QString &key, const QVariant &value) override
     {
-        m_settingsStore->setValue(key, value);
+        m_settings.setValue(key, value);
     }
 
     bool sync() override
     {
-        (void)m_settingsStore->sync();
+        m_settings.sync();
         return m_settings.status() == QSettings::NoError;
     }
 
@@ -113,7 +113,7 @@ void UiCore::initialize()
 
     m_initialized = true;
 
-    QString workspacePath = m_settings.value("workspace_path").toString();
+    QString workspacePath = m_settingsStore->value("workspace_path").toString();
 
     if (!workspacePath.isEmpty() && !isSafeWorkspace(workspacePath))
         workspacePath.clear(); // Unsafe path from old settings -> default workspace.
@@ -152,7 +152,7 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
 
     const QDir workspaceDir(path);
     m_sdContentModel.setWorkspace(workspaceDir);
-    m_settings.setValue("workspace_path", path);
+    m_settingsStore->setValue("workspace_path", path);
     m_playlistService.setWorkspacePath(workspaceDir.absolutePath());
 
     setCurrentPlaylistIndex(0);
@@ -241,7 +241,7 @@ void UiCore::checkPlaylist(const QString &playlistPath)
 void UiCore::setLanguage(QString languageCode)
 {
     m_settings.setValue("application_language", languageCode);
-    m_settings.sync();
+    (void)m_settingsStore->sync();
 
     loadTranslator(languageCode);
 }
