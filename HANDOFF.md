@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `a4e5507eca2465baf4ad2f4275f0a15cefc37504`, after squash-merging PR #16. Active topic branch: `refactor/external-tool-launcher`; [draft PR #17](https://github.com/DIME-TILL-DEATH/EgoApp/pull/17) is open and CI is running. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` remain the only permanent branches.  
-**Current plan:** T3 and T4.0–T4.4 are complete. T4.1 established `uicore_tests` and the settings/workspace seams; T4.2 made workspace switching transactional; T4.3 extracted WorkspaceCoordinator; T4.4 extracted LocalizationService. T4.5 ExternalToolLauncher is in progress on `refactor/external-tool-launcher`; T4.6 final UiCore facade audit follows. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
+**Tracking baseline:** `dev` at `4f0b7b722004a9acdfb82601e85d9076ffc948c8`, after squash-merging PR #17 (T4.5). Active topic branch: `refactor/uicore-facade-closure`; [draft PR #18](https://github.com/DIME-TILL-DEATH/EgoApp/pull/18) contains the T4.6 final facade audit and regression tests. Code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed the three-platform Debug matrix in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778); subsequent commits only reconcile architecture/context/handoff documentation. The validated source tree is unchanged by the subsequent documentation-only follow-ups. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; `dev` and `master` remain the only permanent branches.  
+**Current plan:** T3 and T4.0–T4.5 are complete and merged. T4.6 implementation and three-platform regression tests are complete on PR #18; documentation/final review and owner merge approval remain. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
 
@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.4 complete and merged; T4.5 ExternalToolLauncher implementation and fake-backed tests are active; CI pending |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.5 complete and merged; T4.6 facade closure and three-platform CI complete on PR #18; docs/final review and owner squash-merge approval remain |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -56,10 +56,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `a4e5507eca2465baf4ad2f4275f0a15cefc37504` | Active integration/development branch |
+| `dev` | `4f0b7b722004a9acdfb82601e85d9076ffc948c8` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). PR #16 (`refactor/localization-service`) was squash-merged on 2026-11-30 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504` after all three CI platforms passed for the exact PR head `8bcda6615f25c770bd222252ad0f53ffc6c5af5a` in [run 46454539236](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46454539236). T4.4 is complete; no active topic branch is currently recorded.
+`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). PR #16 (`refactor/localization-service`) was squash-merged on 2026-11-30 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504` after all three CI platforms passed for the exact PR head `8bcda6615f25c770bd222252ad0f53ffc6c5af5a` in [run 46454539236](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46454539236). PR #17 (`refactor/external-tool-launcher`) was squash-merged as `4f0b7b722004a9acdfb82601e85d9076ffc948c8` after Ubuntu, Windows, and macOS passed in [run 46459698706](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46459698706). T4.5 is complete. PR #18 is the active T4.6 closure PR; its code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed all five CTest targets on all three platforms in [run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778).
 
 ### Branch workflow
 
@@ -207,9 +207,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS — T4.0–T4.3 are complete; PR #15 is merged; T4.4 LocalizationService implementation and regression coverage are active.  
-**Relevant code:** `MainApplication/uicore.cpp/.h`, `MainApplication/localizationservice.cpp/.h`, QML callers, settings, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 was squash-merged as `fcb339556a239ad007866aae2e7994337509f543`; PR #15 was squash-merged as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after all three platforms passed [CI run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). Active T4.4 branch: `refactor/localization-service`.
+**Status:** IN PROGRESS — T4.0–T4.5 are complete and merged; T4.6 implementation, tests, and documentation are complete on PR #18 and await owner squash-merge approval.  
+**Relevant code:** `MainApplication/uicore.cpp/.h`, `uicoredependencies.h`, `workspacecoordinator.cpp/.h`, `localizationservice.cpp/.h`, `externaltoollauncher.cpp/.h`, `externaltoolplatform.cpp`, QML callers, PlaylistService, SdContentModel, SoundCore.  
+**Current branch baseline:** PR #12 was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 as `fcb339556a239ad007866aae2e7994337509f543`; PR #15 as `4e5823d10c9b1a268d243c7c85e70d54cf748385`; PR #16 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504`; PR #17 as `4f0b7b722004a9acdfb82601e85d9076ffc948c8`. PR #18 is active on `refactor/uicore-facade-closure`; code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` passed all five test targets on Ubuntu, Windows, and macOS in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778).
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -303,31 +303,31 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Fix the Linux WAV-converter branch so `IrConverter` is actually started; add a regression test.
 - [x] Surface failures through the existing UiCore `errorOccured` signal. Check detached process and file-copy results; mobile copies use `QSaveFile` so a failed copy does not truncate an existing destination.
 
-**Current implementation:** `ExternalToolLauncher` owns action policy and returns structured results. `ExternalToolPlatform` is the narrow injected boundary; `QtExternalToolPlatform` implements platform detection, safe resource staging, desktop opening, Android JNI invocation, and detached process launch. UiCore owns the adapter/service and forwards errors without changing QML method signatures. The Android helper exposes a `void` JNI method; pending JNI exceptions are detected, but ultimate external-viewer presentation cannot be confirmed from the existing Java contract. Automated CI is not yet verified for this branch.
+**Current implementation:** `ExternalToolLauncher` owns action policy and returns structured results. `ExternalToolPlatform` is the narrow injected boundary; `QtExternalToolPlatform` implements platform detection, safe resource staging, desktop opening, Android JNI invocation, and detached process launch. UiCore owns the adapter/service and forwards errors without changing QML method signatures. The Android helper exposes a `void` JNI method; pending JNI exceptions are detected, but ultimate external-viewer presentation cannot be confirmed from the existing Java contract. The exact PR head passed all five test targets on Ubuntu 22.04 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, and macOS 15 Intel / Qt 6.7.3 in [CI run 46459698706](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46459698706).
 
 **Deliverable:** platform adapter/service with deterministic tests and observable outcomes.  
 **Exit:** every supported launch/copy path has checked results and tests; no desktop process is launched by CI; all five test targets pass on Ubuntu, Windows, and macOS, with a full application build where the workflow permits.
 
 #### T4.6 — Reduce UiCore to the facade and close the workstream
-- [ ] Remove implementation details that now belong to the extracted services; retain QML-facing properties, methods, signals, collaborator wiring, and high-level orchestration.
-- [ ] Review each remaining UiCore method against the facade rule: it should expose state, delegate a use case, or coordinate collaborators—not implement filesystem, translator, or platform-process policy.
-- [ ] Add/complete facade regression tests for signal ordering, unchanged property/method names, playlist selection notifications, and error propagation.
-- [ ] Run all five test targets on all three CI platforms and build the full application where the existing workflow permits.
-- [ ] Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and this HANDOFF with final class responsibilities, dependency direction, test evidence, and deferred platform limitations.
+- [x] Remove obsolete/duplicate Qt includes and verify that no workspace, localization, or external-process policy remains in UiCore; retain QML-facing properties, methods, signals, collaborator wiring, and high-level orchestration.
+- [x] Review each remaining UiCore method against the facade rule: it exposes state, delegates a use case, or coordinates collaborators—not filesystem, translator, or platform-process policy.
+- [x] Add/complete facade regression tests for signal ordering, unchanged property/method names, playlist selection notifications, model lifetime during PlaylistService reload, and error propagation.
+- [x] Run all five test targets on all three CI platforms. The full-app Release job is restricted to PRs targeting `master`, so it is intentionally skipped for this PR targeting `dev`.
+- [x] Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and this HANDOFF with final class responsibilities, dependency direction, test evidence, and deferred platform limitations.
 
 **Deliverable:** thin UiCore facade, extracted services, documented dependency graph, and passing regression suite.  
-**Exit:** T4 acceptance criteria are met; no QML API breakage; all extracted side effects have deterministic tests.
+**Exit:** T4 acceptance criteria are met; no QML API breakage; all extracted side effects have deterministic tests. Code/tests/docs are complete on PR #18; T4 status becomes DONE after owner squash merge.
 
 **Implementation policy:** complete these substeps in order. Each substep may be grouped into a small number of logical commits/PRs; do not create a commit for every checkbox. Apply TDD within each behavior change: failing test → minimal implementation → focused suite → regression suite.
 
 **Boundary with T5:** T4 owns service unit tests, UiCore facade tests, and tests of each service's direct contract with its collaborators. T5 owns only assembled application flows: actual QML engine ↔ UiCore bindings, real WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ temporary filesystem, import-to-assignment-to-playback, and PlaylistModel ↔ SoundCore ↔ SoundPlayer. T5 must not re-test translator internals, process argument construction, or isolated workspace policy.
 ### Acceptance criteria
 
-- [ ] Every public UiCore API has a documented purpose and caller.
-- [ ] UiCore has a clear facade boundary and does not own lower-level workspace, localization, or process-launch implementation unnecessarily.
-- [ ] Workspace/settings/localization/process responsibilities and their ownership are explicit and failure semantics are tested.
-- [ ] Important startup, failure, and external-process scenarios have automated tests or a documented reason they remain manual.
-- [ ] No QML-facing contract changes without corresponding QML/C++ regression coverage.
+- [x] Every public UiCore API has a documented purpose and caller.
+- [x] UiCore has a clear facade boundary and does not own lower-level workspace, localization, or process-launch implementation unnecessarily.
+- [x] Workspace/settings/localization/process responsibilities and their ownership are explicit and failure semantics are tested.
+- [x] Important startup, failure, and external-process scenarios have automated tests or a documented reason they remain manual.
+- [x] No QML-facing contract changes; the existing QML contract is preserved and C++ facade regressions pass.
 
 ---
 ## T5 — Add integration tests
@@ -460,7 +460,7 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Verify the current T4.5 branch compiles and run `uicore_tests` plus all five CTest targets; resolve any cross-platform compiler or Qt-version issues.
-2. Inspect the final diff for platform path/resource correctness, Android JNI behavior, safe copy semantics, and preservation of QML API names/signatures. Run the three-platform Debug CI matrix and record its exact run/head.
-3. After CI and final review, request explicit squash-merge approval for the T4.5 PR; do not merge without the owner’s approval.
-4. After T4.5 is merged, proceed to T4.6 final UiCore facade audit. Keep T5 and firmware-aware naming/version capability work deferred; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
+1. Review the final PR #18 diff and confirm the documented QML-facade decision.
+2. Request the owner's explicit squash-merge approval for PR #18; do not merge without it.
+3. After merge, verify the resulting `dev` head and post-merge CI, then close T4. T5 and firmware-aware filename/language/version capabilities remain deferred until explicitly requested.
+4. Keep physical SD/audio hardware, Android/iOS runtime, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

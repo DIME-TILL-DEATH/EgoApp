@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QPointer>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QUrl>
@@ -975,6 +976,180 @@ private slots:
                  QStringList({QStringLiteral("currentPlaylistChanged"),
                               QStringLiteral("currentPlaylistIndexChanged")}));
     }
+
+    void setCurrentPlaylistIndexDoesNotEmitWhenSelectionIsUnchanged()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppSelectionNoOp-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        QCOMPARE(core.currentPlaylistIndex(), 0);
+
+        QSignalSpy playlistChanges(&core, &UiCore::currentPlaylistChanged);
+        QSignalSpy indexChanges(&core, &UiCore::currentPlaylistIndexChanged);
+        QVERIFY(playlistChanges.isValid());
+        QVERIFY(indexChanges.isValid());
+
+        core.setCurrentPlaylistIndex(0);
+
+        QCOMPARE(playlistChanges.count(), 0);
+        QCOMPARE(indexChanges.count(), 0);
+        QCOMPARE(core.currentPlaylistIndex(), 0);
+    }
+
+    void addPlaylistFailureReportsErrorWithoutPublishingChanges()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppDuplicatePlaylist-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        PlaylistModel *const selected = core.currentPlaylist();
+        QVERIFY(selected);
+
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
+        QSignalSpy playlistChanges(&core, &UiCore::currentPlaylistChanged);
+        QVERIFY(errors.isValid());
+        QVERIFY(workspaceChanges.isValid());
+        QVERIFY(playlistChanges.isValid());
+
+        core.addPlaylist(QStringLiteral("Alpha"));
+
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(workspaceChanges.count(), 0);
+        QCOMPARE(playlistChanges.count(), 0);
+        QCOMPARE(core.currentPlaylist(), selected);
+    }
+
+    void deletePlaylistPublishesChangesAfterSelectingRemainingPlaylist()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppDeletePlaylist-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        core.addPlaylist(QStringLiteral("Beta"));
+        core.setCurrentPlaylistIndex(1);
+
+        QStringList signalOrder;
+        connect(&core, &UiCore::workspaceChanged, &core,
+                [&signalOrder]() { signalOrder.append(QStringLiteral("workspaceChanged")); });
+        connect(&core, &UiCore::currentPlaylistChanged, &core,
+                [&signalOrder]() { signalOrder.append(QStringLiteral("currentPlaylistChanged")); });
+        connect(&core, &UiCore::currentPlaylistIndexChanged, &core,
+                [&signalOrder]() { signalOrder.append(QStringLiteral("currentPlaylistIndexChanged")); });
+
+        core.deletePlaylist(1);
+
+        QCOMPARE(core.avaliablePlaylists(), QStringList({QStringLiteral("Alpha")}));
+        QCOMPARE(core.currentPlaylistIndex(), 0);
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Alpha"));
+        QCOMPARE(signalOrder,
+                 QStringList({QStringLiteral("workspaceChanged"),
+                              QStringLiteral("currentPlaylistChanged"),
+                              QStringLiteral("currentPlaylistIndexChanged")}));
+    }
+
+    void deletePlaylistFailurePreservesSelectionAndReportsError()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppDeleteFailure-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        PlaylistModel *const selected = core.currentPlaylist();
+        QVERIFY(selected);
+
+        const QString playlistDirectory =
+            QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Alpha"));
+        QVERIFY(QDir(playlistDirectory).removeRecursively());
+
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
+        QVERIFY(errors.isValid());
+        QVERIFY(workspaceChanges.isValid());
+
+        core.deletePlaylist(0);
+
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(workspaceChanges.count(), 0);
+        QCOMPARE(core.currentPlaylist(), selected);
+        QCOMPARE(core.currentPlaylistIndex(), 0);
+    }
+
+    void checkPlaylistForwardsServiceResultThroughFacadeSignal()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppCheckPlaylist-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+
+        QSignalSpy results(&core, &UiCore::checkingPlaylistsFinished);
+        QVERIFY(results.isValid());
+
+        core.checkPlaylist(QStringLiteral("Missing"));
+
+        QCOMPARE(results.count(), 1);
+        QCOMPARE(results.takeFirst().at(0).toStringList(),
+                 QStringList({QStringLiteral("Playlist not found: Missing")}));
+    }
+
+
+    void playlistReloadClearsBorrowedSelectionBeforePublishingWorkspaceChange()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppSelectionLifetime-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        QPointer<PlaylistModel> alpha = core.currentPlaylist();
+        QVERIFY(alpha);
+
+        QList<bool> selectionWasCleared;
+        connect(&core, &UiCore::workspaceChanged, &core, [&]() {
+            selectionWasCleared.append(core.currentPlaylist() == nullptr);
+        });
+
+        core.addPlaylist(QStringLiteral("Beta"));
+        QVERIFY(alpha.isNull());
+        QVERIFY(core.currentPlaylist());
+        core.setCurrentPlaylistIndex(1);
+        QPointer<PlaylistModel> beta = core.currentPlaylist();
+        QVERIFY(beta);
+
+        core.deletePlaylist(1);
+        QVERIFY(beta.isNull());
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(selectionWasCleared, QList<bool>({true, true}));
+    }
+
 };
 
 QTEST_MAIN(UiCoreTests)

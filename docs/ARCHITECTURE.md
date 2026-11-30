@@ -96,35 +96,35 @@ Injected writer failures provide deterministic coverage for output-write/commit 
 
 Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-rooted `QFileSystemModel`, `SdProxyModel`, selection/filter state, index validation, folder/deletion operations, and QML notifications. The model currently also orchestrates MIDI copying and asynchronous WAV decoding.
 
-A separate `MediaImportService` is the medium-priority extraction candidate. If pursued later, migrate in stages: (1) define and unit-test per-file and batch result/cancellation contracts; (2) move MIDI copy and transactional output; (3) move WAV queue/decoder orchestration; (4) leave SdContentModel delegating while preserving the existing QML API and signal behavior. No broad extraction is needed before T4, and this work must remain separate from UiCore decomposition.
+A separate `MediaImportService` is the medium-priority extraction candidate. If pursued later, migrate in stages: (1) define and unit-test per-file and batch result/cancellation contracts; (2) move MIDI copy and transactional output; (3) move WAV queue/decoder orchestration; (4) leave SdContentModel delegating while preserving the existing QML API and signal behavior. T4 is complete; pursue this only as a separately prioritized workstream, with its own acceptance criteria and tests.
 
-## UiCore boundary audit (T4 — initial findings)
+## UiCore boundary audit (T4 — final assessment)
 
-The audit is based on `MainApplication/uicore.h/.cpp`, the current QML callers, `PlaylistService`, `SdContentModel`, and the application/test CMake targets. It is an initial source-level audit, not a completed refactor or runtime validation.
+This section preserves the initial source-level findings and records the completed T4 ownership boundaries. The final assessment is based on `MainApplication/uicore.h/.cpp`, all current QML callers, the extracted services, the `uicore_tests` target, and the three-platform CI run for PR #18. It is not a claim of runtime validation on minimum OS versions or mobile devices.
 
 ### QML-facing contract and callers
 
-The contract below is taken from `MainApplication/uicore.h` and checked against the compiled QML source files on `dev`. Names and signatures are compatibility-sensitive; existing misspellings are intentional API spellings until a separately versioned/deprecated replacement is designed.
+The contract below is taken from `MainApplication/uicore.h` and checked against the compiled QML source files. Names and signatures are compatibility-sensitive; existing misspellings are intentional API spellings until a separately versioned/deprecated replacement is designed.
 
 #### Properties
 
 | QML property | C++ declaration | Caller / purpose | Observable notification |
 |---|---|---|---|
 | `sdContentModel` | `SdContentModel* sdContentModel READ sdContentModel CONSTANT` | `Main.qml`, `SdContentEditor.qml`, `PlaylistEditor.qml`: media browser/import and track assignment | Constant object identity; its own signals/properties report changes |
-| `currentPlaylist` | `PlaylistModel* currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL` | `PlaylistEditor.qml`: selected playlist model | `currentPlaylistChanged` is emitted by every `setCurrentPlaylistIndex()` call, including calls that resolve to the same pointer |
+| `currentPlaylist` | `PlaylistModel* currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL` | `PlaylistEditor.qml`: selected playlist model | `currentPlaylistChanged` is emitted only when the selected index or model instance changes; UiCore stores a `QPointer`, which becomes null when PlaylistService destroys/rebuilds its models |
 | `avaliablePlaylists` | `QStringList avaliablePlaylists READ avaliablePlaylists NOTIFY workspaceChanged FINAL` | `PlaylistEditor.qml`: playlist selector model | `workspaceChanged` after workspace or playlist-list mutation |
 | `workspacePath` | `QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL` | `Main.qml`: selected workspace display | `workspaceChanged` after initialization/switch and successful playlist create/remove |
-| `currentPlaylistIndex` | `int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY currentPlaylistIndexChanged FINAL` | `PlaylistEditor.qml`: selector index | `currentPlaylistIndexChanged` is emitted by every setter call; empty list maps the index to `-1` |
+| `currentPlaylistIndex` | `int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY currentPlaylistIndexChanged FINAL` | `PlaylistEditor.qml`: selector index | `currentPlaylistIndexChanged` is emitted only when the selected index or model instance changes; empty list maps the index to `-1` |
 | `appLanguageCode` | `QString appLanguageCode READ appLanguageCode NOTIFY translatorChanged` | `MainMenu.qml`: language menu checked state | `translatorChanged(languageCode)` only when a catalog is successfully loaded/installed |
 
 #### Invokable and callable methods
 
 | Method | C++ signature | QML caller | Current behavior |
 |---|---|---|---|
-| `initialize` | `Q_INVOKABLE void initialize()` | `Main.qml`, `Component.onCompleted` | Idempotence guard; loads workspace preference/default, applies workspace to both collaborators, selects playlist index 0, resolves language and emits `workspaceChanged` |
-| `setWorkspace` | `Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath)` | `Main.qml`, workspace `FolderDialog` | Converts URL path, validates it, updates SdContentModel, persists setting, updates PlaylistService, selects index 0, emits `workspaceChanged`; invalid path emits `errorOccured` and returns |
-| `addPlaylist` | `Q_INVOKABLE void addPlaylist(QString playlistPath)` | `PlaylistEditor.qml`, create dialog | Creates through PlaylistService; on success emits `workspaceChanged`, then selects the created playlist if found |
-| `deletePlaylist` | `Q_INVOKABLE void deletePlaylist(quint16 index)` | `PlaylistEditor.qml`, delete action | Removes selected playlist through PlaylistService; on success emits `workspaceChanged`, then selects index 0 |
+| `initialize` | `Q_INVOKABLE void initialize()` | `Main.qml`, `Component.onCompleted` | Delegates retryable initialization/default-workspace policy to WorkspaceCoordinator; translates the result to selection, language, diagnostics, and `workspaceChanged` notifications |
+| `setWorkspace` | `Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath)` | `Main.qml`, workspace `FolderDialog` | Delegates validation, persistence, and coordinated switching to WorkspaceCoordinator; on success resets selection and publishes diagnostics/`workspaceChanged`; failure emits `errorOccured` |
+| `addPlaylist` | `Q_INVOKABLE void addPlaylist(QString playlistPath)` | `PlaylistEditor.qml`, create dialog | Delegates creation/model reload to PlaylistService; on success publishes `workspaceChanged`, then selects the created playlist. The borrowed selection pointer is automatically nulled when the old model is destroyed |
+| `deletePlaylist` | `Q_INVOKABLE void deletePlaylist(quint16 index)` | `PlaylistEditor.qml`, delete action | Resolves the selected relative path, delegates removal/model reload to PlaylistService, publishes `workspaceChanged`, then selects index 0; a failed removal preserves the active model/selection |
 | `checkPlaylist` | `Q_INVOKABLE void checkPlaylist(const QString &playlistPath)` | `PlaylistEditor.qml`, check action | Synchronously emits `checkingPlaylistsFinished(results)` with PlaylistService validation output |
 | `setLanguage` | `Q_INVOKABLE void setLanguage(QString languageCode)` | `MainMenu.qml`, language actions | Delegates to LocalizationService; failed changes emit `errorOccured` and preserve the previous translator/preference; success retranslates and emits `translatorChanged` once |
 | `openManualExternally` | `Q_INVOKABLE void openManualExternally(QString fileName)` | `MainMenu.qml`, manual action | Delegates language selection, resource staging, and platform opening to ExternalToolLauncher; failures emit `errorOccured` |
@@ -150,10 +150,10 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 
 | Signal | Current emission/consumer contract |
 |---|---|
-| `workspaceChanged()` | Emitted after successful `initialize()` and `setWorkspace()`; after successful playlist create/remove it is emitted before the subsequent current-playlist selection signals |
-| `errorOccured(QString)` | Relays `SdContentModel::errorOccured` and `PlaylistService::errorOccurred`; also emitted by UiCore for an invalid workspace; consumed by `Main.qml` |
-| `currentPlaylistChanged()` | Emitted before `currentPlaylistIndexChanged()` by each `setCurrentPlaylistIndex()` call |
-| `currentPlaylistIndexChanged()` | Emitted after `currentPlaylistChanged()` by each setter call |
+| `workspaceChanged()` | Emitted after successful `initialize()` and `setWorkspace()`; after successful playlist create/remove it is emitted before the subsequent current-playlist selection signals. QPointer guarantees that a destroyed selected model is already exposed as null during this notification |
+| `errorOccured(QString)` | Relays `SdContentModel` and `PlaylistService` errors and UiCore-forwarded failures from WorkspaceCoordinator, LocalizationService, and ExternalToolLauncher; consumed by `Main.qml` |
+| `currentPlaylistChanged()` | Emitted before `currentPlaylistIndexChanged()` when the selected index or model instance changes; repeated selection of the same model is a no-op |
+| `currentPlaylistIndexChanged()` | Emitted after `currentPlaylistChanged()` when the selected index or model instance changes |
 | `checkingPlaylistsFinished(QStringList)` | Emitted synchronously by `checkPlaylist()`; consumed by `CheckResultWindow.qml` |
 | `playlistLoadIssuesFound(const QStringList &)` | Directly forwards PlaylistService load diagnostics; consumed by `CheckResultWindow.qml` |
 | `translatorChanged(QString)` | Emitted once after a successful language/preference change; always carries the resolved supported language code (`en` or `ru`), including autoselect |
@@ -162,10 +162,10 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 
 - Preserve all current QML property, method, and signal names/signatures during extraction, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`. Renaming can be considered separately with an explicit compatibility/deprecation path.
 - Preserve successful-path notification ordering unless a documented regression test demonstrates that QML depends on a different contract. In particular: playlist create/remove emits `workspaceChanged` before playlist-selection notifications; the selection setter emits `currentPlaylistChanged` before `currentPlaylistIndexChanged`.
-- Treat repeated setter notifications, empty-playlist index `-1`, and direct exposure of the collaborator/model pointers as observable behavior until tests establish whether they can safely be narrowed.
+- Empty-playlist index `-1` and the direct exposure of UI-facing model pointers are intentional QML contracts. Repeated notifications for an unchanged selection are not useful and are suppressed; regression tests cover this behavior.
 - Failure handling is not frozen as a requirement to retain defects. T4 may intentionally change failure semantics where the current API silently loses state or ignores errors, but must preserve the QML surface or introduce any necessary extension deliberately and cover it with tests.
 - The T4.0 baseline set the initialization flag before setup succeeded. T4.2/PR #14 makes setup retryable and reports failures through `errorOccured`; T4.3/PR #15 extracts the policy into WorkspaceCoordinator.
-- T4.0 contract inventory and facade regression tests are complete (PR #12). T4.1 established `uicore_tests` and settings/filesystem seams. T4.4 adds LocalizationService with an injectable translator factory and direct transactional regression coverage; external-process seams remain deferred to T4.5.
+- T4.0 contract inventory and facade regression tests are complete (PR #12). T4.1 established `uicore_tests` and settings/filesystem seams. T4.4 and T4.5 have extracted localization and external-launch policy behind tested services. T4.6 completes the facade audit, including QPointer-based selected-model lifetime tracking and notification regression coverage.
 
 
 ### Responsibility map
@@ -174,10 +174,10 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 |---|---|---|
 | QML API, collaborator wiring, selected-playlist pointer/index | UiCore | Appropriate facade/composition-root responsibility |
 | Playlist discovery, create/remove, model construction, validation | PlaylistService + repository/storage | Already extracted; keep domain logic out of UiCore |
-| Filesystem tree, selection/filter state, media import/decode | SdContentModel | Existing boundary; T3 must finish its audit before moving import responsibilities |
-| Workspace path policy, default path creation, persistence, collaborator switching | UiCore | Candidate for a dedicated workspace coordinator/context |
+| Filesystem tree, selection/filter state, media import/decode | SdContentModel | T3 audit is complete; keep the UI-facing browser/import contract here unless a separately scoped MediaImportService extraction is justified |
+| Workspace path policy, default path creation, persistence, collaborator switching | WorkspaceCoordinator | Extracted in T4.3; UiCore translates results and preserves QML notification order |
 | Language preference, language resolution, QTranslator lifecycle | LocalizationService | Extracted in T4.4; UiCore retains error forwarding and QML retranslation/notification |
-| Manual document resolution/opening and legacy converter launch | UiCore | Candidate for a platform-aware external-tool/document launcher |
+| Manual document resolution/opening and legacy converter launch | ExternalToolLauncher + ExternalToolPlatform | Extracted in T4.5; UiCore forwards structured failures through `errorOccured` |
 | Playback and playback settings | SoundCore | Separate facade; do not merge into UiCore |
 
 ### Initial findings and risks
@@ -186,20 +186,35 @@ The QML-facing property, invokable, and signal names/signatures remain unchanged
 2. **Workspace switching transaction (addressed in T4.2, with a documented limit).** The initial audit found that `setWorkspace()` mutated collaborators without checking persistence or repository loading. PR #14 validates an existing readable root, checks settings sync, restores the prior preference on failure, and makes PlaylistService retain its old models if candidate loading fails. The public QML method remains `void` and reports errors through `errorOccured`. Validation still does not prove physical mount health or crash-atomicity across settings and in-memory models.
 3. **Localization transaction (addressed in T4.4).** LocalizationService prepares and installs a candidate translator while the previous translator remains installed, then persists the resolved language code. Catalog/install/persistence failures preserve the previous active translator; persistence failure also restores the previous preference. UiCore forwards errors and performs one retranslate/notification after success. Autoselect resolves to the supported locale code (`en`/`ru`, with English fallback).
 4. **External launch/copy outcomes (resolved in T4.5).** ExternalToolLauncher now owns platform selection, resource staging, file opening, and detached process startup behind an injectable platform contract. Copy/open/start failures return structured errors that UiCore forwards through `errorOccured`; Linux starts `IrConverter` and launches Evince without the application `LD_LIBRARY_PATH`.
-5. **UiCore test coverage (expanded in T4.4/T4.5).** The initial audit found no UiCore target. PR #12 added `uicore_tests` to CMake/CTest and the three-platform Debug matrix; PRs #14–#17 add workspace, localization, and external-launch regression coverage. The T4.5 three-platform CI result is pending.
+5. **UiCore test coverage (completed in T4).** PR #12 added `uicore_tests`; PRs #14–#18 cover workspace coordination, localization, external launching, playlist lifecycle/selection, notification ordering, and failure forwarding. All five CTest targets passed on Ubuntu 22.04, Windows Server 2022, and macOS 15 Intel in [CI run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778); `uicore_tests` reported 35 passing cases on Ubuntu.
 
-These findings were source-confirmed at the initial audit; T4.2 has addressed the workspace items and T4.1/T4.2 have added UiCore coverage. They are not evidence of a reproduced user-data-loss incident or a validated runtime failure on every platform.
+These findings were source-confirmed at the initial audit. T4.2–T4.6 have addressed the identified UiCore ownership and regression-coverage gaps. They are not evidence of a reproduced user-data-loss incident or a validated runtime failure on every platform.
 
-### Recommended separation and migration order
+### Final T4.6 assessment — retain UiCore as the QML facade
 
-1. Keep UiCore as the stable QML facade/composition root: expose the established API, own collaborator wiring, and coordinate high-level transitions.
-2. Introduce a workspace coordinator/context only after defining the workspace-switch result/rollback contract. It should own workspace preference, validation, default creation, and applying one selected root consistently to SdContentModel and PlaylistService. Do not introduce a second independent workspace-path source of truth.
-3. Extract localization preference/catalog lifecycle behind a small service with an injectable settings/catalog seam; preserve the existing QML property/signal contract through UiCore.
-4. Extract document/external-tool launching behind a platform adapter. Make copy/start failures observable and test command/path selection without actually launching desktop applications.
-5. Keep playlist domain behavior in PlaylistService and defer any SdContentModel/import extraction until T3 findings are complete.
+**Decision: keep UiCore. Do not expose the internal application services directly to QML.**
 
-Use TDD for each behavior change: add deterministic tests for the existing public contract and failure cases first, then extract one responsibility per cohesive change. Do not combine the three extractions into a broad rewrite.
- 
+UiCore is intentionally both the QML-facing application facade and the composition root. It is not a pass-through wrapper for every C++ method: its public surface is the stable application contract used by QML, while its private collaborators own implementation policy.
+
+The current split is appropriate:
+
+- **UiCore** owns the application-level QML contract, collaborator wiring, selected-playlist state, and high-level workflows that span services. It converts service results into the established QML signals and keeps notification order deterministic.
+- **WorkspaceCoordinator** owns workspace validation, default-path policy, persistence, and the transactional switch across PlaylistService and SdContentModel.
+- **PlaylistService** owns playlist discovery, create/remove, model construction/lifetimes, and validation.
+- **LocalizationService** owns language resolution, catalog/translator lifetime, and preference persistence. UiCore only triggers QML retranslation and publishes the resulting language notification.
+- **ExternalToolLauncher** owns manual staging/opening and converter process selection. UiCore only forwards failures.
+- **SdContentModel**, **PlaylistModel**, and **SoundCore** are deliberately exposed to QML because they are UI-facing model/playback abstractions. QML uses their model roles, properties, and operations as part of the presentation layer.
+
+This means the app already uses direct QML access where it is a good fit: `PlaylistEditor.qml` operates on the selected `PlaylistModel`; the media browser operates on `SdContentModel`; playback UI talks to `SoundCore`. These objects are the UI boundary themselves. In contrast, exposing `PlaylistService`, `WorkspaceCoordinator`, `LocalizationService`, or `ExternalToolLauncher` would make QML aware of application-service internals and encourage multi-service orchestration, persistence ordering, rollback, and platform policy in JavaScript. That would move complexity into a less testable layer rather than remove it.
+
+The remaining UiCore methods are not redundant wrappers: they either preserve a stable QML API, coordinate multiple collaborators, select the current playlist, or translate service outcomes into QML notifications. The selected model is stored as `QPointer<PlaylistModel>` because PlaylistService owns and rebuilds those models; this prevents a dangling pointer from being observed during load/workspace notifications. Re-selecting the same index and model does not emit redundant property notifications.
+
+**Do not split UiCore further now.** If the QML-facing application API grows substantially, consider grouping it into explicit child controllers (for example workspace, playlist commands, and application settings) while retaining one composition root. Do not expose internal services merely to remove short forwarding methods. Keep QML responsible for presentation and UI-level model interaction; keep transactions, domain policy, filesystem operations, and platform effects in C++.
+
+`SoundCore` remains a separate playback facade. T5 should verify the assembled QML-engine/application boundary and real collaborator wiring; it should not duplicate the service-level tests completed in T4.
+
+Use TDD for future behavior changes. Keep this boundary decision under review only when concrete new QML use cases make the current facade unwieldy.
+
 ## PlaylistModel Qt Model/View contract
 - PlaylistModel is a flat list: `rowCount(parent)` returns zero for a valid parent index.
 - `moveSong(from, to)` accepts final row indexes. Internally it translates the target into Qt's `moveRows()` destination-child insertion position, which may equal the pre-move row count when moving an item to the end. `moveRows()` rejects overlapping/no-op destinations and uses Qt's required pre-removal destination-child semantics.
