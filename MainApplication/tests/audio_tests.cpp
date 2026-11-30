@@ -2,6 +2,7 @@
 #include <QBuffer>
 #include <QDataStream>
 #include <QFileInfo>
+#include <QPointer>
 #include <QSignalSpy>
 #include <QTemporaryFile>
 #include <QtTest>
@@ -401,6 +402,29 @@ private slots:
         QVERIFY(!DecodeStream::canAppendPcmBytes(0, -1));
         QVERIFY(!DecodeStream::canAppendPcmBytes(
             std::numeric_limits<qint64>::max(), 1));
+    }
+
+    void decodeStreamTracksDeferredDecoderAndSourceDestruction()
+    {
+        auto wave = makeWaveFile(250);
+        QVERIFY(wave);
+
+        DecodeStream decoder;
+        decoder.setFormat(pcmFormat());
+        QVERIFY(decoder.open(wave->fileName()));
+
+        QPointer<QAudioDecoder> decoderObject = decoder.m_decoder;
+        QPointer<QFile> sourceObject = decoder.m_sourceFile;
+        QVERIFY(decoderObject);
+        QVERIFY(sourceObject);
+        QCOMPARE(sourceObject->parent(), decoderObject.data());
+
+        decoder.close();
+        QVERIFY(decoderObject);
+        QVERIFY(sourceObject);
+
+        QTRY_VERIFY_WITH_TIMEOUT(decoderObject.isNull(), 5000);
+        QVERIFY(sourceObject.isNull());
     }
 
     void decodeStreamRemovesTemporarySpoolOnClose()

@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QPointer>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimeZone>
@@ -398,6 +399,21 @@ private slots:
         service.reload();
         const QStringList invalidResult = service.checkPlaylist("Test");
         QVERIFY(invalidResult.join("\n").contains("has no linked tracks"));
+    }
+
+    void serviceOwnsPlaylistModelsAndDestroysThemOnReload()
+    {
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+
+        QPointer<PlaylistModel> previousModel = service.playlistAt(0);
+        QVERIFY(previousModel);
+        QCOMPARE(previousModel->parent(), nullptr);
+
+        service.reload();
+        QVERIFY(previousModel.isNull());
+        QVERIFY(service.playlistAt(0));
+        QCOMPARE(service.playlistAt(0)->parent(), nullptr);
     }
 
     void serviceMarksStructurallyDamagedPlaylistsReadOnly()
