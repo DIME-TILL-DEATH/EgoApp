@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; all four test targets pass on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | Resumed 2026-11-30; initial API/caller inventory revalidated; T4.0 regression baseline and compatibility decisions remain |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0 complete; T4.1 adds injected settings and workspace-filesystem seams with fake-based tests; translator/process seams and CI validation remain |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -207,7 +207,7 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS — explicitly resumed by the project owner on 2026-11-30; T4.0 is active.  
+**Status:** IN PROGRESS — explicitly resumed by the project owner on 2026-11-30; T4.0 is complete and T4.1 is active.  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
 **Current branch baseline:** PR #12 (`test/uicore-facade-baseline`) was squash-merged into `dev` as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`. The final PR CI run [46428712130](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46428712130) passed on Ubuntu, Windows, and macOS, including build and CTest steps. Active implementation branch: `refactor/uicore-dependency-seams`, created from that merge commit.
 
@@ -430,7 +430,7 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. At the normalization point, the resulting `dev` history contained **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in that sequence has exactly one parent. PR #12 was subsequently added as one squash commit; current `dev` is therefore one commit ahead of that 10-commit normalized baseline.
 
 - Commit 9, `73b0d1df089fe81c7ac9f9b090548b45e1c79090`, has the exact tree of the pre-rewrite `dev` head `f383686c506b259f29fa2c241591f4ba5436d90b`.
-- Commit 10, current `dev` head `4bab588149002199e880d16e65be234649535688`, changes only `AGENTS.md`, `HANDOFF.md`, `docs/AI_CONTEXT.md`, and `docs/ARCHITECTURE.md`.
+- Commit 10 at the normalization point, `4bab588149002199e880d16e65be234649535688`, changed only `AGENTS.md`, `HANDOFF.md`, `docs/AI_CONTEXT.md`, and `docs/ARCHITECTURE.md`.
 - The original 71-commit history was temporarily protected by `backup/dev-before-linear-history-2026-11-30`; the owner confirmed local synchronization and the backup ref was subsequently deleted.
 - `master` remains unchanged at `56f1c5cdc315d9848c7f778c3d822d729d230c60`.
 
