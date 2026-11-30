@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `4e5823d10c9b1a268d243c7c85e70d54cf748385`, after squash-merging PR #15. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/localization-service` (T4.4).  
-**Current plan:** T3, T4.0–T4.3 are complete. T4.1 established `uicore_tests` and the settings/workspace seams. T4.4 LocalizationService extraction and regression coverage are in progress; T4.5 ExternalToolLauncher remains next. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
+**Tracking baseline:** `dev` at `a4e5507eca2465baf4ad2f4275f0a15cefc37504`, after squash-merging PR #16. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; no active topic branch is currently recorded.  
+**Current plan:** T3 and T4.0–T4.4 are complete. T4.1 established `uicore_tests` and the settings/workspace seams; T4.2 made workspace switching transactional; T4.3 extracted WorkspaceCoordinator; T4.4 extracted LocalizationService. T4.5 ExternalToolLauncher is the next task, followed by T4.6 final UiCore facade audit. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
 
@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.3 complete; PR #15 merged; T4.4 implementation and regression coverage complete, three-platform Debug CI passed; awaiting PR #16 acceptance |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.4 complete; PRs #15 and #16 squash-merged; LocalizationService and WorkspaceCoordinator extracted; three-platform Debug CI passed |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -56,10 +56,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `4e5823d10c9b1a268d243c7c85e70d54cf748385` | Active integration/development branch |
+| `dev` | `a4e5507eca2465baf4ad2f4275f0a15cefc37504` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). The active T4.4 branch is `refactor/localization-service`, created from that `dev` head.
+`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). PR #16 (`refactor/localization-service`) was squash-merged on 2026-11-30 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504` after all three CI platforms passed for the exact PR head `8bcda6615f25c770bd222252ad0f53ffc6c5af5a` in [run 46454539236](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46454539236). T4.4 is complete; no active topic branch is currently recorded.
 
 ### Branch workflow
 
@@ -436,7 +436,7 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Git history normalization (2026-11-30)
 
-The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. At the normalization point, the resulting `dev` history contained **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in that sequence has exactly one parent. PR #12 was subsequently added as one squash commit; current `dev` is therefore one commit ahead of that 10-commit normalized baseline.
+The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. At the normalization point, the resulting `dev` history contained **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in that sequence has exactly one parent. Subsequent squash merges (PRs #12–#16) extend that normalized baseline without rewriting it.
 
 - Commit 9, `73b0d1df089fe81c7ac9f9b090548b45e1c79090`, has the exact tree of the pre-rewrite `dev` head `f383686c506b259f29fa2c241591f4ba5436d90b`.
 - Commit 10 at the normalization point, `4bab588149002199e880d16e65be234649535688`, changed only `AGENTS.md`, `HANDOFF.md`, `docs/AI_CONTEXT.md`, and `docs/ARCHITECTURE.md`.
@@ -458,7 +458,7 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Request explicit squash-merge approval for PR #16 after the completed three-platform CI run; do not merge without the owner's approval.
-2. After PR #16 is accepted, proceed to T4.5 ExternalToolLauncher using TDD; keep process/file adapters and Linux converter behavior isolated from localization.
-3. Keep the existing QML API names/signatures stable, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
-4. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.
+1. Start T4.5 — extract `ExternalToolLauncher` from UiCore using TDD: first inventory current manual-opening and WAV-converter launch behavior, then add fake-backed tests for process invocation and resource staging before implementation.
+2. Include regression coverage for missing resources, copy/destination errors, unsupported actions/platforms, process-start failure, and successful launch requests. Fix the Linux WAV-converter path so the configured process is actually started; check all `QProcess`/copy results.
+3. Preserve existing QML API names/signatures, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`; update architecture/context docs alongside implementation.
+4. After T4.5, complete T4.6 final UiCore facade audit and regression coverage. Keep T5 and firmware-aware naming/version capability work deferred; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks as separate manual acceptance items.
