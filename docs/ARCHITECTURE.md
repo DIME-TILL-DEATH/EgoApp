@@ -287,6 +287,8 @@ Each substep has a concrete deliverable and exit criteria in `HANDOFF.md`. Follo
 
 T4 owns service unit tests, UiCore facade tests, initialization/idempotence, failure semantics, and direct service-to-collaborator contracts. Inject settings, filesystem, catalog, and process-launch dependencies; never rely on user settings or launch desktop applications in CI.
 
+The T4 tests are split by responsibility into `uicore_tests`, `workspacecoordinator_tests`, `localizationservice_tests`, and `externaltoollauncher_tests`. Reusable fake implementations are kept in `MainApplication/tests/support/`; each executable remains a focused unit-test suite. Reserve `MainApplication/tests/integration/` for T5 cross-component tests rather than mixing them into these suites.
+
 T5 owns integration tests across assembled components, not duplicates of T3/T4 tests:
 - **QML engine ↔ UiCore:** load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
 - **WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem:** use the real collaborators and temporary workspace to verify shared workspace state, missing/unreadable roots, and recovery after media-root removal.

@@ -150,7 +150,6 @@ qt_add_qml_module(${PROJECT_NAME}
         externaltoollauncher.h
         localizationservice.cpp
         externaltoollauncher.cpp
-        externaltoolplatform.cpp
         ${RCC_FILES}
 )
 
@@ -590,6 +589,65 @@ if(BUILD_TESTING)
     add_test(NAME sdcontentmodel_tests COMMAND sdcontentmodel_tests)
     set_tests_properties(sdcontentmodel_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    add_executable(externaltoollauncher_tests
+        tests/externaltoollauncher_tests.cpp
+        externaltoollauncher.cpp
+        externaltoolplatform.cpp
+    )
+    target_include_directories(externaltoollauncher_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+    target_link_libraries(externaltoollauncher_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+    )
+    add_test(NAME externaltoollauncher_tests COMMAND externaltoollauncher_tests)
+
+    add_executable(localizationservice_tests
+        tests/localizationservice_tests.cpp
+        ${RCC_FILES}
+        localizationservice.cpp
+    )
+    target_include_directories(localizationservice_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+    target_link_libraries(localizationservice_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+    )
+    add_test(NAME localizationservice_tests COMMAND localizationservice_tests)
+
+    add_executable(workspacecoordinator_tests
+        tests/workspacecoordinator_tests.cpp
+        workspacecoordinator.cpp
+        sdcontentmodel.cpp
+        playlists/playlistmodel.cpp
+        playlists/playlistrepository.cpp
+        playlists/playlistservice.cpp
+        playlists/playliststorage.cpp
+        playlists/song.cpp
+    )
+    target_include_directories(workspacecoordinator_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/playlists
+    )
+    target_link_libraries(workspacecoordinator_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Widgets
+            Qt6::Qml
+            Qt6::Multimedia
+            Qt6::Test
+    )
+    add_test(NAME workspacecoordinator_tests COMMAND workspacecoordinator_tests)
+    set_tests_properties(workspacecoordinator_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     add_executable(uicore_tests
         tests/uicore_tests.cpp
         ${RCC_FILES}
@@ -606,13 +664,11 @@ if(BUILD_TESTING)
         playlists/playliststorage.cpp
         playlists/song.cpp
     )
-
     target_include_directories(uicore_tests
         PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}/playlists
     )
-
     target_link_libraries(uicore_tests
         PRIVATE
             Qt6::Core
@@ -622,7 +678,6 @@ if(BUILD_TESTING)
             Qt6::Multimedia
             Qt6::Test
     )
-
     add_test(NAME uicore_tests COMMAND uicore_tests)
     set_tests_properties(uicore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
