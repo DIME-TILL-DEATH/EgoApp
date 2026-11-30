@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `a4e5507eca2465baf4ad2f4275f0a15cefc37504`, after squash-merging PR #16. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; no active topic branch is currently recorded.  
-**Current plan:** T3 and T4.0–T4.4 are complete. T4.1 established `uicore_tests` and the settings/workspace seams; T4.2 made workspace switching transactional; T4.3 extracted WorkspaceCoordinator; T4.4 extracted LocalizationService. T4.5 ExternalToolLauncher is the next task, followed by T4.6 final UiCore facade audit. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
+**Tracking baseline:** `dev` at `a4e5507eca2465baf4ad2f4275f0a15cefc37504`, after squash-merging PR #16. Active topic branch: `refactor/external-tool-launcher`; [draft PR #17](https://github.com/DIME-TILL-DEATH/EgoApp/pull/17) is open and CI is running. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` remain the only permanent branches.  
+**Current plan:** T3 and T4.0–T4.4 are complete. T4.1 established `uicore_tests` and the settings/workspace seams; T4.2 made workspace switching transactional; T4.3 extracted WorkspaceCoordinator; T4.4 extracted LocalizationService. T4.5 ExternalToolLauncher is in progress on `refactor/external-tool-launcher`; T4.6 final UiCore facade audit follows. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence.
 
 ## How to use this file
 
@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; the four test targets in the T3 acceptance run passed on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.4 complete; PRs #15 and #16 squash-merged; LocalizationService and WorkspaceCoordinator extracted; three-platform Debug CI passed |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0–T4.4 complete and merged; T4.5 ExternalToolLauncher implementation and fake-backed tests are active; CI pending |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -296,15 +296,17 @@ These are source-level findings, not claims that a data-loss incident or every p
 **Exit:** failed changes preserve the prior working language; successful changes notify/retranslate exactly once and all five test targets pass on the three CI platforms.
 
 #### T4.5 — Extract ExternalToolLauncher
-- [ ] Inventory supported actions and per-platform behavior: opening the manual/document and launching the WAV converter.
-- [ ] Define an injectable process adapter and file/resource-copy adapter; tests must inspect executable, arguments, working directory, target path, and reported result without starting real programs.
-- [ ] Add tests for resource missing, destination/copy failure, unsupported platform/action, process-start failure, and successful launch request.
-- [ ] Move platform selection, resource staging, URL/path construction, and process invocation out of UiCore.
-- [ ] Fix the Linux WAV-converter branch so the configured process is actually started; add a regression test.
-- [ ] Surface failures through a stable UiCore/QML error path. Do not silently ignore `QProcess::startDetached` or file-copy results.
+- [x] Inventory supported actions and per-platform behavior: opening the manual/document and launching the WAV converter.
+- [x] Define an injectable `ExternalToolPlatform` contract covering file existence/copy, desktop/mobile opening, locale/path resolution, and detached process launch; tests inspect executable, arguments, working directory, target path, and results without starting real programs.
+- [x] Add fake-backed tests for Android common-document fallback, iOS resource staging/copy failure, Linux viewer path/environment/process failure, converter selection on Windows/macOS/Linux, unsupported mobile converter, and successful/failed process launch. Missing document and missing converter paths are also covered.
+- [x] Move platform selection, resource staging, URL/path construction, and process invocation out of UiCore.
+- [x] Fix the Linux WAV-converter branch so `IrConverter` is actually started; add a regression test.
+- [x] Surface failures through the existing UiCore `errorOccured` signal. Check detached process and file-copy results; mobile copies use `QSaveFile` so a failed copy does not truncate an existing destination.
+
+**Current implementation:** `ExternalToolLauncher` owns action policy and returns structured results. `ExternalToolPlatform` is the narrow injected boundary; `QtExternalToolPlatform` implements platform detection, safe resource staging, desktop opening, Android JNI invocation, and detached process launch. UiCore owns the adapter/service and forwards errors without changing QML method signatures. The Android helper exposes a `void` JNI method; pending JNI exceptions are detected, but ultimate external-viewer presentation cannot be confirmed from the existing Java contract. Automated CI is not yet verified for this branch.
 
 **Deliverable:** platform adapter/service with deterministic tests and observable outcomes.  
-**Exit:** every supported launch/copy path has checked results and tests; no desktop process is launched by CI.
+**Exit:** every supported launch/copy path has checked results and tests; no desktop process is launched by CI; all five test targets pass on Ubuntu, Windows, and macOS, with a full application build where the workflow permits.
 
 #### T4.6 — Reduce UiCore to the facade and close the workstream
 - [ ] Remove implementation details that now belong to the extracted services; retain QML-facing properties, methods, signals, collaborator wiring, and high-level orchestration.
@@ -458,7 +460,7 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Start T4.5 — extract `ExternalToolLauncher` from UiCore using TDD: first inventory current manual-opening and WAV-converter launch behavior, then add fake-backed tests for process invocation and resource staging before implementation.
-2. Include regression coverage for missing resources, copy/destination errors, unsupported actions/platforms, process-start failure, and successful launch requests. Fix the Linux WAV-converter path so the configured process is actually started; check all `QProcess`/copy results.
-3. Preserve existing QML API names/signatures, including `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`; update architecture/context docs alongside implementation.
-4. After T4.5, complete T4.6 final UiCore facade audit and regression coverage. Keep T5 and firmware-aware naming/version capability work deferred; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks as separate manual acceptance items.
+1. Verify the current T4.5 branch compiles and run `uicore_tests` plus all five CTest targets; resolve any cross-platform compiler or Qt-version issues.
+2. Inspect the final diff for platform path/resource correctness, Android JNI behavior, safe copy semantics, and preservation of QML API names/signatures. Run the three-platform Debug CI matrix and record its exact run/head.
+3. After CI and final review, request explicit squash-merge approval for the T4.5 PR; do not merge without the owner’s approval.
+4. After T4.5 is merged, proceed to T4.6 final UiCore facade audit. Keep T5 and firmware-aware naming/version capability work deferred; retain physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

@@ -145,7 +145,10 @@ qt_add_qml_module(${PROJECT_NAME}
         workspacecoordinator.h
         workspacecoordinator.cpp
         localizationservice.h
+        externaltoollauncher.h
         localizationservice.cpp
+        externaltoollauncher.cpp
+        externaltoolplatform.cpp
         ${RCC_FILES}
 )
 
@@ -591,6 +594,8 @@ if(BUILD_TESTING)
         uicore.cpp
         workspacecoordinator.cpp
         localizationservice.cpp
+        externaltoollauncher.cpp
+        externaltoolplatform.cpp
         sdcontentmodel.cpp
         playlists/playlistmodel.cpp
         playlists/playlistrepository.cpp

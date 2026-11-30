@@ -1,4 +1,5 @@
 #include "uicore.h"
+#include "externaltoollauncher.h"
 
 #include <QResource>
 #include <QStandardPaths>
@@ -80,6 +81,8 @@ UiCore::UiCore(QObject *parent)
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
         *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
     m_localizationService = std::make_unique<LocalizationService>(*m_settingsStore);
+    m_ownedExternalToolPlatform = createQtExternalToolPlatform();
+    m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
 
 UiCore::UiCore(UiCoreSettingsStore &settingsStore,
@@ -105,6 +108,8 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
         *m_settingsStore, *m_workspaceFileSystem, m_playlistService, m_sdContentModel);
     m_localizationService = std::make_unique<LocalizationService>(
         *m_settingsStore, std::move(translatorFactory));
+    m_ownedExternalToolPlatform = createQtExternalToolPlatform();
+    m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
 
 void UiCore::initialize()
@@ -253,97 +258,15 @@ QString UiCore::appLanguageCode()
 
 void UiCore::openManualExternally(QString fileName)
 {
-    QString appLanguage = m_settingsStore->value("application_language", "autoselect").toString();
-
-    if(appLanguage=="autoselect")
-    {
-        appLanguage = QLocale().name().left(2);
-
-        if(appLanguage != "ru") appLanguage = "en";
-    }
-
-    QString fullFileName =  fileName + "_" + appLanguage + ".pdf";
-
-#ifdef Q_OS_ANDROID
-    QString filePath = ":/docs/" + fullFileName;
-    QFile pdfFile(filePath);
-
-    if(!pdfFile.exists())
-    {
-        fullFileName = fileName + ".pdf";
-        filePath = ":/docs/" + fullFileName;
-        pdfFile.setFileName(filePath);
-    }
-
-    QString temporallyPath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)+"/" + fullFileName;
-    pdfFile.copy(temporallyPath);
-
-    QJniObject::callStaticMethod<void>(
-        "com.amtelectronics.utils/JavaFile", "openFileExternally",
-        "(Ljava/lang/String;Landroid/content/Context;)V",
-        QJniObject::fromString(fullFileName).object<jstring>(),
-        QNativeInterface::QAndroidApplication::context());
-#elif defined(Q_OS_IOS)
-    QString filePath = ":/docs/" + fullFileName;
-    QFile pdfFile(filePath);
-
-    if(!pdfFile.exists())
-    {
-        fullFileName = fileName + ".pdf";
-        filePath = ":/docs/" + fullFileName;
-        pdfFile.setFileName(filePath);
-    }
-
-    QString temporallyPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation)+"/" + fullFileName;
-    pdfFile.copy(temporallyPath);
-
-    QDesktopServices::openUrl(QUrl::fromLocalFile(temporallyPath));
-#elif defined(Q_OS_LINUX)
-    QString filePath = QCoreApplication::applicationDirPath() + "/../docs/" + fullFileName;
-
-    QProcess proc;
-    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    env.remove("LD_LIBRARY_PATH"); // force evince use system librarys
-
-    proc.setProcessEnvironment(env);
-    proc.setProgram("evince");
-    proc.setArguments(QStringList(filePath));
-    proc.startDetached();
-#elif defined(Q_OS_MACOS)
-    QString filePath =  QCoreApplication::applicationDirPath() + "/../Resources/docs/" + fullFileName;
-    qDebug() << filePath;
-    QDesktopServices::openUrl(QUrl::fromLocalFile(filePath));
-#else
-    QString filePath =  QCoreApplication::applicationDirPath() + "/docs/" + fullFileName;
-    QDesktopServices::openUrl(QUrl::fromLocalFile(filePath));
-#endif
+    const auto result = m_externalToolLauncher->openManual(
+        fileName, m_settingsStore->value("application_language", "autoselect").toString());
+    if (!result.success)
+        emit errorOccured(result.error);
 }
 
 void UiCore::runWavConvertor()
 {
-#ifdef Q_OS_WIN
-    QProcess wavConvertorProcess;
-    wavConvertorProcess.setWorkingDirectory(QCoreApplication::applicationDirPath());
-    wavConvertorProcess.setProgram("WavConverter.exe");
-    wavConvertorProcess.startDetached();
-#endif
-
-#ifdef Q_OS_MACOS
-    // Second executable inside EgoGIG.app/Contents/MacOS (shares the app's Qt).
-    const QString converterPath = QCoreApplication::applicationDirPath() + "/wavconverter";
-    if(!QFile::exists(converterPath))
-    {
-        qWarning() << "WavConverter executable not found:" << converterPath;
-        return;
-    }
-
-    QProcess wavConvertorProcess;
-    wavConvertorProcess.setProgram(converterPath);
-    wavConvertorProcess.startDetached();
-#endif
-
-#ifdef Q_OS_LINUX
-    QProcess irConvertorProcess;
-    QString path = QCoreApplication::applicationDirPath() + "/IrConverter";
-#endif
+    const auto result = m_externalToolLauncher->runWavConverter();
+    if (!result.success)
+        emit errorOccured(result.error);
 }
