@@ -3,6 +3,9 @@
 
 #include <QSettings>
 #include <QTranslator>
+#include <memory>
+
+#include "uicoredependencies.h"
 
 #include "sdcontentmodel.h"
 #include "playlists/playlistservice.h"
@@ -22,6 +25,9 @@ class UiCore : public QObject
     Q_PROPERTY(QString appLanguageCode READ appLanguageCode NOTIFY translatorChanged)
 public:
     explicit UiCore(QObject *parent = nullptr);
+    UiCore(UiCoreSettingsStore &settingsStore,
+           UiCoreWorkspaceFileSystem &workspaceFileSystem,
+           QObject *parent = nullptr);
 
     SdContentModel* sdContentModel() {return &m_sdContentModel;};
 
@@ -61,7 +67,10 @@ signals:
 
 private:
     SdContentModel m_sdContentModel{this};
-    QSettings m_settings;
+    std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
+    std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
+    UiCoreSettingsStore *m_settingsStore{nullptr};
+    UiCoreWorkspaceFileSystem *m_workspaceFileSystem{nullptr};
     PlaylistService m_playlistService;
     bool m_initialized{false};
 
