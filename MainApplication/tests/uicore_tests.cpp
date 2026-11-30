@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QPointer>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QUrl>
@@ -1114,6 +1115,39 @@ private slots:
         QCOMPARE(results.count(), 1);
         QCOMPARE(results.takeFirst().at(0).toStringList(),
                  QStringList({QStringLiteral("Playlist not found: Missing")}));
+    }
+
+
+    void playlistReloadClearsBorrowedSelectionBeforePublishingWorkspaceChange()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppSelectionLifetime-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Alpha"));
+        QPointer<PlaylistModel> alpha = core.currentPlaylist();
+        QVERIFY(alpha);
+
+        QList<bool> selectionWasCleared;
+        connect(&core, &UiCore::workspaceChanged, &core, [&]() {
+            selectionWasCleared.append(core.currentPlaylist() == nullptr);
+        });
+
+        core.addPlaylist(QStringLiteral("Beta"));
+        QVERIFY(alpha.isNull());
+        QVERIFY(core.currentPlaylist());
+        core.setCurrentPlaylistIndex(1);
+        QPointer<PlaylistModel> beta = core.currentPlaylist();
+        QVERIFY(beta);
+
+        core.deletePlaylist(1);
+        QVERIFY(beta.isNull());
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(selectionWasCleared, QList<bool>({true, true}));
     }
 
 };
