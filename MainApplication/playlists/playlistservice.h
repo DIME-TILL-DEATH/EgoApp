@@ -14,9 +14,20 @@ class PlaylistService : public QObject
     Q_OBJECT
 
 public:
+    struct PreparedWorkspace
+    {
+        QString workspacePath;
+        QList<PlaylistData> playlists;
+        bool isValid{false};
+    };
+
     explicit PlaylistService(QObject *parent = nullptr);
 
-    void setWorkspacePath(const QString &workspacePath);
+    bool prepareWorkspacePath(const QString &workspacePath,
+                              PreparedWorkspace *prepared,
+                              QString *errorString = nullptr) const;
+    QStringList commitWorkspace(PreparedWorkspace &&prepared);
+    bool setWorkspacePath(const QString &workspacePath, QString *errorString = nullptr);
     QString workspacePath() const;
 
     QList<PlaylistModel *> playlists() const;

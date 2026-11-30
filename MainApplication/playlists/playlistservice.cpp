@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QtAlgorithms>
+#include <utility>
 
 
 PlaylistService::PlaylistService(QObject *parent)
@@ -13,12 +14,83 @@ PlaylistService::PlaylistService(QObject *parent)
 {
 }
 
-void PlaylistService::setWorkspacePath(const QString &workspacePath)
+bool PlaylistService::prepareWorkspacePath(const QString &workspacePath,
+                                                  PreparedWorkspace *prepared,
+                                                  QString *errorString) const
 {
-    m_workspacePath = workspacePath.isEmpty()
-                          ? QString()
-                          : QDir(workspacePath).absolutePath();
-    reload();
+    if (errorString)
+        errorString->clear();
+    if (!prepared)
+    {
+        if (errorString)
+            *errorString = QStringLiteral("No workspace snapshot target was provided");
+        return false;
+    }
+
+    PreparedWorkspace candidate;
+    candidate.workspacePath = workspacePath.isEmpty()
+        ? QString()
+        : QDir(workspacePath).absolutePath();
+
+    if (!candidate.workspacePath.isEmpty())
+    {
+        QString repositoryError;
+        candidate.playlists = m_repository.load(candidate.workspacePath, &repositoryError);
+        if (!repositoryError.isEmpty())
+        {
+            if (errorString)
+                *errorString = repositoryError;
+            return false;
+        }
+    }
+
+    candidate.isValid = true;
+    *prepared = std::move(candidate);
+    return true;
+}
+
+QStringList PlaylistService::commitWorkspace(PreparedWorkspace &&prepared)
+{
+    if (!prepared.isValid)
+        return {};
+
+    QList<PlaylistModel *> newPlaylists;
+    QStringList loadIssues;
+    newPlaylists.reserve(prepared.playlists.size());
+
+    for (const PlaylistData &playlist : prepared.playlists)
+    {
+        for (const QString &loadError : playlist.loadErrors)
+            loadIssues.append(playlist.relativePath + QStringLiteral(": ") + loadError);
+
+        auto *model = new PlaylistModel(playlist.songs, this);
+        model->setPlaylistName(playlist.name);
+        model->setPlaylistPath(playlist.relativePath);
+        model->setWorkspacePath(prepared.workspacePath);
+        model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setDir(QDir(playlist.directoryPath));
+
+        connect(model, &PlaylistModel::errorOccured,
+                this, &PlaylistService::errorOccurred);
+        newPlaylists.append(model);
+    }
+
+    clearModels();
+    m_workspacePath = prepared.workspacePath;
+    m_playlists = std::move(newPlaylists);
+    return loadIssues;
+}
+
+bool PlaylistService::setWorkspacePath(const QString &workspacePath, QString *errorString)
+{
+    PreparedWorkspace prepared;
+    if (!prepareWorkspacePath(workspacePath, &prepared, errorString))
+        return false;
+
+    const QStringList loadIssues = commitWorkspace(std::move(prepared));
+    if (!loadIssues.isEmpty())
+        emit loadIssuesFound(loadIssues);
+    return true;
 }
 
 QString PlaylistService::workspacePath() const
