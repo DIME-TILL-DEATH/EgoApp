@@ -141,6 +141,7 @@ qt_add_qml_module(${PROJECT_NAME}
         audio/soundplayer.cpp
         uicore.h
         uicore.cpp
+        uicoredependencies.h
         ${RCC_FILES}
 )
 

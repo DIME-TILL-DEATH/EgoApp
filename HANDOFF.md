@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-11-30  
-**Tracking baseline:** `dev` at `4bab588149002199e880d16e65be234649535688`, after linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; `test/uicore-facade-baseline` is the current temporary topic branch for PR #12.  
-**Current plan:** T3 SdContentModel audit is complete. T4 UiCore decomposition has been explicitly resumed and T4.0 is in progress. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence, not active work.
+**Tracking baseline:** `dev` at `32affbb8e309c16aaba36b2fae516b4996f7d9fa`, after squash-merging PR #12. The linear-history normalization from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b` remains intact; the temporary backup ref was deleted after the owner confirmed local synchronization. `dev` and `master` are the only permanent branches; active topic branch: `refactor/uicore-dependency-seams`.  
+**Current plan:** T3 SdContentModel audit and T4.0 facade baseline are complete. T4.1 dependency seams are in progress. T5 remains deferred until T4 is complete. T1, T2, T3, and T6 are complete and retained below as historical evidence, not active work.
 
 ## How to use this file
 
@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | ID | Workstream | Status | Current outcome |
 |---|---|---|---|
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; all four test targets pass on the three-platform Debug matrix; physical SD-removal behavior remains a documented device-level validation item |
-| T4 | Decompose UiCore | **IN PROGRESS** | Resumed 2026-11-30; initial API/caller inventory revalidated; T4.0 regression baseline and compatibility decisions remain |
+| T4 | Decompose UiCore | **IN PROGRESS** | T4.0 complete; T4.1 adds injected settings and workspace-filesystem seams with fake-based tests; translator/process seams and CI validation remain |
 | T5 | Complete integration tests | **PARTIAL** | Existing C++ SoundCore integration coverage; remaining QML, workspace/import, and end-to-end flows |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
@@ -56,10 +56,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `4bab588149002199e880d16e65be234649535688` | Active integration/development branch |
+| `dev` | `32affbb8e309c16aaba36b2fae516b4996f7d9fa` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
-`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. The current short-lived topic branch is `test/uicore-facade-baseline` for PR #12; it is not a permanent branch and will be deleted after the PR is accepted or abandoned.
+`dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged on 2026-11-30 as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; the active short-lived topic branch is `refactor/uicore-dependency-seams`.
 
 ### Branch workflow
 
@@ -207,9 +207,9 @@ Keep `SdContentModel` as the QML-facing filesystem/model facade: workspace-roote
 
 ## T4 — Audit UiCore
 
-**Status:** IN PROGRESS — explicitly resumed by the project owner on 2026-11-30; T4.0 is active.  
+**Status:** IN PROGRESS — explicitly resumed by the project owner on 2026-11-30; T4.0 is complete and T4.1 is active.  
 **Relevant code:** `MainApplication/uicore.cpp/.h`, QML callers, settings/localization code, process-launching code, PlaylistService, SdContentModel, SoundCore.  
-**Current branch baseline:** `dev` at `4bab588149002199e880d16e65be234649535688` before this T4 topic work; PR #11 remains closed. PR #12 (`test/uicore-facade-baseline`) is open against `dev` with the first `uicore_tests` target and facade regression tests. CI run [46426984985](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46426984985) passed on Ubuntu, Windows, and macOS, including build and CTest steps. No T4 code has been merged into `dev`.
+**Current branch baseline:** PR #12 (`test/uicore-facade-baseline`) was squash-merged into `dev` as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`. The final PR CI run [46428712130](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46428712130) passed on Ubuntu, Windows, and macOS, including build and CTest steps. Active implementation branch: `refactor/uicore-dependency-seams`, created from that merge commit.
 
 ### Initial audit completed (source/QML inspection, 2026-11-28)
 
@@ -242,13 +242,17 @@ These are source-level findings, not claims that a data-loss incident or every p
 **Exit:** existing QML contract is captured by tests or explicitly documented manual coverage.
 
 #### T4.1 — Establish the UiCore test target and dependency seams
-- [ ] Add `uicore_tests` to CMake/CTest and the existing three-platform Debug CI matrix.
-- [ ] Make UiCore constructible in tests without real application-global settings, user directories, desktop applications, or a physical workspace.
-- [ ] Introduce the smallest useful seams for settings access, workspace/filesystem operations, translator/catalog loading, and process launching. Prefer narrow interfaces or injected callables over a generic service framework.
-- [ ] Ensure test fixtures use temporary directories and isolated settings namespaces; verify cleanup on success and failure.
+- [x] Add `uicore_tests` to CMake/CTest and the existing three-platform Debug CI matrix (PR #12; final matrix run `46428712130` passed).
+- [x] Make UiCore constructible in tests without application-global settings or user-directory policy: add an injected constructor while retaining the default QML constructor.
+- [x] Introduce narrow interfaces for settings access (`UiCoreSettingsStore`) and default workspace filesystem operations (`UiCoreWorkspaceFileSystem`), with production Qt adapters and test fakes. No generic DI container/framework is used.
+- [x] Add focused tests for injected settings reads/writes/sync and default workspace path/directory creation. Existing baseline tests continue to exercise the default constructor with temporary QSettings/workspace fixtures.
+- [ ] Add translator/catalog and external process/file-staging seams; these remain for the later localization and launcher extraction steps.
+- [ ] Verify fixture isolation and cleanup across success and failure paths in the complete CI matrix.
 
-**Deliverable:** deterministic test harness that can instantiate UiCore and substitute side effects.  
-**Exit:** `uicore_tests` runs in clean checkout and CI without touching user data or launching external applications.
+**Current implementation:** `MainApplication/uicoredependencies.h` declares the two narrow contracts. The default constructor owns its production adapters; the injection constructor borrows references, so injected dependencies must outlive UiCore. The seams do not yet change workspace initialization/switching semantics; failed `mkpath` is still ignored and belongs to T4.2.
+
+**Deliverable:** deterministic UiCore test harness with controllable settings and default-workspace directory operations.  
+**Exit:** all external side effects required by UiCore component tests are substitutable and tests pass in clean CI without touching user data or launching desktop applications.
 
 #### T4.2 — Specify workspace initialization and switching semantics
 - [ ] Document startup states and transitions: not initialized, initializing, ready, and failed/retryable.
@@ -423,10 +427,10 @@ The requested Windows 10 hosted runner is not available in the selected GitHub-h
 
 ## Git history normalization (2026-11-30)
 
-The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. The normalized `dev` history contains **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in the sequence has exactly one parent. GitHub compare confirms that current `dev` is **10 commits ahead** of the original `b9a38e9` baseline; no additional T4 work has been merged into `dev`.
+The owner approved normalizing `dev` from `b9a38e9edd616c7ee5c7c9c20e926e84aea8178b`. At the normalization point, the resulting `dev` history contained **10 linear commits**: nine logical implementation commits followed by one documentation-only commit. Every commit in that sequence has exactly one parent. PR #12 was subsequently added as one squash commit; current `dev` is therefore one commit ahead of that 10-commit normalized baseline.
 
 - Commit 9, `73b0d1df089fe81c7ac9f9b090548b45e1c79090`, has the exact tree of the pre-rewrite `dev` head `f383686c506b259f29fa2c241591f4ba5436d90b`.
-- Commit 10, current `dev` head `4bab588149002199e880d16e65be234649535688`, changes only `AGENTS.md`, `HANDOFF.md`, `docs/AI_CONTEXT.md`, and `docs/ARCHITECTURE.md`.
+- Commit 10 at the normalization point, `4bab588149002199e880d16e65be234649535688`, changed only `AGENTS.md`, `HANDOFF.md`, `docs/AI_CONTEXT.md`, and `docs/ARCHITECTURE.md`.
 - The original 71-commit history was temporarily protected by `backup/dev-before-linear-history-2026-11-30`; the owner confirmed local synchronization and the backup ref was subsequently deleted.
 - `master` remains unchanged at `56f1c5cdc315d9848c7f778c3d822d729d230c60`.
 
@@ -445,8 +449,8 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Review and merge PR #12 after explicit owner approval. Its three-platform Debug build and CTest validation passed; after merge, close T4.0 and begin T4.1 by identifying the smallest injectable seams needed for deterministic UiCore tests.
-2. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
-3. After T4.0 is complete, establish `uicore_tests` and the minimum injectable seams in T4.1; follow the T4.2 → T4.6 sequence.
+1. Complete T4.1 by reviewing the new dependency contracts, adding remaining translator/process seams only when the corresponding tests need them, and running the full four-target CTest suite locally/through the three-platform CI matrix.
+2. Begin T4.2 with failing tests for default-workspace creation failure, initialization retry, invalid/missing/unreadable workspace roots, collaborator application failures, settings sync failure, and transactional rollback. Do not silently change the current QML API while defining the behavior.
+3. Keep the existing QML API names/signatures stable during extraction, including the legacy spellings `avaliablePlaylists`, `runWavConvertor`, and `errorOccured`.
 4. Keep T5 deferred until T4 has stabilized the facade and collaborator boundaries.
 5. Keep physical audio/SD-card, minimum-OS runtime, signing, and packaging checks in the separate manual acceptance list.

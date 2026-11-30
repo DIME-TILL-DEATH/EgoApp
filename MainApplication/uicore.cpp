@@ -10,6 +10,56 @@
 #include <QUrl>
 
 #include <QCollator>
+#include <QDir>
+
+#include <memory>
+
+namespace
+{
+class QSettingsStore final : public UiCoreSettingsStore
+{
+public:
+    QVariant value(const QString &key,
+                   const QVariant &defaultValue = QVariant()) const override
+    {
+        return m_settings.value(key, defaultValue);
+    }
+
+    void setValue(const QString &key, const QVariant &value) override
+    {
+        m_settings.setValue(key, value);
+    }
+
+    bool sync() override
+    {
+        m_settings.sync();
+        return m_settings.status() == QSettings::NoError;
+    }
+
+private:
+    QSettings m_settings;
+};
+
+class QtWorkspaceFileSystem final : public UiCoreWorkspaceFileSystem
+{
+public:
+    QString defaultWorkspacePath() const override
+    {
+#ifdef Q_OS_MACOS
+        QString path = QDir::homePath() + "/Documents";
+#else
+        QString path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+#endif
+        path += "/AMT/EgoGIG/Default_workspace/";
+        return path;
+    }
+
+    bool createDirectory(const QString &path) override
+    {
+        return QDir().mkpath(path);
+    }
+};
+}
 
 // Рабочая папка не должна быть корнем, домашней папкой или системной/библиотечной
 // директорией: приложение создаёт там SONGS/PLAYLIST и умеет удалять их содержимое.
@@ -34,6 +84,22 @@ static bool isSafeWorkspace(const QString &path)
 
 UiCore::UiCore(QObject *parent)
     : QObject{parent}
+    , m_ownedSettingsStore(std::make_unique<QSettingsStore>())
+    , m_ownedWorkspaceFileSystem(std::make_unique<QtWorkspaceFileSystem>())
+    , m_settingsStore(m_ownedSettingsStore.get())
+    , m_workspaceFileSystem(m_ownedWorkspaceFileSystem.get())
+{
+    connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
+    connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
+    connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+}
+
+UiCore::UiCore(UiCoreSettingsStore &settingsStore,
+               UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               QObject *parent)
+    : QObject{parent}
+    , m_settingsStore(&settingsStore)
+    , m_workspaceFileSystem(&workspaceFileSystem)
 {
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
@@ -47,22 +113,15 @@ void UiCore::initialize()
 
     m_initialized = true;
 
-    QString workspacePath = m_settings.value("workspace_path").toString();
+    QString workspacePath = m_settingsStore->value("workspace_path").toString();
 
     if (!workspacePath.isEmpty() && !isSafeWorkspace(workspacePath))
         workspacePath.clear(); // Unsafe path from old settings -> default workspace.
 
     if (workspacePath.isEmpty())
     {
-#ifdef Q_OS_MACOS
-        workspacePath = QDir::homePath() + "/Documents";
-#else
-        workspacePath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-#endif
-        workspacePath += "/AMT/EgoGIG/Default_workspace/";
-
-        QDir dir(workspacePath);
-        dir.mkpath(workspacePath);
+        workspacePath = m_workspaceFileSystem->defaultWorkspacePath();
+        (void)m_workspaceFileSystem->createDirectory(workspacePath);
     }
 
     const QDir workspaceDir(workspacePath);
@@ -70,7 +129,7 @@ void UiCore::initialize()
     m_playlistService.setWorkspacePath(workspaceDir.absolutePath());
     setCurrentPlaylistIndex(0);
 
-    QString appLanguage = m_settings.value("application_language", "autoselect").toString();
+    QString appLanguage = m_settingsStore->value("application_language", "autoselect").toString();
     if (appLanguage == "autoselect")
         appLanguage = QLocale().name().left(2);
 
@@ -93,7 +152,7 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
 
     const QDir workspaceDir(path);
     m_sdContentModel.setWorkspace(workspaceDir);
-    m_settings.setValue("workspace_path", path);
+    m_settingsStore->setValue("workspace_path", path);
     m_playlistService.setWorkspacePath(workspaceDir.absolutePath());
 
     setCurrentPlaylistIndex(0);
@@ -181,15 +240,15 @@ void UiCore::checkPlaylist(const QString &playlistPath)
 
 void UiCore::setLanguage(QString languageCode)
 {
-    m_settings.setValue("application_language", languageCode);
-    m_settings.sync();
+    m_settingsStore->setValue("application_language", languageCode);
+    (void)m_settingsStore->sync();
 
     loadTranslator(languageCode);
 }
 
 QString UiCore::appLanguageCode()
 {
-    return m_settings.value("application_language", "en").toString();
+    return m_settingsStore->value("application_language", "en").toString();
 }
 
 void UiCore::loadTranslator(QString languageCode)
@@ -227,7 +286,7 @@ void UiCore::loadDefaultTranslator()
 
 void UiCore::openManualExternally(QString fileName)
 {
-    QString appLanguage = m_settings.value("application_language", "autoselect").toString();
+    QString appLanguage = m_settingsStore->value("application_language", "autoselect").toString();
 
     if(appLanguage=="autoselect")
     {
