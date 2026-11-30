@@ -53,12 +53,14 @@ UiCore::UiCore(QObject *parent)
         dir.mkpath(workspacePath);
     }
 
-    m_workspaceDir = QDir(workspacePath);
-    m_sdContentModel.setWorkspace(workspacePath);
+    const QDir workspaceDir(workspacePath);
+    m_sdContentModel.setWorkspace(workspaceDir);
 
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
+    connect(&m_playlistService, &PlaylistService::errorOccurred,
+            this, &UiCore::errorOccured);
 
-    readPlaylistFolder();
+    m_playlistService.setWorkspacePath(workspaceDir.absolutePath());
     setCurrentPlaylistIndex(0);
 
     QString appLanguage = m_settings.value("application_language", "autoselect").toString();
@@ -82,79 +84,58 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
         return;
     }
 
-    m_workspaceDir = QDir(path);
-    m_sdContentModel.setWorkspace(path);
+    const QDir workspaceDir(path);
+    m_sdContentModel.setWorkspace(workspaceDir);
 
     m_settings.setValue("workspace_path", path);
 
-    readPlaylistFolder();
+    m_playlistService.setWorkspacePath(workspaceDir.absolutePath());
     setCurrentPlaylistIndex(0);
 
     emit workspaceChanged();
 }
 
-void UiCore::addPlaylist(QString plsName)
+void UiCore::addPlaylist(QString playlistPath)
 {
-    QFileInfo dirInfo(m_workspaceDir.absolutePath() + "/PLAYLIST/" + plsName);
-    if(dirInfo.exists())
+    QString errorString;
+    if (!m_playlistService.createPlaylist(playlistPath, &errorString))
     {
-        emit errorOccured(QObject::tr("Playlist already exist"));
+        emit errorOccured(errorString);
         return;
     }
 
-    m_workspaceDir.mkpath("PLAYLIST/" + plsName);
-    readPlaylistFolder();
-
-    for(int i=0; i < m_avaliablePlaylists.size(); i++)
-    {
-        if(m_avaliablePlaylists.at(i)->playlistName() == plsName)
-        {
-            emit workspaceChanged();
-            setCurrentPlaylistIndex(i);
-        }
-    }
+    emit workspaceChanged();
+    const int playlistIndex = m_playlistService.indexOfPath(playlistPath);
+    if (playlistIndex >= 0)
+        setCurrentPlaylistIndex(playlistIndex);
 }
 
 void UiCore::deletePlaylist(quint16 index)
 {
-    if(index >= m_avaliablePlaylists.size()) return;
+    PlaylistModel *playlist = m_playlistService.playlistAt(index);
+    if (!playlist)
+        return;
 
-    const QString name = m_avaliablePlaylists.at(index)->playlistName();
-    if(name.isEmpty() || name.startsWith('.') || name.contains('/') || name.contains('\\')) return;
-
-    // Удаляем только <workspace>/PLAYLIST/<name> и только если он реально внутри PLAYLIST.
-    const QString plsRoot = QFileInfo(m_workspaceDir.absolutePath() + "/PLAYLIST").canonicalFilePath();
-    const QString target = QFileInfo(plsRoot + "/" + name).canonicalFilePath();
-    if(plsRoot.isEmpty() || target.isEmpty() || !target.startsWith(plsRoot + "/"))
+    const QString playlistPath = playlist->playlistPath();
+    QString errorString;
+    if (!m_playlistService.removePlaylist(playlistPath, &errorString))
     {
-        emit errorOccured(QObject::tr("Refusing to delete a folder outside of PLAYLIST"));
+        emit errorOccured(errorString);
         return;
     }
 
-    if(!QDir(target).removeRecursively())
-        emit errorOccured(QObject::tr("Can't delete: ") + target);
-
-    readPlaylistFolder();
     emit workspaceChanged();
-
     setCurrentPlaylistIndex(0);
 }
 
 QString UiCore::workspacePath() const
 {
-    return m_workspaceDir.absolutePath();
+    return m_playlistService.workspacePath();
 }
 
 QStringList UiCore::avaliablePlaylists() const
 {
-    QStringList playlists;
-
-    foreach (PlaylistModel* plsModel, m_avaliablePlaylists)
-    {
-        playlists.append(plsModel->playlistName());
-    }
-
-    return playlists;
+    return m_playlistService.playlistPaths();
 }
 
 PlaylistModel* UiCore::currentPlaylist() const
@@ -162,163 +143,32 @@ PlaylistModel* UiCore::currentPlaylist() const
     return m_currentPlaylist;
 }
 
-void UiCore::readPlaylistFolder()
-{
-    qDeleteAll(m_avaliablePlaylists);
-    m_avaliablePlaylists.clear();
-    m_currentPlaylist = nullptr;
-
-    QDir roorPlstDir = m_workspaceDir;
-    if(roorPlstDir.cd("PLAYLIST"))
-    {
-        QStringList allDirs = roorPlstDir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot);
-
-        foreach(QString plsDirName, allDirs)
-        {
-            QDir plsDir(roorPlstDir.absolutePath() + "/" + plsDirName);
-
-            QStringList filters;
-            filters.append("*.ego");
-            QStringList egoFiles = plsDir.entryList(filters, QDir::Files, QDir::Name);
-            QCollator collator;
-            collator.setNumericMode(true);
-            std::sort(egoFiles.begin(), egoFiles.end(), collator);
-
-            QList<Song> songList;
-            if(!egoFiles.isEmpty())
-            {
-                foreach (QString egoFilePath, egoFiles)
-                {
-                    Song song;
-
-                    QFile file(plsDir.absoluteFilePath(egoFilePath));
-                    if(file.open(QIODevice::ReadOnly))
-                    {
-                        QByteArray track1Line = file.readLine();
-                        if(track1Line.size() != 0)
-                        {
-                            if(track1Line.front() == '>')
-                            {
-                                song.playNext = true;
-                                track1Line = track1Line.removeFirst();
-                            }
-                            song.t1Path = track1Line;
-                            song.t1Path.remove("\n");
-                        }
-                        song.t2Path = file.readLine();
-                        song.t2Path.remove("\n");
-                    }
-
-                    QFileInfo fileInfo(file);
-                    QString fileName = fileInfo.fileName();
-                    fileName.remove(".ego");
-                    song.fileNum = fileName.toInt();
-
-                    songList.append(song);
-                }
-
-            }
-            PlaylistModel* playListModel = new PlaylistModel(songList, this);
-            playListModel->setPlaylistName(plsDirName);
-            connect(playListModel, &PlaylistModel::errorOccured, this, &UiCore::errorOccured);
-
-            QDir playlistDir(roorPlstDir);
-            playlistDir.cd(plsDirName);
-
-            playListModel->setDir(playlistDir);
-            m_avaliablePlaylists.append(playListModel);
-        }
-    }
-}
-
-
-quint16 UiCore::currentPlaylistIndex() const
+int UiCore::currentPlaylistIndex() const
 {
     return m_currentPlaylistIndex;
 }
 
-void UiCore::setCurrentPlaylistIndex(qint16 newCurrentPlaylistIndex)
+void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 {
-    m_currentPlaylistIndex = newCurrentPlaylistIndex;
-
-    if(m_avaliablePlaylists.size() == 0)
+    const int playlistCount = m_playlistService.playlists().size();
+    if (playlistCount == 0)
     {
         m_currentPlaylist = nullptr;
         m_currentPlaylistIndex = -1;
     }
     else
     {
-        if(m_currentPlaylistIndex <  m_avaliablePlaylists.size())
-            m_currentPlaylist = m_avaliablePlaylists.at(m_currentPlaylistIndex);
+        m_currentPlaylistIndex = qBound(0, newCurrentPlaylistIndex, playlistCount - 1);
+        m_currentPlaylist = m_playlistService.playlistAt(m_currentPlaylistIndex);
     }
 
     emit currentPlaylistChanged();
     emit currentPlaylistIndexChanged();
 }
 
-void UiCore::checkPlaylists()
+void UiCore::checkPlaylist(const QString &playlistPath)
 {
-    QStringList result;
-
-    QRegularExpression englishRegex("^[a-zA-Z0-9\\\\:/._\\-\\s()&]+$");
-
-
-    foreach(PlaylistModel* playlist, m_avaliablePlaylists)
-    {
-        quint32 songsCount = playlist->rowCount(QModelIndex());
-
-        result.append(playlist->playlistName() + ":");
-        QStringList errors;
-        for(int i=0; i < songsCount; i++)
-        {
-            QModelIndex index0 = playlist->index(i, 0, QModelIndex());
-
-            QString t1Path = m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T1PathRole).toString();
-            QString t2Path = m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T2PathRole).toString();
-
-            QFileInfo t1PathInfo(t1Path);
-            QFileInfo t2PathInfo(t2Path);
-
-
-            QString errString;
-            if(!t1PathInfo.exists())
-            {
-                errString.append("\t");
-                errString.append(QObject::tr("Song ") + QString::number(i+1));
-
-                if(m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T1PathRole).toString() == "")
-                    errString.append(QObject::tr(" track 1 not settled"));
-                else
-                    errString.append(QObject::tr(" track 1 not found: ") + playlist->data(index0, PlaylistModel::T1PathRole).toString());
-            }
-
-            if(!errString.isEmpty()) errors.append(errString);
-
-            if (!englishRegex.match(t1Path).hasMatch()) errors.append("\t"
-                              + QObject::tr("Song ") + QString::number(i+1) +QObject::tr(" track1 contains non latin symbols."));
-
-            errString.clear();
-
-            if(!t2PathInfo.exists() && m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T2PathRole).toString() != "")
-            {
-                errString.append("\t");
-                errString.append(QObject::tr("Song ") + QString::number(i+1) + QObject::tr(" track 2 not found: ") + playlist->data(index0, PlaylistModel::T2PathRole).toString());
-            }
-
-            if (!englishRegex.match(t2Path).hasMatch()) errors.append("\t"
-                              + QObject::tr("Song ") + QString::number(i+1) +QObject::tr(" track2 contains non latin symbols."));
-
-            if(!errString.isEmpty()) errors.append(errString);
-
-        }
-
-        if(errors.isEmpty()) result.append("\t" + QObject::tr("Playlist is OK"));
-        else result.append(errors);
-
-        result.append("\n");
-    }
-
-    emit checkingPlaylistsFinished(result);
+    emit checkingPlaylistsFinished(m_playlistService.checkPlaylist(playlistPath));
 }
 
 void UiCore::setLanguage(QString languageCode)
