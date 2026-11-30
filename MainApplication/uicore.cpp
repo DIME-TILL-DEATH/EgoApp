@@ -1,17 +1,9 @@
 #include "uicore.h"
-#include "externaltoollauncher.h"
 
-#include <QResource>
-#include <QStandardPaths>
-#include <QDesktopServices>
-#include <QFileInfo>
-
-#include <QProcess>
-#include <QCoreApplication>
-#include <QUrl>
-
-#include <QCollator>
 #include <QDir>
+#include <QQmlEngine>
+#include <QSettings>
+#include <QStandardPaths>
 
 #include <memory>
 #include <utility>
@@ -201,7 +193,7 @@ QStringList UiCore::avaliablePlaylists() const
 
 PlaylistModel* UiCore::currentPlaylist() const
 {
-    return m_currentPlaylist;
+    return m_currentPlaylist.data();
 }
 
 int UiCore::currentPlaylistIndex() const
@@ -212,16 +204,17 @@ int UiCore::currentPlaylistIndex() const
 void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 {
     const int playlistCount = m_playlistService.playlists().size();
-    if (playlistCount == 0)
-    {
-        m_currentPlaylist = nullptr;
-        m_currentPlaylistIndex = -1;
-    }
-    else
-    {
-        m_currentPlaylistIndex = qBound(0, newCurrentPlaylistIndex, playlistCount - 1);
-        m_currentPlaylist = m_playlistService.playlistAt(m_currentPlaylistIndex);
-    }
+    const int nextIndex = playlistCount == 0
+                              ? -1
+                              : qBound(0, newCurrentPlaylistIndex, playlistCount - 1);
+    PlaylistModel *const nextPlaylist =
+        nextIndex < 0 ? nullptr : m_playlistService.playlistAt(nextIndex);
+
+    if (m_currentPlaylistIndex == nextIndex && m_currentPlaylist.data() == nextPlaylist)
+        return;
+
+    m_currentPlaylistIndex = nextIndex;
+    m_currentPlaylist = nextPlaylist;
 
     emit currentPlaylistChanged();
     emit currentPlaylistIndexChanged();

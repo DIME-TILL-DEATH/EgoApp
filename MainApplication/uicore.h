@@ -1,7 +1,8 @@
 #ifndef UICORE_H
 #define UICORE_H
 
-#include <QSettings>
+#include <QPointer>
+#include <QUrl>
 #include <memory>
 
 #include "uicoredependencies.h"
@@ -83,7 +84,7 @@ private:
     std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;
     std::unique_ptr<ExternalToolLauncher> m_externalToolLauncher;
 
-    PlaylistModel* m_currentPlaylist{nullptr};
+    QPointer<PlaylistModel> m_currentPlaylist;
 
     int m_currentPlaylistIndex{0};
 
