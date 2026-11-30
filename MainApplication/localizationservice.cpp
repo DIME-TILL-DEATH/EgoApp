@@ -109,7 +109,7 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
         }
     }
 
-    if (preferenceChanged)
+    if (preferenceChanged || needsTranslator)
     {
         m_settingsStore.setValue(QString::fromLatin1(LanguageSettingKey), resolvedLanguage);
         if (!m_settingsStore.sync())
