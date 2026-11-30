@@ -249,21 +249,23 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [ ] Add translator/catalog and external process/file-staging seams; these remain for the later localization and launcher extraction steps.
 - [ ] Verify fixture isolation and cleanup across success and failure paths in the complete CI matrix.
 
-**Current implementation:** `MainApplication/uicoredependencies.h` declares the two narrow contracts. The default constructor owns its production adapters; the injection constructor borrows references, so injected dependencies must outlive UiCore. The seams do not yet change workspace initialization/switching semantics; failed `mkpath` is still ignored and belongs to T4.2.
+**Current implementation:** `MainApplication/uicoredependencies.h` declares the two narrow contracts. The default constructor owns its production adapters; the injection constructor borrows references, so injected dependencies must outlive UiCore. The workspace/filesystem seam now also supports directory/readability validation. T4.2 uses it to check default creation and selected roots; failed initialization remains retryable.
 
 **Deliverable:** deterministic UiCore test harness with controllable settings and default-workspace directory operations.  
 **Exit:** all external side effects required by UiCore component tests are substitutable and tests pass in clean CI without touching user data or launching desktop applications.
 
 #### T4.2 — Specify workspace initialization and switching semantics
-- [ ] Document startup states and transitions: not initialized, initializing, ready, and failed/retryable.
-- [ ] Define validation rules for a selected workspace and behavior for missing, unreadable, non-directory, or uncreatable roots.
-- [ ] Define switching as an explicit operation with a result: determine preparation, collaborator application, settings persistence, commit, and rollback order.
-- [ ] Decide and test the invariant for failure: no mixed workspace state; the previous active workspace and persisted preference remain authoritative unless the switch fully succeeds.
-- [ ] Resolve ownership: UiCore must not become a second source of truth for the workspace path. Coordinate the existing PlaylistService and SdContentModel owners through explicit APIs.
-- [ ] Add failing tests for idempotent initialization, failed default-directory creation, invalid selection, collaborator rejection/failure, settings write/sync failure, and retry after failure.
+- [x] Define retryable initialization: failed attempts do not set the initialized flag or publish workspaceChanged.
+- [x] Define validation rules: saved/selected roots must be safe, existing directories and readable; only the default root is created automatically.
+- [x] Define the two-phase switch: prepare PlaylistService snapshot without mutation → persist/sync preference → commit PlaylistService and SdContentModel → publish notifications.
+- [x] Preserve the single workspace source of truth: PlaylistService owns the path; UiCore coordinates it with SdContentModel without caching a duplicate.
+- [x] Add regression tests for default creation failure/retry, unreadable initialization/retry, missing selected root, PlaylistRepository preparation failure, settings sync failure/rollback, successful retry, and publication ordering.
+- [ ] Verify uicore_tests and the complete CTest suite on all three CI platforms for the exact final PR head.
 
-**Deliverable:** written workspace state/transaction contract and failing regression tests.  
-**Exit:** tests specify all observable success/failure outcomes before extraction starts.
+**Current implementation:** PlaylistService::prepareWorkspacePath() loads a complete candidate snapshot without touching active models; commitWorkspace() swaps the prepared models only after UiCore has persisted the selected preference. UiCore applies the SdContentModel root and publishes load diagnostics/workspaceChanged only after the commit. The public QML setWorkspace(QUrl) signature remains unchanged; failures are reported through errorOccured. A failed settings sync attempts to restore the previous preference and reports when restoration cannot be confirmed.
+
+**Deliverable:** documented retryable initialization and two-phase workspace transaction contract with regression tests.  
+**Exit:** all failure/success expectations pass on the three-platform CI matrix; no tested failure leaves collaborators on different roots.
 
 #### T4.3 — Extract WorkspaceCoordinator
 - [ ] Move workspace startup policy, default-workspace selection/creation, validation, switching orchestration, and persistence coordination out of UiCore.
