@@ -1,6 +1,7 @@
 #include "audio/audiooutput.h"
 #include "audio/soundcore.h"
 #include "sdcontentmodel.h"
+#include "playlists/playlistmodel.h"
 
 #include <QCoreApplication>
 #include <QDataStream>
@@ -184,6 +185,41 @@ private slots:
         soundCore.stop();
         QVERIFY(!soundCore.playbackActive());
         QVERIFY(soundCore.wavPlaying().isEmpty());
+
+        // Assign the imported, workspace-rooted media path to a real .ego
+        // playlist record, then exercise the separate playlist playback path.
+        const QString playlistPath =
+            QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Integration"));
+        QVERIFY(QDir().mkpath(playlistPath));
+
+        PlaylistModel playlist;
+        playlist.setWorkspacePath(workspace.path());
+        playlist.setDir(QDir(playlistPath));
+        QVERIFY(playlist.insertRows(0, 1));
+        const QModelIndex songIndex = playlist.index(0, 0);
+        QVERIFY(songIndex.isValid());
+        QVERIFY(playlist.setLink(songIndex, 0, QStringLiteral("/SONGS/imported.wav")));
+        QCOMPARE(playlist.data(songIndex, PlaylistModel::T1PathRole).toString(),
+                 QStringLiteral("/SONGS/imported.wav"));
+        QCOMPARE(playlist.data(songIndex, PlaylistModel::T1MissingRole).toBool(), false);
+
+        QFile egoRecord(QDir(playlistPath).filePath(QStringLiteral("0.ego")));
+        QVERIFY(egoRecord.open(QIODevice::ReadOnly));
+        QCOMPARE(egoRecord.readLine(), QByteArray("/SONGS/imported.wav\\n"));
+
+        soundCore.playEgo(songIndex);
+        QTRY_VERIFY_WITH_TIMEOUT(fakeOutput->startCount() > 1, 10000);
+        QCOMPARE(soundCore.egoSongPlaying(), QStringLiteral("imported.wav"));
+        QVERIFY(soundCore.egoPlaybackActive());
+        QVERIFY(soundCore.playbackActive());
+        QVERIFY(!soundCore.playbackPaused());
+        QVERIFY2(playbackErrors.isEmpty(),
+                 playbackErrors.isEmpty() ? "" : qPrintable(playbackErrors.first().first().toString()));
+        QTRY_VERIFY_WITH_TIMEOUT(fakeOutput->consume(4096) > 0, 5000);
+
+        soundCore.stop();
+        QVERIFY(!soundCore.playbackActive());
+        QVERIFY(soundCore.egoSongPlaying().isEmpty());
     }
 };
 

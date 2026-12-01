@@ -4,6 +4,8 @@ Integration tests exercise real collaborator wiring across application boundarie
 
 ## Current suites
 
-- `workspace_application_integration_tests` constructs the production `UiCore` with its real QSettings and filesystem adapters. It uses isolated temporary settings/workspaces to verify that workspace initialization and switching update `PlaylistService` and `SdContentModel` consistently, that old playlist models are retired, and that a rejected workspace switch preserves the active models and persisted preference.
+- `workspace_application_integration_tests` constructs production `UiCore` with real QSettings and filesystem adapters. Isolated temporary settings/workspaces verify initialization, switching, synchronized `PlaylistService`/`SdContentModel` roots, old-model retirement, rejected-switch preservation, and recovery when a previously saved workspace becomes available.
+- `uicore_qml_integration_tests` loads the compiled `EgoApp` QML module and verifies the registered `UiCore` singleton, initialization, QML property bindings, signals, and model identity.
+- `media_playback_integration_tests` generates a deterministic PCM WAV, imports it through production `SdContentModel`, verifies the imported file and proxy-model entry, assigns its workspace-rooted path to a real persisted `.ego` playlist row, and plays it through `SoundCore`/`SoundPlayer` using `FakeAudioOutput`.
 
 Tests must not depend on a developer's existing settings/workspace, desktop applications, physical SD cards, or physical audio devices. Use deterministic temporary fixtures and fake audio output where playback is involved.

@@ -3,7 +3,7 @@
 > **Purpose:** persistent checkpoint for continuing the engineering plan across work sessions.
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
-**Last verified:** 2026-12-01  
+**Last verified:** 2026-12-02  
 **Tracking baseline:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904` (squash merge of PR #22). PR #21 and PR #22 are merged. PR #22's final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. Active topic branch: `test/cross-component-integration`, created from this exact `dev` head.  
 **Current plan:** T3, T4, T4.7, T4.8, T4.9, the PR #21 macOS bundle/CMake cleanup, and the PR #22 QML-module source classification refactor are merged. The active task is T5 cross-component integration testing. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
@@ -493,38 +493,44 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ## T5 — Add integration tests
 
-**Status:** IN PROGRESS (initial workspace/application integration coverage added; CI validation pending)  
+**Status:** IN PROGRESS (workspace, QML, and WAV-to-playlist playback integration suites implemented; CI green; broader lifecycle/error scenarios remain)  
 **Branch:** `test/cross-component-integration`  
 **Base:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904`  
-**Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` already cover a component-level SoundCore/PlaylistModel/SdContentModel path with fake audio output; T5 must add assembled application flows rather than duplicate that coverage.
+**Latest verified CI:** [run 46741817007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46741817007), all 11 Debug Qt Test targets passed on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. Release job was skipped on this topic-branch push by workflow design.  
+**Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` cover component-level contracts; T5 adds assembled production flows rather than duplicating those tests.
 
 ### Existing coverage
 
-- [x] C++ SoundCore integration tests exercise SoundCore with PlaylistModel and SdContentModel/proxy indexes and a fake audio output.
+- [x] C++ SoundCore component tests exercise SoundCore with PlaylistModel and SdContentModel/proxy indexes and a fake audio output.
 - [x] Playlist tests cover storage/repository/service/model behavior in the Qt Test target.
+- [x] `workspace_application_integration_tests` constructs production UiCore with real QSettings/filesystem adapters and verifies initialization, workspace switching, synchronized collaborators, model lifetime replacement, failed-switch preservation, and recovery when a saved workspace becomes available.
+- [x] `uicore_qml_integration_tests` loads the compiled EgoApp QML module and verifies the registered UiCore singleton, initialization, QML property bindings, signals, and model identity.
+- [x] `media_playback_integration_tests` generates a PCM WAV, imports it through production SdContentModel, verifies the imported file and proxy-model entry, assigns `/SONGS/imported.wav` to a persisted `.ego` playlist row, and plays through SoundCore/SoundPlayer with FakeAudioOutput. This scenario uses isolated settings/workspace fixtures and no physical audio device.
 
 ### Work items
 
-- [ ] **QML engine ↔ UiCore:** load the real QML module in a Qt integration test; verify root initialization, context/type registration, property bindings, signal delivery, and model exposure. This complements (and does not replace) T4's focused UiCore/service tests.
-- [ ] **Workspace ↔ filesystem ↔ SdContentModel ↔ PlaylistService:** exercise selecting/initializing a workspace with the real collaborators and temporary filesystem fixtures; cover missing/unreadable roots, collaborator consistency, and media-root removal/recovery. Initial coverage checks production QSettings/filesystem adapters, successful workspace switching, synchronized PlaylistService/SdContentModel roots, old-model retirement, and preservation after a rejected switch. T4 tests coordinator policy in isolation; T5 validates the assembled path.
-- [ ] **WAV import ↔ track assignment ↔ playlist/playback:** cover a representative successful import-to-assignment flow plus conversion failure/cancellation, source and destination preservation, and subsequent model/playback visibility. Coordinate with T3 so tests assert the audited import contract rather than duplicating SdContentModel unit tests.
-- [ ] **Playlist ↔ SoundCore ↔ SoundPlayer:** exercise a representative end-to-end playback flow, source switching, stop, natural completion, and decoder/output error propagation using fake output and deterministic media fixtures.
-- [ ] Define a practical test pyramid: fast unit/component tests (including T4's uicore_tests) on every CI matrix run; a focused, bounded integration subset in CI; slower QML/platform/hardware checks in a separately documented validation layer.
-- [ ] Keep test fixtures isolated and deterministic; never rely on a pre-existing developer workspace, user settings, desktop applications, physical SD card, or physical audio device.
+- [x] **QML engine ↔ UiCore:** load the real QML module in a Qt integration test; verify singleton exposure, initialization, property bindings, signal delivery, and model exposure.
+- [x] **Workspace ↔ filesystem ↔ SdContentModel ↔ PlaylistService:** exercise real collaborators with temporary filesystem fixtures; cover initialization/switching, collaborator consistency, failed-switch preservation, and recovery of a previously unavailable workspace.
+- [x] **WAV import ↔ track assignment ↔ playlist/playback (success path):** verify generated WAV import, model visibility, persisted workspace-rooted assignment, and playlist playback with a fake output. Import failure/cancellation preservation remains covered by focused SdContentModel tests; the integration suite does not duplicate those detailed fault-injection cases.
+- [ ] **Playlist ↔ SoundCore ↔ SoundPlayer lifecycle:** add assembled source-switching, natural-completion, and terminal decoder/output-error coverage where the production seams permit deterministic testing.
+- [x] Define a practical test pyramid: fast unit/component tests and focused integration suites run on every CI matrix platform; physical audio/QML interaction/minimum-OS checks remain separate manual validation.
+- [x] Keep test fixtures isolated and deterministic; no existing user workspace/settings, desktop applications, physical SD card, or physical audio device is required.
 
 ### Progress
 
 - [x] Add `workspace_application_integration_tests` with production UiCore settings/filesystem adapters and real workspace/playlist/media-model collaborators.
-- [x] Cover successful workspace initialization/switching, model lifetime replacement, and failed-switch preservation with isolated temporary directories and settings.
-- [ ] Run the new target across the CI matrix and resolve any platform-specific failures.
+- [x] Add `uicore_qml_integration_tests` with a separately generated QML module output directory.
+- [x] Add `media_playback_integration_tests` covering WAV import → model → .ego assignment → playlist playback with FakeAudioOutput.
+- [x] Register all 11 Qt Test targets in the Debug CI matrix and verify the full three-platform run [46741817007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46741817007).
+- [ ] Extend the playback suite for lifecycle transitions/error propagation and review final T5 scope before opening a PR.
 
 ### Acceptance criteria
 
-- [ ] Each listed cross-component flow has at least one meaningful automated integration test, or a specific limitation and manual procedure is recorded.
-- [ ] Tests run in a clean checkout and do not depend on host-specific paths, existing user files, or physical audio hardware.
-- [ ] Integration tests validate interactions between assembled components; they do not duplicate T4 service/unit tests or T3 SdContentModel unit tests.
-- [ ] Failures identify the layer and scenario clearly.
-- [ ] Integration tests are included in the documented CI test inventory.
+- [ ] Each agreed cross-component flow has meaningful automated coverage, or a specific limitation and manual procedure is recorded.
+- [x] Current tests run in CI on all three matrix platforms and do not depend on host-specific existing files or physical audio hardware.
+- [x] Integration tests validate assembled collaborator interactions without duplicating T3/T4 focused unit contracts.
+- [x] Failures identify the layer and scenario clearly.
+- [x] Integration targets are included in the documented CI test inventory (11 targets total).
 
 ---
 
