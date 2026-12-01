@@ -474,6 +474,14 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Rel
             -extralibs "libavformat"
             -qmlDir "${QML_DIR}"
             -qmake "${QMAKE_EXECUTABLE}"
+        COMMAND "$<$<CONFIG:Release>:${CQTDEPLOYER_EXECUTABLE}>"
+            -bin "${DEPLOY_PATH}/app/bin/WavConverter"
+            -targetDir "${DEPLOY_PATH}/app/"
+            -libDir "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux"
+            -extralibs "libavformat"
+            -qmlDir "${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterShell"
+            -qmake "${QMAKE_EXECUTABLE}"
+            -disableRunScript
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
