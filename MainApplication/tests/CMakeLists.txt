@@ -270,6 +270,7 @@
     qt_add_qml_module(uicore_qml_integration_tests
         URI EgoApp
         VERSION 1.0
+        OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml-integration/EgoApp"
         QML_FILES
             integration/qml/UiCoreHarness.qml
         SOURCES
