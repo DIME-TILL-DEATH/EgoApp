@@ -1,5 +1,18 @@
     find_package(Qt6 REQUIRED COMPONENTS Test Widgets)
 
+    # Tests that exercise the production translator need the bundled catalogs,
+    # but must generate their own resource sources instead of reusing the
+    # application target's generated RCC files.
+    function(egogig_add_test_translation_resources target)
+        qt_add_resources(${target} "${target}_translations"
+            PREFIX "/"
+            BASE "${EGOGIG_MAINAPP_SOURCE_DIR}"
+            FILES
+                "${EGOGIG_MAINAPP_SOURCE_DIR}/translations/EgoGIG_en.qm"
+                "${EGOGIG_MAINAPP_SOURCE_DIR}/translations/EgoGIG_ru.qm"
+        )
+    endfunction()
+
     add_executable(playlist_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
@@ -119,9 +132,9 @@
 
     add_executable(localizationservice_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/localizationservice_tests.cpp
-        ${RCC_FILES}
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
     )
+    egogig_add_test_translation_resources(localizationservice_tests)
     target_include_directories(localizationservice_tests
         PRIVATE
             ${EGOGIG_MAINAPP_SOURCE_DIR}
@@ -162,7 +175,6 @@
 
     add_executable(uicore_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
-        ${RCC_FILES}
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
@@ -176,6 +188,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
+    egogig_add_test_translation_resources(uicore_tests)
     target_include_directories(uicore_tests
         PRIVATE
             ${EGOGIG_MAINAPP_SOURCE_DIR}
