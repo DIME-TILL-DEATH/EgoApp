@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Current topic head: `a17cc1b8fa353d503fc19ef9f544f5b670c01d41`. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
+**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Current topic head: `72c447a165445c4aaea1570da76cb79a8f76d39b`. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
 **Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE. T5 remains ready but deferred while the owner-directed macOS bundle/CMake cleanup is active. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## How to use this file
@@ -56,7 +56,8 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C5 | Discover deployment tools and remove machine-specific tool paths | **PARTIAL** | Platform tools are found only when a Release packaging configuration is generated; no developer-home qmake path remains |
 | C6 | Align converter option with target graph and make Debug CI disable packaging explicitly | **PARTIAL** | Desktop converter library is skipped when the converter option is OFF; Release packaging rejects an incomplete converter target graph; Debug CI explicitly disables packaging |
 | C7 | Update platform/build documentation and validate CI/release workflows | **PARTIAL** | Platform and AI context docs are reconciled; CI and owner-side macOS package validation remain pending |
-| C8 | Set an explicit Linux WavConverterShell target name | **PARTIAL** | Linux shell target and staged executable consistently use `WavConverter`; full Release build evidence is pending | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
+| C8 | Set an explicit Linux WavConverterShell target name | **PARTIAL** | Linux shell target and staged executable consistently use `WavConverter`; full Release build evidence is pending |
+| C9 | Keep the tracked Windows version resource template as the configure input | **PARTIAL** | `version.rc.in` is read from the source directory and generated `version.rc` is written to the binary directory | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
 | N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
 
 ### Audit findings and current decisions
@@ -74,7 +75,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ### Commit discipline
 
-One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux target-name correction); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux target-name correction, C9 Windows resource template path correction); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
 
 ---
 

@@ -4,7 +4,7 @@ set(MY_BUILD_NUMBER 14)
 
 if(WIN32)
     configure_file(
-        ${CMAKE_CURRENT_BINARY_DIR}/version.rc.in
+        ${CMAKE_CURRENT_SOURCE_DIR}/version.rc.in
         "${CMAKE_CURRENT_BINARY_DIR}/version.rc"
         @ONLY
     )
@@ -17,7 +17,7 @@ if(WIN32)
     )
 
     set(EGOGIG_APP_TARGET EgoGig)
-set(PLATFORM_SPECIFIC_SOURCES
+    set(PLATFORM_SPECIFIC_SOURCES
         "${CMAKE_CURRENT_BINARY_DIR}/icon.rc"
         ${CMAKE_CURRENT_BINARY_DIR}/version.rc
     )
@@ -34,7 +34,7 @@ set(PLATFORM_SPECIFIC_SOURCES
 
 elseif(LINUX)
     set(EGOGIG_APP_TARGET EgoGig)
-add_definitions(
+    add_definitions(
         -DVERSION_STRING="${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}"
     )
 endif()
