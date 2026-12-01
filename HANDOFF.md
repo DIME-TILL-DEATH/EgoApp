@@ -554,12 +554,17 @@ The ten commits in the original normalized sequence, in order, are:
 9. `73b0d1d` — `style: unify C++ formatting across audio modules`.
 10. `5d8ba2b` — `docs: record linear dev history and PR workflow`.
 
+## Open decisions
+
+- **macOS bundle identifier case mismatch:** `MainApplication/MacOS/Info.plist` currently contains `com.amtelectronics.EgoGIG`, while `MACOSX_BUNDLE_GUI_IDENTIFIER`, the `pkgbuild` identifier, and the converter signing identifier use lowercase `com.amtelectronics.egogig`. This branch does not change it. Confirm the authoritative App Store Connect / existing release identifier before normalizing, because changing the effective bundle identifier can affect update and store identity.
+
 ## Next action
 
 1. PR #21 is open as a draft against `dev`. Monitor the latest GitHub Actions checks attached to the current PR head; earlier runs were superseded as the topic branch received follow-up audit fixes.
 2. Review CI results for C1–C6 and C8–C13, especially the Windows multi-config Debug configure and Ubuntu/Windows Release build with packaging disabled.
-3. Validate M1 on an owner-side macOS Release packaging environment: inspect `Contents/Resources/EgoGig-App.icns` and `CFBundleIconFile` in the original app, App Store staging app, and Standalone staging app. The current workflow has no macOS Release packaging job.
-4. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
-5. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
-6. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it; leave `deploy_mac/Standalone/notarization.txt` and its history untouched.
-7. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.
+3. Confirm the authoritative macOS bundle identifier before any normalization; the current case mismatch is recorded above.
+4. Validate M1 on an owner-side macOS Release packaging environment: inspect `Contents/Resources/EgoGig-App.icns` and `CFBundleIconFile` in the original app, App Store staging app, and Standalone staging app. The current workflow has no macOS Release packaging job.
+5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
+6. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
+7. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it; leave `deploy_mac/Standalone/notarization.txt` and its history untouched.
+8. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.
