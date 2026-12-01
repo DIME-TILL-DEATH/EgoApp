@@ -27,16 +27,16 @@ if(LINUX)
         ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so        
     )
 
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/lib")
         add_custom_command(TARGET converter-lib POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 "$<TARGET_FILE:converter-lib>"
                 "${DEPLOY_PATH}/app/lib/libconverter-lib.so")
 
         add_custom_command(TARGET converter-lib POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_directory
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/"
                 "${DEPLOY_PATH}/app/lib/")
     endif()
@@ -55,10 +55,10 @@ if(WIN32)
         ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.msvc2019/libgsm.lib
     )
 
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/deploy_windows/release")
         add_custom_command(TARGET converter-lib POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 "$<TARGET_FILE:converter-lib>"
                 "${CMAKE_BINARY_DIR}/deploy_windows/release/WavConverterLib.dll")
     endif()

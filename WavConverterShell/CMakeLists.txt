@@ -55,16 +55,16 @@ if(WIN32)
     set_target_properties(${WAVCONVERTER_TARGET} PROPERTIES
         WIN32_EXECUTABLE TRUE
     )
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_windows")
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/release")
         add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 "$<TARGET_FILE:${WAVCONVERTER_TARGET}>"
                 "${DEPLOY_PATH}/release/WavConverter.exe")
 
         add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
-                COMMAND ${WINDEPLOYQT_EXECUTABLE} "${DEPLOY_PATH}/release/WavConverter.exe"
+                COMMAND "$<$<CONFIG:Release>:${WINDEPLOYQT_EXECUTABLE}>" "${DEPLOY_PATH}/release/WavConverter.exe"
                                     --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/")
     endif()
 endif()
@@ -77,9 +77,9 @@ if(APPLE)
 endif()
 
 if(LINUX)
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 "$<TARGET_FILE:${WAVCONVERTER_TARGET}>"
                 "${CMAKE_BINARY_DIR}/deploy_linux/app/bin/WavConverter")
     endif()

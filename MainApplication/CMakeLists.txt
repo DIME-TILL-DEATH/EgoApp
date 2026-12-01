@@ -154,19 +154,19 @@ if(WIN32)
         WIN32_EXECUTABLE TRUE
     )
 
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_windows")
         set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows")
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/release" "${DEPLOY_PATH}/bin")
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 "$<TARGET_FILE:${EGOGIG_APP_TARGET}>"
                 "${DEPLOY_PATH}/release/EgoGig.exe"
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/docs"
                 "${DEPLOY_PATH}/release/docs/"
         )
@@ -178,13 +178,13 @@ if(WIN32)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${WINDEPLOYQT_EXECUTABLE}
+            COMMAND "$<$<CONFIG:Release>:${WINDEPLOYQT_EXECUTABLE}>"
                 "${DEPLOY_PATH}/release/EgoGig.exe"
                 --qmldir "${QML_DIR}"
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ISCC.exe
+            COMMAND "$<$<CONFIG:Release>:ISCC.exe>"
                 "/O${DEPLOY_PATH}/bin"
                 "${DEPLOY_PATH}/installer_script.iss"
         )
@@ -203,7 +203,7 @@ if(APPLE)
         MACOSX_BUNDLE TRUE
     )
 
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(RELEASE_APP_PATH ${CMAKE_BINARY_DIR}/MainApplication/EgoGIG.app)
 
         add_dependencies(${EGOGIG_APP_TARGET} wavconverter)
@@ -225,7 +225,7 @@ if(APPLE)
         set(MAC_DEPLOY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../deploy_mac)
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/docs"
                 "${RELEASE_APP_PATH}/Contents/Resources/docs"
         )
@@ -235,16 +235,16 @@ if(APPLE)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E rm -rf
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E rm -rf
                 "${RELEASE_APP_PATH}/Contents/MacOS/wavconverter.app"
-            COMMAND ${CMAKE_COMMAND} -E copy
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 $<TARGET_FILE:wavconverter>
                 "${BUNDLED_CONVERTER}"
             VERBATIM
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${MACDEPLOYQT_EXECUTABLE}
+            COMMAND "$<$<CONFIG:Release>:${MACDEPLOYQT_EXECUTABLE}>"
                 "${RELEASE_APP_PATH}"
                 "-qmldir=${QML_DIR}"
                 "-qmldir=${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterShell/"
@@ -256,7 +256,7 @@ if(APPLE)
 
         if(EGOGIG_CHECK_BUNDLE)
             add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND bash
+                COMMAND "$<$<CONFIG:Release>:bash>"
                     "${MAC_DEPLOY_DIR}/check_bundle.sh"
                     "${RELEASE_APP_PATH}"
                 VERBATIM
@@ -265,7 +265,7 @@ if(APPLE)
 
         if(EGOGIG_VERIFY_MIN_MACOS)
             add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND bash
+                COMMAND "$<$<CONFIG:Release>:bash>"
                     "${MAC_DEPLOY_DIR}/verify_min_macos.sh"
                     "${RELEASE_APP_PATH}"
                     "${EGOGIG_MIN_MACOS}"
@@ -277,15 +277,15 @@ if(APPLE)
         set(MAS_APP ${MAS_DIR}/EgoGIG.app)
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E rm -rf "${MAS_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${MAS_DIR}"
-            COMMAND ditto "${RELEASE_APP_PATH}" "${MAS_APP}"
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E rm -rf "${MAS_DIR}"
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory "${MAS_DIR}"
+            COMMAND "$<$<CONFIG:Release>:ditto>" "${RELEASE_APP_PATH}" "${MAS_APP}"
             VERBATIM
         )
 
         if(EGOGIG_CHECK_BUNDLE)
             add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND bash
+                COMMAND "$<$<CONFIG:Release>:bash>"
                     "${MAC_DEPLOY_DIR}/check_bundle.sh"
                     "${MAS_APP}"
                 VERBATIM
@@ -297,20 +297,20 @@ if(APPLE)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "--deep" "-s" "${APPLE_CERTIFICATE_APP_STORE}"
                 "--entitlements" "${MAC_DEPLOY_DIR}/entitlements.xml"
                 "${MAS_APP}"
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "-s" "${APPLE_CERTIFICATE_APP_STORE}"
                 "-i" "com.amtelectronics.egogig.wavconverter"
                 "--entitlements" "${MAC_DEPLOY_DIR}/entitlements_inherit.xml"
                 "${MAS_APP}/Contents/MacOS/wavconverter"
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "-s" "${APPLE_CERTIFICATE_APP_STORE}"
                 "--entitlements" "${MAC_DEPLOY_DIR}/entitlements.xml"
                 "${MAS_APP}"
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "--verify" "--deep" "--strict" "--verbose=2"
                 "${MAS_APP}"
             VERBATIM
@@ -321,9 +321,9 @@ if(APPLE)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E make_directory
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory
                 "${MAC_DEPLOY_DIR}/AppStore"
-            COMMAND productbuild
+            COMMAND "$<$<CONFIG:Release>:productbuild>"
                 "--sign" "${APPLE_CERTIFICATE_APP_STORE_PKG}"
                 "--component" "${MAS_APP}"
                 "/Applications"
@@ -335,16 +335,16 @@ if(APPLE)
         set(STANDALONE_APP ${STANDALONE_ROOT}/Payload/EgoGIG.app)
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E rm -rf "${STANDALONE_ROOT}"
-            COMMAND ${CMAKE_COMMAND} -E make_directory
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E rm -rf "${STANDALONE_ROOT}"
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory
                 "${STANDALONE_ROOT}/Payload"
-            COMMAND ditto "${RELEASE_APP_PATH}" "${STANDALONE_APP}"
+            COMMAND "$<$<CONFIG:Release>:ditto>" "${RELEASE_APP_PATH}" "${STANDALONE_APP}"
             VERBATIM
         )
 
         if(EGOGIG_CHECK_BUNDLE)
             add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND bash
+                COMMAND "$<$<CONFIG:Release>:bash>"
                     "${MAC_DEPLOY_DIR}/check_bundle.sh"
                     "${STANDALONE_APP}"
                 VERBATIM
@@ -356,23 +356,23 @@ if(APPLE)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "--deep" "-s" "${APPLE_CERTIFICATE_STANDALONE}"
                 "--options=runtime" "--timestamp"
                 "${STANDALONE_APP}"
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "-s" "${APPLE_CERTIFICATE_STANDALONE}"
                 "-i" "com.amtelectronics.egogig.wavconverter"
                 "--options=runtime" "--timestamp"
                 "${STANDALONE_APP}/Contents/MacOS/wavconverter"
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "--deep" "-s" "${APPLE_CERTIFICATE_STANDALONE}"
                 "--options=runtime" "--timestamp"
                 "${STANDALONE_APP}"
-            COMMAND codesign
+            COMMAND "$<$<CONFIG:Release>:codesign>"
                 "--verify" "--deep" "--strict" "--verbose=2"
                 "${STANDALONE_APP}"
-            COMMAND bash
+            COMMAND "$<$<CONFIG:Release>:bash>"
                 "${MAC_DEPLOY_DIR}/check_signing.sh"
                 "${STANDALONE_APP}"
                 standalone
@@ -380,7 +380,7 @@ if(APPLE)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND pkgbuild
+            COMMAND "$<$<CONFIG:Release>:pkgbuild>"
                 "--identifier" "com.amtelectronics.egogig"
                 "--root" "${STANDALONE_ROOT}/Payload"
                 "--component-plist" "${MAC_DEPLOY_DIR}/Standalone/pkg.plist"
@@ -394,7 +394,7 @@ if(APPLE)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND productbuild
+            COMMAND "$<$<CONFIG:Release>:productbuild>"
                 "--sign" "${APPLE_CERTIFICATE_STANDALONE_PKG}"
                 "--package" "${STANDALONE_ROOT}/EgoGig-unsigned.pkg"
                 "${STANDALONE_ROOT}/EgoGig.pkg"
@@ -403,31 +403,31 @@ if(APPLE)
     endif()
 endif()
 
-if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
     set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux")
     set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
     file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/bin" "${DEPLOY_PATH}/app/docs" "${DEPLOY_PATH}/app/lib" "${DEPLOY_PATH}/debian_deploy/EgoGIG/DEBIAN")
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
+        COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
             "${CMAKE_BINARY_DIR}/MainApplication/EgoGig"
             "${DEPLOY_PATH}/app/bin/EgoGIG"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/docs"
             "${DEPLOY_PATH}/app/docs/"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
             "${DEPLOY_SOURCE_PATH}/libs"
             "${DEPLOY_PATH}/app/lib"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND cqtdeployer
+        COMMAND "$<$<CONFIG:Release>:cqtdeployer>"
             -bin "${DEPLOY_PATH}/app/bin/EgoGIG"
             -targetDir "${DEPLOY_PATH}/app/"
             -libDir "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux"
@@ -437,13 +437,13 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Rele
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND tar -czvf
+        COMMAND "$<$<CONFIG:Release>:tar>" -czvf
             "${DEPLOY_PATH}/EgoGIG.tar.gz"
             "${DEPLOY_PATH}/app/"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
             "${DEPLOY_PATH}/app/"
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/usr/local/EgoGIG/"
     )
@@ -455,13 +455,13 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Rele
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
             "${DEPLOY_SOURCE_PATH}/usr/"
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/usr/"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND dpkg-deb --build
+        COMMAND "$<$<CONFIG:Release>:dpkg-deb>" --build
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/"
             "${DEPLOY_PATH}/EgoGIG.deb"
     )
