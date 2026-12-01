@@ -38,6 +38,8 @@ Release post-build hooks are configured for both single- and multi-configuration
 
 The application icon is bundled as `Contents/Resources/EgoGig-App.icns`. The source filename, `MACOSX_BUNDLE_ICON_FILE`, and `CFBundleIconFile` in `MainApplication/MacOS/Info.plist` must match exactly. When `EGOGIG_CHECK_BUNDLE` is enabled, `deploy_mac/check_bundle.sh` verifies both the Info.plist value and the resource file after deployment. The icon-check behavior is regression-tested on Linux CI with a mocked PlistBuddy for valid, missing-resource, and mismatched-name bundles. The same check is run on the copied App Store and Standalone app bundles before signing; this verifies the app bundles used by both package types, not the final installer packages themselves.
 
+The canonical application Bundle ID is `com.amtelectronics.EgoGIG`, confirmed against App Store Connect. Keep this exact case in `MainApplication/MacOS/Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, and the Standalone `pkgbuild --identifier`; App Store and Standalone packages are copies of the same app bundle and must retain the same application identity. The bundled converter is a separate helper executable with its own code-signing identifier `com.amtelectronics.EgoGIG.wavconverter` (the application identifier plus `.wavconverter`). Do not lowercase or otherwise normalize these identifiers. CI builds do not run macOS packaging/signing, so verify the generated bundle metadata and App Store update continuity in the owner-side macOS release environment.
+
 Qt 6.7.3 in CI; minimum macOS 11. Validate deployment target, binary architectures, Qt plugins, signing, and launch on a clean macOS 11 installation. Do not silently raise the deployment target.
 
 Where the minimum OS is defined (keep these in sync):
