@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-02  
-**Tracking baseline:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904` (squash merge of PR #22). PR #21 and PR #22 are merged. PR #22's final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. Active topic branch: `test/cross-component-integration`, created from this exact `dev` head.  
-**Current plan:** T3, T4, T4.7, T4.8, T4.9, the PR #21 macOS bundle/CMake cleanup, and the PR #22 QML-module source classification refactor are merged. The active task is T5 cross-component integration testing. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+**Tracking baseline:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904` (squash merge of PR #22). PR #21 and PR #22 are merged. PR #22's final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. Active topic branch: `test/cross-component-integration`, created from this exact `dev` head; latest implementation commit before documentation refresh: `9445eadad74dfdd83b88a79d3fbbbba1b2d48b36`.  
+**Current plan:** T3, T4, T4.7, T4.8, T4.9, the PR #21 macOS bundle/CMake cleanup, and the PR #22 QML-module source classification refactor are merged. T5 cross-component integration testing is implemented and has passed the final three-platform Debug CI run; the branch is being prepared for PR review. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## Active workstream — minimal QML-module source classification
 
@@ -157,7 +157,7 @@ One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converte
 | T4.7 | Pointer lifetime and ownership audit | **DONE** | PR #19 merged as `1c4cb144`; ownership policy and lifecycle regression coverage completed |
 | T4.8 | UiCore dependency adapter organization | **DONE** | PR #20 merged as `11dcb4a4`; production Qt adapters are isolated in `uicoredependencies.cpp` behind private composition functions |
 | T4.9 | Test-suite organization (pre-T5) | **DONE** | PR #20 split the four UiCore-related suites, centralized shared fakes, and registered all eight Qt Test targets in CI |
-| T5 | Complete integration tests | **NOT STARTED** | Prerequisites are complete; existing component-level SoundCore tests provide a starting point, but the four planned assembled-flow scenarios remain |
+| T5 | Complete integration tests | **IMPLEMENTED; CI GREEN; PR REVIEW PENDING** | Three isolated integration targets cover workspace wiring/recovery, compiled QML ↔ UiCore bindings, and WAV import → persisted `.ego` assignment → playlist playback; final 11-target matrix passed on all three platforms |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
 
@@ -496,7 +496,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 **Status:** IN PROGRESS (workspace, QML, and WAV-to-playlist playback integration suites implemented; CI green; broader lifecycle/error scenarios remain)  
 **Branch:** `test/cross-component-integration`  
 **Base:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904`  
-**Latest verified CI:** [run 46741817007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46741817007), all 11 Debug Qt Test targets passed on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. Release job was skipped on this topic-branch push by workflow design.  
+**Latest verified CI:** [run 46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752), all 11 Debug Qt Test targets passed on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. The Release job was skipped on this topic-branch push by workflow design. Release job was skipped on this topic-branch push by workflow design.  
 **Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` cover component-level contracts; T5 adds assembled production flows rather than duplicating those tests.
 
 ### Existing coverage
@@ -512,7 +512,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] **QML engine ↔ UiCore:** load the real QML module in a Qt integration test; verify singleton exposure, initialization, property bindings, signal delivery, and model exposure.
 - [x] **Workspace ↔ filesystem ↔ SdContentModel ↔ PlaylistService:** exercise real collaborators with temporary filesystem fixtures; cover initialization/switching, collaborator consistency, failed-switch preservation, and recovery of a previously unavailable workspace.
 - [x] **WAV import ↔ track assignment ↔ playlist/playback (success path):** verify generated WAV import, model visibility, persisted workspace-rooted assignment, and playlist playback with a fake output. Import failure/cancellation preservation remains covered by focused SdContentModel tests; the integration suite does not duplicate those detailed fault-injection cases.
-- [ ] **Playlist ↔ SoundCore ↔ SoundPlayer lifecycle:** add assembled source-switching, natural-completion, and terminal decoder/output-error coverage where the production seams permit deterministic testing.
+- [x] **PlaylistModel ↔ SoundCore ↔ SoundPlayer:** verify the assembled `.ego` playback path, transition from SD playback, audio consumption, and clean stop. Detailed natural-completion and terminal-output-error cleanup are already covered by `soundcore_tests`; duplicating those assertions in T5 would not add cross-component value.
 - [x] Define a practical test pyramid: fast unit/component tests and focused integration suites run on every CI matrix platform; physical audio/QML interaction/minimum-OS checks remain separate manual validation.
 - [x] Keep test fixtures isolated and deterministic; no existing user workspace/settings, desktop applications, physical SD card, or physical audio device is required.
 
@@ -522,11 +522,12 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Add `uicore_qml_integration_tests` with a separately generated QML module output directory.
 - [x] Add `media_playback_integration_tests` covering WAV import → model → .ego assignment → playlist playback with FakeAudioOutput.
 - [x] Register all 11 Qt Test targets in the Debug CI matrix and verify the full three-platform run [46741817007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46741817007).
-- [ ] Extend the playback suite for lifecycle transitions/error propagation and review final T5 scope before opening a PR.
+- [x] Review lifecycle-test boundaries against `soundcore_tests`; retain completion and terminal-output-error assertions in the focused suite rather than duplicating them in T5.
+- [x] Verify final three-platform CI run [46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752) after fixing the `.ego` newline assertion.
 
 ### Acceptance criteria
 
-- [ ] Each agreed cross-component flow has meaningful automated coverage, or a specific limitation and manual procedure is recorded.
+- [x] Each agreed cross-component flow has meaningful automated coverage, or a specific limitation and manual procedure is recorded.
 - [x] Current tests run in CI on all three matrix platforms and do not depend on host-specific existing files or physical audio hardware.
 - [x] Integration tests validate assembled collaborator interactions without duplicating T3/T4 focused unit contracts.
 - [x] Failures identify the layer and scenario clearly.
@@ -667,11 +668,10 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Complete review and CI validation of `workspace_application_integration_tests`; fix any issues revealed by the cross-platform run.
-2. Extend workspace coverage to unavailable/missing roots and recovery without duplicating WorkspaceCoordinator unit tests.
-3. Plan the QML-engine ↔ UiCore test harness and the WAV import/playlist/playback assembled flows; add each failing test before the minimum required harness changes.
-4. Keep test fixtures isolated and deterministic; do not depend on user settings, desktop applications, physical SD cards, or physical audio devices.
-5. Update `docs/AI_CONTEXT.md`, `docs/ARCHITECTURE.md`, CI inventory, and this handoff as the integration scope becomes concrete.
+1. Open a PR from `test/cross-component-integration` to `dev` after final diff review.
+2. Review PR CI, including the three-platform Debug matrix and the Release build job for a PR targeting `dev`.
+3. Do not squash-merge until the owner explicitly approves.
+4. Keep minimum-OS runtime, physical SD/audio hardware, macOS signing/package, and App Store sandbox validation as separate manual workstreams.
 
 PR #22 is merged into `dev` as `a334d394838c5a3739c434dd327207c9b5255904`; its final-head five-job CI matrix passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check. macOS packaging/signing/notarization, App Store acceptance, and the final installed-icon check remain separate release-validation tasks.
 

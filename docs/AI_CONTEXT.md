@@ -1,6 +1,6 @@
 ## Active architecture work and test boundaries
 
-T3 (SdContentModel audit) and T4 (UiCore decomposition) are complete. T4.7 ownership cleanup and T4.8/T4.9 adapter and test-suite organization are also merged. The owner-directed macOS bundle/CMake cleanup and the minimal QML-module source classification refactor (PRs #21 and #22) are now merged. T5 cross-component integration testing is the active workstream. Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) remain historical outcomes.
+T3 (SdContentModel audit) and T4 (UiCore decomposition) are complete. T4.7 ownership cleanup and T4.8/T4.9 adapter and test-suite organization are also merged. The owner-directed macOS bundle/CMake cleanup and the minimal QML-module source classification refactor (PRs #21 and #22) are now merged. T5 cross-component integration testing is implemented and has passed the full three-platform Debug CI matrix; its branch is ready for PR review. Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) remain historical outcomes.
 
 Use TDD for each T5 coverage addition: first add a test that demonstrates the missing assembled-flow coverage, then implement only the required test harness or production seam, run the focused integration test, and finally run the existing regression suite. Group changes into logical commits and keep documentation current.
 
@@ -12,9 +12,9 @@ T5 must not duplicate T3/T4 unit tests. It verifies assembled flows using tempor
 - QML engine ↔ UiCore: load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
 - WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem: verify real collaborators share one workspace and recover coherently from missing/unreadable roots or media removal.
 - WAV import ↔ assignment ↔ playback: verify audited import results reach the model/playback path and source/prior-destination preservation holds on failure/cancellation.
-- PlaylistModel ↔ SoundCore ↔ SoundPlayer: verify representative playback, source switching, stop, completion, and terminal error propagation.
+- PlaylistModel ↔ SoundCore ↔ SoundPlayer: verify real `.ego` assignment and playback through the assembled path. The integration test also switches from SD playback to playlist playback and stops cleanly; detailed natural-completion and terminal-output-error cleanup remain in `soundcore_tests`, avoiding duplicate lifecycle assertions.
 
-T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Existing SoundCore tests already provide component-level coverage with fake audio output; T5 should extend this to assembled application flows. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
+T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Existing SoundCore tests cover detailed natural-completion and terminal-output-error cleanup with fake audio output; T5 covers the distinct assembled import-to-.ego-playlist playback flow without duplicating those lifecycle contracts. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
 
 # EgoApp Project Context
 
