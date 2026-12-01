@@ -45,7 +45,8 @@ private slots:
     void qmlEngineLoadsUiCoreSingletonAndTracksWorkspaceChanges()
     {
         QTemporaryDir settingsDirectory;
-        QTemporaryDir workspacesDirectory;
+        QTemporaryDir workspacesDirectory(
+            QDir::home().filePath(QStringLiteral("uicore_qml_integration_tests-XXXXXX")));
         QVERIFY(settingsDirectory.isValid());
         QVERIFY(workspacesDirectory.isValid());
 
