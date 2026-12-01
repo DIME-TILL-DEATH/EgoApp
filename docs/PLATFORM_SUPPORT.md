@@ -30,6 +30,8 @@ WavConverter on macOS is a second executable, `EgoGIG.app/Contents/MacOS/wavconv
 
 Qt 6.7 supports macOS 11-14; Qt 6.8+ supports macOS 12+ only, so macOS 11 builds must use Qt 6.7.x (configure fails otherwise).
 
+Build-generated resources and package staging are kept under the binary tree: Windows `version.rc` and installer files, Linux app/deb staging, and macOS App Store/Standalone package outputs are not written into tracked source directories. Deployment inputs (templates, manuals, shared libraries, icons, and plist/entitlement files) remain in the source tree.
+
 ## Windows
 Qt 6.12.1 in CI; minimum Windows 10 version 1809. CI uses the MSVC 2022 Qt kit on a Windows Server 2022 hosted runner for Debug tests and the master-only full-app Release build. Both the main application and standalone converter Windows icon resources are generated from tracked templates during configuration, keeping clean checkouts reproducible. Validate toolchain, MSVC runtime, Qt DLLs/plugins, audio backend, and installer. Test on clean Windows 10 1809. APIs newer than 1809 need a tested fallback.
 

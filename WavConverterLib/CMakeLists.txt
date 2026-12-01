@@ -28,10 +28,11 @@ if(LINUX)
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
-        set(DEPLOY_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux/)
+        set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
+        file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/lib")
         add_custom_command(TARGET converter-lib POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy
-                "${CMAKE_BINARY_DIR}/WavConverterLib/libconverter-lib.so"
+                "$<TARGET_FILE:converter-lib>"
                 "${DEPLOY_PATH}/app/lib/libconverter-lib.so")
 
         add_custom_command(TARGET converter-lib POST_BUILD
@@ -55,10 +56,11 @@ if(WIN32)
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
+        file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/deploy_windows/release")
         add_custom_command(TARGET converter-lib POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy
-                "${CMAKE_BINARY_DIR}/WavConverterLib/WavConverterLib.dll"
-                "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows/release/WavConverterLib.dll")
+                "$<TARGET_FILE:converter-lib>"
+                "${CMAKE_BINARY_DIR}/deploy_windows/release/WavConverterLib.dll")
     endif()
 endif()
 

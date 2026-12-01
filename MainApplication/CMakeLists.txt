@@ -4,8 +4,8 @@ set(MY_BUILD_NUMBER 14)
 
 if(WIN32)
     configure_file(
-        ${CMAKE_CURRENT_SOURCE_DIR}/version.rc.in
-        ${CMAKE_CURRENT_SOURCE_DIR}/version.rc
+        ${CMAKE_CURRENT_BINARY_DIR}/version.rc.in
+        "${CMAKE_CURRENT_BINARY_DIR}/version.rc"
         @ONLY
     )
     # Keep the Windows icon resource in the build tree. The .rc file is
@@ -19,7 +19,7 @@ if(WIN32)
     set(EGOGIG_APP_TARGET EgoGig)
 set(PLATFORM_SPECIFIC_SOURCES
         "${CMAKE_CURRENT_BINARY_DIR}/icon.rc"
-        ${CMAKE_CURRENT_SOURCE_DIR}/version.rc
+        ${CMAKE_CURRENT_BINARY_DIR}/version.rc
     )
 elseif(APPLE)
     set(EGOGIG_APP_TARGET egogig)
@@ -155,11 +155,13 @@ if(WIN32)
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
-        set(DEPLOY_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows/)
+        set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_windows")
+        set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows")
+        file(MAKE_DIRECTORY "${DEPLOY_PATH}/release" "${DEPLOY_PATH}/bin")
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy
-                "${CMAKE_BINARY_DIR}/MainApplication/EgoGig.exe"
+                "$<TARGET_FILE:${EGOGIG_APP_TARGET}>"
                 "${DEPLOY_PATH}/release/EgoGig.exe"
         )
 
@@ -170,7 +172,7 @@ if(WIN32)
         )
 
         configure_file(
-            ${DEPLOY_PATH}/template_script.iss
+            ${DEPLOY_SOURCE_PATH}/template_script.iss
             ${DEPLOY_PATH}/installer_script.iss
             @ONLY
         )
@@ -325,7 +327,7 @@ if(APPLE)
                 "--sign" "${APPLE_CERTIFICATE_APP_STORE_PKG}"
                 "--component" "${MAS_APP}"
                 "/Applications"
-                "${MAC_DEPLOY_DIR}/AppStore/EgoGig.pkg"
+                "${MAS_DIR}/EgoGig.pkg"
             VERBATIM
         )
 
@@ -395,30 +397,32 @@ if(APPLE)
             COMMAND productbuild
                 "--sign" "${APPLE_CERTIFICATE_STANDALONE_PKG}"
                 "--package" "${STANDALONE_ROOT}/EgoGig-unsigned.pkg"
-                "${MAC_DEPLOY_DIR}/Standalone/EgoGig.pkg"
+                "${STANDALONE_ROOT}/EgoGig.pkg"
             VERBATIM
         )
     endif()
 endif()
 
 if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
-    set(DEPLOY_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux/)
+    set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux")
+    set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
+    file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/bin" "${DEPLOY_PATH}/app/docs" "${DEPLOY_PATH}/app/lib" "${DEPLOY_PATH}/debian_deploy/EgoGIG/DEBIAN")
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy
             "${CMAKE_BINARY_DIR}/MainApplication/EgoGig"
-            "${DEPLOY_PATH}app/bin/EgoGIG"
+            "${DEPLOY_PATH}/app/bin/EgoGIG"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/docs"
-            "${DEPLOY_PATH}app/docs/"
+            "${DEPLOY_PATH}/app/docs/"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${DEPLOY_PATH}/libs"
+            "${DEPLOY_SOURCE_PATH}/libs"
             "${DEPLOY_PATH}/app/lib"
     )
 
@@ -445,20 +449,21 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Rele
     )
 
     configure_file(
-        ${DEPLOY_PATH}/DEBIAN/control
+        ${DEPLOY_SOURCE_PATH}/DEBIAN/control
         ${DEPLOY_PATH}/debian_deploy/EgoGIG/DEBIAN/control
         @ONLY
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${DEPLOY_PATH}/usr/"
+            "${DEPLOY_SOURCE_PATH}/usr/"
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/usr/"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND dpkg-deb --build
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/"
+            "${DEPLOY_PATH}/EgoGIG.deb"
     )
 endif()
 

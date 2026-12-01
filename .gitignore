@@ -79,7 +79,6 @@ CMakeLists.txt.user*
 .uic/
 build*/
 deploy_windows/release/
-deploy_windows/installer_script.iss
 deploy_linux/app/
 deploy_linux/debian_deploy/
 
@@ -90,5 +89,4 @@ deploy_linux/debian_deploy/
 *.deb
 
 MainApplication/.qmlls.ini
-MainApplication/version.rc
 
