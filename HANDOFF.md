@@ -65,7 +65,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C14 | Add regression tests for macOS bundle icon validation | **PARTIAL** | CI exercises valid bundle, missing icon, and mismatched Info.plist cases using a mocked PlistBuddy |
 | C15 | Retain generated CMake makefiles in Release CI artifacts for diagnosis | **PARTIAL** | Release artifacts include CMakeCache and generated target makefiles to diagnose the WavConverter build-rule parse failure |
 | C16 | Find Qt before generating WavConverterShell resources | **PARTIAL** | Qt Core tools are discovered before `qt6_add_resources`, preventing the invalid `::rcc` dependency and missing `qrc_qml.cpp` output observed in Linux/Windows Release builds |
-| N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
+| N1 | Document and prepare the manual Standalone notarization workflow | **IMPLEMENTED; owner-side validation pending** | Added Russian `deploy_mac/Standalone/manual_notarization.md`; CMake copies the signed package to `deploy_mac/Standalone/EgoGig.pkg`; guide creates a fresh local Keychain profile and staples a copy as `EgoGig-notarized.pkg`; legacy `notarization.txt` removed from Git and ignored for owner-local use. No notarization automation or secrets added |
 
 ### Audit findings and current decisions
 
@@ -78,7 +78,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 - Platform packaging tools are discovered with `find_program(... REQUIRED)` only when a Release packaging configuration is generated. The hard-coded Linux qmake home-directory path has been removed.
 - On desktop, `EGOGIG_BUILD_CONVERTER=OFF` omits both WavConverterShell and its otherwise-unused WavConverterLib target. Android/iOS retain the library target. Desktop Release packaging rejects a disabled converter because the package pipeline requires it.
 
-**Notarization boundary:** leave `deploy_mac/Standalone/notarization.txt`, its Git history, Keychain profile setup, Apple passwords/API keys, and notarization automation unchanged in this workstream.
+**Notarization boundary:** notarization remains manual. The maintained, non-secret Russian guide is `deploy_mac/Standalone/manual_notarization.md`. CMake only stages the already-signed package at `deploy_mac/Standalone/EgoGig.pkg`; it never contacts Apple. The owner creates and maintains the `EgoGIG-Notarization` profile locally in Keychain. `notarization.txt` is no longer tracked and is ignored so it can remain a private local quick-command note. No credentials or API keys belong in Git.
 
 ### Commit discipline
 
