@@ -50,7 +50,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 |---|---|---|---|
 | M1 | Fix macOS app icon resource naming and enforce bundle icon presence/Info.plist consistency | **PARTIAL** | Standalone and App Store app bundles both contain the exact icon file; bundle check rejects missing/mismatched icon |
 | C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **PARTIAL** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
-| C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **NOT STARTED** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
+| C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
 | C3 | Move generated files and packaging outputs out of source tree; use configuration-aware conditions | **NOT STARTED** | Clean source tree after configure/build; Debug/Release and multi-config generator logic is correct |
 | C4 | Make deployment tool discovery and packaging prerequisites explicit; remove hard-coded developer paths | **NOT STARTED** | Missing tools fail with actionable diagnostics only when packaging is enabled; no machine-specific absolute paths |
 | C5 | Update platform/build documentation and validate CI/release workflows | **NOT STARTED** | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |

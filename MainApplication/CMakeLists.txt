@@ -41,9 +41,11 @@ endif()
 
 find_package(Qt6 REQUIRED COMPONENTS
     Core
+    Gui
     Qml
     Quick
     QuickControls2
+    Svg
     Multimedia
 )
 qt_policy(SET QTP0001 NEW)
@@ -54,9 +56,11 @@ qt_add_executable(${EGOGIG_APP_TARGET}
     ${RCC_FILES}
 )
 
+# Keep generated QML module metadata outside the source tree. The import
+# path points at the parent directory containing the EgoApp module.
 set(QT_QML_GENERATE_QMLLS_INI ON)
-set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/EgoApp)
-set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY} CACHE STRING
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
+set(QML_IMPORT_PATH "${QT_QML_OUTPUT_DIRECTORY}" CACHE STRING
     "Import paths for Qt Creator's code model" FORCE
 )
 
@@ -137,17 +141,12 @@ target_include_directories(${EGOGIG_APP_TARGET}
 target_link_libraries(${EGOGIG_APP_TARGET}
     PRIVATE
         Qt6::Core
+        Qt6::Gui
         Qt6::Quick
-        # Qt6::Svg
+        Qt6::Svg
         Qt6::Qml
         Qt6::QuickControls2
         Qt6::Multimedia
-)
-
-set(QT_QML_GENERATE_QMLLS_INI ON)
-set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/)
-set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY} CACHE STRING
-    "Import paths for Qt Creator's code model" FORCE
 )
 
 if(WIN32)
