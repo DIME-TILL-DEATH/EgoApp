@@ -48,7 +48,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | ID | Task | Status | Acceptance evidence |
 |---|---|---|---|
-| M1 | Fix macOS app icon resource naming | **IMPLEMENTED; owner validation pending** | CMake explicitly copies the tracked ICNS into `$<TARGET_BUNDLE_DIR:egogig>/Contents/Resources` after linking; `MACOSX_BUNDLE_ICON_FILE` and `CFBundleIconFile` use the exact filename; no separate post-deployment validator is introduced |
+| M1 | Fix macOS app icon resource naming | **IMPLEMENTED; owner validation passed once; repeatability not yet established** | CMake explicitly copies the tracked ICNS into `$<TARGET_BUNDLE_DIR:egogig>/Contents/Resources` after linking; `MACOSX_BUNDLE_ICON_FILE` and `CFBundleIconFile` use the exact filename; the owner confirmed that the installed app now displays its icon; no separate post-deployment validator is introduced |
 | C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **PARTIAL** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
 | C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
 | C3 | Move generated files and packaging outputs out of source tree | **PARTIAL** | Generated resources and package staging paths now point into the binary tree; clean-build verification is pending |
@@ -69,7 +69,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ### Audit findings and current decisions
 
-- The tracked macOS icon is `MainApplication/icons/EgoGig-App.icns`. It remains a target source for dependency tracking, and a CMake `POST_BUILD` command explicitly copies it into `$<TARGET_BUNDLE_DIR:egogig>/Contents/Resources`; the owner-side Release build demonstrated that `MACOSX_PACKAGE_LOCATION` alone did not populate the bundle. `MACOSX_BUNDLE_ICON_FILE` matches `CFBundleIconFile` in `Info.plist`. Per owner decision, no separate post-deployment bundle validator is added; the explicit copy runs before deployment/signing/packaging. Owner-side rebuild is pending.
+- The tracked macOS icon is `MainApplication/icons/EgoGig-App.icns`. It remains a target source for dependency tracking, and a CMake `POST_BUILD` command explicitly copies it into `$<TARGET_BUNDLE_DIR:egogig>/Contents/Resources`; the owner-side Release build demonstrated that `MACOSX_PACKAGE_LOCATION` alone did not populate the bundle. `MACOSX_BUNDLE_ICON_FILE` matches `CFBundleIconFile` in `Info.plist`. Per owner decision, no separate post-deployment bundle validator is added; the explicit copy runs before deployment/signing/packaging. The owner confirmed that the icon appeared after installation with the explicit-copy workaround. This is one successful owner-side validation, not yet evidence of repeatability.
 - macOS Release packaging keeps its generated staging under the build tree, then copies the signed App Store installer to `deploy_mac/AppStore/EgoGig.pkg` and the signed pre-notarization Standalone installer to `deploy_mac/Standalone/EgoGig.pkg`. The manual guide does not expect Developer ID Installer to appear in `security find-identity -v -p codesigning`; it checks the full identity list separately.
 - All remaining project options are declared at the root: `EGOGIG_SKIP_QT_OS_CHECK=OFF`, `EGOGIG_VERIFY_MIN_MACOS=ON`, `EGOGIG_ENABLE_RELEASE_PACKAGING=ON`, and `EGOGIG_BUILD_CONVERTER=ON`.
 - The root CMake file is the only `project()`/minimum-version boundary; C++17 and AUTOMOC are set once. Platform executable names remain explicit.
@@ -594,9 +594,19 @@ The ten commits in the original normalized sequence, in order, are:
 
 1. PR #21 is open as a draft against `dev`. The latest branch update contains the final manual-notarization documentation changes. CI for that exact latest head has not yet been confirmed; an earlier run was cancelled after the branch was updated. Recheck the latest PR checks before closing the workstream.
 2. Review CI results for C1–C6 and C8–C16, especially the Windows multi-config Debug configure and Ubuntu/Windows Release build with packaging disabled.
-3. Pull the latest M1 CMake fix and validate it on the owner-side macOS Release build: confirm `EgoGig-App.icns` exists in the original app, App Store staging app, and Standalone staging app, then inspect bundle identity.
+3. M1's explicit-copy workaround has appeared correctly in the installed app once. Do not spend more time investigating the original omission now; retain the final-release follow-up below in case the icon is missing again.
 4. Verify App Store submission/update continuity against the existing App Store Connect record and a previously distributed build; CI cannot validate store-side identity or package acceptance.
 5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
 6. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
 7. N1's manual notarization guide is updated with the validated `AMT-Notarization` profile and the app-specific-password recovery path. The local `notarization.txt` remains ignored and must never be committed. End-to-end submission, stapling, and Gatekeeper validation remain owner-side release checks.
 8. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.
+
+## Deferred final-release check — macOS application icon
+
+**Status: DEFERRED until the final release-validation pass.** The explicit CMake POST_BUILD copy of EgoGig-App.icns has worked in one owner-side Release build and the installed application displayed its icon. The original omission has not been conclusively explained; do not spend additional time investigating it now.
+
+- [ ] During the final macOS release validation, confirm that the installed EgoGIG.app displays the expected icon.
+- [ ] If the icon is missing again, investigate the original resource-copy failure, including the Qt 6.7.3 / CMake / Unix Makefiles interaction. Record the local CMake version and generator, reproduce the behavior, and determine whether the cause is toolchain-specific or project-specific.
+- [ ] If the icon is present, close this deferred check without further investigation.
+
+Until a recurrence, keep the current explicit-copy workaround unchanged. One successful installation is encouraging but does not yet establish repeatability.
