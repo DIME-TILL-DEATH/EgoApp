@@ -65,6 +65,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C14 | Post-deployment bundle validation script and regression tests | **DROPPED** | Owner decided to rely on CMake/resource configuration and the deployment pipeline rather than a separate bundle-check script |
 | C15 | Retain generated CMake makefiles in Release CI artifacts for diagnosis | **PARTIAL** | Release artifacts include CMakeCache and generated target makefiles to diagnose the WavConverter build-rule parse failure |
 | C16 | Find Qt before generating WavConverterShell resources | **PARTIAL** | Qt Core tools are discovered before `qt6_add_resources`, preventing the invalid `::rcc` dependency and missing `qrc_qml.cpp` output observed in Linux/Windows Release builds |
+| C17 | Isolate Qt Test CMake targets from the application and disable them by default | **IMPLEMENTED; CI and owner-local validation pending** | All eight test targets are defined in `MainApplication/tests/CMakeLists.txt`; root `BUILD_TESTING` defaults to `OFF`; CI opts in for Debug tests and out for Release builds |
 | N1 | Document and prepare the manual Standalone notarization workflow | **IMPLEMENTED; local profile validated; end-to-end notarization pending** | Added Russian `deploy_mac/Standalone/manual_notarization.md`; CMake copies the signed Standalone package to `deploy_mac/Standalone/EgoGig.pkg`; the guide checks Developer ID Application with the `codesigning` policy and Developer ID Installer separately in the full identity list, then staples a copy as `EgoGig-notarized.pkg`. Owner confirmed the local `AMT-Notarization` Keychain profile passes `notarytool history`. If absent on another Mac, the guide walks through creating an app-specific password and storing credentials. Legacy `notarization.txt` remains untracked and ignored. No notarization automation or secrets added |
 
 ### Audit findings and current decisions
@@ -83,7 +84,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ### Commit discipline
 
-One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup, C12 installer input and target-ordering correction, C13 Linux helper dependency deployment, C14 removal of the bundle-check script and regression tests, C15 Release build-rule diagnostics, C16 converter resource-generation order correction); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup, C12 installer input and target-ordering correction, C13 Linux helper dependency deployment, C14 removal of the bundle-check script and regression tests, C15 Release build-rule diagnostics, C16 converter resource-generation order correction, C17 test-target CMake isolation); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
 
 ---
 
@@ -592,8 +593,8 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. PR #21 is open as a draft against `dev`. The latest branch update contains the final manual-notarization documentation changes. CI for that exact latest head has not yet been confirmed; an earlier run was cancelled after the branch was updated. Recheck the latest PR checks before closing the workstream.
-2. Review CI results for C1–C6 and C8–C16, especially the Windows multi-config Debug configure and Ubuntu/Windows Release build with packaging disabled.
+1. PR #21 is open as a draft against `dev`. C17 now separates test-target definitions into `MainApplication/tests/CMakeLists.txt` and makes `BUILD_TESTING` default to `OFF`. Check the CI run for the exact new head; Debug must still build and execute all eight test targets on Ubuntu/macOS/Windows, and Release must build the full application on Ubuntu/Windows without test targets.
+2. Review CI results for C1–C6 and C8–C17, especially Windows multi-config Debug configuration and Ubuntu/Windows Release builds with packaging disabled. Owner-local validation of an ordinary build with the default `BUILD_TESTING=OFF` remains pending.
 3. M1's explicit-copy workaround has appeared correctly in the installed app once. Do not spend more time investigating the original omission now; retain the final-release follow-up below in case the icon is missing again.
 4. Verify App Store submission/update continuity against the existing App Store Connect record and a previously distributed build; CI cannot validate store-side identity or package acceptance.
 5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.

@@ -157,6 +157,8 @@ QML registration note: classes marked with `QML_ELEMENT` and registered as creat
 ## Automated playlist and audio tests (Qt Test)
 The `playlist_tests` target covers playlist storage, repository, service, and Qt Model/View behavior. The `audio_tests` target covers AudioMixer behavior with in-memory QBuffer streams and DecodeStream lifecycle using generated PCM WAV fixtures: decoder starvation, Track 2-only playback, shorter-stream draining, channel/volume/mute routing, signed-16-bit clipping, frame-aligned reads, spool cursor accounting, seek-ahead during decoding, synchronized two-track seeking, consumed position, the one-hour PCM spool limit, missing-source handling, stop/restart session isolation, invalid playback-mode rejection, output/decode errors, and decoder-error completion semantics. SoundPlayer tests use an injected fake AudioOutput and cover delayed decoded-data arrival, pause before data, pause/resume, stop/restart with a different source, failed second-track startup rollback followed by a successful restart, output/decode errors, short-track drain, and output-buffer drain. DecodeStream tests use Qt's decoder backend but do not require a physical audio output device. QAudioSink hardware integration and QML automation remain manual integration checks.
 
+The eight Qt Test targets are defined in `MainApplication/tests/CMakeLists.txt`, separate from the application target definition. The root `BUILD_TESTING` option defaults to `OFF`, so ordinary Debug and Release application builds do not configure or build test targets. CI explicitly opts in for the Debug test matrix and opts out for the Release application build.
+
 Build and run all eight Qt Test targets:
 
 ```sh
