@@ -151,6 +151,54 @@ private slots:
         QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
                  activePath);
     }
+
+    void initializationRecoversWhenSavedWorkspaceBecomesAvailable()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir unavailableWorkspace(
+            QDir::homePath() + QStringLiteral("/EgoAppWorkspaceRecovery-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(unavailableWorkspace.isValid());
+
+        const QString workspacePath = QDir(unavailableWorkspace.path()).absolutePath();
+        QVERIFY(QDir(workspacePath).removeRecursively());
+        QVERIFY(configureSettings(settingsDirectory, workspacePath));
+
+        UiCore core;
+        QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QVERIFY(workspaceChanges.isValid());
+        QVERIFY(errors.isValid());
+
+        // The persisted location is temporarily unavailable. Initialization
+        // must fail without selecting a default workspace or publishing models.
+        core.initialize();
+
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(workspaceChanges.count(), 0);
+        QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(core.avaliablePlaylists().isEmpty());
+        QVERIFY(!core.currentPlaylist());
+
+        // Once the same location becomes available, UiCore can be initialized
+        // again and both real collaborators must attach to that workspace.
+        QVERIFY(createWorkspace(workspacePath, QStringLiteral("Recovered")));
+        core.initialize();
+
+        const QString recoveredPath = QDir(workspacePath).absolutePath();
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(workspaceChanges.count(), 1);
+        QCOMPARE(core.workspacePath(), recoveredPath);
+        QCOMPARE(core.sdContentModel()->rootPath(), recoveredPath);
+        const QStringList recoveredPlaylists{QStringLiteral("Recovered")};
+        QCOMPARE(core.avaliablePlaylists(), recoveredPlaylists);
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex{}), 0);
+
+        QSettings persistedSettings;
+        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
+                 recoveredPath);
+    }
 };
 
 QTEST_MAIN(WorkspaceApplicationIntegrationTests)
