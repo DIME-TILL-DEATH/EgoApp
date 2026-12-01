@@ -438,6 +438,18 @@ if(APPLE)
                 "${STANDALONE_ROOT}/EgoGig.pkg"
             VERBATIM
         )
+
+        # Keep the signed, pre-notarization package beside the manual release
+        # instructions. Notarization itself remains an explicit owner-operated step.
+        set(STANDALONE_DEPLOY_DIR "${MAC_DEPLOY_DIR}/Standalone")
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory
+                "${STANDALONE_DEPLOY_DIR}"
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_if_different
+                "${STANDALONE_ROOT}/EgoGig.pkg"
+                "${STANDALONE_DEPLOY_DIR}/EgoGig.pkg"
+            VERBATIM
+        )
     endif()
 endif()
 
