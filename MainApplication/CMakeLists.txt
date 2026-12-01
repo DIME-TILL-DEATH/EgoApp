@@ -243,8 +243,28 @@ if(APPLE)
         MACOSX_BUNDLE TRUE
     )
 
+    # Keep the ICNS source in the target source list for dependency tracking,
+    # but copy it explicitly because MACOSX_PACKAGE_LOCATION alone did not
+    # reliably populate the generated Qt app bundle in the owner-side build.
+    set(EGOGIG_ICON_SOURCE
+        "${CMAKE_CURRENT_SOURCE_DIR}/icons/EgoGig-App.icns"
+    )
+    if(NOT EXISTS "${EGOGIG_ICON_SOURCE}")
+        message(FATAL_ERROR "Missing macOS application icon: ${EGOGIG_ICON_SOURCE}")
+    endif()
+
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E make_directory
+            "$<TARGET_BUNDLE_DIR:${EGOGIG_APP_TARGET}>/Contents/Resources"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${EGOGIG_ICON_SOURCE}"
+            "$<TARGET_BUNDLE_DIR:${EGOGIG_APP_TARGET}>/Contents/Resources/EgoGig-App.icns"
+        COMMENT "Copying EgoGIG application icon into the macOS bundle"
+        VERBATIM
+    )
+
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
-        set(RELEASE_APP_PATH ${CMAKE_BINARY_DIR}/MainApplication/EgoGIG.app)
+        set(RELEASE_APP_PATH "$<TARGET_BUNDLE_DIR:${EGOGIG_APP_TARGET}>")
 
         add_dependencies(${EGOGIG_APP_TARGET} wavconverter)
 
