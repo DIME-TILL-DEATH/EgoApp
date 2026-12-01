@@ -235,7 +235,7 @@ if(APPLE)
     set_target_properties(${EGOGIG_APP_TARGET} PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/MacOS/Info.plist"
         MACOSX_BUNDLE_ICON_FILE "EgoGig-App.icns"
-        MACOSX_BUNDLE_GUI_IDENTIFIER com.amtelectronics.egogig
+        MACOSX_BUNDLE_GUI_IDENTIFIER com.amtelectronics.EgoGIG
         MACOSX_BUNDLE_BUNDLE_VERSION
             "${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING
@@ -419,7 +419,7 @@ if(APPLE)
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND "$<$<CONFIG:Release>:pkgbuild>"
-                "--identifier" "com.amtelectronics.egogig"
+                "--identifier" "com.amtelectronics.EgoGIG"
                 "--root" "${STANDALONE_ROOT}/Payload"
                 "--component-plist" "${MAC_DEPLOY_DIR}/Standalone/pkg.plist"
                 "--install-location" "/Applications"
