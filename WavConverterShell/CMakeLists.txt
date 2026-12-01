@@ -19,6 +19,9 @@ elseif(APPLE)
     # the main app's Frameworks/PlugIns/qml (one copy of Qt instead of two).
     set(WAVCONVERTER_TARGET wavconverter)
 
+elseif(LINUX)
+    set(WAVCONVERTER_TARGET WavConverter)
+
 endif()
 
 qt6_add_resources(RCC_FILES
