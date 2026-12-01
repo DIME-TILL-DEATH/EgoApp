@@ -23,7 +23,7 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>AMT Electronics</string>
 	<key>CFBundleIconFile</key>
-	<string>EgoGIG-App.icns</string>
+	<string>EgoGig-App.icns</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleAllowMixedLocalizations</key>

@@ -19,6 +19,23 @@ fi
 C="$APP/Contents"
 missing=0
 
+# The app icon is a bundle resource, not a Qt QML image. Keep the
+# Info.plist entry and the actual Resources filename in lockstep.
+EXPECTED_ICON="EgoGig-App.icns"
+ICON_NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$C/Info.plist" 2>/dev/null) || {
+    echo "MISSING: CFBundleIconFile is absent from $C/Info.plist" >&2
+    missing=1
+    ICON_NAME=""
+}
+if [ "$ICON_NAME" != "$EXPECTED_ICON" ]; then
+    echo "MISMATCH: CFBundleIconFile='$ICON_NAME', expected '$EXPECTED_ICON'" >&2
+    missing=1
+fi
+if [ ! -s "$C/Resources/$EXPECTED_ICON" ]; then
+    echo "MISSING: app icon resource $C/Resources/$EXPECTED_ICON" >&2
+    missing=1
+fi
+
 while IFS= read -r f; do
     case "$f" in
         *.qml|*.png|*.svg|*.pdf|*.qm|*.json|*.plist|*.icns|*.js|*.txt|*.metainfo|*.qmltypes|*.mjs) continue ;;

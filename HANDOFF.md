@@ -48,7 +48,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | ID | Task | Status | Acceptance evidence |
 |---|---|---|---|
-| M1 | Fix macOS app icon resource naming and enforce bundle icon presence/Info.plist consistency | **NOT STARTED** | Standalone and App Store app bundles both contain the exact icon file; bundle check rejects missing/mismatched icon |
+| M1 | Fix macOS app icon resource naming and enforce bundle icon presence/Info.plist consistency | **PARTIAL** | Standalone and App Store app bundles both contain the exact icon file; bundle check rejects missing/mismatched icon |
 | C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **NOT STARTED** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
 | C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **NOT STARTED** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
 | C3 | Move generated files and packaging outputs out of source tree; use configuration-aware conditions | **NOT STARTED** | Clean source tree after configure/build; Debug/Release and multi-config generator logic is correct |
@@ -548,7 +548,7 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Continue `fix/macos-bundle-cmake-cleanup` with M1: correct the icon filename contract and add a deterministic bundle validation for both packaged variants.
+1. Finish M1 validation: run a macOS Release packaging build and confirm the icon in both staged app bundles; the repository-side path/Info.plist/bundle-check changes are implemented, but no macOS packaging runner has yet verified them.
 2. Complete C1–C5 in order, one logical task per commit, updating this handoff and affected platform/build documentation with each task.
 3. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it.
 4. After the cleanup branch is ready, run CI against the exact PR head and perform local macOS Standalone/App Store packaging checks; do not claim those manual checks passed based only on CI.

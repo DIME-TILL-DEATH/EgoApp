@@ -12,6 +12,8 @@
 Check Qt/OS APIs, compiler and C++ runtime, system libraries/ABI, Qt plugins, audio backend/codecs, signing and packaging, removable-media behavior, and launch on the minimum OS. A build on a current system does not establish compatibility with an older one.
 
 ## macOS
+
+The application icon is bundled as `Contents/Resources/EgoGig-App.icns`. The source filename, `MACOSX_BUNDLE_ICON_FILE`, and `CFBundleIconFile` in `MainApplication/MacOS/Info.plist` must match exactly. When `EGOGIG_CHECK_BUNDLE` is enabled, `deploy_mac/check_bundle.sh` verifies both the Info.plist value and the resource file after deployment. The same check is run on the copied App Store and Standalone app bundles before signing; this verifies the app bundles used by both package types, not the final installer packages themselves.
 Qt 6.7.3 in CI; minimum macOS 11. Validate deployment target, binary architectures, Qt plugins, signing, and launch on a clean macOS 11 installation. Do not silently raise the deployment target.
 
 Where the minimum OS is defined (keep these in sync):

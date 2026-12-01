@@ -40,7 +40,7 @@ elseif(APPLE)
     )
 
     set(PLATFORM_SPECIFIC_SOURCES
-        "${PROJECT_SOURCE_DIR}/icons/EgoGIG-App.icns"
+        "${CMAKE_CURRENT_SOURCE_DIR}/icons/EgoGig-App.icns"
     )
 
     set_source_files_properties(
@@ -214,6 +214,7 @@ endif()
 if(APPLE)
     set_target_properties(${PROJECT_NAME} PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/MacOS/Info.plist"
+        MACOSX_BUNDLE_ICON_FILE "EgoGig-App.icns"
         MACOSX_BUNDLE_GUI_IDENTIFIER com.amtelectronics.egogig
         MACOSX_BUNDLE_BUNDLE_VERSION
             "${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}"
@@ -302,6 +303,15 @@ if(APPLE)
             VERBATIM
         )
 
+        if(EGOGIG_CHECK_BUNDLE)
+            add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+                COMMAND bash
+                    "${MAC_DEPLOY_DIR}/check_bundle.sh"
+                    "${MAS_APP}"
+                VERBATIM
+            )
+        endif()
+
         set(APPLE_CERTIFICATE_APP_STORE
             "Apple Distribution: AMT corporation S.R.L. (4PGXCAZDT5)"
         )
@@ -351,6 +361,15 @@ if(APPLE)
             COMMAND ditto "${RELEASE_APP_PATH}" "${STANDALONE_APP}"
             VERBATIM
         )
+
+        if(EGOGIG_CHECK_BUNDLE)
+            add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+                COMMAND bash
+                    "${MAC_DEPLOY_DIR}/check_bundle.sh"
+                    "${STANDALONE_APP}"
+                VERBATIM
+            )
+        endif()
 
         set(APPLE_CERTIFICATE_STANDALONE
             "Developer ID Application: AMT corporation S.R.L. (4PGXCAZDT5)"
