@@ -43,19 +43,18 @@ qt_add_executable(${PROJECT_NAME} WIN32
     ${PLATFORM_SPECIFIC_SOURCES}
 )
 
-
-
 target_include_directories(${PROJECT_NAME} PUBLIC
     ../WavConverterLib/
 )
 
 find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 Concurrent)
-target_link_libraries(${PROJECT_NAME} PUBLIC
+target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::Qml
+    Qt6::Concurrent
 
     converter-lib
 )

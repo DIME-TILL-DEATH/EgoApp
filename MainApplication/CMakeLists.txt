@@ -14,13 +14,6 @@ if(WIN32)
         ${CMAKE_CURRENT_SOURCE_DIR}/version.rc
         @ONLY
     )
-
-    project(
-        EgoGig
-        VERSION ${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}.1
-        LANGUAGES CXX
-    )
-
     # Keep the Windows icon resource in the build tree. The .rc file is
     # generated from a tracked template so clean CI checkouts have it too.
     configure_file(
@@ -29,11 +22,16 @@ if(WIN32)
         @ONLY
     )
 
+    project(
+        EgoGig
+        VERSION ${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}.1
+        LANGUAGES CXX
+    )
+
     set(PLATFORM_SPECIFIC_SOURCES
         "${CMAKE_CURRENT_BINARY_DIR}/icon.rc"
         ${CMAKE_CURRENT_SOURCE_DIR}/version.rc
     )
-
 elseif(APPLE)
     project(
         egogig
@@ -62,15 +60,20 @@ elseif(LINUX)
     )
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS
+    Core
+    Qml
+    Quick
+    QuickControls2
+    Multimedia
+)
+qt_policy(SET QTP0001 NEW)
 
 qt_add_executable(${PROJECT_NAME}
     main.cpp
     ${PLATFORM_SPECIFIC_SOURCES}
     ${RCC_FILES}
 )
-
-qt_policy(SET QTP0001 NEW)
 
 set(QT_QML_GENERATE_QMLLS_INI ON)
 set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/EgoApp)
@@ -79,23 +82,15 @@ set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY} CACHE STRING
 )
 
 set(QML_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qml")
-
-set(QML_FILES
-    "${QML_DIR}/Main.qml"
-    "${QML_DIR}/PlaylistEditor.qml"
-    "${QML_DIR}/PlayerPanel.qml"
-    "${QML_DIR}/SdContentEditor.qml"
-    "${QML_DIR}/VolumeControl.qml"
-    "${QML_DIR}/AppGlobals.qml"
-    "${QML_DIR}/CheckResultWindow.qml"
-    "${QML_DIR}/MainMenu.qml"
+file(GLOB_RECURSE QML_FILES CONFIGURE_DEPENDS
+    "${QML_DIR}/*.qml"
 )
 
 foreach(qml_file IN LISTS QML_FILES)
-    get_filename_component(qml_name "${qml_file}" NAME)
+    file(RELATIVE_PATH qml_alias "${QML_DIR}" "${qml_file}")
     set_source_files_properties(
         "${qml_file}"
-        PROPERTIES QT_RESOURCE_ALIAS "${qml_name}"
+        PROPERTIES QT_RESOURCE_ALIAS "${qml_alias}"
     )
 endforeach()
 
@@ -123,6 +118,10 @@ qt_add_qml_module(${PROJECT_NAME}
         audio/audiomixer.cpp
         audio/decodestream.h
         audio/decodestream.cpp
+        audio/soundcore.h
+        audio/soundcore.cpp
+        audio/soundplayer.h
+        audio/soundplayer.cpp
         playlists/playlistmodel.h
         playlists/playlistmodel.cpp
         playlists/playlistrepository.h
@@ -135,10 +134,6 @@ qt_add_qml_module(${PROJECT_NAME}
         playlists/song.cpp
         sdcontentmodel.h
         sdcontentmodel.cpp
-        audio/soundcore.h
-        audio/soundcore.cpp
-        audio/soundplayer.h
-        audio/soundplayer.cpp
         uicore.h
         uicore.cpp
         uicoredependencies.h
@@ -154,31 +149,17 @@ qt_add_qml_module(${PROJECT_NAME}
         ${RCC_FILES}
 )
 
-# Qt generates QML type registration sources that include the registered
-# C++ headers by their basename (for example, <playlistmodel.h>).
-# The source list above does not add header directories to the include path.
 target_include_directories(${PROJECT_NAME}
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/playlists"
         "${CMAKE_CURRENT_SOURCE_DIR}/audio"
 )
 
-find_package(Qt6 REQUIRED COMPONENTS
-    Core
-    Qml
-    Gui
-    Quick
-    QuickControls2
-    LinguistTools
-    Svg
-    Multimedia
-)
-
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
         Qt6::Core
         Qt6::Quick
-        Qt6::Svg
+        # Qt6::Svg
         Qt6::Qml
         Qt6::QuickControls2
         Qt6::Multimedia

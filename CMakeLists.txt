@@ -17,7 +17,6 @@ project(EgoGIG)
 include(CTest)
 
 option(EGOGIG_VERIFY_MIN_MACOS "macOS Release: fail the build if any Mach-O/Info.plist requires a newer OS than EGOGIG_MIN_MACOS" ON)
-option(EGOGIG_PRUNE_BUNDLE "macOS Release: remove Qt modules the app does not use from the .app after macdeployqt" ON)
 option(EGOGIG_ENABLE_RELEASE_PACKAGING "Enable platform deployment, signing, and installer post-build steps" ON)
 
 if(APPLE AND NOT IOS)
@@ -40,11 +39,11 @@ if(APPLE AND NOT IOS)
     endif()
 endif()
 
-add_subdirectory (WavConverterLib)
-
 # The standalone converter is not needed when configuring only the automated
 # MainApplication test suites. Keep it enabled by default for normal builds.
 option(EGOGIG_BUILD_CONVERTER "Build the standalone WavConverter application" ON)
+
+add_subdirectory (WavConverterLib)
 if(NOT ANDROID AND NOT IOS AND EGOGIG_BUILD_CONVERTER)
     add_subdirectory (WavConverterShell)
 endif()
