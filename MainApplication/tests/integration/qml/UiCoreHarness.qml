@@ -1,8 +1,9 @@
 import QtQuick
 import EgoApp
 
-QtObject {
+Item {
     id: root
+    visible: false
 
     property var uiCore: UiCore
     property string observedWorkspace: UiCore.workspacePath
