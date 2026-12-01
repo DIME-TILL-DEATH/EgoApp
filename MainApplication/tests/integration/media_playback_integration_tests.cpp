@@ -205,7 +205,7 @@ private slots:
 
         QFile egoRecord(QDir(playlistPath).filePath(QStringLiteral("0.ego")));
         QVERIFY(egoRecord.open(QIODevice::ReadOnly));
-        QCOMPARE(egoRecord.readLine(), QByteArray("/SONGS/imported.wav\\n"));
+        QCOMPARE(egoRecord.readLine(), QByteArray("/SONGS/imported.wav\n"));
 
         soundCore.playEgo(songIndex);
         QTRY_VERIFY_WITH_TIMEOUT(fakeOutput->startCount() > 1, 10000);
