@@ -165,6 +165,23 @@ if(WIN32)
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_windows")
         set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows")
+        set(EGOGIG_VC_REDIST_PATH
+            "${DEPLOY_SOURCE_PATH}/release/vc_redist.x64.exe"
+            CACHE FILEPATH "Path to the Microsoft Visual C++ x64 redistributable installer"
+        )
+        if(NOT EXISTS "${EGOGIG_VC_REDIST_PATH}")
+            message(FATAL_ERROR
+                "The Windows installer requires vc_redist.x64.exe. Set "
+                "EGOGIG_VC_REDIST_PATH to the Microsoft Visual C++ x64 redistributable installer."
+            )
+        endif()
+        if(NOT IS_DIRECTORY "${DEPLOY_SOURCE_PATH}/resources")
+            message(FATAL_ERROR "Missing tracked Windows installer resources: ${DEPLOY_SOURCE_PATH}/resources")
+        endif()
+
+        # The Inno Setup script consumes the converter, its library, and
+        # installer resources from this shared staging directory.
+        add_dependencies(${EGOGIG_APP_TARGET} WavConverter)
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/release" "${DEPLOY_PATH}/bin")
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
@@ -177,6 +194,13 @@ if(WIN32)
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/docs"
                 "${DEPLOY_PATH}/release/docs/"
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
+                "${DEPLOY_SOURCE_PATH}/resources"
+                "${DEPLOY_PATH}/resources"
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
+                "${EGOGIG_VC_REDIST_PATH}"
+                "${DEPLOY_PATH}/release/vc_redist.x64.exe"
+            VERBATIM
         )
 
         configure_file(
@@ -418,6 +442,7 @@ if(APPLE)
 endif()
 
 if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+    add_dependencies(${EGOGIG_APP_TARGET} WavConverter)
 
     set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux")
     set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
