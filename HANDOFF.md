@@ -4,14 +4,15 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` at `49a6414d1855cea50c7d5c34aeca6ad8669654ba` (squash merge of PR #21). Active topic branch: `refactor/qml-module-sources`, created from this exact `dev` head. PR #21 (`fix/macos-bundle-cmake-cleanup`) is merged. Its final CI run [46677916483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46677916483) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds.  
-**Current plan:** T3, T4, T4.7, T4.8, T4.9, and the PR #21 macOS bundle/CMake cleanup are merged. The active task is the minimal QML-module source classification refactor described below. T5 remains deferred. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+**Tracking baseline:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904` (squash merge of PR #22). PR #21 and PR #22 are merged. PR #22's final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. Active topic branch: `test/cross-component-integration`, created from this exact `dev` head.  
+**Current plan:** T3, T4, T4.7, T4.8, T4.9, the PR #21 macOS bundle/CMake cleanup, and the PR #22 QML-module source classification refactor are merged. The active task is T5 cross-component integration testing. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## Active workstream — minimal QML-module source classification
 
-**Status:** IN PROGRESS; IMPLEMENTATION AND DOCS COMMITTED; CI VALIDATION IN PROGRESS  
+**Status:** DONE; MERGED; CI GREEN  
 **Branch:** `refactor/qml-module-sources`  
 **Base:** `dev` at `49a6414d1855cea50c7d5c34aeca6ad8669654ba`  
+**Merge:** PR #22 squash-merged as `a334d394838c5a3739c434dd327207c9b5255904`; final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs.  
 **Scope:** simplify the source list passed to `qt_add_qml_module()` without introducing additional libraries or redesigning application architecture. This is a deliberately small CMake organization change for a local desktop application.
 
 ### Goal and design decisions
@@ -60,8 +61,9 @@ This is a build-configuration refactor, not a new runtime feature. Start from th
 - [x] Reclassify the remaining application C++ headers/implementations and generated RCC sources with `target_sources()` on the same executable.
 - [x] Update `docs/ARCHITECTURE.md` and `docs/AI_CONTEXT.md`.
 - [x] Open PR #22 targeting `dev`: https://github.com/DIME-TILL-DEATH/EgoApp/pull/22.
-- [ ] Confirm the complete five-job CI matrix on the final PR head. Ubuntu Debug (all eight tests) and Ubuntu/Windows Release builds have passed; Windows Debug and macOS Debug results are being verified.
-- [ ] Review final CI and PR diff. Wait for explicit owner approval before merging PR #22.
+- [x] Confirm the complete five-job CI matrix on the final PR head; all five jobs passed, including all eight Debug test targets on Ubuntu, Windows, and macOS.
+- [x] Review final CI and PR diff; owner explicitly authorized squash merge.
+- [x] Squash-merge PR #22 into `dev` as `a334d394838c5a3739c434dd327207c9b5255904`.
 
 ---
 
@@ -491,7 +493,9 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ## T5 — Add integration tests
 
-**Status:** NOT STARTED (preconditions complete)  
+**Status:** IN PROGRESS (preconditions complete; implementation not yet started)  
+**Branch:** `test/cross-component-integration`  
+**Base:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904`  
 **Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` already cover a component-level SoundCore/PlaylistModel/SdContentModel path with fake audio output; T5 must add assembled application flows rather than duplicate that coverage.
 
 ### Existing coverage
@@ -651,12 +655,13 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Confirm CI for PR #22 on the final head: all eight Debug tests on Ubuntu/macOS/Windows and Release builds on Ubuntu/Windows.
-2. Review the final PR diff for source omissions, generated QML registration issues, and unintended runtime/API changes.
-3. Keep PR #22 open until the owner reviews it and explicitly authorizes squash merge. Do not merge automatically.
-4. Owner-local normal Debug build with `BUILD_TESTING=OFF` is an additional check; the CI Release jobs already build with testing disabled.
+1. Start T5 with a source/test inventory of the current application startup, QML module registration, test helpers, and CI test-target wiring.
+2. Select the smallest high-value assembled-flow scenario and add its failing integration test first; avoid duplicating existing T3/T4 unit and SoundCore component coverage.
+3. Build the integration harness around temporary workspaces, deterministic media fixtures, and fake audio output. Do not depend on user settings, desktop applications, physical SD cards, or physical audio devices.
+4. Implement only the narrow production/test seams required by the failing test, then run the focused integration target and the existing regression suite.
+5. Update `docs/AI_CONTEXT.md`, `docs/ARCHITECTURE.md`, CI inventory, and this handoff as the integration scope becomes concrete.
 
-The macOS bundle/CMake cleanup in PR #21 is merged and its five-job CI matrix passed. Owner-side Release packaging, signing, notarization, App Store identity/acceptance, and final installed-icon checks remain release-validation tasks; they are not blockers for this QML source-list refactor.
+PR #22 is merged into `dev` as `a334d394838c5a3739c434dd327207c9b5255904`; its final-head five-job CI matrix passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check. macOS packaging/signing/notarization, App Store acceptance, and the final installed-icon check remain separate release-validation tasks.
 
 ## Deferred final-release check — macOS application icon
 
