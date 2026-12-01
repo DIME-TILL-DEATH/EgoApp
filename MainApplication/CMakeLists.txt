@@ -86,6 +86,9 @@ qt6_add_resources(RCC_FILES
     translations.qrc
 )
 
+# Keep only QML-registered C++ types in the QML module so Qt can
+# generate their registration metadata. Their implementation files and
+# the rest of the application sources belong to the executable target.
 qt_add_qml_module(${EGOGIG_APP_TARGET}
     URI EgoApp
     VERSION 1.0
@@ -94,17 +97,23 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         ${QML_FILES}
 
     SOURCES
+        audio/soundcore.h
+        audio/soundplayer.h
+        playlists/playlistmodel.h
+        sdcontentmodel.h
+        uicore.h
+)
+
+target_sources(${EGOGIG_APP_TARGET}
+    PRIVATE
         audio/audiooutput.h
         audio/audiooutput.cpp
         audio/audiomixer.h
         audio/audiomixer.cpp
         audio/decodestream.h
         audio/decodestream.cpp
-        audio/soundcore.h
         audio/soundcore.cpp
-        audio/soundplayer.h
         audio/soundplayer.cpp
-        playlists/playlistmodel.h
         playlists/playlistmodel.cpp
         playlists/playlistrepository.h
         playlists/playlistrepository.cpp
@@ -114,9 +123,7 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         playlists/playliststorage.cpp
         playlists/song.h
         playlists/song.cpp
-        sdcontentmodel.h
         sdcontentmodel.cpp
-        uicore.h
         uicore.cpp
         uicoredependencies.h
         uicoredependencies_p.h
@@ -124,8 +131,8 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         workspacecoordinator.h
         workspacecoordinator.cpp
         localizationservice.h
-        externaltoollauncher.h
         localizationservice.cpp
+        externaltoollauncher.h
         externaltoollauncher.cpp
         externaltoolplatform.cpp
         ${RCC_FILES}
