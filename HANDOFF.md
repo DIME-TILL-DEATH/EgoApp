@@ -52,9 +52,10 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **PARTIAL** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
 | C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
 | C3 | Move generated files and packaging outputs out of source tree; use configuration-aware conditions | **NOT STARTED** | Clean source tree after configure/build; Debug/Release and multi-config generator logic is correct |
-| C4 | Make Release packaging hooks configuration-aware for single- and multi-config generators | **PARTIAL** | Missing tools fail with actionable diagnostics only when packaging is enabled; no machine-specific absolute paths |
-| C5 | Discover deployment tools and remove machine-specific tool paths | **PARTIAL** |
-| C6 | Update platform/build documentation and validate CI/release workflows | **PARTIAL** | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
+| C4 | Make Release packaging hooks configuration-aware for single- and multi-config generators | **PARTIAL** | Post-build commands are guarded with `$<CONFIG:Release>` and are configured for multi-config generators |
+| C5 | Discover deployment tools and remove machine-specific tool paths | **PARTIAL** | Platform tools are found only when a Release packaging configuration is generated; no developer-home qmake path remains |
+| C6 | Align converter option with target graph and make Debug CI disable packaging explicitly | **PARTIAL** | Desktop converter library is skipped when the converter option is OFF; Release packaging rejects an incomplete converter target graph; Debug CI explicitly disables packaging |
+| C7 | Update platform/build documentation and validate CI/release workflows | **NOT STARTED** | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
 | N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
 
 ### Initial audit findings
@@ -72,7 +73,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ### Commit discipline
 
-One commit per task (M1, C1, C2, C3, C4, C5); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+One commit per task (M1, C1–C6, C7 documentation/validation); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
 
 ---
 
@@ -549,11 +550,9 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Finish M1 validation: run a macOS Release packaging build and confirm the icon in both staged app bundles; the repository-side path/Info.plist/bundle-check changes are implemented, but no macOS packaging runner has yet verified them.
-2. Complete C1–C5 in order, one logical task per commit, updating this handoff and affected platform/build documentation with each task.
-3. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it.
-4. After the cleanup branch is ready, run CI against the exact PR head and perform local macOS Standalone/App Store packaging checks; do not claim those manual checks passed based only on CI.
-2. Add the remaining T5 flows incrementally with TDD: assembled workspace coordination against temporary filesystem fixtures; representative WAV import → assignment → playback; PlaylistModel → SoundCore → SoundPlayer. Reuse existing test fixtures/fakes where appropriate, but use real collaborators at the integration boundary and do not duplicate T3/T4 unit assertions.
-3. Keep the regular eight-target Debug matrix on all three platforms. Decide whether the QML-engine test is suitable for the full matrix or needs a narrower CI layer; document any platform limitation rather than silently skipping coverage.
-4. Keep firmware-aware filename/language warnings and firmware-version capability profiles deferred until explicitly reprioritized; when started, inspect the latest EgoGIG release tag and compare it with `main` before designing behavior.
-5. Retain physical SD removal, real audio-device behavior, Android/iOS runtime, minimum-OS runtime, signing, and packaging as separate manual/platform acceptance items. Merged topic-branch cleanup remains a manual GitHub UI/authorized Git-client action.
+1. Run the branch through the three-platform Debug test matrix and the Ubuntu/Windows full-application Release build using a draft PR targeting `dev`; the Debug workflow now explicitly disables Release packaging, which is required for Visual Studio multi-config generators.
+2. Validate M1 on a macOS Release packaging environment: inspect `Contents/Resources/EgoGig-App.icns` and `CFBundleIconFile` in the original app, App Store staging app, and Standalone staging app. This repository has no macOS Release packaging job, so this remains a manual owner-side check.
+3. Validate C1–C6 against the CI results and, where possible, configure a multi-config generator. Check that target names are preserved, converter-off omits the desktop library/shell, and packaging hooks execute only for Release.
+4. Complete C7: reconcile `HANDOFF.md`, `docs/PLATFORM_SUPPORT.md`, and any affected build documentation with the exact evidence. Do not mark manual macOS packaging as tested without owner-side results.
+5. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it.
+6. Retain T5 integration tests and firmware-aware naming/capability work as separate deferred workstreams.

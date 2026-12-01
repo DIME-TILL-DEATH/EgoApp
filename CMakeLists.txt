@@ -49,9 +49,24 @@ endif()
 # MainApplication test suites. Keep it enabled by default for normal builds.
 option(EGOGIG_BUILD_CONVERTER "Build the standalone WavConverter application" ON)
 
-add_subdirectory(WavConverterLib)
+if(NOT ANDROID AND NOT IOS
+   AND EGOGIG_ENABLE_RELEASE_PACKAGING
+   AND NOT EGOGIG_BUILD_CONVERTER
+   AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+    message(FATAL_ERROR
+        "Release packaging includes WavConverter. Enable EGOGIG_BUILD_CONVERTER "
+        "or disable EGOGIG_ENABLE_RELEASE_PACKAGING.")
+endif()
+
+# The legacy converter library is only consumed by WavConverterShell on
+# desktop platforms. Mobile builds retain the library target for their
+# platform-specific integration, even though there is no standalone shell.
+if(EGOGIG_BUILD_CONVERTER OR ANDROID OR IOS)
+    add_subdirectory(WavConverterLib)
+endif()
+
 if(NOT ANDROID AND NOT IOS AND EGOGIG_BUILD_CONVERTER)
-    add_subdirectory (WavConverterShell)
+    add_subdirectory(WavConverterShell)
 endif()
 
 add_subdirectory (MainApplication)

@@ -81,6 +81,7 @@ jobs:
             -DBUILD_TESTING=ON \
             -DCMAKE_BUILD_TYPE=Debug \
             -DEGOGIG_BUILD_CONVERTER=OFF \
+            -DEGOGIG_ENABLE_RELEASE_PACKAGING=OFF \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" 2>&1 | tee configure.log
 
       - name: Build test targets
