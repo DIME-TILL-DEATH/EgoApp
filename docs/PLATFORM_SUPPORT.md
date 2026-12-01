@@ -40,6 +40,12 @@ The application icon is bundled as `Contents/Resources/EgoGig-App.icns`. The sou
 
 The canonical application Bundle ID is `com.amtelectronics.EgoGIG`, confirmed against App Store Connect. Keep this exact case in `MainApplication/MacOS/Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, and the Standalone `pkgbuild --identifier`; App Store and Standalone packages are copies of the same app bundle and must retain the same application identity. The bundled converter is a separate helper executable with its own code-signing identifier `com.amtelectronics.EgoGIG.wavconverter` (the application identifier plus `.wavconverter`). Do not lowercase or otherwise normalize these identifiers. CI builds do not run macOS packaging/signing, so verify the generated bundle metadata and App Store update continuity in the owner-side macOS release environment.
 
+### Standalone notarization (manual)
+
+Release packaging signs the Standalone application with the Developer ID Application certificate, signs the installer with the Developer ID Installer certificate, and copies the resulting signed package to `deploy_mac/Standalone/EgoGig.pkg`. Notarization is intentionally **not automated** and is not part of the CMake build. The owner performs it manually using [`deploy_mac/Standalone/manual_notarization.md`](../deploy_mac/Standalone/manual_notarization.md): create a local `notarytool` Keychain profile, copy the signed package to `EgoGig-notarized.pkg`, submit that copy to Apple, and staple/validate the accepted ticket. The original signed package remains unchanged; only the notarized copy is intended for distribution. The guide contains the public project identifiers and certificate names, but no credentials.
+
+The legacy `deploy_mac/Standalone/notarization.txt` is deliberately no longer tracked. It is ignored so the owner can keep a private, local quick-command checklist there. If updating an existing checkout removes that previously tracked file, restore a private copy from the local backup or from the previous revision after pulling; do not add it back to Git.
+
 Qt 6.7.3 in CI; minimum macOS 11. Validate deployment target, binary architectures, Qt plugins, signing, and launch on a clean macOS 11 installation. Do not silently raise the deployment target.
 
 Where the minimum OS is defined (keep these in sync):
