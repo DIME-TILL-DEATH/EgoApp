@@ -35,6 +35,10 @@ Build-generated resources and package staging are kept under the binary tree: Wi
 ## Windows
 Qt 6.12.1 in CI; minimum Windows 10 version 1809. CI uses the MSVC 2022 Qt kit on a Windows Server 2022 hosted runner for Debug tests and the master-only full-app Release build. Both the main application and standalone converter Windows icon resources are generated from tracked templates during configuration, keeping clean checkouts reproducible. Validate toolchain, MSVC runtime, Qt DLLs/plugins, audio backend, and installer. Test on clean Windows 10 1809. APIs newer than 1809 need a tested fallback.
 
+## Deployment tool discovery
+
+Release packaging is opt-in through `EGOGIG_ENABLE_RELEASE_PACKAGING`. When a Release configuration is generated, CMake locates platform deployment tools instead of assuming they are on a particular developer machine: `macdeployqt`, `windeployqt`, Inno Setup `ISCC`, and on Linux `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb`. Missing required tools fail configuration with CMake’s `find_program(... REQUIRED)` diagnostic. Qt deployment tools are searched using the active Qt package prefix as a hint; `cqtdeployer` and Inno Setup must be available on `PATH` or through the normal CMake program search path. The Linux qmake path is no longer tied to a specific home directory or Qt patch version.
+
 ## Linux
 The desktop manual viewer is launched as `evince`; the launcher removes the application `LD_LIBRARY_PATH` override for this process so the system viewer uses its own libraries. The legacy `IrConverter` executable is launched from the application directory. CI verifies launch requests through a fake platform adapter, not by opening a real PDF or converter window.
 

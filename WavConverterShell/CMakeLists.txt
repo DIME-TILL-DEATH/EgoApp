@@ -52,6 +52,14 @@ target_link_libraries(${WAVCONVERTER_TARGET} PRIVATE
 
 
 if(WIN32)
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+        find_program(WINDEPLOYQT_EXECUTABLE
+            NAMES windeployqt
+            HINTS "${Qt6_DIR}/../../../bin"
+            REQUIRED
+        )
+    endif()
+
     set_target_properties(${WAVCONVERTER_TARGET} PROPERTIES
         WIN32_EXECUTABLE TRUE
     )

@@ -150,6 +150,15 @@ target_link_libraries(${EGOGIG_APP_TARGET}
 )
 
 if(WIN32)
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+        find_program(WINDEPLOYQT_EXECUTABLE
+            NAMES windeployqt
+            HINTS "${Qt6_DIR}/../../../bin"
+            REQUIRED
+        )
+        find_program(ISCC_EXECUTABLE NAMES ISCC ISCC.exe REQUIRED)
+    endif()
+
     set_target_properties(${EGOGIG_APP_TARGET} PROPERTIES
         WIN32_EXECUTABLE TRUE
     )
@@ -184,7 +193,7 @@ if(WIN32)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND "$<$<CONFIG:Release>:ISCC.exe>"
+            COMMAND "$<$<CONFIG:Release>:${ISCC_EXECUTABLE}>"
                 "/O${DEPLOY_PATH}/bin"
                 "${DEPLOY_PATH}/installer_script.iss"
         )
@@ -192,6 +201,14 @@ if(WIN32)
 endif()
 
 if(APPLE)
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+        find_program(MACDEPLOYQT_EXECUTABLE
+            NAMES macdeployqt
+            HINTS "${Qt6_DIR}/../../../bin"
+            REQUIRED
+        )
+    endif()
+
     set_target_properties(${EGOGIG_APP_TARGET} PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/MacOS/Info.plist"
         MACOSX_BUNDLE_ICON_FILE "EgoGig-App.icns"
@@ -404,6 +421,17 @@ if(APPLE)
 endif()
 
 if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+        find_program(CQTDEPLOYER_EXECUTABLE NAMES cqtdeployer REQUIRED)
+        find_program(QMAKE_EXECUTABLE
+            NAMES qmake6 qmake
+            HINTS "${Qt6_DIR}/../../../bin"
+            REQUIRED
+        )
+        find_program(TAR_EXECUTABLE NAMES tar REQUIRED)
+        find_program(DPKG_DEB_EXECUTABLE NAMES dpkg-deb REQUIRED)
+    endif()
+
     set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux")
     set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
     file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/bin" "${DEPLOY_PATH}/app/docs" "${DEPLOY_PATH}/app/lib" "${DEPLOY_PATH}/debian_deploy/EgoGIG/DEBIAN")
@@ -427,17 +455,17 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Rel
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND "$<$<CONFIG:Release>:cqtdeployer>"
+        COMMAND "$<$<CONFIG:Release>:${CQTDEPLOYER_EXECUTABLE}>"
             -bin "${DEPLOY_PATH}/app/bin/EgoGIG"
             -targetDir "${DEPLOY_PATH}/app/"
             -libDir "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux"
             -extralibs "libavformat"
             -qmlDir "${QML_DIR}"
-            -qmake "~/Qt/6.8.1/gcc_64/bin/qmake"
+            -qmake "${QMAKE_EXECUTABLE}"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND "$<$<CONFIG:Release>:tar>" -czvf
+        COMMAND "$<$<CONFIG:Release>:${TAR_EXECUTABLE}>" -czvf
             "${DEPLOY_PATH}/EgoGIG.tar.gz"
             "${DEPLOY_PATH}/app/"
     )
@@ -461,7 +489,7 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Rel
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-        COMMAND "$<$<CONFIG:Release>:dpkg-deb>" --build
+        COMMAND "$<$<CONFIG:Release>:${DPKG_DEB_EXECUTABLE}>" --build
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/"
             "${DEPLOY_PATH}/EgoGIG.deb"
     )

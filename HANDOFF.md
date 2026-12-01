@@ -53,8 +53,8 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
 | C3 | Move generated files and packaging outputs out of source tree; use configuration-aware conditions | **NOT STARTED** | Clean source tree after configure/build; Debug/Release and multi-config generator logic is correct |
 | C4 | Make Release packaging hooks configuration-aware for single- and multi-config generators | **PARTIAL** | Missing tools fail with actionable diagnostics only when packaging is enabled; no machine-specific absolute paths |
-| C5 | Discover deployment tools and remove machine-specific tool paths | **NOT STARTED** |
-| C6 | Update platform/build documentation and validate CI/release workflows | **NOT STARTED** | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
+| C5 | Discover deployment tools and remove machine-specific tool paths | **PARTIAL** |
+| C6 | Update platform/build documentation and validate CI/release workflows | **PARTIAL** | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
 | N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
 
 ### Initial audit findings
