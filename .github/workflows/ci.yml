@@ -209,3 +209,7 @@ jobs:
             configure-release.log
             build-release.log
             build-release/CMakeFiles/CMakeConfigureLog.yaml
+            build-release/CMakeCache.txt
+            build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
+            build-release/WavConverterLib/CMakeFiles/converter-lib.dir/build.make
+            build-release/MainApplication/CMakeFiles/EgoGig.dir/build.make
