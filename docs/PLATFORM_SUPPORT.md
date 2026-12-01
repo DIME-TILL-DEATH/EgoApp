@@ -36,7 +36,7 @@ Release post-build hooks are configured for both single- and multi-configuration
 
 ## macOS
 
-The application icon is bundled as `Contents/Resources/EgoGig-App.icns`. The source filename, `MACOSX_BUNDLE_ICON_FILE`, and `CFBundleIconFile` in `MainApplication/MacOS/Info.plist` must match exactly. When `EGOGIG_CHECK_BUNDLE` is enabled, `deploy_mac/check_bundle.sh` verifies both the Info.plist value and the resource file after deployment. The same check is run on the copied App Store and Standalone app bundles before signing; this verifies the app bundles used by both package types, not the final installer packages themselves.
+The application icon is bundled as `Contents/Resources/EgoGig-App.icns`. The source filename, `MACOSX_BUNDLE_ICON_FILE`, and `CFBundleIconFile` in `MainApplication/MacOS/Info.plist` must match exactly. When `EGOGIG_CHECK_BUNDLE` is enabled, `deploy_mac/check_bundle.sh` verifies both the Info.plist value and the resource file after deployment. The icon-check behavior is regression-tested on Linux CI with a mocked PlistBuddy for valid, missing-resource, and mismatched-name bundles. The same check is run on the copied App Store and Standalone app bundles before signing; this verifies the app bundles used by both package types, not the final installer packages themselves.
 
 Qt 6.7.3 in CI; minimum macOS 11. Validate deployment target, binary architectures, Qt plugins, signing, and launch on a clean macOS 11 installation. Do not silently raise the deployment target.
 

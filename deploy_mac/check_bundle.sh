@@ -17,12 +17,13 @@ if [ -z "$APP" ] || [ ! -d "$APP/Contents" ]; then
     exit 2
 fi
 C="$APP/Contents"
+PLISTBUDDY="${PLISTBUDDY:-/usr/libexec/PlistBuddy}"
 missing=0
 
 # The app icon is a bundle resource, not a Qt QML image. Keep the
 # Info.plist entry and the actual Resources filename in lockstep.
 EXPECTED_ICON="EgoGig-App.icns"
-ICON_NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$C/Info.plist" 2>/dev/null) || {
+ICON_NAME=$("$PLISTBUDDY" -c 'Print :CFBundleIconFile' "$C/Info.plist" 2>/dev/null) || {
     echo "MISSING: CFBundleIconFile is absent from $C/Info.plist" >&2
     missing=1
     ICON_NAME=""

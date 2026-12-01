@@ -62,6 +62,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C11 | Finish CMake target-scoped and build-tree cleanup | **PARTIAL** | Removed unused Linux version define, stale resource argument, redundant Windows subsystem property, and final source-tree App Store staging directory; target file references are generator-safe |
 | C12 | Preserve Windows installer inputs and package build ordering after staging relocation | **PARTIAL** | Installer assets and VC++ redistributable are copied into build staging; Windows/Linux packaging targets depend on WavConverter so its executable and library are ready before packaging |
 | C13 | Deploy runtime dependencies of both Linux executables | **PARTIAL** | CQtDeployer scans EgoGIG and WavConverter into the same staged app; helper pass does not create a second launcher script |
+| C14 | Add regression tests for macOS bundle icon validation | **PARTIAL** | CI exercises valid bundle, missing icon, and mismatched Info.plist cases using a mocked PlistBuddy |
 | N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
 
 ### Audit findings and current decisions
@@ -79,7 +80,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ### Commit discipline
 
-One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup, C12 installer input and target-ordering correction, C13 Linux helper dependency deployment); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup, C12 installer input and target-ordering correction, C13 Linux helper dependency deployment, C14 bundle-check regression tests); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
 
 ---
 
@@ -561,7 +562,7 @@ The ten commits in the original normalized sequence, in order, are:
 ## Next action
 
 1. PR #21 is open as a draft against `dev`. Monitor the latest GitHub Actions checks attached to the current PR head; earlier runs were superseded as the topic branch received follow-up audit fixes.
-2. Review CI results for C1–C6 and C8–C13, especially the Windows multi-config Debug configure and Ubuntu/Windows Release build with packaging disabled.
+2. Review CI results for C1–C6 and C8–C14, especially the Windows multi-config Debug configure and Ubuntu/Windows Release build with packaging disabled.
 3. Confirm the authoritative macOS bundle identifier before any normalization; the current case mismatch is recorded above.
 4. Validate M1 on an owner-side macOS Release packaging environment: inspect `Contents/Resources/EgoGig-App.icns` and `CFBundleIconFile` in the original app, App Store staging app, and Standalone staging app. The current workflow has no macOS Release packaging job.
 5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
