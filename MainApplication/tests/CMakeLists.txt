@@ -244,3 +244,54 @@
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
 
+    # Load the real EgoApp QML module and its generated UiCore singleton
+    # registration in a QQmlApplicationEngine. The harness deliberately
+    # exercises only the UiCore-facing contract, not the full application UI.
+    set_source_files_properties(
+        ${CMAKE_CURRENT_SOURCE_DIR}/integration/qml/UiCoreHarness.qml
+        PROPERTIES QT_RESOURCE_ALIAS UiCoreHarness.qml
+    )
+    add_executable(uicore_qml_integration_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+    )
+    egogig_add_test_translation_resources(uicore_qml_integration_tests)
+    qt_add_qml_module(uicore_qml_integration_tests
+        URI EgoApp
+        VERSION 1.0
+        QML_FILES
+            integration/qml/UiCoreHarness.qml
+        SOURCES
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.h
+    )
+    target_include_directories(uicore_qml_integration_tests
+        PRIVATE
+            ${EGOGIG_MAINAPP_SOURCE_DIR}
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists
+    )
+    target_link_libraries(uicore_qml_integration_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Widgets
+            Qt6::Qml
+            Qt6::Quick
+            Qt6::Multimedia
+            Qt6::Test
+    )
+    add_test(NAME uicore_qml_integration_tests
+             COMMAND uicore_qml_integration_tests)
+    set_tests_properties(uicore_qml_integration_tests PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
