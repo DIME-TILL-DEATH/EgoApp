@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` code baseline `11dcb4a4df3d6a8c594081c3c2fbd2fe75ff6300` (PR #20 squash merge). PR #20 passed the full eight-target Debug test matrix on Ubuntu, macOS, and Windows, plus full-application Release builds on Ubuntu and Windows in [PR CI run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339). The push-triggered Debug matrix also passed on all three platforms in [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
-**Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE and merged. T5 is ready to start; its assembled integration scenarios have not yet been implemented. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
+**Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE. T5 remains ready but deferred while the owner-directed macOS bundle/CMake cleanup is active. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## How to use this file
 
@@ -36,6 +36,44 @@ Use these labels consistently. A checked box means the specific subtask is compl
 - For released behavior, inspect the newest relevant [tag](https://github.com/DIME-TILL-DEATH/EgoGIG/tags); compare with `main` for unreleased changes. Verify `FIRMWARE_VER` in `src/options.mk` at the exact ref and record the tag/commit used.
 - Key inspection points: `src/include/ffconf.h` (FatFs configuration), `src/application/` (device application and UI), `src/include/` (firmware configuration and shared definitions).
 - Snapshot checked 2026-11-29: `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`, `FIRMWARE_VER=1.04.08`; FatFs has `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, `FF_LFN_UNICODE=0`. Long names and CP866 are configured, but the FatFs API is not UTF-8; UI rendering must be audited separately. This snapshot is not a substitute for checking the latest released tag.
+
+## Active workstream — macOS bundle and CMake cleanup
+
+**Status:** IN PROGRESS  
+**Branch:** `fix/macos-bundle-cmake-cleanup`  
+**Base:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97`  
+**Scope:** implement the approved macOS icon, CMake structure/dependency/options, generated-file, and packaging cleanup. Each numbered task below is intended to be one logical commit. Keep notarization credentials/workflow and `deploy_mac/Standalone/notarization.txt` explicitly out of scope until the owner reopens that work.
+
+### Task checklist
+
+| ID | Task | Status | Acceptance evidence |
+|---|---|---|---|
+| M1 | Fix macOS app icon resource naming and enforce bundle icon presence/Info.plist consistency | **NOT STARTED** | Standalone and App Store app bundles both contain the exact icon file; bundle check rejects missing/mismatched icon |
+| C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **NOT STARTED** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
+| C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **NOT STARTED** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
+| C3 | Move generated files and packaging outputs out of source tree; use configuration-aware conditions | **NOT STARTED** | Clean source tree after configure/build; Debug/Release and multi-config generator logic is correct |
+| C4 | Make deployment tool discovery and packaging prerequisites explicit; remove hard-coded developer paths | **NOT STARTED** | Missing tools fail with actionable diagnostics only when packaging is enabled; no machine-specific absolute paths |
+| C5 | Update platform/build documentation and validate CI/release workflows | **NOT STARTED** | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
+| N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
+
+### Initial audit findings
+
+- macOS icon source is tracked as `MainApplication/icons/EgoGig-App.icns`, while the CMake source path and `CFBundleIconFile` currently use `EgoGIG-App.icns`; correct and verify exact bundle contents.
+- `EGOGIG_CHECK_BUNDLE` is consumed but not declared as an option; `EGOGIG_SKIP_QT_OS_CHECK` is consumed but not declared.
+- `MainApplication/CMakeLists.txt` repeats QML output/import configuration and generates `version.rc` into the source tree.
+- Nested `project()` calls and repeated `cmake_minimum_required()` declarations obscure project-wide settings.
+- MainApplication directly uses `QGuiApplication`; make `Qt6::Gui` explicit. SVGs are loaded by QML; verify runtime SVG plugin deployment before deciding whether any SVG dependency can be removed.
+- `Qt6::Concurrent` is used by WavConverterShell and must remain.
+- Several Release packaging conditions depend on `CMAKE_BUILD_TYPE`, which is not reliable for multi-config generators.
+- Linux packaging currently hard-codes a qmake path under a developer home directory and writes generated output into source-tree deployment directories.
+
+**Notarization boundary:** leave `deploy_mac/Standalone/notarization.txt`, its Git history, Keychain profile setup, Apple passwords/API keys, and notarization automation unchanged in this workstream.
+
+### Commit discipline
+
+One commit per task (M1, C1, C2, C3, C4, C5); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+
+---
 
 ## Current status at a glance
 
@@ -510,7 +548,10 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Begin T5 with a short design/inventory pass, then implement the first QML-engine ↔ UiCore integration test using the compiled `EgoApp` QML module. First establish how the test can load the same module and registrations as the application without invoking real user settings, opening desktop applications, or depending on an installed package.
+1. Continue `fix/macos-bundle-cmake-cleanup` with M1: correct the icon filename contract and add a deterministic bundle validation for both packaged variants.
+2. Complete C1–C5 in order, one logical task per commit, updating this handoff and affected platform/build documentation with each task.
+3. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it.
+4. After the cleanup branch is ready, run CI against the exact PR head and perform local macOS Standalone/App Store packaging checks; do not claim those manual checks passed based only on CI.
 2. Add the remaining T5 flows incrementally with TDD: assembled workspace coordination against temporary filesystem fixtures; representative WAV import → assignment → playback; PlaylistModel → SoundCore → SoundPlayer. Reuse existing test fixtures/fakes where appropriate, but use real collaborators at the integration boundary and do not duplicate T3/T4 unit assertions.
 3. Keep the regular eight-target Debug matrix on all three platforms. Decide whether the QML-engine test is suitable for the full matrix or needs a narrower CI layer; document any platform limitation rather than silently skipping coverage.
 4. Keep firmware-aware filename/language warnings and firmware-version capability profiles deferred until explicitly reprioritized; when started, inspect the latest EgoGIG release tag and compare it with `main` before designing behavior.
