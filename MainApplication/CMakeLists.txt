@@ -150,6 +150,7 @@ qt_add_qml_module(${PROJECT_NAME}
         externaltoollauncher.h
         localizationservice.cpp
         externaltoollauncher.cpp
+        externaltoolplatform.cpp
         ${RCC_FILES}
 )
 
@@ -592,7 +593,6 @@ if(BUILD_TESTING)
     add_executable(externaltoollauncher_tests
         tests/externaltoollauncher_tests.cpp
         externaltoollauncher.cpp
-        externaltoolplatform.cpp
     )
     target_include_directories(externaltoollauncher_tests
         PRIVATE
