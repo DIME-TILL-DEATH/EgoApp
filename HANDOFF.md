@@ -557,17 +557,45 @@ The ten commits in the original normalized sequence, in order, are:
 9. `73b0d1d` — `style: unify C++ formatting across audio modules`.
 10. `5d8ba2b` — `docs: record linear dev history and PR workflow`.
 
+## Future work — Mac App Store sandbox and workspace access
+
+**Status: PLANNED / NOT STARTED.** The owner reports that the previous App Store submission was rejected because disk/workspace access was constrained by the App Sandbox: the default workspace ended up inside the app sandbox container. Prioritize this after the current bundle/CMake cleanup and the separately deferred N1 notarization work, unless the owner changes the order. Do not mark the rejection cause fully diagnosed until the exact App Review rejection text is reviewed.
+
+### Findings from the current source
+
+- `MainApplication/uicoredependencies.cpp`: on macOS, `defaultWorkspacePath()` is built from `QDir::homePath() + "/Documents"` and appends `/AMT/EgoGIG/Default_workspace/`. In a sandboxed build, this resolves under the app's container home rather than a user-authorized external workspace.
+- `WorkspaceCoordinator::initialize()` automatically creates that directory on first launch via `createDirectory()`; there is no first-run user choice.
+- `WorkspaceCoordinator` persists only the string `workspace_path`. It does not persist a macOS security-scoped bookmark or hold an explicit security-scope lifetime.
+- `MainApplication/qml/Main.qml` uses Qt Quick `FolderDialog` to choose a workspace, but only passes `selectedFolder` to UiCore; the selected URL/bookmark grant is not persisted.
+- The main App Store entitlement file `deploy_mac/entitlements.xml` already contains `com.apple.security.files.user-selected.read-write`; verify the signed app's effective entitlements rather than assuming this alone solves persistent access.
+- `WavConverterShell/main.qml` has its own file and destination-folder dialogs, and `WavConverterShell/core.cpp` creates a default output directory under Documents. The converter is currently a child helper with `com.apple.security.inherit`; existing platform documentation already notes that inherited helpers with their own open/save panels are a sandbox risk.
+
+### Proposed implementation plan
+
+1. **Confirm the rejection contract.** Obtain the exact App Review message and identify the rejected operation (default workspace creation, access to a removable volume, unapproved writes, or another disk-access pattern). Record the applicable App Store guideline and reproduce the reported behavior in a sandboxed build before changing policy.
+2. **Remove implicit macOS workspace creation for App Store builds.** If no valid saved workspace authorization exists, do not create `~/Documents/AMT/EgoGIG/Default_workspace` in the container. Present a first-run explanation and require the user to select the actual workspace root (normally the SD-card volume/folder) using a native macOS open-panel flow. Keep existing Standalone/non-sandbox behavior only if it remains an intentional product requirement; make the policy explicit per packaging mode.
+3. **Persist authorization, not just a path.** Add a small macOS-specific Objective-C++ bridge that creates and resolves security-scoped bookmarks for the selected directory (read/write scope), stores bookmark data in app settings, detects stale/invalid bookmarks, and requests reselection when authorization is lost. A path string alone is not an authorization token. Verify that the Qt dialog path really yields a persistent grant; if not, use `NSOpenPanel` directly.
+4. **Manage security-scope lifetime.** Resolve the bookmark at startup, call `startAccessingSecurityScopedResource()` before filesystem/model operations, keep the access scope alive while the workspace is active (including asynchronous import/conversion/playback operations), and call `stopAccessingSecurityScopedResource()` on workspace switch/shutdown. Handle failed start, stale bookmark, revoked volume, and unplugged SD card without losing the previous workspace preference or partially switching collaborators.
+5. **Keep the coordinator testable.** Introduce a narrow workspace-access/bookmark abstraction behind the existing explicit constructor seams. Add TDD coverage for first-run selection required, bookmark persistence/resolution, stale/revoked access, failed scope activation, switching/rollback, and scope lifetime. Preserve existing .ego paths and workspace-rooted media semantics.
+6. **Resolve converter process access.** Preferred direction: move file/destination selection and conversion into the main sandboxed EgoGIG process (or pass explicitly authorized resources from the parent through a carefully tested IPC/descriptor design). Do not rely on an inherited helper opening its own panels. A separate sandboxed converter `.app` launched via Launch Services is an alternative if keeping a separate process is necessary, but it needs its own user-selected access/bookmark lifecycle. Remove the converter's implicit Documents output-folder creation and require an explicitly authorized destination.
+7. **Verify the complete signed App Store product.** Inspect effective entitlements for the main app and helper; test first launch with no bookmark, selecting an external SD volume, restart/reopen, stale bookmark, eject/reinsert, workspace switch, playlist/media reads and writes, WAV import, and converter source/destination access. Validate with the exact App Store distribution build and a clean macOS user account. Keep Standalone behavior tested separately.
+8. **Update documentation and acceptance evidence.** Update architecture/platform docs, user-facing first-run behavior, and this handoff. Record App Review outcome and the tested macOS/App Store build. Do not claim App Store compatibility based on CI compilation alone.
+
+**Key design recommendation:** use a security-scoped bookmark for the workspace root and require explicit first-run selection in App Store mode. Avoid trying to make the app's container Documents directory behave like the SD-card workspace. The converter's inherited-helper UI is a separate but related access path that must be resolved in the same workstream.
+
+---
+
 ## Open decisions
 
 - **macOS bundle identity:** App Store Connect confirms `com.amtelectronics.EgoGIG` as the canonical application Bundle ID. `Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, the Standalone `pkgbuild --identifier`, and the nested converter signing identifiers now use this exact case-sensitive prefix. The helper retains its own `.wavconverter` suffix; this is intentional. Both App Store and Standalone packages are copies of the same app bundle and therefore share the same application Bundle ID.
 
 ## Next action
 
-1. PR #21 is open as a draft against `dev`. Monitor the latest GitHub Actions checks attached to the current PR head; earlier runs were superseded as the topic branch received follow-up audit fixes.
+1. PR #21 is open as a draft against `dev`. Latest head `6d920ac6ac96ffe06aec94c2f590a957c386a3db`; CI run [46630790007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46630790007): Ubuntu Debug, Ubuntu Release, and Windows Release jobs passed; macOS Debug and Windows Debug were still running at last check (no failures reported). Recheck before closing this workstream.
 2. Review CI results for C1–C6 and C8–C16, especially the Windows multi-config Debug configure and Ubuntu/Windows Release build with packaging disabled.
 3. Validate M1 and bundle identity on an owner-side macOS Release packaging environment: inspect the original app, App Store staging app, and Standalone staging app.
 4. Verify App Store submission/update continuity against the existing App Store Connect record and a previously distributed build; CI cannot validate store-side identity or package acceptance.
 5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
 6. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
-7. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it; leave `deploy_mac/Standalone/notarization.txt` and its history untouched.
+7. The owner has requested to resume N1 after CI verification. Once run 46630790007 is fully green, begin the notarization.txt work as the next active task; until then leave the file/history untouched. Do not rotate credentials or rewrite history without reviewing the approved N1 scope.
 8. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.
