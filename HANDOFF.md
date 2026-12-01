@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` at `1c4cb1441e35a27e6b41f2e259cfa6988d0b4d89` (PR #19, T4.7 pointer-ownership cleanup). PR #19 passed all five pre-merge CI jobs, including the three-platform Debug matrix and Ubuntu/Windows Release builds, in [run 46491934962](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46491934962). The post-merge run [46520458859](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46520458859) was still running when last checked.  
-**Current plan:** T3 and T4 are DONE; T4.7 is DONE and merged. PR #20 combines T4.8 (UiCore dependency-adapter extraction) with T4.9 (test-suite organization before T5) on `refactor/uicore-dependency-adapters`. T5 integration tests have not started; this change only prepares their directory boundary. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+**Tracking baseline:** `dev` code baseline `11dcb4a4df3d6a8c594081c3c2fbd2fe75ff6300` (PR #20 squash merge). PR #20 passed the full eight-target Debug test matrix on Ubuntu, macOS, and Windows, plus full-application Release builds on Ubuntu and Windows in [PR CI run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339). The push-triggered Debug matrix also passed on all three platforms in [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
+**Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE and merged. T5 is ready to start; its assembled integration scenarios have not yet been implemented. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## How to use this file
 
@@ -44,9 +44,9 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; physical SD-removal behavior remains a device-level validation item |
 | T4 | Decompose UiCore | **DONE** | T4.0–T4.6 merged; UiCore remains the QML facade/composition root and extracted services own internal policies |
 | T4.7 | Pointer lifetime and ownership audit | **DONE** | PR #19 merged as `1c4cb144`; ownership policy and lifecycle regression coverage completed |
-| T4.8 | UiCore dependency adapter organization | **IN PROGRESS** | Production Qt adapters moved out of `uicore.cpp`; test seams and private composition functions are documented |
-| T4.9 | Test-suite organization (pre-T5) | **IN PROGRESS** | Split UiCore, coordinator, localization, and external-launcher tests into focused executables; share fake collaborators under `tests/support`; preserve all existing cases |
-| T5 | Complete integration tests | **NOT STARTED** | Next engineering work after this preparation; no cross-component integration tests are included in PR #20 |
+| T4.8 | UiCore dependency adapter organization | **DONE** | PR #20 merged as `11dcb4a4`; production Qt adapters are isolated in `uicoredependencies.cpp` behind private composition functions |
+| T4.9 | Test-suite organization (pre-T5) | **DONE** | PR #20 split the four UiCore-related suites, centralized shared fakes, and registered all eight Qt Test targets in CI |
+| T5 | Complete integration tests | **NOT STARTED** | Prerequisites are complete; existing component-level SoundCore tests provide a starting point, but the four planned assembled-flow scenarios remain |
 
 **Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
 
@@ -55,11 +55,11 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ## Repository history and branch policy
 
-**Current verified refs (2026-12-01):**
+**Code baseline before this documentation-only refresh (2026-12-01):**
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `1c4cb1441e35a27e6b41f2e259cfa6988d0b4d89` | Active integration/development branch |
+| `dev` | `11dcb4a4df3d6a8c594081c3c2fbd2fe75ff6300` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
 `dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). PR #16 (`refactor/localization-service`) was squash-merged on 2026-11-30 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504` after all three CI platforms passed for the exact PR head `8bcda6615f25c770bd222252ad0f53ffc6c5af5a` in [run 46454539236](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46454539236). PR #17 (`refactor/external-tool-launcher`) was squash-merged as `4f0b7b722004a9acdfb82601e85d9076ffc948c8` after Ubuntu, Windows, and macOS passed in [run 46459698706](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46459698706). T4.5 is complete. PR #18 (`refactor/uicore-facade-closure`) was squash-merged on 2026-11-30 as `813816b6acfeea59e54c937960d4d2061c90ea6c`; all five CTest targets passed on all three platforms for code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` in [run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778), and final docs-only head `d247606b2ba2d3cbdf165864f0004f693dd634e3` passed in [runs 46468524535](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468524535) and [46468535780](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468535780). T4 is DONE.
@@ -357,40 +357,33 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ## T4.8 — UiCore dependency adapter organization
 
-**Status:** IN PROGRESS  
-**Branch:** `refactor/uicore-dependency-adapters`  
-**Scope:** only `UiCoreSettingsStore` and `UiCoreWorkspaceFileSystem`; do not refactor the other adapter seams.
+**Status:** DONE  
+**Merged PR:** [#20](https://github.com/DIME-TILL-DEATH/EgoApp/pull/20), squash commit `11dcb4a4df3d6a8c594081c3c2fbd2fe75ff6300`  
+**Scope:** only `UiCoreSettingsStore` and `UiCoreWorkspaceFileSystem`; other adapter seams remain out of scope.
 
-### Decisions
-
-- Keep the two interfaces in `uicoredependencies.h`; they are seams for injecting fake settings and filesystem implementations in UiCore tests.
-- Move the concrete Qt implementations to `uicoredependencies.cpp` and keep their classes in an anonymous namespace.
-- Declare private creation functions in `uicoredependencies_p.h`. They are called only by UiCore's default QML constructor to obtain owned production adapters. This is not a general-purpose runtime factory layer.
-- Tests continue to inject fakes directly; they must not call the private creation functions.
-- Preserve the existing default workspace path, QSettings behavior, constructor ownership order, and all public QML APIs.
-- Keep similar adapter arrangements in ExternalToolPlatform, LocalizationTranslator, and SdContentModel out of scope.
+- [x] Move the concrete Qt adapters to `uicoredependencies.cpp`; keep implementation classes private to that translation unit.
+- [x] Declare the private composition functions in `uicoredependencies_p.h`; use them only from UiCore's default constructor. Tests inject fakes directly and never call these functions.
+- [x] Preserve default workspace behavior, QSettings behavior, constructor ownership order, and the public QML contract.
 
 ### T4.9 — Organize unit-test suites before T5
 
-**Status:** IN PROGRESS  
-**Branch:** `refactor/uicore-dependency-adapters`
+**Status:** DONE  
+**Merged PR:** [#20](https://github.com/DIME-TILL-DEATH/EgoApp/pull/20), same squash commit.
 
-- Split the mixed `uicore_tests.cpp` cases into focused `uicore_tests`, `workspacecoordinator_tests`, `localizationservice_tests`, and `externaltoollauncher_tests` executables.
-- Move reusable fake settings, workspace filesystem, localization translator, and external-tool platform implementations into `MainApplication/tests/support/`.
-- Keep `MainApplication/tests/integration/` reserved for future T5 tests; do not add integration scenarios as part of this preparatory change.
-- Update CMake, CI's explicit build-target list, architecture/project/platform documentation, and this handoff together.
-- Preserve the existing test cases and their behavior; the work is a structural refactor, not a new feature.
+- [x] Split UiCore, WorkspaceCoordinator, LocalizationService, and ExternalToolLauncher tests into focused executables.
+- [x] Move shared fake settings, workspace filesystem, localization translator, and external-tool platform collaborators into `MainApplication/tests/support/`.
+- [x] Reserve `MainApplication/tests/integration/` for T5; no T5 scenarios were added in PR #20.
+- [x] Register/build/run all eight Qt Test targets through CMake/CTest and the CI matrix.
+- [x] Preserve all existing test cases and behavior.
 
-### Next action
-
-Review the generated test split and complete the eight-target, three-platform Debug CI matrix. Once PR #20 is accepted and merged, proceed to a scoped T5 integration-test design without duplicating T3/T4 unit coverage.
+**CI evidence:** PR run [46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339) passed all eight targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022, and built the full application in Release on Ubuntu and Windows. Push run [46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292) passed the three-platform Debug matrix.
 
 ---
 
 ## T5 — Add integration tests
 
-**Status:** PARTIAL  
-**Relevant code/tests:** `MainApplication/tests/`, QML module and application registration in CMake.
+**Status:** NOT STARTED (preconditions complete)  
+**Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` already cover a component-level SoundCore/PlaylistModel/SdContentModel path with fake audio output; T5 must add assembled application flows rather than duplicate that coverage.
 
 ### Existing coverage
 
@@ -517,8 +510,8 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Complete PR #20's eight-target Debug CI matrix on Ubuntu, macOS, and Windows; review that every pre-existing unit-test case remains represented in exactly one focused suite.
-2. After PR #20 is merged, design T5 as a separate integration-test workstream: real QML engine ↔ UiCore loading/bindings; assembled WorkspaceCoordinator + PlaylistService + SdContentModel against temporary filesystem fixtures; representative import → track assignment → playback; PlaylistModel → SoundCore → SoundPlayer flow. Keep existing unit tests focused and avoid duplicating T3/T4 contracts. Use TDD and update docs in the same logical change.
-3. Keep firmware-aware filename/language warnings and firmware-version capability profiles deferred until explicitly reprioritized; when started, inspect the latest EgoGIG release tag and compare it with `main` before designing behavior.
-4. Retain physical SD removal, real audio-device behavior, Android/iOS runtime, minimum-OS runtime, signing, and packaging as separate manual/platform acceptance items.
-5. Clean up merged topic branches so only `dev` and `master` remain. The available GitHub connection currently exposes branch reads/creation but no branch-delete mutation; delete the merged topic refs through GitHub UI or another authorized Git client.
+1. Begin T5 with a short design/inventory pass, then implement the first QML-engine ↔ UiCore integration test using the compiled `EgoApp` QML module. First establish how the test can load the same module and registrations as the application without invoking real user settings, opening desktop applications, or depending on an installed package.
+2. Add the remaining T5 flows incrementally with TDD: assembled workspace coordination against temporary filesystem fixtures; representative WAV import → assignment → playback; PlaylistModel → SoundCore → SoundPlayer. Reuse existing test fixtures/fakes where appropriate, but use real collaborators at the integration boundary and do not duplicate T3/T4 unit assertions.
+3. Keep the regular eight-target Debug matrix on all three platforms. Decide whether the QML-engine test is suitable for the full matrix or needs a narrower CI layer; document any platform limitation rather than silently skipping coverage.
+4. Keep firmware-aware filename/language warnings and firmware-version capability profiles deferred until explicitly reprioritized; when started, inspect the latest EgoGIG release tag and compare it with `main` before designing behavior.
+5. Retain physical SD removal, real audio-device behavior, Android/iOS runtime, minimum-OS runtime, signing, and packaging as separate manual/platform acceptance items. Merged topic-branch cleanup remains a manual GitHub UI/authorized Git-client action.

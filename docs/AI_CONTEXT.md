@@ -1,3 +1,21 @@
+## Active architecture work and test boundaries
+
+T3 (SdContentModel audit) and T4 (UiCore decomposition) are complete. T4.7 ownership cleanup and T4.8/T4.9 adapter and test-suite organization are also merged. The active engineering workstream is T5: cross-component integration tests. Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) remain historical outcomes.
+
+Use TDD for each T5 coverage addition: first add a test that demonstrates the missing assembled-flow coverage, then implement only the required test harness or production seam, run the focused integration test, and finally run the existing regression suite. Group changes into logical commits and keep documentation current.
+
+### T4 vs T5 test boundary
+
+T4 owns service unit tests, UiCore facade tests, initialization/idempotence, failure semantics, and direct service-to-collaborator contracts. Inject settings, filesystem, catalog, and process-launch dependencies; tests must not use real user settings or launch desktop applications.
+
+T5 must not duplicate T3/T4 unit tests. It verifies assembled flows using temporary workspaces, deterministic media fixtures, and fake audio output:
+- QML engine ↔ UiCore: load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
+- WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem: verify real collaborators share one workspace and recover coherently from missing/unreadable roots or media removal.
+- WAV import ↔ assignment ↔ playback: verify audited import results reach the model/playback path and source/prior-destination preservation holds on failure/cancellation.
+- PlaylistModel ↔ SoundCore ↔ SoundPlayer: verify representative playback, source switching, stop, completion, and terminal error propagation.
+
+T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Existing SoundCore tests already provide component-level coverage with fake audio output; T5 should extend this to assembled application flows. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
+
 # EgoApp Project Context
 
 EgoApp is AMT's desktop application for AMT EgoGig4 users. It manages playlists and prepares media on an SD card or local folder for later transfer.
@@ -139,11 +157,11 @@ QML registration note: classes marked with `QML_ELEMENT` and registered as creat
 ## Automated playlist and audio tests (Qt Test)
 The `playlist_tests` target covers playlist storage, repository, service, and Qt Model/View behavior. The `audio_tests` target covers AudioMixer behavior with in-memory QBuffer streams and DecodeStream lifecycle using generated PCM WAV fixtures: decoder starvation, Track 2-only playback, shorter-stream draining, channel/volume/mute routing, signed-16-bit clipping, frame-aligned reads, spool cursor accounting, seek-ahead during decoding, synchronized two-track seeking, consumed position, the one-hour PCM spool limit, missing-source handling, stop/restart session isolation, invalid playback-mode rejection, output/decode errors, and decoder-error completion semantics. SoundPlayer tests use an injected fake AudioOutput and cover delayed decoded-data arrival, pause before data, pause/resume, stop/restart with a different source, failed second-track startup rollback followed by a successful restart, output/decode errors, short-track drain, and output-buffer drain. DecodeStream tests use Qt's decoder backend but do not require a physical audio output device. QAudioSink hardware integration and QML automation remain manual integration checks.
 
-Build and run all three suites:
+Build and run all eight Qt Test targets:
 
 ```sh
 cmake -S . -B build-tests -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="/path/to/Qt/6.7.x/macos"
-cmake --build build-tests --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests
+cmake --build build-tests --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspacecoordinator_tests uicore_tests
 ctest --test-dir build-tests --output-on-failure
 ```
 
@@ -152,7 +170,7 @@ Mixer tests use QBuffer fixtures; decoder lifecycle tests use generated PCM WAV 
 
 ## GitHub Actions CI
 
-The workflow in `.github/workflows/ci.yml` runs on every push and pull request. It builds and runs all five Qt Test targets (`playlist_tests`, `audio_tests`, `soundcore_tests`, `sdcontentmodel_tests`, and `uicore_tests`) with this pinned matrix:
+The workflow in `.github/workflows/ci.yml` runs on every push and pull request. It builds and runs all eight Qt Test targets (`playlist_tests`, `audio_tests`, `soundcore_tests`, `sdcontentmodel_tests`, `externaltoollauncher_tests`, `localizationservice_tests`, `workspacecoordinator_tests`, and `uicore_tests`) with this pinned matrix:
 
 | Runner | Qt | Kit |
 |---|---:|---|
@@ -160,7 +178,7 @@ The workflow in `.github/workflows/ci.yml` runs on every push and pull request. 
 | macOS 15 Intel | 6.7.3 | `clang_64` |
 | Windows Server 2022 | 6.12.1 | `win64_msvc2022_64` |
 
-The Debug workflow verifies the installed Qt version, configures the five Qt Test targets, and uploads configure/build/CTest logs for 14 days even when a job fails. Ubuntu installs the VA-API runtime libraries required by the Qt Multimedia linker dependencies. Debug CI configures with `EGOGIG_BUILD_CONVERTER=OFF`; the standalone converter is not part of those test jobs, while normal application builds keep it enabled by default.
+The Debug workflow verifies the installed Qt version, configures and runs the eight Qt Test targets, and uploads configure/build/CTest logs for 14 days even when a job fails. Ubuntu installs the VA-API runtime libraries required by the Qt Multimedia linker dependencies. Debug CI configures with `EGOGIG_BUILD_CONVERTER=OFF`; the standalone converter is not part of those test jobs, while normal application builds keep it enabled by default.
 
 A separate `release-build` job runs only for pull requests targeting `master` and pushes to `master`. It builds the full application and converter targets in Release mode on Ubuntu 22.04 and Windows Server 2022 with Qt 6.12.1, with `BUILD_TESTING=OFF`. It passes `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF` to skip deployment, installer, and signing post-build commands and uploads configure/build logs for 14 days. The option is defined at the repository root, defaults to `ON`, and gates packaging hooks in `MainApplication`, `WavConverterShell`, and `WavConverterLib`.
 
