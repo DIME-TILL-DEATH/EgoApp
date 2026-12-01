@@ -296,3 +296,38 @@
     set_tests_properties(uicore_qml_integration_tests PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+
+    # Exercise the production WAV import -> media proxy -> SoundCore playback
+    # path with isolated settings/workspace fixtures and a fake audio output.
+    add_executable(media_playback_integration_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/integration/media_playback_integration_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiooutput.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiomixer.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/decodestream.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundplayer.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundcore.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+    )
+    target_include_directories(media_playback_integration_tests
+        PRIVATE
+            ${EGOGIG_MAINAPP_SOURCE_DIR}
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/audio
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists
+    )
+    target_link_libraries(media_playback_integration_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Widgets
+            Qt6::Qml
+            Qt6::Multimedia
+            Qt6::Test
+    )
+    add_test(NAME media_playback_integration_tests
+             COMMAND media_playback_integration_tests)
+    set_tests_properties(media_playback_integration_tests PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
