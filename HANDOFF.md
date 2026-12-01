@@ -48,7 +48,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 | ID | Task | Status | Acceptance evidence |
 |---|---|---|---|
-| M1 | Fix macOS app icon resource naming and enforce bundle icon presence/Info.plist consistency | **PARTIAL** | Standalone and App Store app bundles both contain the exact icon file; bundle check rejects missing/mismatched icon |
+| M1 | Fix macOS app icon resource naming | **PARTIAL** | CMake bundles the tracked ICNS resource; `MACOSX_BUNDLE_ICON_FILE` and `CFBundleIconFile` use the exact filename; post-deployment bundle validation was intentionally removed by owner decision |
 | C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **PARTIAL** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
 | C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
 | C3 | Move generated files and packaging outputs out of source tree | **PARTIAL** | Generated resources and package staging paths now point into the binary tree; clean-build verification is pending |
@@ -62,15 +62,15 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C11 | Finish CMake target-scoped and build-tree cleanup | **PARTIAL** | Removed unused Linux version define, stale resource argument, redundant Windows subsystem property, and final source-tree App Store staging directory; target file references are generator-safe |
 | C12 | Preserve Windows installer inputs and package build ordering after staging relocation | **PARTIAL** | Installer assets and VC++ redistributable are copied into build staging; Windows/Linux packaging targets depend on WavConverter so its executable and library are ready before packaging |
 | C13 | Deploy runtime dependencies of both Linux executables | **PARTIAL** | CQtDeployer scans EgoGIG and WavConverter into the same staged app; helper pass does not create a second launcher script |
-| C14 | Add regression tests for macOS bundle icon validation | **PARTIAL** | CI exercises valid bundle, missing icon, and mismatched Info.plist cases using a mocked PlistBuddy |
+| C14 | Post-deployment bundle validation script and regression tests | **DROPPED** | Owner decided to rely on CMake/resource configuration and the deployment pipeline rather than a separate bundle-check script |
 | C15 | Retain generated CMake makefiles in Release CI artifacts for diagnosis | **PARTIAL** | Release artifacts include CMakeCache and generated target makefiles to diagnose the WavConverter build-rule parse failure |
 | C16 | Find Qt before generating WavConverterShell resources | **PARTIAL** | Qt Core tools are discovered before `qt6_add_resources`, preventing the invalid `::rcc` dependency and missing `qrc_qml.cpp` output observed in Linux/Windows Release builds |
 | N1 | Document and prepare the manual Standalone notarization workflow | **IMPLEMENTED; owner-side validation pending** | Added Russian `deploy_mac/Standalone/manual_notarization.md`; CMake copies the signed package to `deploy_mac/Standalone/EgoGig.pkg`; guide creates a fresh local Keychain profile and staples a copy as `EgoGig-notarized.pkg`; legacy `notarization.txt` removed from Git and ignored for owner-local use. No notarization automation or secrets added |
 
 ### Audit findings and current decisions
 
-- The tracked macOS icon is `MainApplication/icons/EgoGig-App.icns`. CMake, `MACOSX_BUNDLE_ICON_FILE`, and `CFBundleIconFile` now use that exact filename. `check_bundle.sh` verifies the Info.plist value and resource presence in the original app and in both staged app variants; actual macOS packaging validation remains pending.
-- All project options are declared at the root: `EGOGIG_CHECK_BUNDLE=ON`, `EGOGIG_SKIP_QT_OS_CHECK=OFF`, `EGOGIG_VERIFY_MIN_MACOS=ON`, `EGOGIG_ENABLE_RELEASE_PACKAGING=ON`, and `EGOGIG_BUILD_CONVERTER=ON`.
+- The tracked macOS icon is `MainApplication/icons/EgoGig-App.icns`. CMake bundles this resource and `MACOSX_BUNDLE_ICON_FILE` matches `CFBundleIconFile` in `Info.plist`. Per owner decision, no separate post-deployment bundle validator is run; the Release pipeline relies on CMake resource configuration and `macdeployqt`.
+- All remaining project options are declared at the root: `EGOGIG_SKIP_QT_OS_CHECK=OFF`, `EGOGIG_VERIFY_MIN_MACOS=ON`, `EGOGIG_ENABLE_RELEASE_PACKAGING=ON`, and `EGOGIG_BUILD_CONVERTER=ON`.
 - The root CMake file is the only `project()`/minimum-version boundary; C++17 and AUTOMOC are set once. Platform executable names remain explicit.
 - QML output/import configuration is declared once and points into the build tree. Windows `version.rc` and Windows/Linux/macOS package staging outputs are also redirected to the binary tree.
 - MainApplication explicitly links `Qt6::Gui` for `QGuiApplication` and `Qt6::Svg` for QML SVG resources. WavConverterShell explicitly links `Qt6::Concurrent`, which is used by `QtConcurrent::run()`.
@@ -82,7 +82,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ### Commit discipline
 
-One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup, C12 installer input and target-ordering correction, C13 Linux helper dependency deployment, C14 bundle-check regression tests, C15 Release build-rule diagnostics, C16 converter resource-generation order correction); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup, C12 installer input and target-ordering correction, C13 Linux helper dependency deployment, C14 removal of the bundle-check script and regression tests, C15 Release build-rule diagnostics, C16 converter resource-generation order correction); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
 
 ---
 
@@ -567,7 +567,7 @@ The ten commits in the original normalized sequence, in order, are:
 - `WorkspaceCoordinator::initialize()` automatically creates that directory on first launch via `createDirectory()`; there is no first-run user choice.
 - `WorkspaceCoordinator` persists only the string `workspace_path`. It does not persist a macOS security-scoped bookmark or hold an explicit security-scope lifetime.
 - `MainApplication/qml/Main.qml` uses Qt Quick `FolderDialog` to choose a workspace, but only passes `selectedFolder` to UiCore; the selected URL/bookmark grant is not persisted.
-- The main App Store entitlement file `deploy_mac/entitlements.xml` already contains `com.apple.security.files.user-selected.read-write`; verify the signed app's effective entitlements rather than assuming this alone solves persistent access.
+- The main App Store entitlement file `deploy_mac/entitlements_egoapp.xml` already contains `com.apple.security.files.user-selected.read-write`; verify the signed app's effective entitlements rather than assuming this alone solves persistent access.
 - `WavConverterShell/main.qml` has its own file and destination-folder dialogs, and `WavConverterShell/core.cpp` creates a default output directory under Documents. The converter is currently a child helper with `com.apple.security.inherit`; existing platform documentation already notes that inherited helpers with their own open/save panels are a sandbox risk.
 
 ### Proposed implementation plan

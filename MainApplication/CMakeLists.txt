@@ -294,14 +294,6 @@ if(APPLE)
             VERBATIM
         )
 
-        if(EGOGIG_CHECK_BUNDLE)
-            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND "$<$<CONFIG:Release>:bash>"
-                    "${MAC_DEPLOY_DIR}/check_bundle.sh"
-                    "${RELEASE_APP_PATH}"
-                VERBATIM
-            )
-        endif()
 
         if(EGOGIG_VERIFY_MIN_MACOS)
             add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
@@ -323,14 +315,6 @@ if(APPLE)
             VERBATIM
         )
 
-        if(EGOGIG_CHECK_BUNDLE)
-            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND "$<$<CONFIG:Release>:bash>"
-                    "${MAC_DEPLOY_DIR}/check_bundle.sh"
-                    "${MAS_APP}"
-                VERBATIM
-            )
-        endif()
 
         set(APPLE_CERTIFICATE_APP_STORE
             "Apple Distribution: AMT corporation S.R.L. (4PGXCAZDT5)"
@@ -339,16 +323,16 @@ if(APPLE)
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "--deep" "-s" "${APPLE_CERTIFICATE_APP_STORE}"
-                "--entitlements" "${MAC_DEPLOY_DIR}/entitlements.xml"
+                "--entitlements" "${MAC_DEPLOY_DIR}/entitlements_egoapp.xml"
                 "${MAS_APP}"
             COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "-s" "${APPLE_CERTIFICATE_APP_STORE}"
                 "-i" "com.amtelectronics.EgoGIG.wavconverter"
-                "--entitlements" "${MAC_DEPLOY_DIR}/entitlements_inherit.xml"
+                "--entitlements" "${MAC_DEPLOY_DIR}/entitlements_converter.xml"
                 "${MAS_APP}/Contents/MacOS/wavconverter"
             COMMAND "$<$<CONFIG:Release>:codesign>"
                 "-f" "-s" "${APPLE_CERTIFICATE_APP_STORE}"
-                "--entitlements" "${MAC_DEPLOY_DIR}/entitlements.xml"
+                "--entitlements" "${MAC_DEPLOY_DIR}/entitlements_egoapp.xml"
                 "${MAS_APP}"
             COMMAND "$<$<CONFIG:Release>:codesign>"
                 "--verify" "--deep" "--strict" "--verbose=2"
@@ -380,14 +364,6 @@ if(APPLE)
             VERBATIM
         )
 
-        if(EGOGIG_CHECK_BUNDLE)
-            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND "$<$<CONFIG:Release>:bash>"
-                    "${MAC_DEPLOY_DIR}/check_bundle.sh"
-                    "${STANDALONE_APP}"
-                VERBATIM
-            )
-        endif()
 
         set(APPLE_CERTIFICATE_STANDALONE
             "Developer ID Application: AMT corporation S.R.L. (4PGXCAZDT5)"
