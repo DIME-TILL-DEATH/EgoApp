@@ -205,3 +205,42 @@
     )
     add_test(NAME uicore_tests COMMAND uicore_tests)
     set_tests_properties(uicore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # Exercise UiCore with its production QSettings/filesystem adapters and
+    # real workspace, playlist, and media-model collaborators.
+    add_executable(workspace_application_integration_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+    )
+    egogig_add_test_translation_resources(workspace_application_integration_tests)
+    target_include_directories(workspace_application_integration_tests
+        PRIVATE
+            ${EGOGIG_MAINAPP_SOURCE_DIR}
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists
+    )
+    target_link_libraries(workspace_application_integration_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Widgets
+            Qt6::Qml
+            Qt6::Multimedia
+            Qt6::Test
+    )
+    add_test(NAME workspace_application_integration_tests
+             COMMAND workspace_application_integration_tests)
+    set_tests_properties(workspace_application_integration_tests PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+

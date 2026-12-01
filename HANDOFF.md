@@ -493,7 +493,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ## T5 — Add integration tests
 
-**Status:** IN PROGRESS (preconditions complete; implementation not yet started)  
+**Status:** IN PROGRESS (initial workspace/application integration coverage added; CI validation pending)  
 **Branch:** `test/cross-component-integration`  
 **Base:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904`  
 **Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` already cover a component-level SoundCore/PlaylistModel/SdContentModel path with fake audio output; T5 must add assembled application flows rather than duplicate that coverage.
@@ -506,11 +506,17 @@ These are source-level findings, not claims that a data-loss incident or every p
 ### Work items
 
 - [ ] **QML engine ↔ UiCore:** load the real QML module in a Qt integration test; verify root initialization, context/type registration, property bindings, signal delivery, and model exposure. This complements (and does not replace) T4's focused UiCore/service tests.
-- [ ] **Workspace ↔ filesystem ↔ SdContentModel ↔ PlaylistService:** exercise selecting/initializing a workspace with the real collaborators and temporary filesystem fixtures; cover missing/unreadable roots, collaborator consistency, and media-root removal/recovery. T4 tests coordinator policy in isolation; T5 validates the assembled path.
+- [ ] **Workspace ↔ filesystem ↔ SdContentModel ↔ PlaylistService:** exercise selecting/initializing a workspace with the real collaborators and temporary filesystem fixtures; cover missing/unreadable roots, collaborator consistency, and media-root removal/recovery. Initial coverage checks production QSettings/filesystem adapters, successful workspace switching, synchronized PlaylistService/SdContentModel roots, old-model retirement, and preservation after a rejected switch. T4 tests coordinator policy in isolation; T5 validates the assembled path.
 - [ ] **WAV import ↔ track assignment ↔ playlist/playback:** cover a representative successful import-to-assignment flow plus conversion failure/cancellation, source and destination preservation, and subsequent model/playback visibility. Coordinate with T3 so tests assert the audited import contract rather than duplicating SdContentModel unit tests.
 - [ ] **Playlist ↔ SoundCore ↔ SoundPlayer:** exercise a representative end-to-end playback flow, source switching, stop, natural completion, and decoder/output error propagation using fake output and deterministic media fixtures.
 - [ ] Define a practical test pyramid: fast unit/component tests (including T4's uicore_tests) on every CI matrix run; a focused, bounded integration subset in CI; slower QML/platform/hardware checks in a separately documented validation layer.
 - [ ] Keep test fixtures isolated and deterministic; never rely on a pre-existing developer workspace, user settings, desktop applications, physical SD card, or physical audio device.
+
+### Progress
+
+- [x] Add `workspace_application_integration_tests` with production UiCore settings/filesystem adapters and real workspace/playlist/media-model collaborators.
+- [x] Cover successful workspace initialization/switching, model lifetime replacement, and failed-switch preservation with isolated temporary directories and settings.
+- [ ] Run the new target across the CI matrix and resolve any platform-specific failures.
 
 ### Acceptance criteria
 
@@ -655,10 +661,10 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Start T5 with a source/test inventory of the current application startup, QML module registration, test helpers, and CI test-target wiring.
-2. Select the smallest high-value assembled-flow scenario and add its failing integration test first; avoid duplicating existing T3/T4 unit and SoundCore component coverage.
-3. Build the integration harness around temporary workspaces, deterministic media fixtures, and fake audio output. Do not depend on user settings, desktop applications, physical SD cards, or physical audio devices.
-4. Implement only the narrow production/test seams required by the failing test, then run the focused integration target and the existing regression suite.
+1. Complete review and CI validation of `workspace_application_integration_tests`; fix any issues revealed by the cross-platform run.
+2. Extend workspace coverage to unavailable/missing roots and recovery without duplicating WorkspaceCoordinator unit tests.
+3. Plan the QML-engine ↔ UiCore test harness and the WAV import/playlist/playback assembled flows; add each failing test before the minimum required harness changes.
+4. Keep test fixtures isolated and deterministic; do not depend on user settings, desktop applications, physical SD cards, or physical audio devices.
 5. Update `docs/AI_CONTEXT.md`, `docs/ARCHITECTURE.md`, CI inventory, and this handoff as the integration scope becomes concrete.
 
 PR #22 is merged into `dev` as `a334d394838c5a3739c434dd327207c9b5255904`; its final-head five-job CI matrix passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check. macOS packaging/signing/notarization, App Store acceptance, and the final installed-icon check remain separate release-validation tasks.

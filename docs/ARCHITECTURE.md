@@ -291,6 +291,8 @@ T4 owns service unit tests, UiCore facade tests, initialization/idempotence, fai
 
 The T4 tests are split by responsibility into `uicore_tests`, `workspacecoordinator_tests`, `localizationservice_tests`, and `externaltoollauncher_tests`. Reusable fake implementations are kept in `MainApplication/tests/support/`; each executable remains a focused unit-test suite. Reserve `MainApplication/tests/integration/` for T5 cross-component tests rather than mixing them into these suites.
 
+The first T5 target, `workspace_application_integration_tests`, lives under `MainApplication/tests/integration/` and exercises UiCore with production settings/filesystem adapters and real workspace, PlaylistService, and SdContentModel collaborators. Keep this assembled-flow coverage separate from the focused T3/T4 unit suites.
+
 T5 owns integration tests across assembled components, not duplicates of T3/T4 tests:
 - **QML engine ↔ UiCore:** load the compiled EgoApp module and verify initialization, type/context registration, property/signal bindings, and model exposure.
 - **WorkspaceCoordinator ↔ SdContentModel ↔ PlaylistService ↔ filesystem:** use the real collaborators and temporary workspace to verify shared workspace state, missing/unreadable roots, and recovery after media-root removal.
