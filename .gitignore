@@ -90,3 +90,8 @@ deploy_linux/debian_deploy/
 
 MainApplication/.qmlls.ini
 
+# Legacy in-source generated files from older CMake builds; current builds
+# generate these files under the binary tree.
+MainApplication/version.rc
+deploy_windows/installer_script.iss
+

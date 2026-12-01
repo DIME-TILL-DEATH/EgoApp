@@ -24,7 +24,7 @@ if(LINUX)
     target_link_libraries(converter-lib PUBLIC
         Qt6::Core
 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so        
+        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
@@ -43,7 +43,7 @@ if(LINUX)
 endif()
 
 if(WIN32)
-    add_compile_definitions(WAVCONVERTERLIB_LIBRARY)
+    target_compile_definitions(converter-lib PRIVATE WAVCONVERTERLIB_LIBRARY)
 
     set_target_properties(converter-lib PROPERTIES OUTPUT_NAME WavConverterLib)
 
@@ -64,7 +64,6 @@ if(WIN32)
     endif()
 endif()
 
-
 if(APPLE)
     # libsox.a собрана с обработчиком CoreAudio, ему нужны системные фреймворки
     find_library(COREAUDIO_FRAMEWORK CoreAudio REQUIRED)
@@ -80,7 +79,6 @@ if(APPLE)
         ${COREFOUNDATION_FRAMEWORK}
     )
 endif()
-
 
 target_include_directories(converter-lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/include/

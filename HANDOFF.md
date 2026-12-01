@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Current topic head: `74a7303e19129657ed94511c033b510aceef554a`. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
+**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Current topic head: `f88fa7413702084939bc09bf7681bceba070fe7c`. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
 **Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE. T5 remains ready but deferred while the owner-directed macOS bundle/CMake cleanup is active. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## How to use this file
@@ -59,6 +59,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C8 | Set an explicit Linux WavConverterShell target name | **PARTIAL** | Linux shell target and staged executable consistently use `WavConverter`; full Release build evidence is pending |
 | C9 | Keep the tracked Windows version resource template as the configure input | **PARTIAL** | `version.rc.in` is read from the source directory and generated `version.rc` is written to the binary directory |
 | C10 | Preserve the inherited Android main target name after removing nested projects | **PARTIAL** | Android explicitly retains the former root-project target name `EgoGIG`; Android configure/build evidence is pending |
+| C11 | Finish CMake target-scoped and build-tree cleanup | **PARTIAL** | Removed unused Linux version define, stale resource argument, redundant Windows subsystem property, and final source-tree App Store staging directory; target file references are generator-safe |
 | N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
 
 ### Audit findings and current decisions
@@ -76,7 +77,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ### Commit discipline
 
-One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
 
 ---
 
@@ -553,9 +554,9 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Run the branch through the three-platform Debug test matrix and the Ubuntu/Windows full-application Release build using a draft PR targeting `dev`; the Debug workflow now explicitly disables Release packaging, which is required for Visual Studio multi-config generators.
-2. Validate M1 on a macOS Release packaging environment: inspect `Contents/Resources/EgoGig-App.icns` and `CFBundleIconFile` in the original app, App Store staging app, and Standalone staging app. This repository has no macOS Release packaging job, so this remains a manual owner-side check.
-3. Validate C1–C6 against the CI results and, where possible, configure a multi-config generator. Check that target names are preserved, converter-off omits the desktop library/shell, and packaging hooks execute only for Release.
-4. Complete C7: reconcile `HANDOFF.md`, `docs/PLATFORM_SUPPORT.md`, and any affected build documentation with the exact evidence. Do not mark manual macOS packaging as tested without owner-side results.
-5. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it.
-6. Retain T5 integration tests and firmware-aware naming/capability work as separate deferred workstreams.
+1. PR #21 is open as a draft against `dev`. Review the current-head CI runs [46620221581](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46620221581) (pull request) and [46620209869](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46620209869) (push); update this checkpoint with final results.
+2. Validate M1 on an owner-side macOS Release packaging environment: inspect `Contents/Resources/EgoGig-App.icns` and `CFBundleIconFile` in the original app, App Store staging app, and Standalone staging app. The current workflow has no macOS Release packaging job.
+3. Review CI evidence for C1–C11, especially Windows multi-config Debug configuration, Ubuntu/Windows Release builds, Linux WavConverter target composition, and the corrected Windows version resource input/output paths. Android target preservation remains source-audited but is not covered by current CI.
+4. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
+5. Keep N1 (notarization file, secrets, automation, and history) deferred until the owner explicitly resumes it; leave `deploy_mac/Standalone/notarization.txt` and its history untouched.
+6. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.

@@ -34,12 +34,8 @@ elseif(APPLE)
 
 elseif(LINUX)
     set(EGOGIG_APP_TARGET EgoGig)
-    add_definitions(
-        -DVERSION_STRING="${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}"
-    )
 elseif(ANDROID)
-    # Android previously inherited the root project name.
-    # project name. Preserve that executable target name explicitly.
+    # Android previously inherited the root project name; preserve it explicitly.
     set(EGOGIG_APP_TARGET EgoGIG)
 endif()
 
@@ -57,7 +53,6 @@ qt_policy(SET QTP0001 NEW)
 qt_add_executable(${EGOGIG_APP_TARGET}
     main.cpp
     ${PLATFORM_SPECIFIC_SOURCES}
-    ${RCC_FILES}
 )
 
 # Keep generated QML module metadata outside the source tree. The import
@@ -342,8 +337,6 @@ if(APPLE)
         )
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory
-                "${MAC_DEPLOY_DIR}/AppStore"
             COMMAND "$<$<CONFIG:Release>:productbuild>"
                 "--sign" "${APPLE_CERTIFICATE_APP_STORE_PKG}"
                 "--component" "${MAS_APP}"
@@ -425,16 +418,6 @@ if(APPLE)
 endif()
 
 if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
-        find_program(CQTDEPLOYER_EXECUTABLE NAMES cqtdeployer REQUIRED)
-        find_program(QMAKE_EXECUTABLE
-            NAMES qmake6 qmake
-            HINTS "${Qt6_DIR}/../../../bin"
-            REQUIRED
-        )
-        find_program(TAR_EXECUTABLE NAMES tar REQUIRED)
-        find_program(DPKG_DEB_EXECUTABLE NAMES dpkg-deb REQUIRED)
-    endif()
 
     set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux")
     set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
@@ -442,7 +425,7 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Rel
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
-            "${CMAKE_BINARY_DIR}/MainApplication/EgoGig"
+            $<TARGET_FILE:${EGOGIG_APP_TARGET}>
             "${DEPLOY_PATH}/app/bin/EgoGIG"
     )
 

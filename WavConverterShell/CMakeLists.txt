@@ -63,9 +63,6 @@ if(WIN32)
         )
     endif()
 
-    set_target_properties(${WAVCONVERTER_TARGET} PROPERTIES
-        WIN32_EXECUTABLE TRUE
-    )
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_windows")
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/release")
