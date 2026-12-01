@@ -1,6 +1,6 @@
 ## Active architecture work and test boundaries
 
-T3 (SdContentModel audit) and T4 (UiCore decomposition) are complete. T4.7 ownership cleanup and T4.8/T4.9 adapter and test-suite organization are also merged. The active engineering workstream is T5: cross-component integration tests. Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) remain historical outcomes.
+T3 (SdContentModel audit) and T4 (UiCore decomposition) are complete. T4.7 ownership cleanup and T4.8/T4.9 adapter and test-suite organization are also merged. T5 cross-component integration tests are ready but temporarily deferred while the owner-directed macOS bundle and CMake cleanup is active. Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) remain historical outcomes.
 
 Use TDD for each T5 coverage addition: first add a test that demonstrates the missing assembled-flow coverage, then implement only the required test harness or production seam, run the focused integration test, and finally run the existing regression suite. Group changes into logical commits and keep documentation current.
 

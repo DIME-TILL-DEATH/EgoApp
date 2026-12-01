@@ -11,9 +11,31 @@
 ## General validation
 Check Qt/OS APIs, compiler and C++ runtime, system libraries/ABI, Qt plugins, audio backend/codecs, signing and packaging, removable-media behavior, and launch on the minimum OS. A build on a current system does not establish compatibility with an older one.
 
+## CMake build configuration
+
+The root `CMakeLists.txt` is the only CMake project boundary. It requires CMake 3.21.1, enables C++17 and AUTOMOC once for the project, declares the project options, and adds the platform targets. Subdirectories do not declare nested projects or minimum CMake versions. Executable target names are set explicitly per platform to preserve the existing output and bundle names.
+
+| Setting | Default / value | Effect |
+|---|---|---|
+| `EGOGIG_MIN_MACOS` | `11.0` | Single source for the macOS deployment target |
+| `EGOGIG_VERIFY_MIN_MACOS` | `ON` | Verify all bundled Mach-O minimum OS versions |
+| `EGOGIG_CHECK_BUNDLE` | `ON` | Check required Qt frameworks, QML modules, and app icon |
+| `EGOGIG_SKIP_QT_OS_CHECK` | `OFF` | Unsafe override of the Qt/macOS minimum-version guard |
+| `EGOGIG_ENABLE_RELEASE_PACKAGING` | `ON` | Enable deployment, signing, and installer post-build hooks |
+| `EGOGIG_BUILD_CONVERTER` | `ON` | Build the standalone WavConverter and its desktop library |
+
+Set `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF` for compile/test-only builds. On desktop platforms, disabling `EGOGIG_BUILD_CONVERTER` also omits `WavConverterLib`; Android/iOS retain the library target for platform integration. A desktop Release packaging configuration requires the converter target and fails at configure time if it is disabled.
+
+MainApplication directly links Qt Core, Gui, Qml, Quick, QuickControls2, Svg, and Multimedia. SVG is retained because the QML UI loads SVG resources; deployment must include the Qt SVG image-format plugin. WavConverterShell directly links Core, Gui, Qml, Quick, QuickControls2, and Concurrent. WavConverterLib publicly links Core because its public interface uses Qt Core types.
+
+The QML tooling output and `QML_IMPORT_PATH` both point into the build tree (`qml/`). Windows `version.rc`, installer scripts, Linux application/deb staging, and macOS App Store/Standalone package outputs are generated under the binary tree; tracked templates and deployment inputs remain in the source tree.
+
+Release post-build hooks are configured for both single- and multi-configuration generators. Each deployment/signing/installer command is guarded by `$<CONFIG:Release>`, so Debug and RelWithDebInfo configurations do not execute release packaging. When a Release configuration is generated and packaging is enabled, CMake discovers the platform deployment tools with `find_program(... REQUIRED)`; the Linux qmake path is resolved from the active Qt installation rather than a developer-specific home directory.
+
 ## macOS
 
 The application icon is bundled as `Contents/Resources/EgoGig-App.icns`. The source filename, `MACOSX_BUNDLE_ICON_FILE`, and `CFBundleIconFile` in `MainApplication/MacOS/Info.plist` must match exactly. When `EGOGIG_CHECK_BUNDLE` is enabled, `deploy_mac/check_bundle.sh` verifies both the Info.plist value and the resource file after deployment. The same check is run on the copied App Store and Standalone app bundles before signing; this verifies the app bundles used by both package types, not the final installer packages themselves.
+
 Qt 6.7.3 in CI; minimum macOS 11. Validate deployment target, binary architectures, Qt plugins, signing, and launch on a clean macOS 11 installation. Do not silently raise the deployment target.
 
 Where the minimum OS is defined (keep these in sync):
@@ -30,14 +52,13 @@ WavConverter on macOS is a second executable, `EgoGIG.app/Contents/MacOS/wavconv
 
 Qt 6.7 supports macOS 11-14; Qt 6.8+ supports macOS 12+ only, so macOS 11 builds must use Qt 6.7.x (configure fails otherwise).
 
-Build-generated resources and package staging are kept under the binary tree: Windows `version.rc` and installer files, Linux app/deb staging, and macOS App Store/Standalone package outputs are not written into tracked source directories. Deployment inputs (templates, manuals, shared libraries, icons, and plist/entitlement files) remain in the source tree.
 
 ## Windows
 Qt 6.12.1 in CI; minimum Windows 10 version 1809. CI uses the MSVC 2022 Qt kit on a Windows Server 2022 hosted runner for Debug tests and the master-only full-app Release build. Both the main application and standalone converter Windows icon resources are generated from tracked templates during configuration, keeping clean checkouts reproducible. Validate toolchain, MSVC runtime, Qt DLLs/plugins, audio backend, and installer. Test on clean Windows 10 1809. APIs newer than 1809 need a tested fallback.
 
 ## Deployment tool discovery
 
-Release packaging is opt-in through `EGOGIG_ENABLE_RELEASE_PACKAGING`. When a Release configuration is generated, CMake locates platform deployment tools instead of assuming they are on a particular developer machine: `macdeployqt`, `windeployqt`, Inno Setup `ISCC`, and on Linux `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb`. Missing required tools fail configuration with CMake’s `find_program(... REQUIRED)` diagnostic. Qt deployment tools are searched using the active Qt package prefix as a hint; `cqtdeployer` and Inno Setup must be available on `PATH` or through the normal CMake program search path. The Linux qmake path is no longer tied to a specific home directory or Qt patch version.
+Release packaging is controlled by `EGOGIG_ENABLE_RELEASE_PACKAGING` (default `ON`). When a Release configuration is generated and packaging is enabled, CMake locates platform deployment tools instead of assuming they are on a particular developer machine: `macdeployqt`, `windeployqt`, Inno Setup `ISCC`, and on Linux `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb`. Missing required tools fail configuration with CMake’s `find_program(... REQUIRED)` diagnostic. Qt deployment tools are searched using the active Qt package prefix as a hint; `cqtdeployer` and Inno Setup must be available on `PATH` or through the normal CMake program search path. The Linux qmake path is no longer tied to a specific home directory or Qt patch version.
 
 ## Linux
 The desktop manual viewer is launched as `evince`; the launcher removes the application `LD_LIBRARY_PATH` override for this process so the system viewer uses its own libraries. The legacy `IrConverter` executable is launched from the application directory. CI verifies launch requests through a fake platform adapter, not by opening a real PDF or converter window.
@@ -53,7 +74,7 @@ The workflow `.github/workflows/ci.yml` runs on every push and pull request. It 
 
 Earlier runs [46170481950](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46170481950) and [46238355371](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46238355371) validated the initial regressions. The final T3 matrix [46415314595](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46415314595) passed all four Qt Test targets on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1, including the MIDI source-read failure case. Ubuntu and macOS report 30 SdContentModel cases passed; Windows CTest passed all four targets.
 
-Configure, build, and CTest logs are uploaded as platform-specific artifacts for 14 days, including failed jobs. The Debug workflow disables the standalone converter target and uses Debug configuration so test jobs do not invoke Release packaging/signing steps. A separate Release job builds the full application and converter on Ubuntu and Windows for pull requests targeting `dev` or `master` and pushes to `master`; it disables packaging/signing hooks and uploads build logs. PR #20's CI run [46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339) passed all eight Debug test targets on all three platforms and full-application Release builds on Ubuntu and Windows. The Windows icon resource is generated from a tracked template during configuration, keeping clean checkouts reproducible. CI compilation does not replace runtime validation on Windows 10 1809.
+Configure, build, and CTest logs are uploaded as platform-specific artifacts for 14 days, including failed jobs. The Debug workflow disables the standalone converter target and explicitly sets `EGOGIG_ENABLE_RELEASE_PACKAGING=OFF`; this prevents multi-configuration Windows generators from discovering packaging tools or attaching Release packaging commands to the test build. A separate Release job builds the full application and converter on Ubuntu and Windows for pull requests targeting `dev` or `master` and pushes to `master`; it disables packaging/signing hooks and uploads build logs. PR #20's CI run [46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339) passed all eight Debug test targets on all three platforms and full-application Release builds on Ubuntu and Windows. The Windows icon resource is generated from a tracked template during configuration, keeping clean checkouts reproducible. CI compilation does not replace runtime validation on Windows 10 1809.
 
 These CI jobs are regression checks, not release certification. Before release, still validate full application builds and packaging, minimum-OS launch, audio output and codecs, QML interaction, removable-media behavior, signing, and installers.
 

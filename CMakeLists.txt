@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.21.1)
+cmake_minimum_required(VERSION 3.21.1)
 
 # ---------------------------------------------------------------------------
 # macOS: minimum supported OS (single source of truth).
@@ -69,5 +69,5 @@ if(NOT ANDROID AND NOT IOS AND EGOGIG_BUILD_CONVERTER)
     add_subdirectory(WavConverterShell)
 endif()
 
-add_subdirectory (MainApplication)
+add_subdirectory(MainApplication)
 

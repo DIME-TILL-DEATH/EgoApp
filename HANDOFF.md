@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
+**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Current topic head before this documentation commit: `3cec767e86065a91184a834cb93a2dbbd26c8c2e`. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
 **Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE. T5 remains ready but deferred while the owner-directed macOS bundle/CMake cleanup is active. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## How to use this file
@@ -51,23 +51,23 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | M1 | Fix macOS app icon resource naming and enforce bundle icon presence/Info.plist consistency | **PARTIAL** | Standalone and App Store app bundles both contain the exact icon file; bundle check rejects missing/mismatched icon |
 | C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **PARTIAL** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
 | C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
-| C3 | Move generated files and packaging outputs out of source tree; use configuration-aware conditions | **NOT STARTED** | Clean source tree after configure/build; Debug/Release and multi-config generator logic is correct |
+| C3 | Move generated files and packaging outputs out of source tree | **PARTIAL** | Clean source tree after configure/build; Debug/Release and multi-config generator logic is correct |
 | C4 | Make Release packaging hooks configuration-aware for single- and multi-config generators | **PARTIAL** | Post-build commands are guarded with `$<CONFIG:Release>` and are configured for multi-config generators |
 | C5 | Discover deployment tools and remove machine-specific tool paths | **PARTIAL** | Platform tools are found only when a Release packaging configuration is generated; no developer-home qmake path remains |
 | C6 | Align converter option with target graph and make Debug CI disable packaging explicitly | **PARTIAL** | Desktop converter library is skipped when the converter option is OFF; Release packaging rejects an incomplete converter target graph; Debug CI explicitly disables packaging |
-| C7 | Update platform/build documentation and validate CI/release workflows | **NOT STARTED** | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
+| C7 | Update platform/build documentation and validate CI/release workflows | **PARTIAL** | Platform and AI context docs are reconciled; CI and owner-side macOS package validation remain pending | Docs match actual behavior; all applicable CI jobs pass; local macOS packaging checks recorded separately |
 | N1 | Remove/rework notarization.txt, credential handling, notarization automation, and history cleanup | **DEFERRED** | Explicitly excluded by owner; do not touch the file, history, credentials, or notarization process |
 
-### Initial audit findings
+### Audit findings and current decisions
 
-- macOS icon source is tracked as `MainApplication/icons/EgoGig-App.icns`, while the CMake source path and `CFBundleIconFile` currently use `EgoGIG-App.icns`; correct and verify exact bundle contents.
-- `EGOGIG_CHECK_BUNDLE` is consumed but not declared as an option; `EGOGIG_SKIP_QT_OS_CHECK` is consumed but not declared.
-- `MainApplication/CMakeLists.txt` repeats QML output/import configuration and generates `version.rc` into the source tree.
-- Nested `project()` calls and repeated `cmake_minimum_required()` declarations obscure project-wide settings.
-- MainApplication directly uses `QGuiApplication`; make `Qt6::Gui` explicit. SVGs are loaded by QML; verify runtime SVG plugin deployment before deciding whether any SVG dependency can be removed.
-- `Qt6::Concurrent` is used by WavConverterShell and must remain.
-- Several Release packaging conditions depend on `CMAKE_BUILD_TYPE`, which is not reliable for multi-config generators.
-- Linux packaging currently hard-codes a qmake path under a developer home directory and writes generated output into source-tree deployment directories.
+- The tracked macOS icon is `MainApplication/icons/EgoGig-App.icns`. CMake, `MACOSX_BUNDLE_ICON_FILE`, and `CFBundleIconFile` now use that exact filename. `check_bundle.sh` verifies the Info.plist value and resource presence in the original app and in both staged app variants; actual macOS packaging validation remains pending.
+- All project options are declared at the root: `EGOGIG_CHECK_BUNDLE=ON`, `EGOGIG_SKIP_QT_OS_CHECK=OFF`, `EGOGIG_VERIFY_MIN_MACOS=ON`, `EGOGIG_ENABLE_RELEASE_PACKAGING=ON`, and `EGOGIG_BUILD_CONVERTER=ON`.
+- The root CMake file is the only `project()`/minimum-version boundary; C++17 and AUTOMOC are set once. Platform executable names remain explicit.
+- QML output/import configuration is declared once and points into the build tree. Windows `version.rc` and Windows/Linux/macOS package staging outputs are also redirected to the binary tree.
+- MainApplication explicitly links `Qt6::Gui` for `QGuiApplication` and `Qt6::Svg` for QML SVG resources. WavConverterShell explicitly links `Qt6::Concurrent`, which is used by `QtConcurrent::run()`.
+- Release packaging post-build commands use `$<CONFIG:Release>` and are available to multi-config generators. Debug CI explicitly disables packaging to avoid requiring local installer/deployment tools.
+- Platform packaging tools are discovered with `find_program(... REQUIRED)` only when a Release packaging configuration is generated. The hard-coded Linux qmake home-directory path has been removed.
+- On desktop, `EGOGIG_BUILD_CONVERTER=OFF` omits both WavConverterShell and its otherwise-unused WavConverterLib target. Android/iOS retain the library target. Desktop Release packaging rejects a disabled converter because the package pipeline requires it.
 
 **Notarization boundary:** leave `deploy_mac/Standalone/notarization.txt`, its Git history, Keychain profile setup, Apple passwords/API keys, and notarization automation unchanged in this workstream.
 
@@ -95,11 +95,11 @@ One commit per task (M1, C1–C6, C7 documentation/validation); do not create mi
 
 ## Repository history and branch policy
 
-**Code baseline before this documentation-only refresh (2026-12-01):**
+**Verified branch baseline at topic-branch creation (2026-12-01):**
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `11dcb4a4df3d6a8c594081c3c2fbd2fe75ff6300` | Active integration/development branch |
+| `dev` | `38593811b2812b33cf5a33b63d3361203f5efb97` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
 `dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). PR #16 (`refactor/localization-service`) was squash-merged on 2026-11-30 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504` after all three CI platforms passed for the exact PR head `8bcda6615f25c770bd222252ad0f53ffc6c5af5a` in [run 46454539236](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46454539236). PR #17 (`refactor/external-tool-launcher`) was squash-merged as `4f0b7b722004a9acdfb82601e85d9076ffc948c8` after Ubuntu, Windows, and macOS passed in [run 46459698706](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46459698706). T4.5 is complete. PR #18 (`refactor/uicore-facade-closure`) was squash-merged on 2026-11-30 as `813816b6acfeea59e54c937960d4d2061c90ea6c`; all five CTest targets passed on all three platforms for code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` in [run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778), and final docs-only head `d247606b2ba2d3cbdf165864f0004f693dd634e3` passed in [runs 46468524535](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468524535) and [46468535780](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468535780). T4 is DONE.
