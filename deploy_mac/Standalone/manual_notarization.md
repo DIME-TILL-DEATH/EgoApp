@@ -44,18 +44,29 @@ xcrun --find codesign
 xcrun --find productbuild
 ```
 
-Проверить сертификаты и их доступность для подписи:
+Проверить сертификат приложения, используемый командой `codesign`:
 
 ```bash
 security find-identity -v -p codesigning
 ```
 
-В списке должны присутствовать оба сертификата:
+В этом списке должен присутствовать:
 
-- `Developer ID Application: AMT corporation S.R.L. (4PGXCAZDT5)`;
+- `Developer ID Application: AMT corporation S.R.L. (4PGXCAZDT5)`.
+
+Сертификат установщика проверяется отдельно, без фильтра политики `codesigning`:
+
+```bash
+security find-identity -v
+```
+
+В полном списке действительных identities должен присутствовать:
+
 - `Developer ID Installer: AMT corporation S.R.L. (4PGXCAZDT5)`.
 
-Если сертификатов нет или они отображаются как недействительные, сначала восстановить сертификаты и private keys в Keychain. Нотариализация не исправляет проблемы code signing.
+Это разные назначения сертификатов. Отсутствие Developer ID Installer именно в выводе `security find-identity -v -p codesigning` само по себе не означает проблему: этот фильтр не следует использовать как проверку сертификата установщика. Сертификат Apple Distribution относится к App Store-подписи и не заменяет ни один из двух Developer ID сертификатов для Standalone.
+
+Если нужная identity отсутствует в полном списке или не имеет соответствующего private key, восстанови сертификат и private key в Keychain. Окончательная проверка подписи установщика выполняется после сборки командой `pkgutil --check-signature EgoGig.pkg` (раздел 4).
 
 ## 3. Создание нового профиля учётных данных notarytool
 

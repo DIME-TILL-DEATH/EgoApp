@@ -353,6 +353,18 @@ if(APPLE)
             VERBATIM
         )
 
+        # Keep the signed App Store installer in the source-tree release
+        # handoff directory, matching the Standalone package workflow.
+        set(APPSTORE_DEPLOY_DIR "${MAC_DEPLOY_DIR}/AppStore")
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory
+                "${APPSTORE_DEPLOY_DIR}"
+            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_if_different
+                "${MAS_DIR}/EgoGig.pkg"
+                "${APPSTORE_DEPLOY_DIR}/EgoGig.pkg"
+            VERBATIM
+        )
+
         set(STANDALONE_ROOT ${MAC_STAGING}/standalone)
         set(STANDALONE_APP ${STANDALONE_ROOT}/Payload/EgoGIG.app)
 
