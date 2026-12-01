@@ -79,7 +79,6 @@ CMakeLists.txt.user*
 .uic/
 build*/
 deploy_windows/release/
-deploy_windows/installer_script.iss
 deploy_linux/app/
 deploy_linux/debian_deploy/
 
@@ -90,5 +89,12 @@ deploy_linux/debian_deploy/
 *.deb
 
 MainApplication/.qmlls.ini
-MainApplication/version.rc
 
+# Legacy in-source generated files from older CMake builds; current builds
+# generate these files under the binary tree.
+MainApplication/version.rc
+deploy_windows/installer_script.iss
+
+
+# Owner-local quick commands; the maintained guide is manual_notarization.md.
+deploy_mac/Standalone/notarization.txt

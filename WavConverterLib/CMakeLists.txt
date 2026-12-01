@@ -1,10 +1,3 @@
-cmake_minimum_required(VERSION 3.21.1)
-project(converter-lib VERSION 1.0.0 LANGUAGES CXX)
-
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
 find_package(Qt6 REQUIRED COMPONENTS Core)
 
 if(IOS)
@@ -31,25 +24,26 @@ if(LINUX)
     target_link_libraries(converter-lib PUBLIC
         Qt6::Core
 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so        
+        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so
     )
 
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
-        set(DEPLOY_PATH ${PROJECT_SOURCE_DIR}/../deploy_linux/)
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy
-                "${CMAKE_BINARY_DIR}/WavConverterLib/libconverter-lib.so"
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+        set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
+        file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/lib")
+        add_custom_command(TARGET converter-lib POST_BUILD
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
+                "$<TARGET_FILE:converter-lib>"
                 "${DEPLOY_PATH}/app/lib/libconverter-lib.so")
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_directory
+        add_custom_command(TARGET converter-lib POST_BUILD
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/"
                 "${DEPLOY_PATH}/app/lib/")
     endif()
 endif()
 
 if(WIN32)
-    add_compile_definitions(WAVCONVERTERLIB_LIBRARY)
+    target_compile_definitions(converter-lib PRIVATE WAVCONVERTERLIB_LIBRARY)
 
     set_target_properties(converter-lib PROPERTIES OUTPUT_NAME WavConverterLib)
 
@@ -61,14 +55,14 @@ if(WIN32)
         ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.msvc2019/libgsm.lib
     )
 
-    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy
-                "${CMAKE_BINARY_DIR}/WavConverterLib/WavConverterLib.dll"
-                "${PROJECT_SOURCE_DIR}/../deploy_windows/release/WavConverterLib.dll")
+    if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+        file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/deploy_windows/release")
+        add_custom_command(TARGET converter-lib POST_BUILD
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
+                "$<TARGET_FILE:converter-lib>"
+                "${CMAKE_BINARY_DIR}/deploy_windows/release/WavConverterLib.dll")
     endif()
 endif()
-
 
 if(APPLE)
     # libsox.a собрана с обработчиком CoreAudio, ему нужны системные фреймворки
@@ -85,7 +79,6 @@ if(APPLE)
         ${COREFOUNDATION_FRAMEWORK}
     )
 endif()
-
 
 target_include_directories(converter-lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/include/

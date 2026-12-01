@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.21.1)
+cmake_minimum_required(VERSION 3.21.1)
 
 # ---------------------------------------------------------------------------
 # macOS: minimum supported OS (single source of truth).
@@ -12,11 +12,17 @@ if(APPLE AND NOT IOS)
     set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "macOS architectures")
 endif()
 
-project(EgoGIG)
+project(EgoGIG LANGUAGES CXX)
 
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(BUILD_TESTING "Build automated Qt Test targets" OFF)
 include(CTest)
 
 option(EGOGIG_VERIFY_MIN_MACOS "macOS Release: fail the build if any Mach-O/Info.plist requires a newer OS than EGOGIG_MIN_MACOS" ON)
+option(EGOGIG_SKIP_QT_OS_CHECK "Allow Qt versions that do not officially support the minimum macOS target (unsafe)" OFF)
 option(EGOGIG_ENABLE_RELEASE_PACKAGING "Enable platform deployment, signing, and installer post-build steps" ON)
 
 if(APPLE AND NOT IOS)
@@ -43,10 +49,25 @@ endif()
 # MainApplication test suites. Keep it enabled by default for normal builds.
 option(EGOGIG_BUILD_CONVERTER "Build the standalone WavConverter application" ON)
 
-add_subdirectory (WavConverterLib)
-if(NOT ANDROID AND NOT IOS AND EGOGIG_BUILD_CONVERTER)
-    add_subdirectory (WavConverterShell)
+if(NOT ANDROID AND NOT IOS
+   AND EGOGIG_ENABLE_RELEASE_PACKAGING
+   AND NOT EGOGIG_BUILD_CONVERTER
+   AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+    message(FATAL_ERROR
+        "Release packaging includes WavConverter. Enable EGOGIG_BUILD_CONVERTER "
+        "or disable EGOGIG_ENABLE_RELEASE_PACKAGING.")
 endif()
 
-add_subdirectory (MainApplication)
+# The legacy converter library is only consumed by WavConverterShell on
+# desktop platforms. Mobile builds retain the library target for their
+# platform-specific integration, even though there is no standalone shell.
+if(EGOGIG_BUILD_CONVERTER OR ANDROID OR IOS)
+    add_subdirectory(WavConverterLib)
+endif()
+
+if(NOT ANDROID AND NOT IOS AND EGOGIG_BUILD_CONVERTER)
+    add_subdirectory(WavConverterShell)
+endif()
+
+add_subdirectory(MainApplication)
 

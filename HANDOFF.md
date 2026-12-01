@@ -4,8 +4,8 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` code baseline `11dcb4a4df3d6a8c594081c3c2fbd2fe75ff6300` (PR #20 squash merge). PR #20 passed the full eight-target Debug test matrix on Ubuntu, macOS, and Windows, plus full-application Release builds on Ubuntu and Windows in [PR CI run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339). The push-triggered Debug matrix also passed on all three platforms in [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
-**Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE and merged. T5 is ready to start; its assembled integration scenarios have not yet been implemented. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Current topic head: the latest head of PR #21 on `fix/macos-bundle-cmake-cleanup`. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
+**Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE. T5 remains ready but deferred while the owner-directed macOS bundle/CMake cleanup is active. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## How to use this file
 
@@ -37,6 +37,57 @@ Use these labels consistently. A checked box means the specific subtask is compl
 - Key inspection points: `src/include/ffconf.h` (FatFs configuration), `src/application/` (device application and UI), `src/include/` (firmware configuration and shared definitions).
 - Snapshot checked 2026-11-29: `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`, `FIRMWARE_VER=1.04.08`; FatFs has `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, `FF_LFN_UNICODE=0`. Long names and CP866 are configured, but the FatFs API is not UTF-8; UI rendering must be audited separately. This snapshot is not a substitute for checking the latest released tag.
 
+## Active workstream — macOS bundle and CMake cleanup
+
+**Status:** IN PROGRESS  
+**Branch:** `fix/macos-bundle-cmake-cleanup`  
+**Base:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97`  
+**Scope:** implement the approved macOS icon, CMake structure/dependency/options, generated-file, and packaging cleanup. Each numbered task below is intended to be one logical commit. Keep notarization credentials and `deploy_mac/Standalone/notarization.txt` local-only; maintain the approved manual notarization documentation, but do not automate notarization or commit credentials.
+
+### Task checklist
+
+| ID | Task | Status | Acceptance evidence |
+|---|---|---|---|
+| M1 | Fix macOS app icon resource naming | **IMPLEMENTED; owner validation passed once; repeatability not yet established** | CMake explicitly copies the tracked ICNS into `$<TARGET_BUNDLE_DIR:egogig>/Contents/Resources` after linking; `MACOSX_BUNDLE_ICON_FILE` and `CFBundleIconFile` use the exact filename; the owner confirmed that the installed app now displays its icon; no separate post-deployment validator is introduced |
+| C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **PARTIAL** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
+| C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
+| C3 | Move generated files and packaging outputs out of source tree | **PARTIAL** | Generated resources and package staging paths now point into the binary tree; clean-build verification is pending |
+| C4 | Make Release packaging hooks configuration-aware for single- and multi-config generators | **PARTIAL** | Post-build commands are guarded with `$<CONFIG:Release>` and are configured for multi-config generators |
+| C5 | Discover deployment tools and remove machine-specific tool paths | **PARTIAL** | Platform tools are found only when a Release packaging configuration is generated; no developer-home qmake path remains |
+| C6 | Align converter option with target graph and make Debug CI disable packaging explicitly | **PARTIAL** | Desktop converter library is skipped when the converter option is OFF; Release packaging rejects an incomplete converter target graph; Debug CI explicitly disables packaging |
+| C7 | Update platform/build documentation and validate CI/release workflows | **PARTIAL** | Platform and AI context docs are reconciled; CI and owner-side macOS package validation remain pending |
+| C8 | Set an explicit Linux WavConverterShell target name | **PARTIAL** | Linux shell target and staged executable consistently use `WavConverter`; full Release build evidence is pending |
+| C9 | Keep the tracked Windows version resource template as the configure input | **PARTIAL** | `version.rc.in` is read from the source directory and generated `version.rc` is written to the binary directory |
+| C10 | Preserve the inherited Android main target name after removing nested projects | **PARTIAL** | Android explicitly retains the former root-project target name `EgoGIG`; Android configure/build evidence is pending |
+| C11 | Finish CMake target-scoped and build-tree cleanup | **PARTIAL** | Removed unused Linux version define, stale resource argument, redundant Windows subsystem property, and final source-tree App Store staging directory; target file references are generator-safe |
+| C12 | Preserve Windows installer inputs and package build ordering after staging relocation | **PARTIAL** | Installer assets and VC++ redistributable are copied into build staging; Windows/Linux packaging targets depend on WavConverter so its executable and library are ready before packaging |
+| C13 | Deploy runtime dependencies of both Linux executables | **PARTIAL** | CQtDeployer scans EgoGIG and WavConverter into the same staged app; helper pass does not create a second launcher script |
+| C14 | Post-deployment bundle validation script and regression tests | **DROPPED** | Owner decided to rely on CMake/resource configuration and the deployment pipeline rather than a separate bundle-check script |
+| C15 | Retain generated CMake makefiles in Release CI artifacts for diagnosis | **PARTIAL** | Release artifacts include CMakeCache and generated target makefiles to diagnose the WavConverter build-rule parse failure |
+| C16 | Find Qt before generating WavConverterShell resources | **PARTIAL** | Qt Core tools are discovered before `qt6_add_resources`, preventing the invalid `::rcc` dependency and missing `qrc_qml.cpp` output observed in Linux/Windows Release builds |
+| C17 | Isolate Qt Test CMake targets from the application and disable them by default | **IMPLEMENTED; CI and owner-local validation pending** | All eight test targets are defined in `MainApplication/tests/CMakeLists.txt`; root `BUILD_TESTING` defaults to `OFF`; CI opts in for Debug tests and out for Release builds |
+| N1 | Document and prepare the manual Standalone notarization workflow | **IMPLEMENTED; local profile validated; end-to-end notarization pending** | Added Russian `deploy_mac/Standalone/manual_notarization.md`; CMake copies the signed Standalone package to `deploy_mac/Standalone/EgoGig.pkg`; the guide checks Developer ID Application with the `codesigning` policy and Developer ID Installer separately in the full identity list, then staples a copy as `EgoGig-notarized.pkg`. Owner confirmed the local `AMT-Notarization` Keychain profile passes `notarytool history`. If absent on another Mac, the guide walks through creating an app-specific password and storing credentials. Legacy `notarization.txt` remains untracked and ignored. No notarization automation or secrets added |
+
+### Audit findings and current decisions
+
+- The tracked macOS icon is `MainApplication/icons/EgoGig-App.icns`. It remains a target source for dependency tracking, and a CMake `POST_BUILD` command explicitly copies it into `$<TARGET_BUNDLE_DIR:egogig>/Contents/Resources`; the owner-side Release build demonstrated that `MACOSX_PACKAGE_LOCATION` alone did not populate the bundle. `MACOSX_BUNDLE_ICON_FILE` matches `CFBundleIconFile` in `Info.plist`. Per owner decision, no separate post-deployment bundle validator is added; the explicit copy runs before deployment/signing/packaging. The owner confirmed that the icon appeared after installation with the explicit-copy workaround. This is one successful owner-side validation, not yet evidence of repeatability.
+- macOS Release packaging keeps its generated staging under the build tree, then copies the signed App Store installer to `deploy_mac/AppStore/EgoGig.pkg` and the signed pre-notarization Standalone installer to `deploy_mac/Standalone/EgoGig.pkg`. The manual guide does not expect Developer ID Installer to appear in `security find-identity -v -p codesigning`; it checks the full identity list separately.
+- All remaining project options are declared at the root: `EGOGIG_SKIP_QT_OS_CHECK=OFF`, `EGOGIG_VERIFY_MIN_MACOS=ON`, `EGOGIG_ENABLE_RELEASE_PACKAGING=ON`, and `EGOGIG_BUILD_CONVERTER=ON`.
+- The root CMake file is the only `project()`/minimum-version boundary; C++17 and AUTOMOC are set once. Platform executable names remain explicit.
+- QML output/import configuration is declared once and points into the build tree. Windows `version.rc` and Windows/Linux/macOS package staging outputs are also redirected to the binary tree.
+- MainApplication explicitly links `Qt6::Gui` for `QGuiApplication` and `Qt6::Svg` for QML SVG resources. WavConverterShell explicitly links `Qt6::Concurrent`, which is used by `QtConcurrent::run()`.
+- Release packaging post-build commands use `$<CONFIG:Release>` and are available to multi-config generators. Debug CI explicitly disables packaging to avoid requiring local installer/deployment tools.
+- Platform packaging tools are discovered with `find_program(... REQUIRED)` only when a Release packaging configuration is generated. The hard-coded Linux qmake home-directory path has been removed.
+- On desktop, `EGOGIG_BUILD_CONVERTER=OFF` omits both WavConverterShell and its otherwise-unused WavConverterLib target. Android/iOS retain the library target. Desktop Release packaging rejects a disabled converter because the package pipeline requires it.
+
+**Notarization boundary:** notarization remains manual. The maintained, non-secret Russian guide is `deploy_mac/Standalone/manual_notarization.md`. CMake only stages the already-signed package at `deploy_mac/Standalone/EgoGig.pkg`; it never contacts Apple. The owner has created and validated the `AMT-Notarization` profile locally in Keychain. On another Mac, first check it with `xcrun notarytool history`; if absent, create an app-specific password in Apple Account and store credentials under the same profile name. `notarization.txt` is no longer tracked and is ignored so it can remain a private local quick-command note. No credentials or API keys belong in Git.
+
+### Commit discipline
+
+One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converter target-name correction, C9 Windows resource template path correction, C10 Android application target-name preservation, C11 final CMake cleanup, C12 installer input and target-ordering correction, C13 Linux helper dependency deployment, C14 removal of the bundle-check script and regression tests, C15 Release build-rule diagnostics, C16 converter resource-generation order correction, C17 test-target CMake isolation); do not create micro-commits for intermediate edits. Update this checklist and evidence in each task's own commit. If a task proves too broad, split it only before implementation and update this plan first.
+
+---
+
 ## Current status at a glance
 
 | ID | Workstream | Status | Current outcome |
@@ -55,11 +106,11 @@ Use these labels consistently. A checked box means the specific subtask is compl
 
 ## Repository history and branch policy
 
-**Code baseline before this documentation-only refresh (2026-12-01):**
+**Verified branch baseline at topic-branch creation (2026-12-01):**
 
 | Branch | Head | Role |
 |---|---|---|
-| `dev` | `11dcb4a4df3d6a8c594081c3c2fbd2fe75ff6300` | Active integration/development branch |
+| `dev` | `38593811b2812b33cf5a33b63d3361203f5efb97` | Active integration/development branch |
 | `master` | `56f1c5cdc315d9848c7f778c3d822d729d230c60` | Release branch; unchanged by the history normalization |
 
 `dev` and `master` are the only permanent branches. The temporary `backup/dev-before-linear-history-2026-11-30` ref was deleted after the owner confirmed that the local repository had synchronized successfully. PR #12 (`test/uicore-facade-baseline`) was squash-merged as `32affbb8e309c16aaba36b2fae516b4996f7d9fa`; PR #13 (`refactor/uicore-dependency-seams`) was squash-merged as `b32475850624746c9fb8021bcd1d95b4f8f12f1d`; PR #14 (`refactor/uicore-workspace-transactions`) was squash-merged as `fcb339556a239ad007866aae2e7994337509f543` after all three CI platforms passed. PR #15 (`refactor/workspace-coordinator`) was squash-merged on 2026-11-30 as `4e5823d10c9b1a268d243c7c85e70d54cf748385` after Ubuntu, Windows, and macOS CI passed in [run 46445485442](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46445485442). PR #16 (`refactor/localization-service`) was squash-merged on 2026-11-30 as `a4e5507eca2465baf4ad2f4275f0a15cefc37504` after all three CI platforms passed for the exact PR head `8bcda6615f25c770bd222252ad0f53ffc6c5af5a` in [run 46454539236](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46454539236). PR #17 (`refactor/external-tool-launcher`) was squash-merged as `4f0b7b722004a9acdfb82601e85d9076ffc948c8` after Ubuntu, Windows, and macOS passed in [run 46459698706](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46459698706). T4.5 is complete. PR #18 (`refactor/uicore-facade-closure`) was squash-merged on 2026-11-30 as `813816b6acfeea59e54c937960d4d2061c90ea6c`; all five CTest targets passed on all three platforms for code head `9a2e6a045a771201bc680e0520a30d65f0627cb1` in [run 46465750778](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46465750778), and final docs-only head `d247606b2ba2d3cbdf165864f0004f693dd634e3` passed in [runs 46468524535](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468524535) and [46468535780](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46468535780). T4 is DONE.
@@ -508,10 +559,55 @@ The ten commits in the original normalized sequence, in order, are:
 9. `73b0d1d` — `style: unify C++ formatting across audio modules`.
 10. `5d8ba2b` — `docs: record linear dev history and PR workflow`.
 
+## Future work — Mac App Store sandbox and workspace access
+
+**Status: PLANNED / NOT STARTED.** The owner reports that the previous App Store submission was rejected because disk/workspace access was constrained by the App Sandbox: the default workspace ended up inside the app sandbox container. Prioritize this after the current bundle/CMake cleanup and the separately deferred N1 notarization work, unless the owner changes the order. Do not mark the rejection cause fully diagnosed until the exact App Review rejection text is reviewed.
+
+### Findings from the current source
+
+- `MainApplication/uicoredependencies.cpp`: on macOS, `defaultWorkspacePath()` is built from `QDir::homePath() + "/Documents"` and appends `/AMT/EgoGIG/Default_workspace/`. In a sandboxed build, this resolves under the app's container home rather than a user-authorized external workspace.
+- `WorkspaceCoordinator::initialize()` automatically creates that directory on first launch via `createDirectory()`; there is no first-run user choice.
+- `WorkspaceCoordinator` persists only the string `workspace_path`. It does not persist a macOS security-scoped bookmark or hold an explicit security-scope lifetime.
+- `MainApplication/qml/Main.qml` uses Qt Quick `FolderDialog` to choose a workspace, but only passes `selectedFolder` to UiCore; the selected URL/bookmark grant is not persisted.
+- The main App Store entitlement file `deploy_mac/entitlements_egoapp.xml` already contains `com.apple.security.files.user-selected.read-write`; verify the signed app's effective entitlements rather than assuming this alone solves persistent access.
+- `WavConverterShell/main.qml` has its own file and destination-folder dialogs, and `WavConverterShell/core.cpp` creates a default output directory under Documents. The converter is currently a child helper with `com.apple.security.inherit`; existing platform documentation already notes that inherited helpers with their own open/save panels are a sandbox risk.
+
+### Proposed implementation plan
+
+1. **Confirm the rejection contract.** Obtain the exact App Review message and identify the rejected operation (default workspace creation, access to a removable volume, unapproved writes, or another disk-access pattern). Record the applicable App Store guideline and reproduce the reported behavior in a sandboxed build before changing policy.
+2. **Remove implicit macOS workspace creation for App Store builds.** If no valid saved workspace authorization exists, do not create `~/Documents/AMT/EgoGIG/Default_workspace` in the container. Present a first-run explanation and require the user to select the actual workspace root (normally the SD-card volume/folder) using a native macOS open-panel flow. Keep existing Standalone/non-sandbox behavior only if it remains an intentional product requirement; make the policy explicit per packaging mode.
+3. **Persist authorization, not just a path.** Add a small macOS-specific Objective-C++ bridge that creates and resolves security-scoped bookmarks for the selected directory (read/write scope), stores bookmark data in app settings, detects stale/invalid bookmarks, and requests reselection when authorization is lost. A path string alone is not an authorization token. Verify that the Qt dialog path really yields a persistent grant; if not, use `NSOpenPanel` directly.
+4. **Manage security-scope lifetime.** Resolve the bookmark at startup, call `startAccessingSecurityScopedResource()` before filesystem/model operations, keep the access scope alive while the workspace is active (including asynchronous import/conversion/playback operations), and call `stopAccessingSecurityScopedResource()` on workspace switch/shutdown. Handle failed start, stale bookmark, revoked volume, and unplugged SD card without losing the previous workspace preference or partially switching collaborators.
+5. **Keep the coordinator testable.** Introduce a narrow workspace-access/bookmark abstraction behind the existing explicit constructor seams. Add TDD coverage for first-run selection required, bookmark persistence/resolution, stale/revoked access, failed scope activation, switching/rollback, and scope lifetime. Preserve existing .ego paths and workspace-rooted media semantics.
+6. **Resolve converter process access.** Preferred direction: move file/destination selection and conversion into the main sandboxed EgoGIG process (or pass explicitly authorized resources from the parent through a carefully tested IPC/descriptor design). Do not rely on an inherited helper opening its own panels. A separate sandboxed converter `.app` launched via Launch Services is an alternative if keeping a separate process is necessary, but it needs its own user-selected access/bookmark lifecycle. Remove the converter's implicit Documents output-folder creation and require an explicitly authorized destination.
+7. **Verify the complete signed App Store product.** Inspect effective entitlements for the main app and helper; test first launch with no bookmark, selecting an external SD volume, restart/reopen, stale bookmark, eject/reinsert, workspace switch, playlist/media reads and writes, WAV import, and converter source/destination access. Validate with the exact App Store distribution build and a clean macOS user account. Keep Standalone behavior tested separately.
+8. **Update documentation and acceptance evidence.** Update architecture/platform docs, user-facing first-run behavior, and this handoff. Record App Review outcome and the tested macOS/App Store build. Do not claim App Store compatibility based on CI compilation alone.
+
+**Key design recommendation:** use a security-scoped bookmark for the workspace root and require explicit first-run selection in App Store mode. Avoid trying to make the app's container Documents directory behave like the SD-card workspace. The converter's inherited-helper UI is a separate but related access path that must be resolved in the same workstream.
+
+---
+
+## Open decisions
+
+- **macOS bundle identity:** App Store Connect confirms `com.amtelectronics.EgoGIG` as the canonical application Bundle ID. `Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, the Standalone `pkgbuild --identifier`, and the nested converter signing identifiers now use this exact case-sensitive prefix. The helper retains its own `.wavconverter` suffix; this is intentional. Both App Store and Standalone packages are copies of the same app bundle and therefore share the same application Bundle ID.
+
 ## Next action
 
-1. Begin T5 with a short design/inventory pass, then implement the first QML-engine ↔ UiCore integration test using the compiled `EgoApp` QML module. First establish how the test can load the same module and registrations as the application without invoking real user settings, opening desktop applications, or depending on an installed package.
-2. Add the remaining T5 flows incrementally with TDD: assembled workspace coordination against temporary filesystem fixtures; representative WAV import → assignment → playback; PlaylistModel → SoundCore → SoundPlayer. Reuse existing test fixtures/fakes where appropriate, but use real collaborators at the integration boundary and do not duplicate T3/T4 unit assertions.
-3. Keep the regular eight-target Debug matrix on all three platforms. Decide whether the QML-engine test is suitable for the full matrix or needs a narrower CI layer; document any platform limitation rather than silently skipping coverage.
-4. Keep firmware-aware filename/language warnings and firmware-version capability profiles deferred until explicitly reprioritized; when started, inspect the latest EgoGIG release tag and compare it with `main` before designing behavior.
-5. Retain physical SD removal, real audio-device behavior, Android/iOS runtime, minimum-OS runtime, signing, and packaging as separate manual/platform acceptance items. Merged topic-branch cleanup remains a manual GitHub UI/authorized Git-client action.
+1. PR #21 is open as a draft against `dev`. C17 now separates test-target definitions into `MainApplication/tests/CMakeLists.txt` and makes `BUILD_TESTING` default to `OFF`. Check the CI run for the exact new head; Debug must still build and execute all eight test targets on Ubuntu/macOS/Windows, and Release must build the full application on Ubuntu/Windows without test targets.
+2. Review CI results for C1–C6 and C8–C17, especially Windows multi-config Debug configuration and Ubuntu/Windows Release builds with packaging disabled. Owner-local validation of an ordinary build with the default `BUILD_TESTING=OFF` remains pending.
+3. M1's explicit-copy workaround has appeared correctly in the installed app once. Do not spend more time investigating the original omission now; retain the final-release follow-up below in case the icon is missing again.
+4. Verify App Store submission/update continuity against the existing App Store Connect record and a previously distributed build; CI cannot validate store-side identity or package acceptance.
+5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
+6. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
+7. N1's manual notarization guide is updated with the validated `AMT-Notarization` profile and the app-specific-password recovery path. The local `notarization.txt` remains ignored and must never be committed. End-to-end submission, stapling, and Gatekeeper validation remain owner-side release checks.
+8. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.
+
+## Deferred final-release check — macOS application icon
+
+**Status: DEFERRED until the final release-validation pass.** The explicit CMake POST_BUILD copy of EgoGig-App.icns has worked in one owner-side Release build and the installed application displayed its icon. The original omission has not been conclusively explained; do not spend additional time investigating it now.
+
+- [ ] During the final macOS release validation, confirm that the installed EgoGIG.app displays the expected icon.
+- [ ] If the icon is missing again, investigate the original resource-copy failure, including the Qt 6.7.3 / CMake / Unix Makefiles interaction. Record the local CMake version and generator, reproduce the behavior, and determine whether the cause is toolchain-specific or project-specific.
+- [ ] If the icon is present, close this deferred check without further investigation.
+
+Until a recurrence, keep the current explicit-copy workaround unchanged. One successful installation is encouraging but does not yet establish repeatability.
