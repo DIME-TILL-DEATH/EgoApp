@@ -9,7 +9,7 @@
 
 ## Active workstream — minimal QML-module source classification
 
-**Status:** PLAN APPROVED; IMPLEMENTATION NOT STARTED  
+**Status:** IN PROGRESS; IMPLEMENTATION AND DOCS COMMITTED; CI VALIDATION IN PROGRESS  
 **Branch:** `refactor/qml-module-sources`  
 **Base:** `dev` at `49a6414d1855cea50c7d5c34aeca6ad8669654ba`  
 **Scope:** simplify the source list passed to `qt_add_qml_module()` without introducing additional libraries or redesigning application architecture. This is a deliberately small CMake organization change for a local desktop application.
@@ -56,10 +56,12 @@ This is a build-configuration refactor, not a new runtime feature. Start from th
 - [x] PR #21 squash-merged into `dev` as `49a6414d1855cea50c7d5c34aeca6ad8669654ba`.
 - [x] Created `refactor/qml-module-sources` from the merged `dev` head.
 - [x] Recorded and approved this plan before implementation.
-- [ ] Inspect baseline and implement the minimal CMake source reclassification.
-- [ ] Validate QML registration, Debug tests, Release builds, and tests-off normal build.
-- [ ] Update `docs/ARCHITECTURE.md` and `docs/AI_CONTEXT.md`.
-- [ ] Review, commit, and open a PR to `dev`; wait for explicit merge approval.
+- [x] Inspect the source list and QML registration macros; preserve the five QML-registered headers in the QML module.
+- [x] Reclassify the remaining application C++ headers/implementations and generated RCC sources with `target_sources()` on the same executable.
+- [x] Update `docs/ARCHITECTURE.md` and `docs/AI_CONTEXT.md`.
+- [x] Open PR #22 targeting `dev`: https://github.com/DIME-TILL-DEATH/EgoApp/pull/22.
+- [ ] Confirm the complete five-job CI matrix on the final PR head. Ubuntu Debug (all eight tests) and Ubuntu/Windows Release builds have passed; Windows Debug and macOS Debug results are being verified.
+- [ ] Review final CI and PR diff. Wait for explicit owner approval before merging PR #22.
 
 ---
 
@@ -649,11 +651,10 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. Inspect the current `MainApplication/CMakeLists.txt` and record the clean baseline on `refactor/qml-module-sources`.
-2. Implement only the approved QML-module source classification; preserve the five QML-registered C++ types and keep all other sources on the same executable with `target_sources()`.
-3. Validate QML enum/type availability, all eight Debug test targets on Ubuntu/macOS/Windows, Release builds on Ubuntu/Windows, and an ordinary `BUILD_TESTING=OFF` build.
-4. Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and this handoff to match the final implementation.
-5. Review the diff, create one cohesive commit, and open a PR against `dev`. Do not merge without explicit owner approval.
+1. Confirm CI for PR #22 on the final head: all eight Debug tests on Ubuntu/macOS/Windows and Release builds on Ubuntu/Windows.
+2. Review the final PR diff for source omissions, generated QML registration issues, and unintended runtime/API changes.
+3. Keep PR #22 open until the owner reviews it and explicitly authorizes squash merge. Do not merge automatically.
+4. Owner-local normal Debug build with `BUILD_TESTING=OFF` is an additional check; the CI Release jobs already build with testing disabled.
 
 The macOS bundle/CMake cleanup in PR #21 is merged and its five-job CI matrix passed. Owner-side Release packaging, signing, notarization, App Store identity/acceptance, and final installed-icon checks remain release-validation tasks; they are not blockers for this QML source-list refactor.
 
