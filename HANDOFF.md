@@ -42,7 +42,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 **Status:** IN PROGRESS  
 **Branch:** `fix/macos-bundle-cmake-cleanup`  
 **Base:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97`  
-**Scope:** implement the approved macOS icon, CMake structure/dependency/options, generated-file, and packaging cleanup. Each numbered task below is intended to be one logical commit. Keep notarization credentials/workflow and `deploy_mac/Standalone/notarization.txt` explicitly out of scope until the owner reopens that work.
+**Scope:** implement the approved macOS icon, CMake structure/dependency/options, generated-file, and packaging cleanup. Each numbered task below is intended to be one logical commit. Keep notarization credentials and `deploy_mac/Standalone/notarization.txt` local-only; maintain the approved manual notarization documentation, but do not automate notarization or commit credentials.
 
 ### Task checklist
 
@@ -65,7 +65,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 | C14 | Post-deployment bundle validation script and regression tests | **DROPPED** | Owner decided to rely on CMake/resource configuration and the deployment pipeline rather than a separate bundle-check script |
 | C15 | Retain generated CMake makefiles in Release CI artifacts for diagnosis | **PARTIAL** | Release artifacts include CMakeCache and generated target makefiles to diagnose the WavConverter build-rule parse failure |
 | C16 | Find Qt before generating WavConverterShell resources | **PARTIAL** | Qt Core tools are discovered before `qt6_add_resources`, preventing the invalid `::rcc` dependency and missing `qrc_qml.cpp` output observed in Linux/Windows Release builds |
-| N1 | Document and prepare the manual Standalone notarization workflow | **IMPLEMENTED; owner-side validation pending** | Added Russian `deploy_mac/Standalone/manual_notarization.md`; CMake copies the signed Standalone package to `deploy_mac/Standalone/EgoGig.pkg`; the guide checks Developer ID Application with the `codesigning` policy and Developer ID Installer separately in the full identity list, then staples a copy as `EgoGig-notarized.pkg`. Legacy `notarization.txt` is untracked and ignored for owner-local use. No notarization automation or secrets added |
+| N1 | Document and prepare the manual Standalone notarization workflow | **IMPLEMENTED; local profile validated; end-to-end notarization pending** | Added Russian `deploy_mac/Standalone/manual_notarization.md`; CMake copies the signed Standalone package to `deploy_mac/Standalone/EgoGig.pkg`; the guide checks Developer ID Application with the `codesigning` policy and Developer ID Installer separately in the full identity list, then staples a copy as `EgoGig-notarized.pkg`. Owner confirmed the local `AMT-Notarization` Keychain profile passes `notarytool history`. If absent on another Mac, the guide walks through creating an app-specific password and storing credentials. Legacy `notarization.txt` remains untracked and ignored. No notarization automation or secrets added |
 
 ### Audit findings and current decisions
 
@@ -79,7 +79,7 @@ Use these labels consistently. A checked box means the specific subtask is compl
 - Platform packaging tools are discovered with `find_program(... REQUIRED)` only when a Release packaging configuration is generated. The hard-coded Linux qmake home-directory path has been removed.
 - On desktop, `EGOGIG_BUILD_CONVERTER=OFF` omits both WavConverterShell and its otherwise-unused WavConverterLib target. Android/iOS retain the library target. Desktop Release packaging rejects a disabled converter because the package pipeline requires it.
 
-**Notarization boundary:** notarization remains manual. The maintained, non-secret Russian guide is `deploy_mac/Standalone/manual_notarization.md`. CMake only stages the already-signed package at `deploy_mac/Standalone/EgoGig.pkg`; it never contacts Apple. The owner creates and maintains the `EgoGIG-Notarization` profile locally in Keychain. `notarization.txt` is no longer tracked and is ignored so it can remain a private local quick-command note. No credentials or API keys belong in Git.
+**Notarization boundary:** notarization remains manual. The maintained, non-secret Russian guide is `deploy_mac/Standalone/manual_notarization.md`. CMake only stages the already-signed package at `deploy_mac/Standalone/EgoGig.pkg`; it never contacts Apple. The owner has created and validated the `AMT-Notarization` profile locally in Keychain. On another Mac, first check it with `xcrun notarytool history`; if absent, create an app-specific password in Apple Account and store credentials under the same profile name. `notarization.txt` is no longer tracked and is ignored so it can remain a private local quick-command note. No credentials or API keys belong in Git.
 
 ### Commit discipline
 
@@ -592,11 +592,11 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. PR #21 is open as a draft against `dev`. Latest head `6d920ac6ac96ffe06aec94c2f590a957c386a3db`; CI run [46630790007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46630790007): Ubuntu Debug, Ubuntu Release, and Windows Release jobs passed; macOS Debug and Windows Debug were still running at last check (no failures reported). Recheck before closing this workstream.
+1. PR #21 is open as a draft against `dev`. The latest branch update contains the final manual-notarization documentation changes. CI for that exact latest head has not yet been confirmed; an earlier run was cancelled after the branch was updated. Recheck the latest PR checks before closing the workstream.
 2. Review CI results for C1–C6 and C8–C16, especially the Windows multi-config Debug configure and Ubuntu/Windows Release build with packaging disabled.
 3. Validate M1 and bundle identity on an owner-side macOS Release packaging environment: inspect the original app, App Store staging app, and Standalone staging app.
 4. Verify App Store submission/update continuity against the existing App Store Connect record and a previously distributed build; CI cannot validate store-side identity or package acceptance.
 5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
 6. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
-7. The owner has requested to resume N1 after CI verification. Once run 46630790007 is fully green, begin the notarization.txt work as the next active task; until then leave the file/history untouched. Do not rotate credentials or rewrite history without reviewing the approved N1 scope.
+7. N1's manual notarization guide is updated with the validated `AMT-Notarization` profile and the app-specific-password recovery path. The local `notarization.txt` remains ignored and must never be committed. End-to-end submission, stapling, and Gatekeeper validation remain owner-side release checks.
 8. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.

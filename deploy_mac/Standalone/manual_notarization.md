@@ -68,71 +68,60 @@ security find-identity -v
 
 Если нужная identity отсутствует в полном списке или не имеет соответствующего private key, восстанови сертификат и private key в Keychain. Окончательная проверка подписи установщика выполняется после сборки командой `pkgutil --check-signature EgoGig.pkg` (раздел 4).
 
-## 3. Создание нового профиля учётных данных notarytool
+## 3. Проверка и создание профиля учётных данных notarytool
 
-Профиль Keychain — это локальная запись с учётными данными, которую `notarytool` использует для обращения к Apple. Его имя выбирается самостоятельно; оно не является Team ID, Bundle ID или идентификатором сертификата.
+Профиль Keychain — локальная запись с учётными данными, которую `notarytool` использует для обращения к Apple. Его имя выбирается самостоятельно; оно не является Team ID, Bundle ID или идентификатором сертификата.
 
-После обновления связки ключей старый профиль использовать не нужно. Создай новый, например:
+Для этого проекта используется имя профиля:
 
 ```text
-EgoGIG-Notarization
+AMT-Notarization
 ```
 
-Есть два способа создать профиль. Достаточно выбрать один.
+Сначала проверь, есть ли профиль на текущем Mac и работают ли сохранённые в нём учётные данные:
 
-### Вариант A — Apple ID и app-specific password
+```bash
+xcrun notarytool history --keychain-profile "AMT-Notarization"
+```
+
+Если команда успешно обращается к Apple и показывает историю отправок (она может быть пустой), профиль готов к использованию. Переходи к разделу 4. Создавать новый пароль приложения или профиль не нужно.
+
+Если команда сообщает:
+
+```text
+Error: No Keychain password item found for profile: AMT-Notarization
+```
+
+значит, локальной записи с таким именем нет. Создай app-specific password и сохрани credentials в Keychain:
 
 1. Открой [Apple Account](https://account.apple.com/).
 2. Перейди в **Sign-In and Security → App-Specific Passwords**.
-3. Создай новый app-specific password. Название, например, `EgoGIG notarization`.
-4. Скопируй пароль: Apple показывает его при создании.
-
-Затем выполни в Terminal. Команда запросит пароль без отображения символов и не поместит сам пароль в историю команд shell:
+3. Создай новый пароль приложения, например с названием `AMT-Notarization`.
+4. Сразу скопируй пароль и сохрани его в менеджере паролей: Apple показывает значение только один раз.
+5. В Terminal выполни команды ниже. Укажи Apple Account, который входит в команду Developer Team с Team ID `4PGXCAZDT5`. Первая команда запросит пароль без отображения символов; сам пароль не попадёт в историю команд shell.
 
 ```bash
-read -s -p "App-specific password: " NOTARY_PASSWORD
-echo
-xcrun notarytool store-credentials "EgoGIG-Notarization" \
+printf "App-specific password: "
+read -s NOTARY_PASSWORD
+printf "\n"
+xcrun notarytool store-credentials "AMT-Notarization" \
   --apple-id "APPLE_ID_EMAIL" \
   --team-id "4PGXCAZDT5" \
   --password "$NOTARY_PASSWORD"
 unset NOTARY_PASSWORD
 ```
 
-Замени `APPLE_ID_EMAIL` на Apple Account, который имеет доступ к команде Developer Team.
+Замени `APPLE_ID_EMAIL` на адрес своего Apple Account. Не вставляй пароль приложения непосредственно в команду и не сохраняй его в файлах репозитория.
 
-### Вариант B — App Store Connect API key
-
-Этот вариант не требует app-specific password.
-
-1. Открой [App Store Connect](https://appstoreconnect.apple.com/).
-2. Перейди в **Users and Access → Integrations → App Store Connect API**.
-3. Создай API key с ролью, имеющей необходимые права для notarization.
-4. Сохрани файл `.p8` в надёжное место вне репозитория. Apple не позволяет повторно скачать закрытый ключ после закрытия окна создания.
-5. Сохрани показанные Apple **Key ID** и **Issuer ID**.
-
-Создай профиль:
+После создания профиля повтори проверку:
 
 ```bash
-xcrun notarytool store-credentials "EgoGIG-Notarization" \
-  --key "/полный/путь/к/AuthKey_KEYID.p8" \
-  --key-id "KEY_ID" \
-  --issuer "ISSUER_ID"
+xcrun notarytool history --keychain-profile "AMT-Notarization"
 ```
 
-Замени путь, `KEY_ID` и `ISSUER_ID` значениями из App Store Connect.
+Если профиль найден, но Apple возвращает ошибку авторизации или недостаточных прав, проверь, что этот Apple Account добавлен в Developer Team и имеет разрешение на notarization. App-specific password не обходит права команды; при отсутствии разрешения его должен выдать администратор команды.
 
-### Проверка профиля
-
-После создания профиля проверь, что авторизация работает:
-
-```bash
-xcrun notarytool history --keychain-profile "EgoGIG-Notarization"
-```
-
-Команда должна успешно обратиться к сервису Apple и показать историю отправок (она может быть пустой). Если возникает ошибка авторизации, проверь Apple ID/API key, Team ID и доступность профиля в текущей связке ключей.
-
-Профиль хранится в Keychain этого Mac. На другом Mac или после сброса Keychain его нужно создать заново. Не записывай пароль, содержимое `.p8` или секретные значения в репозиторий.
+Профиль хранится в Keychain этого Mac. На другом Mac или после сброса Keychain его нужно создать заново. Не записывай пароль, секретные значения или экспорт Keychain в репозиторий.
 
 ## 4. Сборка и проверка исходного пакета
 
@@ -190,7 +179,7 @@ cp -f EgoGig.pkg EgoGig-notarized.pkg
 
 ```bash
 xcrun notarytool submit EgoGig-notarized.pkg \
-  --keychain-profile "EgoGIG-Notarization" \
+  --keychain-profile "AMT-Notarization" \
   --wait
 ```
 
@@ -204,7 +193,7 @@ xcrun notarytool submit EgoGig-notarized.pkg \
 
 ```bash
 xcrun notarytool log "SUBMISSION_ID" \
-  --keychain-profile "EgoGIG-Notarization" \
+  --keychain-profile "AMT-Notarization" \
   developer_log.json
 ```
 
@@ -213,7 +202,7 @@ xcrun notarytool log "SUBMISSION_ID" \
 Историю отправок можно посмотреть так:
 
 ```bash
-xcrun notarytool history --keychain-profile "EgoGIG-Notarization"
+xcrun notarytool history --keychain-profile "AMT-Notarization"
 ```
 
 ## 8. Прикрепление ticket и финальные проверки
@@ -246,7 +235,7 @@ spctl --assess --type install --verbose=4 EgoGig-notarized.pkg
 
 ## 9. Краткая последовательность для последующих релизов
 
-После того как профиль `EgoGIG-Notarization` создан и проверен, для каждого нового релиза достаточно:
+После того как профиль `AMT-Notarization` создан и проверен, для каждого нового релиза достаточно:
 
 ```bash
 cd deploy_mac/Standalone
@@ -256,7 +245,7 @@ pkgutil --check-signature EgoGig.pkg
 cp -f EgoGig.pkg EgoGig-notarized.pkg
 
 xcrun notarytool submit EgoGig-notarized.pkg \
-  --keychain-profile "EgoGIG-Notarization" \
+  --keychain-profile "AMT-Notarization" \
   --wait
 
 # Продолжать только если Apple вернула Accepted:
@@ -278,4 +267,4 @@ spctl --assess --type install --verbose=4 EgoGig-notarized.pkg
 - секретные значения или экспорт Keychain;
 - локальные дампы учётных данных.
 
-В репозитории хранятся только эта инструкция и постоянные несекретные сведения о продукте/команде. Сам профиль `EgoGIG-Notarization` хранится локально в Keychain.
+В репозитории хранятся только эта инструкция и постоянные несекретные сведения о продукте/команде. Сам профиль `AMT-Notarization` хранится локально в Keychain.
