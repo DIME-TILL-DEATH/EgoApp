@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-02  
-**Tracking baseline:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904` (squash merge of PR #22). PR #21 and PR #22 are merged. PR #22's final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. Active topic branch: `test/cross-component-integration`, created from this exact `dev` head; latest implementation commit before documentation refresh: `9445eadad74dfdd83b88a79d3fbbbba1b2d48b36`.  
+**Tracking baseline:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904` (squash merge of PR #22). PR #21 and PR #22 are merged. PR #22's final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. Active topic branch: `test/cross-component-integration`, created from this exact `dev` head; latest branch head: `538aa9f3e48c76c4ab96603baacd525ecce94084`.  
 **Current plan:** T3, T4, T4.7, T4.8, T4.9, the PR #21 macOS bundle/CMake cleanup, and the PR #22 QML-module source classification refactor are merged. T5 cross-component integration testing is implemented and has passed the final three-platform Debug CI run; the branch is being prepared for PR review. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
 
 ## Active workstream — minimal QML-module source classification
@@ -493,10 +493,10 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ## T5 — Add integration tests
 
-**Status:** IN PROGRESS (workspace, QML, and WAV-to-playlist playback integration suites implemented; CI green; broader lifecycle/error scenarios remain)  
+**Status:** IMPLEMENTED; CI GREEN; PR REVIEW PENDING  
 **Branch:** `test/cross-component-integration`  
 **Base:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904`  
-**Latest verified CI:** [run 46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752), all 11 Debug Qt Test targets passed on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. The Release job was skipped on this topic-branch push by workflow design. Release job was skipped on this topic-branch push by workflow design.  
+**Latest verified CI:** [run 46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752), all 11 Debug Qt Test targets passed on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. The Release job was skipped on this topic-branch push by workflow design.  
 **Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` cover component-level contracts; T5 adds assembled production flows rather than duplicating those tests.
 
 ### Existing coverage
@@ -521,7 +521,7 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Add `workspace_application_integration_tests` with production UiCore settings/filesystem adapters and real workspace/playlist/media-model collaborators.
 - [x] Add `uicore_qml_integration_tests` with a separately generated QML module output directory.
 - [x] Add `media_playback_integration_tests` covering WAV import → model → .ego assignment → playlist playback with FakeAudioOutput.
-- [x] Register all 11 Qt Test targets in the Debug CI matrix and verify the full three-platform run [46741817007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46741817007).
+- [x] Register all 11 Qt Test targets in the Debug CI matrix and verify the final three-platform run [46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752).
 - [x] Review lifecycle-test boundaries against `soundcore_tests`; retain completion and terminal-output-error assertions in the focused suite rather than duplicating them in T5.
 - [x] Verify final three-platform CI run [46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752) after fixing the `.ego` newline assertion.
 
