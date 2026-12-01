@@ -151,6 +151,10 @@ Media path resolution also refuses a path if any existing component below the wo
 
 
 
+### QML module source organization
+
+In `MainApplication/CMakeLists.txt`, keep only the five QML-registered C++ type headers in `qt_add_qml_module(SOURCES ...)`: `uicore.h`, `audio/soundcore.h`, `sdcontentmodel.h`, `playlists/playlistmodel.h`, and `audio/soundplayer.h`. Their implementations and every other application C++ source/header, along with generated RCC sources, belong to the same executable via `target_sources()`. This is a CMake source-classification boundary only: do not split AudioEngine, PlaylistCore, or ApplicationServices libraries, move files, change ownership/responsibilities, or alter the QML API/runtime behavior. `SoundPlayer` remains registered because QML uses its `PlayEgo` and `PlaySd` enum values. Preserve the private `audio/` and `playlists/` include paths required by generated QML registration code and registered-header dependencies.
+
 QML registration note: classes marked with `QML_ELEMENT` and registered as creatable QML types must not be declared `final`, because Qt generates a `QQmlElement<T>` subclass for construction.
 
 
