@@ -24,6 +24,8 @@ elseif(LINUX)
 
 endif()
 
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent)
+
 qt6_add_resources(RCC_FILES
     "qml.qrc"
 )
@@ -40,7 +42,6 @@ target_include_directories(${WAVCONVERTER_TARGET} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterLib/"
 )
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent)
 target_link_libraries(${WAVCONVERTER_TARGET} PRIVATE
     Qt6::Core
     Qt6::Gui
