@@ -23,7 +23,7 @@ if(WIN32)
     )
 elseif(APPLE)
     set(EGOGIG_APP_TARGET egogig)
-set(PLATFORM_SPECIFIC_SOURCES
+    set(PLATFORM_SPECIFIC_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/icons/EgoGig-App.icns"
     )
 
@@ -37,6 +37,10 @@ elseif(LINUX)
     add_definitions(
         -DVERSION_STRING="${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}"
     )
+elseif(ANDROID)
+    # Android previously inherited the root project name.
+    # project name. Preserve that executable target name explicitly.
+    set(EGOGIG_APP_TARGET EgoGIG)
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS
