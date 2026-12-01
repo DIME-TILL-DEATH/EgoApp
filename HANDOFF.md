@@ -4,8 +4,64 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-01  
-**Tracking baseline:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97` (`Human audit corrections`). Active topic branch: `fix/macos-bundle-cmake-cleanup`, created from that exact baseline. Current topic head: the latest head of PR #21 on `fix/macos-bundle-cmake-cleanup`. Existing CI evidence for the preceding baseline remains PR #20: eight Debug test targets passed on Ubuntu, macOS, and Windows, and full-application Release builds passed on Ubuntu and Windows in [run 46604417339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604417339); push Debug matrix [run 46604407292](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46604407292).  
-**Current plan:** T3, T4, T4.7, T4.8, and T4.9 are DONE. T5 remains ready but deferred while the owner-directed macOS bundle/CMake cleanup is active. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+**Tracking baseline:** `dev` at `49a6414d1855cea50c7d5c34aeca6ad8669654ba` (squash merge of PR #21). Active topic branch: `refactor/qml-module-sources`, created from this exact `dev` head. PR #21 (`fix/macos-bundle-cmake-cleanup`) is merged. Its final CI run [46677916483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46677916483) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds.  
+**Current plan:** T3, T4, T4.7, T4.8, T4.9, and the PR #21 macOS bundle/CMake cleanup are merged. The active task is the minimal QML-module source classification refactor described below. T5 remains deferred. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+
+## Active workstream — minimal QML-module source classification
+
+**Status:** PLAN APPROVED; IMPLEMENTATION NOT STARTED  
+**Branch:** `refactor/qml-module-sources`  
+**Base:** `dev` at `49a6414d1855cea50c7d5c34aeca6ad8669654ba`  
+**Scope:** simplify the source list passed to `qt_add_qml_module()` without introducing additional libraries or redesigning application architecture. This is a deliberately small CMake organization change for a local desktop application.
+
+### Goal and design decisions
+
+Keep `QML_FILES` in `qt_add_qml_module()`. Keep only C++ headers/types whose Qt QML registration metadata or QML-facing type declarations must be processed as part of the QML module:
+
+- `UiCore` — `QML_ELEMENT` / `QML_SINGLETON`; application facade and composition root.
+- `SoundCore` — `QML_ELEMENT` / `QML_SINGLETON`; playback facade.
+- `SdContentModel` — `QML_ELEMENT`; filesystem/import model exposed to QML.
+- `PlaylistModel` — `QML_ELEMENT`; playlist model exposed to QML.
+- `SoundPlayer` — retain its QML registration/type metadata because QML refers to `SoundPlayer.PlayEgo` and `SoundPlayer.PlaySd` in `PlaylistEditor.qml` and `SdContentEditor.qml`, even though QML does not construct it directly.
+
+Move all other application C++ implementation sources into `target_sources(${EGOGIG_APP_TARGET} PRIVATE ...)` on the same executable. Do not create separate `AudioEngine`, `PlaylistCore`, or `ApplicationServices` libraries in this pass.
+
+Do not change source-file locations, class ownership, class responsibilities, public QML API, runtime behavior, or the explicit constructor-injection model. In particular, keep `UiCore` as the QML facade/composition root, `SoundCore` as the playback facade, and preserve the existing `PlaylistService` / `PlaylistModel` ownership relationship.
+
+### Implementation plan
+
+1. **Establish the baseline.** Inspect the current `MainApplication/CMakeLists.txt`, the target's complete source list, Qt QML registration macros, generated QML module metadata, and the current build/test configuration. Record the existing build/test baseline before editing.
+2. **Make the smallest CMake change.** Keep QML files and the five QML-registered C++ types in `qt_add_qml_module()`. Move ordinary implementation `.cpp` files and non-QML headers to `target_sources(${EGOGIG_APP_TARGET} PRIVATE ...)`. Preserve Qt's processing of the registered headers; do not assume that removing all non-QML sources from the module is safe. For `SoundPlayer`, retain the header where its QML registration metadata is processed while allowing its implementation source to be an ordinary executable source.
+3. **Validate QML contracts and builds.** Confirm all five types remain registered; verify `SoundPlayer.PlayEgo` and `SoundPlayer.PlaySd` remain available to QML; build the app on all CI platforms; build and run all eight Qt Test targets; verify an ordinary configuration with `BUILD_TESTING=OFF` does not generate/build test targets.
+4. **Update documentation.** Reconcile `docs/ARCHITECTURE.md` and `docs/AI_CONTEXT.md` with the final source classification and rationale; update this handoff with implementation and validation evidence.
+5. **Review and deliver.** Inspect the complete diff for unintended source/API/behavior changes, group the work into one cohesive logical commit, and open a PR targeting `dev`. Do not merge that PR without the owner's separate explicit approval.
+
+### Acceptance criteria
+
+- `qt_add_qml_module()` contains QML files and only the five QML-registered C++ types/headers that require QML module processing.
+- Remaining application C++ implementation sources are attached to the same executable through `target_sources()`; no new application libraries are introduced.
+- All existing QML registrations and the two `SoundPlayer` enum references remain functional.
+- Debug build and all eight tests pass on Ubuntu, macOS, and Windows CI.
+- Release application builds pass on Ubuntu and Windows CI.
+- A normal build with `BUILD_TESTING=OFF` does not build test executables.
+- No changes to runtime behavior, class ownership, file layout, QML API, or dependency-injection design.
+- Architecture and AI-context documentation match the resulting CMake structure.
+
+### TDD and scope discipline
+
+This is a build-configuration refactor, not a new runtime feature. Start from the existing green test/build baseline and retain the existing regression suite. Add a focused regression check only if inspection reveals a QML registration contract not currently covered; do not add brittle tests that merely assert textual CMake source-list contents. Keep the change limited to the agreed CMake source classification.
+
+### Progress
+
+- [x] PR #21 squash-merged into `dev` as `49a6414d1855cea50c7d5c34aeca6ad8669654ba`.
+- [x] Created `refactor/qml-module-sources` from the merged `dev` head.
+- [x] Recorded and approved this plan before implementation.
+- [ ] Inspect baseline and implement the minimal CMake source reclassification.
+- [ ] Validate QML registration, Debug tests, Release builds, and tests-off normal build.
+- [ ] Update `docs/ARCHITECTURE.md` and `docs/AI_CONTEXT.md`.
+- [ ] Review, commit, and open a PR to `dev`; wait for explicit merge approval.
+
+---
 
 ## How to use this file
 
@@ -37,9 +93,9 @@ Use these labels consistently. A checked box means the specific subtask is compl
 - Key inspection points: `src/include/ffconf.h` (FatFs configuration), `src/application/` (device application and UI), `src/include/` (firmware configuration and shared definitions).
 - Snapshot checked 2026-11-29: `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`, `FIRMWARE_VER=1.04.08`; FatFs has `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, `FF_LFN_UNICODE=0`. Long names and CP866 are configured, but the FatFs API is not UTF-8; UI rendering must be audited separately. This snapshot is not a substitute for checking the latest released tag.
 
-## Active workstream — macOS bundle and CMake cleanup
+## Completed workstream — macOS bundle and CMake cleanup (PR #21)
 
-**Status:** IN PROGRESS  
+**Status:** MERGED; CI GREEN  
 **Branch:** `fix/macos-bundle-cmake-cleanup`  
 **Base:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97`  
 **Scope:** implement the approved macOS icon, CMake structure/dependency/options, generated-file, and packaging cleanup. Each numbered task below is intended to be one logical commit. Keep notarization credentials and `deploy_mac/Standalone/notarization.txt` local-only; maintain the approved manual notarization documentation, but do not automate notarization or commit credentials.
@@ -593,14 +649,13 @@ The ten commits in the original normalized sequence, in order, are:
 
 ## Next action
 
-1. PR #21 is open as a draft against `dev`. C17 now separates test-target definitions into `MainApplication/tests/CMakeLists.txt` and makes `BUILD_TESTING` default to `OFF`. Check the CI run for the exact new head; Debug must still build and execute all eight test targets on Ubuntu/macOS/Windows, and Release must build the full application on Ubuntu/Windows without test targets.
-2. Review CI results for C1–C6 and C8–C17, especially Windows multi-config Debug configuration and Ubuntu/Windows Release builds with packaging disabled. Owner-local validation of an ordinary build with the default `BUILD_TESTING=OFF` remains pending.
-3. M1's explicit-copy workaround has appeared correctly in the installed app once. Do not spend more time investigating the original omission now; retain the final-release follow-up below in case the icon is missing again.
-4. Verify App Store submission/update continuity against the existing App Store Connect record and a previously distributed build; CI cannot validate store-side identity or package acceptance.
-5. Perform owner-side Windows and Linux Release packaging checks. In particular, verify the staged VC++ redistributable/resources and that CQtDeployer merges both Linux executable dependency sets without overwriting the main launcher or other staged files.
-6. Update this handoff with exact CI and manual-validation evidence. Do not mark packaging tested based only on compile CI.
-7. N1's manual notarization guide is updated with the validated `AMT-Notarization` profile and the app-specific-password recovery path. The local `notarization.txt` remains ignored and must never be committed. End-to-end submission, stapling, and Gatekeeper validation remain owner-side release checks.
-8. Resume T5 integration tests and firmware-aware naming/capability work only after this cleanup is reviewed and merged or explicitly reprioritized.
+1. Inspect the current `MainApplication/CMakeLists.txt` and record the clean baseline on `refactor/qml-module-sources`.
+2. Implement only the approved QML-module source classification; preserve the five QML-registered C++ types and keep all other sources on the same executable with `target_sources()`.
+3. Validate QML enum/type availability, all eight Debug test targets on Ubuntu/macOS/Windows, Release builds on Ubuntu/Windows, and an ordinary `BUILD_TESTING=OFF` build.
+4. Update `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, and this handoff to match the final implementation.
+5. Review the diff, create one cohesive commit, and open a PR against `dev`. Do not merge without explicit owner approval.
+
+The macOS bundle/CMake cleanup in PR #21 is merged and its five-job CI matrix passed. Owner-side Release packaging, signing, notarization, App Store identity/acceptance, and final installed-icon checks remain release-validation tasks; they are not blockers for this QML source-list refactor.
 
 ## Deferred final-release check — macOS application icon
 
