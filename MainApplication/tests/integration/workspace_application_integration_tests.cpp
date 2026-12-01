@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QModelIndex>
 #include <QPointer>
 #include <QSettings>
 #include <QSignalSpy>
@@ -74,7 +75,7 @@ private slots:
         const QStringList firstPlaylists{QStringLiteral("First")};
         QCOMPARE(core.avaliablePlaylists(), firstPlaylists);
         QVERIFY(core.currentPlaylist());
-        QCOMPARE(core.currentPlaylist()->rowCount(), 0);
+        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex{}), 0);
         QCOMPARE(workspaceChanges.count(), 1);
         QCOMPARE(errors.count(), 0);
 
@@ -90,7 +91,7 @@ private slots:
         QCOMPARE(core.avaliablePlaylists(), secondPlaylists);
         QVERIFY(core.currentPlaylist());
         QVERIFY(previousPlaylist.isNull());
-        QCOMPARE(core.currentPlaylist()->rowCount(), 0);
+        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex{}), 0);
         QCOMPARE(workspaceChanges.count(), 2);
         QCOMPARE(errors.count(), 0);
 
