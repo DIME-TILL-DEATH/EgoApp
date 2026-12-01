@@ -1,69 +1,16 @@
 #include "uicore.h"
+#include "uicoredependencies_p.h"
 
-#include <QDir>
 #include <QQmlEngine>
-#include <QSettings>
-#include <QStandardPaths>
 
 #include <memory>
 #include <utility>
 
-namespace
-{
-class QSettingsStore final : public UiCoreSettingsStore
-{
-public:
-    QVariant value(const QString &key,
-                   const QVariant &defaultValue = QVariant()) const override
-    {
-        return m_settings.value(key, defaultValue);
-    }
-
-    void setValue(const QString &key, const QVariant &value) override
-    {
-        m_settings.setValue(key, value);
-    }
-
-    bool sync() override
-    {
-        m_settings.sync();
-        return m_settings.status() == QSettings::NoError;
-    }
-
-    void remove(const QString &key) override
-    {
-        m_settings.remove(key);
-    }
-
-private:
-    QSettings m_settings;
-};
-
-class QtWorkspaceFileSystem final : public UiCoreWorkspaceFileSystem
-{
-public:
-    QString defaultWorkspacePath() const override
-    {
-#ifdef Q_OS_MACOS
-        QString path = QDir::homePath() + "/Documents";
-#else
-        QString path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-#endif
-        path += "/AMT/EgoGIG/Default_workspace/";
-        return path;
-    }
-
-    bool createDirectory(const QString &path) override
-    {
-        return QDir().mkpath(path);
-    }
-};
-}
 
 UiCore::UiCore(QObject *parent)
     : QObject{parent}
-    , m_ownedSettingsStore(std::make_unique<QSettingsStore>())
-    , m_ownedWorkspaceFileSystem(std::make_unique<QtWorkspaceFileSystem>())
+    , m_ownedSettingsStore(UiCoreDefaultAdapters::createSettingsStore())
+    , m_ownedWorkspaceFileSystem(UiCoreDefaultAdapters::createWorkspaceFileSystem())
     , m_settingsStore(*m_ownedSettingsStore)
     , m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
 {
