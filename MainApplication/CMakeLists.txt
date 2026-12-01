@@ -1,9 +1,3 @@
-cmake_minimum_required(VERSION 3.16)
-
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
 set(MY_PRODUCT_NUMBER 1)
 set(MY_PRODUCT_VERSION 1)
 set(MY_BUILD_NUMBER 14)
@@ -22,24 +16,14 @@ if(WIN32)
         @ONLY
     )
 
-    project(
-        EgoGig
-        VERSION ${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}.1
-        LANGUAGES CXX
-    )
-
-    set(PLATFORM_SPECIFIC_SOURCES
+    set(EGOGIG_APP_TARGET EgoGig)
+set(PLATFORM_SPECIFIC_SOURCES
         "${CMAKE_CURRENT_BINARY_DIR}/icon.rc"
         ${CMAKE_CURRENT_SOURCE_DIR}/version.rc
     )
 elseif(APPLE)
-    project(
-        egogig
-        VERSION ${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}
-        LANGUAGES CXX
-    )
-
-    set(PLATFORM_SPECIFIC_SOURCES
+    set(EGOGIG_APP_TARGET egogig)
+set(PLATFORM_SPECIFIC_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/icons/EgoGig-App.icns"
     )
 
@@ -49,13 +33,8 @@ elseif(APPLE)
     )
 
 elseif(LINUX)
-    project(
-        EgoGig
-        VERSION ${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}
-        LANGUAGES CXX
-    )
-
-    add_definitions(
+    set(EGOGIG_APP_TARGET EgoGig)
+add_definitions(
         -DVERSION_STRING="${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}"
     )
 endif()
@@ -69,7 +48,7 @@ find_package(Qt6 REQUIRED COMPONENTS
 )
 qt_policy(SET QTP0001 NEW)
 
-qt_add_executable(${PROJECT_NAME}
+qt_add_executable(${EGOGIG_APP_TARGET}
     main.cpp
     ${PLATFORM_SPECIFIC_SOURCES}
     ${RCC_FILES}
@@ -104,7 +83,7 @@ qt6_add_resources(RCC_FILES
     translations.qrc
 )
 
-qt_add_qml_module(${PROJECT_NAME}
+qt_add_qml_module(${EGOGIG_APP_TARGET}
     URI EgoApp
     VERSION 1.0
 
@@ -149,13 +128,13 @@ qt_add_qml_module(${PROJECT_NAME}
         ${RCC_FILES}
 )
 
-target_include_directories(${PROJECT_NAME}
+target_include_directories(${EGOGIG_APP_TARGET}
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/playlists"
         "${CMAKE_CURRENT_SOURCE_DIR}/audio"
 )
 
-target_link_libraries(${PROJECT_NAME}
+target_link_libraries(${EGOGIG_APP_TARGET}
     PRIVATE
         Qt6::Core
         Qt6::Quick
@@ -172,22 +151,22 @@ set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY} CACHE STRING
 )
 
 if(WIN32)
-    set_target_properties(${PROJECT_NAME} PROPERTIES
+    set_target_properties(${EGOGIG_APP_TARGET} PROPERTIES
         WIN32_EXECUTABLE TRUE
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
-        set(DEPLOY_PATH ${PROJECT_SOURCE_DIR}/../deploy_windows/)
+        set(DEPLOY_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows/)
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy
                 "${CMAKE_BINARY_DIR}/MainApplication/EgoGig.exe"
                 "${DEPLOY_PATH}/release/EgoGig.exe"
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory
-                "${PROJECT_SOURCE_DIR}/docs"
+                "${CMAKE_CURRENT_SOURCE_DIR}/docs"
                 "${DEPLOY_PATH}/release/docs/"
         )
 
@@ -197,13 +176,13 @@ if(WIN32)
             @ONLY
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${WINDEPLOYQT_EXECUTABLE}
                 "${DEPLOY_PATH}/release/EgoGig.exe"
                 --qmldir "${QML_DIR}"
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ISCC.exe
                 "/O${DEPLOY_PATH}/bin"
                 "${DEPLOY_PATH}/installer_script.iss"
@@ -212,7 +191,7 @@ if(WIN32)
 endif()
 
 if(APPLE)
-    set_target_properties(${PROJECT_NAME} PROPERTIES
+    set_target_properties(${EGOGIG_APP_TARGET} PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/MacOS/Info.plist"
         MACOSX_BUNDLE_ICON_FILE "EgoGig-App.icns"
         MACOSX_BUNDLE_GUI_IDENTIFIER com.amtelectronics.egogig
@@ -226,7 +205,7 @@ if(APPLE)
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
         set(RELEASE_APP_PATH ${CMAKE_BINARY_DIR}/MainApplication/EgoGIG.app)
 
-        add_dependencies(${PROJECT_NAME} wavconverter)
+        add_dependencies(${EGOGIG_APP_TARGET} wavconverter)
 
         set(MAC_STAGING ${CMAKE_BINARY_DIR}/mac_staging)
         cmake_path(
@@ -242,11 +221,11 @@ if(APPLE)
             )
         endif()
 
-        set(MAC_DEPLOY_DIR ${PROJECT_SOURCE_DIR}/../deploy_mac)
+        set(MAC_DEPLOY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../deploy_mac)
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory
-                "${PROJECT_SOURCE_DIR}/docs"
+                "${CMAKE_CURRENT_SOURCE_DIR}/docs"
                 "${RELEASE_APP_PATH}/Contents/Resources/docs"
         )
 
@@ -254,7 +233,7 @@ if(APPLE)
             "${RELEASE_APP_PATH}/Contents/MacOS/wavconverter"
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E rm -rf
                 "${RELEASE_APP_PATH}/Contents/MacOS/wavconverter.app"
             COMMAND ${CMAKE_COMMAND} -E copy
@@ -263,11 +242,11 @@ if(APPLE)
             VERBATIM
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${MACDEPLOYQT_EXECUTABLE}
                 "${RELEASE_APP_PATH}"
                 "-qmldir=${QML_DIR}"
-                "-qmldir=${PROJECT_SOURCE_DIR}/../WavConverterShell/"
+                "-qmldir=${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterShell/"
                 "-executable=${BUNDLED_CONVERTER}"
                 "-libpath=$<TARGET_FILE_DIR:converter-lib>"
                 "-appstore-compliant"
@@ -275,7 +254,7 @@ if(APPLE)
         )
 
         if(EGOGIG_CHECK_BUNDLE)
-            add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
                 COMMAND bash
                     "${MAC_DEPLOY_DIR}/check_bundle.sh"
                     "${RELEASE_APP_PATH}"
@@ -284,7 +263,7 @@ if(APPLE)
         endif()
 
         if(EGOGIG_VERIFY_MIN_MACOS)
-            add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
                 COMMAND bash
                     "${MAC_DEPLOY_DIR}/verify_min_macos.sh"
                     "${RELEASE_APP_PATH}"
@@ -296,7 +275,7 @@ if(APPLE)
         set(MAS_DIR ${MAC_STAGING}/appstore)
         set(MAS_APP ${MAS_DIR}/EgoGIG.app)
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E rm -rf "${MAS_DIR}"
             COMMAND ${CMAKE_COMMAND} -E make_directory "${MAS_DIR}"
             COMMAND ditto "${RELEASE_APP_PATH}" "${MAS_APP}"
@@ -304,7 +283,7 @@ if(APPLE)
         )
 
         if(EGOGIG_CHECK_BUNDLE)
-            add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
                 COMMAND bash
                     "${MAC_DEPLOY_DIR}/check_bundle.sh"
                     "${MAS_APP}"
@@ -316,7 +295,7 @@ if(APPLE)
             "Apple Distribution: AMT corporation S.R.L. (4PGXCAZDT5)"
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND codesign
                 "-f" "--deep" "-s" "${APPLE_CERTIFICATE_APP_STORE}"
                 "--entitlements" "${MAC_DEPLOY_DIR}/entitlements.xml"
@@ -340,7 +319,7 @@ if(APPLE)
             "3rd Party Mac Developer Installer: AMT corporation S.R.L. (4PGXCAZDT5)"
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E make_directory
                 "${MAC_DEPLOY_DIR}/AppStore"
             COMMAND productbuild
@@ -354,7 +333,7 @@ if(APPLE)
         set(STANDALONE_ROOT ${MAC_STAGING}/standalone)
         set(STANDALONE_APP ${STANDALONE_ROOT}/Payload/EgoGIG.app)
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E rm -rf "${STANDALONE_ROOT}"
             COMMAND ${CMAKE_COMMAND} -E make_directory
                 "${STANDALONE_ROOT}/Payload"
@@ -363,7 +342,7 @@ if(APPLE)
         )
 
         if(EGOGIG_CHECK_BUNDLE)
-            add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
                 COMMAND bash
                     "${MAC_DEPLOY_DIR}/check_bundle.sh"
                     "${STANDALONE_APP}"
@@ -375,7 +354,7 @@ if(APPLE)
             "Developer ID Application: AMT corporation S.R.L. (4PGXCAZDT5)"
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND codesign
                 "-f" "--deep" "-s" "${APPLE_CERTIFICATE_STANDALONE}"
                 "--options=runtime" "--timestamp"
@@ -399,7 +378,7 @@ if(APPLE)
             VERBATIM
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND pkgbuild
                 "--identifier" "com.amtelectronics.egogig"
                 "--root" "${STANDALONE_ROOT}/Payload"
@@ -413,7 +392,7 @@ if(APPLE)
             "Developer ID Installer: AMT corporation S.R.L. (4PGXCAZDT5)"
         )
 
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND productbuild
                 "--sign" "${APPLE_CERTIFICATE_STANDALONE_PKG}"
                 "--package" "${STANDALONE_ROOT}/EgoGig-unsigned.pkg"
@@ -424,43 +403,43 @@ if(APPLE)
 endif()
 
 if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Release")
-    set(DEPLOY_PATH ${PROJECT_SOURCE_DIR}/../deploy_linux/)
+    set(DEPLOY_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux/)
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy
             "${CMAKE_BINARY_DIR}/MainApplication/EgoGig"
             "${DEPLOY_PATH}app/bin/EgoGIG"
     )
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${PROJECT_SOURCE_DIR}/docs"
+            "${CMAKE_CURRENT_SOURCE_DIR}/docs"
             "${DEPLOY_PATH}app/docs/"
     )
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${DEPLOY_PATH}/libs"
             "${DEPLOY_PATH}/app/lib"
     )
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND cqtdeployer
             -bin "${DEPLOY_PATH}/app/bin/EgoGIG"
             -targetDir "${DEPLOY_PATH}/app/"
-            -libDir "${PROJECT_SOURCE_DIR}/../sox_lib/lib.linux"
+            -libDir "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux"
             -extralibs "libavformat"
             -qmlDir "${QML_DIR}"
             -qmake "~/Qt/6.8.1/gcc_64/bin/qmake"
     )
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND tar -czvf
             "${DEPLOY_PATH}/EgoGIG.tar.gz"
             "${DEPLOY_PATH}/app/"
     )
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${DEPLOY_PATH}/app/"
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/usr/local/EgoGIG/"
@@ -472,13 +451,13 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND CMAKE_BUILD_TYPE STREQUAL "Rele
         @ONLY
     )
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${DEPLOY_PATH}/usr/"
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/usr/"
     )
 
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND dpkg-deb --build
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/"
     )
