@@ -59,6 +59,19 @@ SoundCore publishes the selected playback metadata before starting asynchronous 
 
 
 
+### Filesystem change observation and playlist media validity — planned investigation
+
+The current playlist model validates workspace-rooted media paths, but a WAV deleted after a playlist is loaded may not cause the open playlist UI to refresh its missing-media state. This is a reported defect, not a confirmed limitation of Qt's filesystem APIs.
+
+Investigate a hybrid approach:
+- Use `QFileSystemWatcher` to observe relevant workspace/SONGS directories for changes made outside EgoApp. Directory watches are not recursive; manage watches for nested directories and re-register after directory creation/replacement.
+- Debounce/coalesce notifications and reconcile affected playlist media paths against the active workspace rather than treating events as a complete change log. Handle watcher limits, dropped/coalesced events, and registration failures.
+- After an in-app delete succeeds, explicitly notify/revalidate affected open PlaylistModels. Do not rely on a watcher event for an operation initiated by EgoApp.
+- Tear down or retarget watches during workspace changes so delayed notifications from the previous workspace cannot mutate current playlist state.
+- Preserve the .ego serialization and workspace-rooted media-path contract. Missing WAV files remain validation state, not playlist corruption.
+
+Add regression tests before implementation for both in-app deletion and external filesystem deletion, file restoration, and workspace-switch isolation.
+
 ### C++ ownership and pointer policy
 
 Choose the type that expresses the lifetime relationship:
@@ -299,7 +312,7 @@ T5 owns integration tests across assembled components, not duplicates of T3/T4 t
 - **WAV import ↔ assignment ↔ playback:** `media_playback_integration_tests` imports a generated PCM WAV through the production `SdContentModel`, verifies the resulting file/model entry, persists `/SONGS/imported.wav` into a real `.ego` record via `PlaylistModel`, then plays it through `SoundCore`/`SoundPlayer` with `FakeAudioOutput`. Import failure/cancellation preservation remains covered by the focused `sdcontentmodel_tests`; physical audio output remains manual.
 - **PlaylistModel ↔ SoundCore ↔ SoundPlayer:** verify representative playback, source switching, stop, completion, and terminal error propagation with deterministic fixtures and fake audio output.
 
-T3 must establish SdContentModel import/filesystem semantics before T5 locks in cross-component expectations. T4 tests workspace coordination policy in isolation; T5 tests the real collaborators wired together. The initial T5 suites (`workspace_application_integration_tests` and `uicore_qml_integration_tests`) plus the WAV/playlist playback suite are registered in CI; run [46741817007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46741817007) passed all 11 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain in the separate manual acceptance layer.
+T3 must establish SdContentModel import/filesystem semantics before T5 locks in cross-component expectations. T4 tests workspace coordination policy in isolation; T5 tests the real collaborators wired together. The initial T5 suites (`workspace_application_integration_tests` and `uicore_qml_integration_tests`) plus the WAV/playlist playback suite are registered in CI; run [46741817007](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46741817007) passed all 11 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022. Physical EgoGIG/SD-card/firmware validation is performed in the companion DIME-TILL-DEATH/EgoGIG repository, outside EgoApp's manual acceptance layer. Minimum-OS runtime, desktop audio integration, signing, and packaging remain EgoApp manual checks.
 
 ## Media path semantics in .ego
 The workspace is the root of the target SD-card content. A media path stored in an .ego record is rooted at that workspace, not at the playlist directory and not at the host OS filesystem root. The current UI generates values such as `/SONGS/Artist/Track.wav`; the leading slash marks the workspace root and resolves to `<workspace>/SONGS/Artist/Track.wav`. Never pass this stored value directly to host absolute-path resolution, resolve it relative to the playlist directory, or anchor it to the application directory/current working directory. Validate path components before joining to the workspace and reject traversal such as `.` and `..` rather than silently cleaning it. A missing leading slash may be accepted for backward compatibility but still means workspace-rooted. The current media-path convention uses forward slashes. Symbolic links on the target device are not a supported scenario and do not require a separate symlink-resolution feature. This media-path contract is distinct from playlist identifiers, which are relative to `PLAYLIST/`.

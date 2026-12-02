@@ -14,7 +14,7 @@ T5 must not duplicate T3/T4 unit tests. It verifies assembled flows using tempor
 - WAV import ↔ assignment ↔ playback: verify audited import results reach the model/playback path and source/prior-destination preservation holds on failure/cancellation.
 - PlaylistModel ↔ SoundCore ↔ SoundPlayer: verify representative playback, source switching, stop, completion, and terminal error propagation.
 
-T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Existing SoundCore tests already provide component-level coverage with fake audio output; T5 should extend this to assembled application flows. Physical SD/audio hardware, minimum-OS runtime, signing, and packaging remain separate manual acceptance checks.
+T4 tests workspace policy in isolation; T5 tests the real collaborators wired together. Existing SoundCore tests already provide component-level coverage with fake audio output; T5 should extend this to assembled application flows. EgoGIG physical device, SD-card, and firmware integration validation is performed in the companion DIME-TILL-DEATH/EgoGIG repository, not as part of EgoApp's manual checklist. EgoApp's remaining manual validation concerns desktop audio integration, minimum-OS runtime, signing, and packaging.
 
 # EgoApp Project Context
 
@@ -45,10 +45,24 @@ For version-sensitive investigations, inspect [firmware tags](https://github.com
 ## Candidate features for the next planning phase
 
 Potential feature candidates to evaluate during the next planning phase (not yet approved or scheduled):
+- mandatory workspace selection in App Store builds: block access to the main window until a workspace is selected, exit the whole application if the mandatory dialog is closed without a selection, and show the same dialog when the previously saved workspace is missing; persist external access with a read/write security-scoped bookmark;
 - warnings when folder or media-file names use characters unsupported by the selected EgoGIG firmware, with folder-name rules kept distinct from WAV/MIDI basename rules;
 - firmware-version awareness and an extensible version-to-capabilities profile so EgoApp exposes or restricts functionality according to the device firmware's verified capabilities.
 
 Before implementation, inspect the newest relevant EgoGIG release tag and compare it with main; trace actual filename decoding/rendering and feature implementations. Determine a reliable firmware-version source, otherwise provide an explicit version/profile selection and conservative unknown-version behavior. Do not assume Cyrillic support for folders also applies to WAV/MIDI filenames. The warning scope, version source, capability matrix, and unknown/newer-version policy remain open design decisions. Add TDD coverage and keep the .ego compatibility contract unchanged.
+
+### Current reported defects and next implementation work
+
+The current defect/packaging queue and owner validation states are maintained in `HANDOFF.md`. These issues are reported, not fixed; do not describe them as supported behavior.
+
+- **Windows clean-checkout packaging:** Release configuration currently fails when `deploy_windows/release/vc_redist.x64.exe` is absent. Preferred direction is a pinned official Microsoft redistributable downloaded into the build tree with SHA-256 verification and a local-path override/cache. The final installer must bundle it for offline installation. Inno Setup should detect the installed v14 runtime version and skip installation if equal/newer. The installer filename should identify the actual target architecture.
+- **Linux Release packaging:** the owner reports that Release packaging produces neither the expected `EgoGIG.tar.gz` nor `EgoGIG.deb`. CMake currently guards Linux target selection and packaging with `if(LINUX)`; investigate whether this variable is defined in the owner's configure environment before replacing it with a portable CMake platform test. Treat this as a hypothesis, not a confirmed root cause.
+- **Media deletion and playlist validity:** deleting a WAV from the media library does not visibly mark the corresponding row missing in an already-open playlist. Investigate `QFileSystemWatcher` for external directory changes, but also explicitly refresh playlist validity after the app's own successful delete operation. Watcher notifications are not a lossless journal; reconcile state, handle re-registration, and keep workspace scopes isolated.
+- **Empty-workspace switch:** switching to a workspace with no playlists can leave song rows from the previous workspace visible. Add a failing integration regression test before fixing.
+- **Windows legacy OS:** Qt 6.11/6.12 officially require Windows 10 1809 or later. Qt 5.15 documentation lists Windows 7, Windows 8.1, and Windows 10, but not Windows 8.0. Legacy support would require a separate Qt 5.15/toolchain/dependency port and dedicated testing; do not lower the supported minimum without owner approval.
+
+Follow TDD for each behavior fix. For packaging, add reproducible configure/build/package validation rather than testing only source text. If a manual check was performed and failed, keep its execution record but require a new passing run after the fix; see the `FAIL — RECHECK` markers in `HANDOFF.md`.
+
 
 ## Source map
 Verify paths against the current tree.

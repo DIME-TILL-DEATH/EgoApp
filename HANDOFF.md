@@ -4,8 +4,153 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-02  
-**Tracking baseline:** `dev` at `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee` (squash merge of PR #23; includes PR #22 at `a334d394838c5a3739c434dd327207c9b5255904`). PRs #21, #22, and #23 are merged. PR #23 final-head CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. The topic branch `test/cross-component-integration` has completed its work and is no longer active.  
-**Current status:** The previous engineering plan is complete; all its implementation work is merged into `dev`. There are no active implementation tasks. The next phase is feature planning: collect candidate features, assess value/dependencies, prioritize them, and agree on a new roadmap before implementation. Firmware-aware naming/capabilities and App Store sandbox/workspace access are candidates only, not approved work. The SoX lifecycle audit and notarization/App Store/device checks remain separate deferred maintenance or release-validation topics.
+**Tracking baseline:** `dev` at `f77a9ed95bfc05fb20a4820df180d0fd89683627` (parent of this documentation update; PRs #21–#23 are merged). PR #23 final-head CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed all five jobs.  
+**Current status:** T1–T6 and PRs #21–#23 are complete. The next workstream is defect triage and packaging reliability. The issues below are reported and not yet fixed; no implementation is claimed. New behavior changes must follow TDD. Documentation-only updates are committed directly to the current `dev` branch.
+
+## Current defect and packaging plan
+
+The following work items combine the owner's reported problems with the earlier proposed packaging improvements. They are ordered by risk and dependency, not yet implementation-complete.
+
+### W1 — Windows clean-checkout Release packaging and VC++ Redistributable
+
+**Status:** REPORTED FAILURE; DESIGN AGREED IN PRINCIPLE; IMPLEMENTATION NOT STARTED
+
+A clean Windows checkout fails during CMake configuration when Release packaging is enabled because `deploy_windows/release/vc_redist.x64.exe` is absent and `EGOGIG_VC_REDIST_PATH` has no supplied value. The installer cannot be produced from a clean checkout without a separately obtained runtime installer.
+
+**Design direction:**
+- **Decision: commit the official redistributable to the repository.** The current x64 installer is about 18 MB, below GitHub's 50 MiB warning threshold and 100 MiB hard file limit. Store the Microsoft-signed, version-pinned binary at `deploy_windows/release/vc_redist.x64.exe`; include its exact file version and SHA-256 in a small adjacent manifest or the platform documentation. Verify the Authenticode signature and hash when updating it. This keeps clean checkouts immediately buildable without a network download and avoids an unpinned "latest" dependency.
+- Keep `EGOGIG_VC_REDIST_PATH` as an optional override for a locally supplied compatible installer. Update the committed binary deliberately when the supported MSVC toolchain/runtime baseline changes; note that each replacement adds another binary object to Git history. The final installer must include the redistributable, so installation on the target machine works offline.
+- Update the Inno Setup script to detect the installed x64 v14 runtime version through Microsoft's documented registry values. Skip installation when the installed version is equal to or newer than the minimum required by the build; install when missing/older. Use Microsoft's documented installer switches and handle success/reboot/failure exit codes deliberately.
+- Generate an architecture suffix in the installer filename (currently expected to be `EgoGIG_Setup-x64.exe`). Derive it from the actual target architecture rather than hard-coding it in a way that could mislabel a future ARM64 build.
+- Verify the official redist version selected for the current toolchain supports the declared minimum Windows version. Microsoft's current v14 package page states that the newest VS 2026 redistributable supports Windows 10/11; this must not be assumed compatible with legacy Windows targets.
+
+**Acceptance criteria:**
+1. A clean checkout can configure and build a Windows Release installer when network access is available, without manually copying a runtime file.
+2. A cached or explicitly supplied verified redistributable supports repeatable/offline packaging.
+3. The final installer contains the runtime and installs it without internet access.
+4. Setup skips an equal/newer installed runtime and upgrades a missing/older one.
+5. Installer filename identifies the compiled architecture.
+6. Clean Windows 10 1809 tests cover no runtime, already-current runtime, older runtime, offline setup, and installation failure/reboot handling.
+
+### W2 — Linux Release packaging does not produce archive or DEB
+
+**Status:** REPORTED FAILURE; NOT YET INVESTIGATED
+
+With Release packaging enabled, the owner reports that neither `EgoGIG.tar.gz` nor `EgoGIG.deb` appears under the expected `deploy_linux` output and the build log appears not to execute the packaging steps.
+
+**Initial source-level suspicion (not yet proven):** Linux target selection and packaging blocks use `if(LINUX)`. `LINUX` is not one of CMake's portable built-in platform variables; the conventional CMake test is `if(UNIX AND NOT APPLE)` or an explicit `CMAKE_SYSTEM_NAME STREQUAL "Linux"`. The same condition also guards Linux target naming and converter/deployment staging in other CMake files. Verify the actual configure values and build generator before changing it.
+
+**Acceptance criteria:**
+1. Reproduce with the owner's exact configure command, generator, build command, and log.
+2. Confirm Linux platform detection and Release configuration predicates are true.
+3. Confirm CQtDeployer, qmake, tar, and dpkg-deb discovery and capture their versions/paths.
+4. Ensure the main app and WavConverter staging dependencies execute in the correct order.
+5. Build and verify both archive and DEB outputs, including expected contents and executable launchers.
+6. Add a CI packaging smoke test where practical; do not treat a compile-only Release job as packaging validation.
+
+### W3 — Playlist does not refresh after media deletion
+
+**Status:** REPORTED FAILURE; NOT YET INVESTIGATED
+
+When a WAV file is deleted from the media library while its song remains in an open playlist, the playlist does not visibly indicate that the required WAV is missing.
+
+**Expected behavior:** playlist media-validity state is recalculated and the UI clearly marks a missing media file without corrupting the .ego playlist record or disabling unrelated valid rows.
+
+**Investigation and design direction:**
+- Evaluate `QFileSystemWatcher` for workspace/SONGS directory notifications. It is cross-platform, but directory watches are not recursive by themselves and platform watch limits/event coalescing mean it must not be treated as a lossless filesystem journal.
+- Consider a managed set of directory watches with re-registration after directory replacement/creation, debounced reconciliation, and validation of media paths against the active workspace.
+- Regardless of watcher support, application-owned delete actions must explicitly refresh affected playlist validity after a successful delete. Do not rely solely on receiving a watcher event for an operation performed by the application itself.
+- External changes should be reconciled by scanning/revalidating affected media entries; preserve workspace-rooted .ego path semantics.
+
+**Acceptance criteria:**
+1. Add tests first for deleting a referenced WAV through the application and for an external filesystem deletion.
+2. After a successful deletion, every open playlist containing that media path shows it as missing.
+3. Restoring/recreating the file clears the missing state after reconciliation.
+4. Workspace switching removes old watches and cannot apply events from the previous workspace.
+5. Watcher overflow, directory replacement, unsupported paths, and watcher registration failure degrade to explicit/manual reconciliation rather than stale validity state.
+
+### W4 — Stale playlist rows after switching to an empty workspace
+
+**Status:** REPORTED FAILURE; NOT YET INVESTIGATED
+
+Switching to a workspace that contains no playlists leaves song rows from the previous workspace visible. Expected behavior: after a successful switch, the playlist selector/model and song view represent the new workspace and show an empty state. Add a failing integration regression test before the fix.
+
+### W5 — Windows legacy-OS support assessment
+
+**Status:** RESEARCHED; OWNER DECISION REQUIRED; NO SUPPORT PROMISE
+
+Current Qt 6.11/6.12 Windows builds officially target Windows 10 version 1809 or later and Windows 11; Qt 6.12 is the last Qt release to support Windows 10. Lowering the Windows version resource or changing a CMake deployment setting cannot make a Qt 6 binary compatible with older Windows.
+
+Qt 5.15 documentation lists Windows 7, Windows 8.1, and Windows 10 configurations, but not Windows 8.0. Reaching those systems would require a separate compatibility effort: port/audit the current Qt 6 code and QML/CMake usage to Qt 5.15, select a compatible older MSVC/runtime toolchain, audit every third-party library and Windows API, and maintain a legacy build/test pipeline. Qt 5.15 is a legacy line, so this also creates a maintenance/security trade-off. Windows 10 builds below 1809 may be possible on the Qt 5.15 route, but need a precise target build and runtime testing. Windows 7 and 8.1 are technically plausible Qt 5.15 targets, not supported EgoApp targets today. Windows 8.0 is not an officially listed Qt 5.15 target.
+
+Do not change the declared minimum of Windows 10 1809 until the owner explicitly approves a legacy support tier and the cost/maintenance model.
+
+### W6 — Windows ARM64 decision
+
+**Status:** RESEARCHED; OWNER DECISION REQUIRED
+
+Windows 10 on ARM does not emulate x64 applications; Windows 11 on ARM can emulate x64. Therefore the current x64 installer is not a compatibility path for Windows 10 ARM64, but it can run under emulation on Windows 11 ARM64. A native ARM64 EgoApp build is required only if the project decides to support Windows 10 ARM64 or wants a native Windows 11 ARM64 build. Compile-only ARM64 validation must be labelled compile-validated, not runtime-supported.
+
+## EgoApp manual release-validation checklist
+
+These checks require the owner's local desktop environments. They exclude physical EgoGIG/SD-card/device/firmware validation, which belongs to the companion `DIME-TILL-DEATH/EgoGIG` repository. A check marked `FAIL — RECHECK` means the test was performed and exposed a defect; it is not a passing validation and must be repeated after the fix.
+
+### macOS — Release bundle and launch
+
+- [x] Build the application in Release configuration.
+- [x] Launch the application from its `.app` bundle.
+- [x] Verify required Qt libraries and plugins are present in the bundle.
+- [x] Verify launch in a clean environment without relying on a Homebrew Qt installation.
+- [x] Verify the application icon in Finder and Dock.
+
+### macOS — signing and notarization
+
+- [x] Verify the final application signature.
+- [x] Verify Gatekeeper does not block the application.
+- [x] Complete manual notarization with the `AMT-Notarization` Keychain profile.
+- [x] Verify successful completion of the notarization request.
+- [x] Staple the accepted ticket and validate the stapling result.
+- [x] Launch the application after stapling.
+
+If the `AMT-Notarization` profile is absent on a machine, follow `deploy_mac/Standalone/manual_notarization.md` to create an Apple Account app-specific password and store credentials under that profile. Never commit credentials.
+
+### macOS — workspace and filesystem
+
+- [x] Create a new workspace.
+- [x] Switch to an empty workspace and verify playlist refresh — **FAIL; RECHECK AFTER W4 FIX** (stale rows remain visible).
+- [x] Verify the last workspace is restored after restarting the application.
+- [x] Verify workspaces in different supported filesystem locations.
+- [ ] Verify handling of an unavailable or deleted workspace.
+
+### Windows — Release installer and runtime
+
+- [ ] Install the Release package.
+- [ ] Launch the application after installation.
+- [ ] Verify required Qt runtime components are present.
+- [ ] Verify shortcuts and removal through the standard Windows uninstall mechanism.
+- [ ] Verify uninstall does not leave unexpected application files in the installation directory.
+- [x] Configure a clean checkout with Release packaging — **FAIL; RECHECK AFTER W1 FIX** (missing `vc_redist.x64.exe` stops CMake configuration).
+
+### Minimum supported OS runtime
+
+- [x] Verify launch on Windows 10 version 1809 (owner-reported manual result).
+- [x] Verify launch on Ubuntu 22.04 (owner-reported manual result).
+
+### Linux — Release package and launch
+
+- [x] Build Release with packaging enabled and inspect package outputs — **FAIL; RECHECK AFTER W2 FIX** (archive and DEB were not produced).
+- [ ] Launch the Release package on the target Linux system.
+- [ ] Verify required Qt runtime components load.
+- [ ] Verify the application does not depend on development-machine library paths.
+- [ ] Verify basic startup and desktop filesystem access.
+
+### General media/workspace behavior
+
+- [x] Delete a WAV file referenced by an open playlist and verify the playlist marks it missing — **FAIL; RECHECK AFTER W3 FIX**.
+- [x] Switch to a workspace with no playlists and verify stale song rows disappear — **FAIL; RECHECK AFTER W4 FIX**.
+
+The checked items above reflect owner-reported manual results. A checked `FAIL — RECHECK` item records that the test was performed, not that the acceptance criterion passed. CI evidence and manual runtime validation remain separate. macOS 11 runtime validation is intentionally removed from this checklist because the owner has no environment in which to perform it; this does not change the project's currently documented macOS deployment target.
+
 
 ## Completed workstream — minimal QML-module source classification
 
@@ -642,13 +787,13 @@ The ten commits in the original normalized sequence, in order, are:
 - **macOS bundle identity:** App Store Connect confirms `com.amtelectronics.EgoGIG` as the canonical application Bundle ID. `Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, the Standalone `pkgbuild --identifier`, and the nested converter signing identifiers now use this exact case-sensitive prefix. The helper retains its own `.wavconverter` suffix; this is intentional. Both App Store and Standalone packages are copies of the same app bundle and therefore share the same application Bundle ID.
 
 ## Next action
-1. Compose a new feature plan: gather candidate features, assess and prioritize them, define scope and acceptance criteria, then agree on the roadmap before implementation.
-2. Keep minimum-OS runtime, physical SD/audio hardware, macOS signing/package/notarization, and App Store sandbox validation as separate manual release checks.
-3. Remove the completed topic branch `test/cross-component-integration` only when explicitly authorized.
+1. Triage the reported stale-playlist bug when switching to a workspace with no playlists. Reproduce it, add a failing regression test, and only then implement the fix using TDD.
+2. Prepare the new feature plan. Include mandatory App Store workspace selection and the existing firmware-aware naming/capabilities candidates; assess value, dependencies, scope, and acceptance criteria before implementation.
+3. Continue the EgoApp manual checklist: workspace switching and unavailable-workspace behavior on macOS; Windows and Linux Release package/installer checks; minimum macOS 11 runtime validation. The owner has marked the other listed checks complete. EgoGIG physical device, SD-card, and firmware checks are explicitly out of this repository's checklist and belong to `DIME-TILL-DEATH/EgoGIG`.
+4. Keep App Store sandbox acceptance and the deferred final installed-icon repeatability check as release-validation items.
+5. Remove the completed topic branch `test/cross-component-integration` only when explicitly authorized.
 
-PR #23 is merged into `dev` as `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee`; final five-job PR CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check. macOS packaging/signing/notarization, App Store acceptance, and the final installed-icon check remain separate release-validation tasks.
-
-PR #22 is merged into `dev` as `a334d394838c5a3739c434dd327207c9b5255904`; its final-head five-job CI matrix passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check. macOS packaging/signing/notarization, App Store acceptance, and the final installed-icon check remain separate release-validation tasks.
+PR #23 is merged into `dev` as `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee`; final five-job PR CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check.
 
 ## Deferred final-release check — macOS application icon
 
