@@ -4,10 +4,10 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-02  
-**Tracking baseline:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904` (squash merge of PR #22). PR #21 and PR #22 are merged. PR #22's final-head CI run [46682150532](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46682150532) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. Active topic branch: `test/cross-component-integration`, created from this exact `dev` head; latest branch head: `538aa9f3e48c76c4ab96603baacd525ecce94084`.  
-**Current plan:** T3, T4, T4.7, T4.8, T4.9, the PR #21 macOS bundle/CMake cleanup, and the PR #22 QML-module source classification refactor are merged. T5 cross-component integration testing is implemented and has passed the final three-platform Debug CI run; the branch is being prepared for PR review. Firmware-aware filename/language warnings and firmware-version capability profiles remain deferred product work. The legacy SoX resource-lifecycle audit also remains deferred.
+**Tracking baseline:** `dev` at `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee` (squash merge of PR #23; includes PR #22 at `a334d394838c5a3739c434dd327207c9b5255904`). PRs #21, #22, and #23 are merged. PR #23 final-head CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed all five jobs: Ubuntu/macOS/Windows Debug tests and Ubuntu/Windows Release builds. The topic branch `test/cross-component-integration` has completed its work and is no longer active.  
+**Current status:** The previous engineering plan is complete; all its implementation work is merged into `dev`. There are no active implementation tasks. The next phase is feature planning: collect candidate features, assess value/dependencies, prioritize them, and agree on a new roadmap before implementation. Firmware-aware naming/capabilities and App Store sandbox/workspace access are candidates only, not approved work. The SoX lifecycle audit and notarization/App Store/device checks remain separate deferred maintenance or release-validation topics.
 
-## Active workstream — minimal QML-module source classification
+## Completed workstream — minimal QML-module source classification
 
 **Status:** DONE; MERGED; CI GREEN  
 **Branch:** `refactor/qml-module-sources`  
@@ -69,7 +69,7 @@ This is a build-configuration refactor, not a new runtime feature. Start from th
 
 ## How to use this file
 
-1. Read this file before starting work on the active workstreams and consult the completed sections only for historical evidence.
+1. Read the current planning status and next action first. Completed workstream sections are historical evidence only.
 2. Verify the current branch and repository state; this file is a checkpoint, not proof that the repository has not changed since the date above.
 3. Work on one logical subtask at a time. For a new feature or behavior change, follow TDD: add or adjust a failing test first, implement the smallest change, then run the relevant suite and broader regression tests.
 4. Update this file in the same logical change as implementation or test changes:
@@ -104,29 +104,9 @@ Use these labels consistently. A checked box means the specific subtask is compl
 **Base:** `dev` at `38593811b2812b33cf5a33b63d3361203f5efb97`  
 **Scope:** implement the approved macOS icon, CMake structure/dependency/options, generated-file, and packaging cleanup. Each numbered task below is intended to be one logical commit. Keep notarization credentials and `deploy_mac/Standalone/notarization.txt` local-only; maintain the approved manual notarization documentation, but do not automate notarization or commit credentials.
 
-### Task checklist
+### Completed scope
 
-| ID | Task | Status | Acceptance evidence |
-|---|---|---|---|
-| M1 | Fix macOS app icon resource naming | **IMPLEMENTED; owner validation passed once; repeatability not yet established** | CMake explicitly copies the tracked ICNS into `$<TARGET_BUNDLE_DIR:egogig>/Contents/Resources` after linking; `MACOSX_BUNDLE_ICON_FILE` and `CFBundleIconFile` use the exact filename; the owner confirmed that the installed app now displays its icon; no separate post-deployment validator is introduced |
-| C1 | Normalize top-level CMake project/options and remove nested `project()` / redundant minimum-version declarations | **PARTIAL** | One project declaration; options are declared with intentional defaults; platform configuration remains valid |
-| C2 | Consolidate Qt discovery, direct target dependencies, QML output/import configuration, and target visibility | **PARTIAL** | No undeclared direct Qt dependencies; no duplicate QML output settings; Debug configure/build succeeds |
-| C3 | Move generated files and packaging outputs out of source tree | **PARTIAL** | Generated resources and package staging paths now point into the binary tree; clean-build verification is pending |
-| C4 | Make Release packaging hooks configuration-aware for single- and multi-config generators | **PARTIAL** | Post-build commands are guarded with `$<CONFIG:Release>` and are configured for multi-config generators |
-| C5 | Discover deployment tools and remove machine-specific tool paths | **PARTIAL** | Platform tools are found only when a Release packaging configuration is generated; no developer-home qmake path remains |
-| C6 | Align converter option with target graph and make Debug CI disable packaging explicitly | **PARTIAL** | Desktop converter library is skipped when the converter option is OFF; Release packaging rejects an incomplete converter target graph; Debug CI explicitly disables packaging |
-| C7 | Update platform/build documentation and validate CI/release workflows | **PARTIAL** | Platform and AI context docs are reconciled; CI and owner-side macOS package validation remain pending |
-| C8 | Set an explicit Linux WavConverterShell target name | **PARTIAL** | Linux shell target and staged executable consistently use `WavConverter`; full Release build evidence is pending |
-| C9 | Keep the tracked Windows version resource template as the configure input | **PARTIAL** | `version.rc.in` is read from the source directory and generated `version.rc` is written to the binary directory |
-| C10 | Preserve the inherited Android main target name after removing nested projects | **PARTIAL** | Android explicitly retains the former root-project target name `EgoGIG`; Android configure/build evidence is pending |
-| C11 | Finish CMake target-scoped and build-tree cleanup | **PARTIAL** | Removed unused Linux version define, stale resource argument, redundant Windows subsystem property, and final source-tree App Store staging directory; target file references are generator-safe |
-| C12 | Preserve Windows installer inputs and package build ordering after staging relocation | **PARTIAL** | Installer assets and VC++ redistributable are copied into build staging; Windows/Linux packaging targets depend on WavConverter so its executable and library are ready before packaging |
-| C13 | Deploy runtime dependencies of both Linux executables | **PARTIAL** | CQtDeployer scans EgoGIG and WavConverter into the same staged app; helper pass does not create a second launcher script |
-| C14 | Post-deployment bundle validation script and regression tests | **DROPPED** | Owner decided to rely on CMake/resource configuration and the deployment pipeline rather than a separate bundle-check script |
-| C15 | Retain generated CMake makefiles in Release CI artifacts for diagnosis | **PARTIAL** | Release artifacts include CMakeCache and generated target makefiles to diagnose the WavConverter build-rule parse failure |
-| C16 | Find Qt before generating WavConverterShell resources | **PARTIAL** | Qt Core tools are discovered before `qt6_add_resources`, preventing the invalid `::rcc` dependency and missing `qrc_qml.cpp` output observed in Linux/Windows Release builds |
-| C17 | Isolate Qt Test CMake targets from the application and disable them by default | **IMPLEMENTED; CI and owner-local validation pending** | All eight test targets are defined in `MainApplication/tests/CMakeLists.txt`; root `BUILD_TESTING` defaults to `OFF`; CI opts in for Debug tests and out for Release builds |
-| N1 | Document and prepare the manual Standalone notarization workflow | **IMPLEMENTED; local profile validated; end-to-end notarization pending** | Added Russian `deploy_mac/Standalone/manual_notarization.md`; CMake copies the signed Standalone package to `deploy_mac/Standalone/EgoGig.pkg`; the guide checks Developer ID Application with the `codesigning` policy and Developer ID Installer separately in the full identity list, then staples a copy as `EgoGig-notarized.pkg`. Owner confirmed the local `AMT-Notarization` Keychain profile passes `notarytool history`. If absent on another Mac, the guide walks through creating an app-specific password and storing credentials. Legacy `notarization.txt` remains untracked and ignored. No notarization automation or secrets added |
+The approved CMake, packaging, generated-file, deployment-tool, target-graph, Windows installer, Linux runtime-deployment, Qt resource-generation, test-target isolation, and manual Standalone notarization-documentation tasks were implemented and merged in PR #21. The final PR CI evidence is recorded in the PR and the platform/build documentation. The separate bundle-validation script (C14) was intentionally dropped by owner decision; it is not outstanding work.
 
 ### Audit findings and current decisions
 
@@ -148,18 +128,11 @@ One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converte
 
 ---
 
-## Current status at a glance
+## Current planning status
 
-| ID | Workstream | Status | Current outcome |
-|---|---|---|---|
-| T3 | Audit SdContentModel | **COMPLETE** | Filesystem/model contracts, transactional MIDI/WAV import, cancellation and partial-success semantics audited; physical SD-removal behavior remains a device-level validation item |
-| T4 | Decompose UiCore | **DONE** | T4.0–T4.6 merged; UiCore remains the QML facade/composition root and extracted services own internal policies |
-| T4.7 | Pointer lifetime and ownership audit | **DONE** | PR #19 merged as `1c4cb144`; ownership policy and lifecycle regression coverage completed |
-| T4.8 | UiCore dependency adapter organization | **DONE** | PR #20 merged as `11dcb4a4`; production Qt adapters are isolated in `uicoredependencies.cpp` behind private composition functions |
-| T4.9 | Test-suite organization (pre-T5) | **DONE** | PR #20 split the four UiCore-related suites, centralized shared fakes, and registered all eight Qt Test targets in CI |
-| T5 | Complete integration tests | **IMPLEMENTED; CI GREEN; PR REVIEW PENDING** | Three isolated integration targets cover workspace wiring/recovery, compiled QML ↔ UiCore bindings, and WAV import → persisted `.ego` assignment → playlist playback; final 11-target matrix passed on all three platforms |
+**No implementation workstream is currently active.** The previously approved engineering plan (T1–T6, including T3–T5 and the PR #21/#22 build/QML refactors) is complete and merged into `dev`. The completed workstreams below are retained as an engineering record, not as pending tasks.
 
-**Completed and removed from the active plan:** T1 architecture baseline, T2 audio-core test protection (PR #8), and T6 CI/build validation (PR #7). Their acceptance evidence is retained in the historical sections below.
+**Next phase: prepare a new feature plan.** Review product needs, identify and prioritize candidate features, define scope and acceptance criteria, inspect firmware dependencies where relevant, and agree on the roadmap before implementation begins. Once approved, implement features using TDD and update the project documentation with each coherent change.
 
 ---
 
@@ -491,12 +464,12 @@ These are source-level findings, not claims that a data-loss incident or every p
 
 ---
 
-## T5 — Add integration tests
+## Completed workstream — T5 integration tests
 
-**Status:** IMPLEMENTED; CI GREEN; PR REVIEW PENDING  
+**Status:** DONE; SQUASH-MERGED
 **Branch:** `test/cross-component-integration`  
-**Base:** `dev` at `a334d394838c5a3739c434dd327207c9b5255904`  
-**Latest verified CI:** [run 46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752), all 11 Debug Qt Test targets passed on Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1. The Release job was skipped on this topic-branch push by workflow design.  
+**Merge:** PR #23 squash-merged into `dev` as `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee`
+**Final PR CI:** [run 46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393), all five jobs passed: 11 Debug Qt Test targets across Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows Server 2022 / Qt 6.12.1; Release builds passed on Ubuntu and Windows.
 **Relevant code/tests:** `MainApplication/tests/integration/`, QML module and application registration in CMake. Existing `soundcore_tests` cover component-level contracts; T5 adds assembled production flows rather than duplicating those tests.
 
 ### Existing coverage
@@ -524,6 +497,8 @@ These are source-level findings, not claims that a data-loss incident or every p
 - [x] Register all 11 Qt Test targets in the Debug CI matrix and verify the final three-platform run [46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752).
 - [x] Review lifecycle-test boundaries against `soundcore_tests`; retain completion and terminal-output-error assertions in the focused suite rather than duplicating them in T5.
 - [x] Verify final three-platform CI run [46754298752](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46754298752) after fixing the `.ego` newline assertion.
+- [x] Verify final PR CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393): three-platform Debug tests and Linux/Windows Release builds all passed.
+- [x] Review final PR diff and squash-merge PR #23 into `dev` as `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee`.
 
 ### Acceptance criteria
 
@@ -634,9 +609,9 @@ The ten commits in the original normalized sequence, in order, are:
 9. `73b0d1d` — `style: unify C++ formatting across audio modules`.
 10. `5d8ba2b` — `docs: record linear dev history and PR workflow`.
 
-## Future work — Mac App Store sandbox and workspace access
+## Feature candidate — Mac App Store sandbox and workspace access
 
-**Status: PLANNED / NOT STARTED.** The owner reports that the previous App Store submission was rejected because disk/workspace access was constrained by the App Sandbox: the default workspace ended up inside the app sandbox container. Prioritize this after the current bundle/CMake cleanup and the separately deferred N1 notarization work, unless the owner changes the order. Do not mark the rejection cause fully diagnosed until the exact App Review rejection text is reviewed.
+**Status: CANDIDATE; NOT APPROVED OR SCHEDULED.** The owner reports that a previous App Store submission was rejected because disk/workspace access was constrained by the App Sandbox: the default workspace ended up inside the app sandbox container. Consider this during the next feature-planning phase; do not treat the proposal below as an approved implementation plan. The exact App Review rejection text must be reviewed before confirming the diagnosis.
 
 ### Findings from the current source
 
@@ -667,11 +642,11 @@ The ten commits in the original normalized sequence, in order, are:
 - **macOS bundle identity:** App Store Connect confirms `com.amtelectronics.EgoGIG` as the canonical application Bundle ID. `Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, the Standalone `pkgbuild --identifier`, and the nested converter signing identifiers now use this exact case-sensitive prefix. The helper retains its own `.wavconverter` suffix; this is intentional. Both App Store and Standalone packages are copies of the same app bundle and therefore share the same application Bundle ID.
 
 ## Next action
+1. Compose a new feature plan: gather candidate features, assess and prioritize them, define scope and acceptance criteria, then agree on the roadmap before implementation.
+2. Keep minimum-OS runtime, physical SD/audio hardware, macOS signing/package/notarization, and App Store sandbox validation as separate manual release checks.
+3. Remove the completed topic branch `test/cross-component-integration` only when explicitly authorized.
 
-1. Open a PR from `test/cross-component-integration` to `dev` after final diff review.
-2. Review PR CI, including the three-platform Debug matrix and the Release build job for a PR targeting `dev`.
-3. Do not squash-merge until the owner explicitly approves.
-4. Keep minimum-OS runtime, physical SD/audio hardware, macOS signing/package, and App Store sandbox validation as separate manual workstreams.
+PR #23 is merged into `dev` as `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee`; final five-job PR CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check. macOS packaging/signing/notarization, App Store acceptance, and the final installed-icon check remain separate release-validation tasks.
 
 PR #22 is merged into `dev` as `a334d394838c5a3739c434dd327207c9b5255904`; its final-head five-job CI matrix passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check. macOS packaging/signing/notarization, App Store acceptance, and the final installed-icon check remain separate release-validation tasks.
 

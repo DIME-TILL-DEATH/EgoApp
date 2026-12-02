@@ -1,8 +1,8 @@
-## Active architecture work and test boundaries
+## Completed architecture work and test boundaries
 
-T3 (SdContentModel audit) and T4 (UiCore decomposition) are complete. T4.7 ownership cleanup and T4.8/T4.9 adapter and test-suite organization are also merged. The owner-directed macOS bundle/CMake cleanup and the minimal QML-module source classification refactor (PRs #21 and #22) are now merged. T5 cross-component integration testing is the active workstream. Completed T1 (architecture baseline), T2 (audio-core test protection), and T6 (CI/build validation) remain historical outcomes.
+T3 (SdContentModel audit) and T4 (UiCore decomposition) are complete. T4.7 ownership cleanup and T4.8/T4.9 adapter and test-suite organization are also merged. The owner-directed macOS bundle/CMake cleanup and the minimal QML-module source classification refactor (PRs #21 and #22) are now merged. T5 cross-component integration testing is complete and merged in PR #23. The T1–T6 engineering plan and PRs #21–#23 are complete; there is no active implementation workstream. The next phase is to prepare and agree on a new prioritized feature plan before starting implementation.
 
-Use TDD for each T5 coverage addition: first add a test that demonstrates the missing assembled-flow coverage, then implement only the required test harness or production seam, run the focused integration test, and finally run the existing regression suite. Group changes into logical commits and keep documentation current.
+For new features, follow TDD: first add a failing test that captures the intended behavior, implement the smallest change, run focused tests, then run the broader regression suite. Group changes into logical commits and keep documentation current.
 
 ### T4 vs T5 test boundary
 
@@ -42,9 +42,9 @@ For version-sensitive investigations, inspect [firmware tags](https://github.com
 
 **Observed firmware baseline, 2026-11-29:** EgoGIG `main` at `0de5fa0ed97411b39cc1c98e40972767b7006a4f` reports `FIRMWARE_VER=1.04.08` in `src/options.mk`. Its `src/include/ffconf.h` sets `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, and `FF_LFN_UNICODE=0`. This means LFN is enabled with CP866 as the configured OEM code page, while the FatFs application API is not configured for UTF-8. Do not call this full Unicode support. Always distinguish on-disk/FatFs filename support from the encoding conversions and glyph rendering used by the device UI; trace both before claiming that a name is supported.
 
-## Deferred firmware-aware product work
+## Candidate features for the next planning phase
 
-A future product task (deferred until the current T3 → T4 → T5 engineering plan is complete) is to add:
+Potential feature candidates to evaluate during the next planning phase (not yet approved or scheduled):
 - warnings when folder or media-file names use characters unsupported by the selected EgoGIG firmware, with folder-name rules kept distinct from WAV/MIDI basename rules;
 - firmware-version awareness and an extensible version-to-capabilities profile so EgoApp exposes or restricts functionality according to the device firmware's verified capabilities.
 
