@@ -42,6 +42,9 @@ if (-not (Test-Path (Join-Path $SourceDirectory ".git"))) {
 Invoke-Checked -Executable "git" -Arguments @("-C", $SourceDirectory, "fetch", "--depth", "1", "origin", $SoxCommit)
 Invoke-Checked -Executable "git" -Arguments @("-C", $SourceDirectory, "checkout", "--detach", $SoxCommit)
 
+# The pinned upstream CMake source lists omit modules registered by SoX itself.
+& (Join-Path $PSScriptRoot "patch_sox_arm64_sources.ps1") -SourceDirectory $SourceDirectory
+
 $upstreamConfig = Get-Content -Raw (Join-Path $SourceDirectory "src\soxconfig.h.cmake")
 if ($upstreamConfig -notmatch '#define PACKAGE_VERSION "14\.4\.2"') {
     throw "The pinned SoX source no longer identifies itself as $SoxVersion."

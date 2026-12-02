@@ -337,6 +337,11 @@ jobs:
         run: |
           ./scripts/tests/test_resolve_visual_studio.ps1
 
+      - name: Test SoX ARM64 source integration
+        shell: pwsh
+        run: |
+          ./scripts/tests/test_patch_sox_arm64_sources.ps1
+
       - name: Install native ARM64 Qt
         uses: jurplel/install-qt-action@v4
         with:

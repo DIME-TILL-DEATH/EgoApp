@@ -6,14 +6,14 @@
 |---|---:|---|---|---|
 | macOS | 6.7.3 | macOS 11 | macOS 15 Intel | Build/tests in CI; minimum-OS runtime validation required |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Windows Server 2022 | Build/tests in CI; Windows 10 1809 runtime validation required |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 (target) | GitHub-hosted `windows-11-arm` | Native pipeline implemented; first CI attempt exposed a Visual Studio image-version mismatch; build/tests/runtime validation still pending |
+| Windows ARM64 | 6.12.1 | Windows 11 ARM64 (target) | GitHub-hosted `windows-11-arm` | Toolchain and SoX ARM64 archives validated; first app Debug link exposed missing upstream SoX source-list entries; app tests/Release/runtime pending |
 | Linux | 6.12.1 | Ubuntu 22.04 | Ubuntu 22.04 | Build/tests in CI; runtime validation required |
 
 ## Windows ARM64 feasibility
 
 Qt 6.12 officially supports native Windows ARM64 with the MSVC 2022 v143 toolset. For a native ARM64 GitHub Actions runner, use `windows-11-arm`; for `jurplel/install-qt-action`, the corresponding native-host Qt architecture is `win64_msvc2022_arm64`. The current hosted image provides Visual Studio 2026 and MSVC 14.44/v143, not Visual Studio 2022. CI therefore resolves the installed Visual Studio major version, selects the matching CMake generator, and explicitly requests toolset `v143` so the compiler ABI matches the Qt package. Unit-style PowerShell tests cover Visual Studio 2022/2026 generator mapping and rejection of unsupported versions. Microsoft publishes an architecture-specific runtime package at [vc_redist.arm64.exe](https://aka.ms/vc14/vc_redist.arm64.exe); pin and verify its Authenticode signer, version, and SHA-256 before tracking it.
 
-The ARM64 pipeline now includes a pinned SoX 14.4.2 source builder and architecture-specific archive selection in `WavConverterLib/CMakeLists.txt`. The first CI attempt reached the native ARM64 runner and installed Qt successfully, but failed before building SoX because the workflow assumed Visual Studio 2022 while the hosted image contains Visual Studio 2026. The toolchain resolver and its tests now account for the installed IDE version while selecting the v143 compiler toolset. The SoX build, archive machine-type checks, application build, tests, and Release build remain unverified until the corrected CI run passes. Preserve the existing x64 archives and behavior; test ARM64 archive machine type, resampler behavior, installer packaging, and native-device runtime separately. Review and retain the upstream license notices before adding source/build artifacts.
+The ARM64 pipeline uses a pinned SoX 14.4.2 source builder and architecture-specific archive selection. On the native `windows-11-arm` runner, CI resolves Visual Studio 2026 with MSVC v143, installs Qt 6.12.1 ARM64, builds SoX plus bundled GSM/LPC10, and verifies all three archives contain ARM64 COFF objects. The first full app Debug build then failed at link time because the pinned upstream `src/CMakeLists.txt` omits existing `dsdiff.c`, `dsf.c`, `dop.c`, and `sdm.c` sources that are referenced by SoX's format/effect registries. The build now applies a narrowly scoped, tested, idempotent patch to the cloned upstream CMake source lists; no upstream C implementation or existing x64 archive is modified. Application Debug, Qt tests, and Release remain unverified until the next ARM64 CI run passes. Preserve x64 behavior and keep compile/package validation separate from physical-device runtime validation.
 
 ## General validation
 Check Qt/OS APIs, compiler and C++ runtime, system libraries/ABI, Qt plugins, audio backend/codecs, signing and packaging, removable-media behavior, and launch on the minimum OS. A build on a current system does not establish compatibility with an older one.
@@ -74,7 +74,7 @@ Qt 6.7 supports macOS 11-14; Qt 6.8+ supports macOS 12+ only, so macOS 11 builds
 
 ## Windows
 
-The current supported Windows x64 target remains Windows 10 version 1809 or later and Windows 11, using Qt 6.11/6.12 with MSVC 2022. Qt's official Qt 6.12 platform table also lists Windows on ARM (ARM64), and Qt 6.12 is the final Qt release supporting Windows 10. Native ARM64 support is approved for planning but is not yet implemented or validated. A successful build on Windows Server 2022 does not establish runtime compatibility with the minimum Windows 10 target.
+The current supported Windows x64 target remains Windows 10 version 1809 or later and Windows 11, using Qt 6.11/6.12 with MSVC 2022. Qt's official Qt 6.12 platform table also lists Windows on ARM (ARM64), and Qt 6.12 is the final Qt release supporting Windows 10. Native ARM64 feasibility implementation is in progress; the toolchain and SoX ARM64 archive generation have passed CI, but the application Debug link currently needs the SoX source-list correction and no ARM64 app test/Release result is claimed. A successful build on Windows Server 2022 does not establish runtime compatibility with the minimum Windows 10 target.
 
 ### VC++ runtime and installer
 
@@ -86,7 +86,7 @@ CMake requires `deploy_windows/release/VC_redist.<arch>.exe` (or the optional `E
 
 Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are explicitly out of scope. Do not maintain a Qt 5 legacy compatibility track.
 
-Native Windows ARM64 builds are approved for planning. Qt 6.12 lists Windows on ARM ARM64, and CMake/Inno Setup now derive the `arm64` target and installer name. A concrete dependency blocker remains: `WavConverterLib/CMakeLists.txt` unconditionally links `sox_lib/lib.msvc2019/libsox.lib`, `liblpc10.lib`, and `libgsm.lib`; COFF inspection found every object in those archives is x64 (`0x8664`: 144, 34, and 14 objects respectively). No ARM64 (`0xAA64`) variants are tracked. Build ARM64 SoX libraries with MSVC 2022, place them in an architecture-specific directory, and select them in CMake. An official `VC_redist.arm64.exe`, ARM64 Qt modules/plugins, and a native ARM64 runner/device are also still required. A compile/packaging job is not runtime support: validate installation and application behavior on native Windows ARM64 hardware before declaring the target supported.
+Native Windows ARM64 feasibility work is in progress. Qt 6.12 and the native `windows-11-arm` runner are used with the Qt ARM64 package and the MSVC v143 toolset. The branch builds pinned ARM64 SoX/GSM/LPC10 archives and selects them through architecture-aware CMake logic; CI verifies their ARM64 COFF machine type. The initial app link exposed missing upstream SoX CMake source-list entries, and a tested build-metadata-only patch is being validated. The ARM64 redistributable and installer integration still need implementation and CI coverage. A compile/packaging job is not runtime support: validate installation and application behavior on native Windows ARM64 hardware before declaring the target supported.
 
 ### Reported packaging validation failure
 
@@ -138,4 +138,4 @@ macOS Release signing and package generation remain local-only and require the o
 
 ## Windows target scope
 
-Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are explicitly out of scope. The current x64 minimum remains Windows 10 1809. Native Windows ARM64 builds are planned but are not yet a supported or validated target; the current SoX MSVC libraries are x64-only. Compile/packaging CI and runtime testing on native ARM64 hardware must be reported separately.
+Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are explicitly out of scope. The current x64 minimum remains Windows 10 1809. Native Windows ARM64 remains an experimental target, not a supported release target. The pipeline and ARM64 SoX archives are present, but application Debug/tests/Release and installer/runtime validation are not yet complete. Compile/packaging CI and runtime testing on native ARM64 hardware must be reported separately.
