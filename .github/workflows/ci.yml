@@ -264,21 +264,28 @@ jobs:
           set -euo pipefail
           archive="build-release/deploy_linux/EgoGIG.tar.gz"
           deb="build-release/deploy_linux/EgoGIG.deb"
+
           test -s "$archive"
           test -s "$deb"
+
           tar -tzf "$archive" | tee archive-contents.txt
-          grep -q '^app/' archive-contents.txt
+          grep -q '^app/bin/EgoGIG$' archive-contents.txt
+          grep -q '^app/bin/WavConverter$' archive-contents.txt
           if grep -q '^home/' archive-contents.txt; then
             echo "Archive contains a machine-specific absolute build path."
             exit 1
           fi
+
           dpkg-deb --info "$deb"
           deb_package="$(dpkg-deb -f "$deb" Package)"
           deb_arch="$(dpkg-deb -f "$deb" Architecture)"
           test "$deb_package" = "egogig"
           test "$deb_arch" = "amd64"
+          echo "Verified DEB metadata: Package=$deb_package Architecture=$deb_arch"
+
           dpkg-deb --contents "$deb" | tee deb-contents.txt
-          grep -q 'app/bin/EgoGIG
+          grep -q '/usr/local/EgoGIG/Application/bin/EgoGIG' deb-contents.txt
+          grep -q '/usr/local/EgoGIG/Application/bin/WavConverter' deb-contents.txt
 
       - name: Verify Windows installer compile smoke test
         if: runner.os == 'Windows'
@@ -304,129 +311,6 @@ jobs:
             build-release/deploy_linux/EgoGIG.tar.gz
             build-release/deploy_linux/EgoGIG.deb
             build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe
-            archive-contents.txt
-            deb-contents.txt
-            build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
-            build-release/WavConverterLib/CMakeFiles/converter-lib.dir/build.make
-            build-release/MainApplication/CMakeFiles/EgoGig.dir/build.make
- archive-contents.txt
-          grep -q 'app/bin/WavConverter
-
-      - name: Verify Windows installer compile smoke test
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $installer = Join-Path $PWD "build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe"
-          if (-not (Test-Path $installer)) {
-            throw "Inno Setup did not produce the expected x64 installer: $installer"
-          }
-
-      - name: Upload Release build logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.artifact-name }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: |
-            configure-release.log
-            build-release.log
-            build-release/CMakeFiles/CMakeConfigureLog.yaml
-            build-release/CMakeCache.txt
-            build-release/deploy_linux/EgoGIG.tar.gz
-            build-release/deploy_linux/EgoGIG.deb
-            archive-contents.txt
-            deb-contents.txt
-            build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
-            build-release/WavConverterLib/CMakeFiles/converter-lib.dir/build.make
-            build-release/MainApplication/CMakeFiles/EgoGig.dir/build.make
- archive-contents.txt
-          grep -q '/usr/local/EgoGIG/Application/bin/EgoGIG
-
-      - name: Verify Windows installer compile smoke test
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $installer = Join-Path $PWD "build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe"
-          if (-not (Test-Path $installer)) {
-            throw "Inno Setup did not produce the expected x64 installer: $installer"
-          }
-
-      - name: Upload Release build logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.artifact-name }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: |
-            configure-release.log
-            build-release.log
-            build-release/CMakeFiles/CMakeConfigureLog.yaml
-            build-release/CMakeCache.txt
-            build-release/deploy_linux/EgoGIG.tar.gz
-            build-release/deploy_linux/EgoGIG.deb
-            archive-contents.txt
-            deb-contents.txt
-            build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
-            build-release/WavConverterLib/CMakeFiles/converter-lib.dir/build.make
-            build-release/MainApplication/CMakeFiles/EgoGig.dir/build.make
- deb-contents.txt
-          grep -q '/usr/local/EgoGIG/Application/bin/WavConverter
-
-      - name: Verify Windows installer compile smoke test
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $installer = Join-Path $PWD "build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe"
-          if (-not (Test-Path $installer)) {
-            throw "Inno Setup did not produce the expected x64 installer: $installer"
-          }
-
-      - name: Upload Release build logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.artifact-name }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: |
-            configure-release.log
-            build-release.log
-            build-release/CMakeFiles/CMakeConfigureLog.yaml
-            build-release/CMakeCache.txt
-            build-release/deploy_linux/EgoGIG.tar.gz
-            build-release/deploy_linux/EgoGIG.deb
-            archive-contents.txt
-            deb-contents.txt
-            build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
-            build-release/WavConverterLib/CMakeFiles/converter-lib.dir/build.make
-            build-release/MainApplication/CMakeFiles/EgoGig.dir/build.make
- deb-contents.txt
-
-      - name: Verify Windows installer compile smoke test
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $installer = Join-Path $PWD "build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe"
-          if (-not (Test-Path $installer)) {
-            throw "Inno Setup did not produce the expected x64 installer: $installer"
-          }
-
-      - name: Upload Release build logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.artifact-name }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: |
-            configure-release.log
-            build-release.log
-            build-release/CMakeFiles/CMakeConfigureLog.yaml
-            build-release/CMakeCache.txt
-            build-release/deploy_linux/EgoGIG.tar.gz
-            build-release/deploy_linux/EgoGIG.deb
             archive-contents.txt
             deb-contents.txt
             build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
