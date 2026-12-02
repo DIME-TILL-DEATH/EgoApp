@@ -165,3 +165,72 @@ foreach ($entry in $libraryMap.GetEnumerator()) {
 
 Set-Content -LiteralPath (Join-Path $OutputDirectory "BUILD-MANIFEST.txt") -Value $manifest -Encoding utf8
 Write-Host "Built and verified SoX $SoxVersion ARM64 libraries in $OutputDirectory"
+ } |
+        Select-Object -First 1
+$libraryMap = @{
+    "libsox.lib" = (Find-ReleaseLibrary "libsox.lib")
+    "libgsm.lib" = (Find-ReleaseLibrary "gsm.lib")
+    "liblpc10.lib" = (Find-ReleaseLibrary "lpc10.lib")
+}
+
+New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+$manifest = @(
+    "SoX $SoxVersion ARM64 static libraries",
+    "Upstream: $SoxRepository",
+    "Commit: $SoxCommit",
+    "Built with: Visual Studio 2022 / CMake / ARM64",
+    ""
+)
+
+foreach ($entry in $libraryMap.GetEnumerator()) {
+    $destination = Join-Path $OutputDirectory $entry.Key
+    Copy-Item -LiteralPath $entry.Value -Destination $destination -Force
+
+    $headers = (& $dumpbin /headers $destination 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0 -or $headers -notmatch 'AA64 machine \(ARM64\)' -or $headers -match '8664 machine') {
+        throw "$($entry.Key) does not contain only ARM64 COFF objects."
+    }
+
+    $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
+    $manifest += "$($entry.Key) SHA-256: $hash"
+}
+
+Set-Content -LiteralPath (Join-Path $OutputDirectory "BUILD-MANIFEST.txt") -Value $manifest -Encoding utf8
+Write-Host "Built and verified SoX $SoxVersion ARM64 libraries in $OutputDirectory"
+ } |
+        Select-Object -First 1
+    if (-not $dumpbinCommand) {
+        throw "Unable to locate the ARM64-targeting dumpbin.exe."
+    }
+    $dumpbin = $dumpbinCommand.FullName
+}
+$libraryMap = @{
+    "libsox.lib" = (Find-ReleaseLibrary "libsox.lib")
+    "libgsm.lib" = (Find-ReleaseLibrary "gsm.lib")
+    "liblpc10.lib" = (Find-ReleaseLibrary "lpc10.lib")
+}
+
+New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+$manifest = @(
+    "SoX $SoxVersion ARM64 static libraries",
+    "Upstream: $SoxRepository",
+    "Commit: $SoxCommit",
+    "Built with: Visual Studio 2022 / CMake / ARM64",
+    ""
+)
+
+foreach ($entry in $libraryMap.GetEnumerator()) {
+    $destination = Join-Path $OutputDirectory $entry.Key
+    Copy-Item -LiteralPath $entry.Value -Destination $destination -Force
+
+    $headers = (& $dumpbin /headers $destination 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0 -or $headers -notmatch 'AA64 machine \(ARM64\)' -or $headers -match '8664 machine') {
+        throw "$($entry.Key) does not contain only ARM64 COFF objects."
+    }
+
+    $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
+    $manifest += "$($entry.Key) SHA-256: $hash"
+}
+
+Set-Content -LiteralPath (Join-Path $OutputDirectory "BUILD-MANIFEST.txt") -Value $manifest -Encoding utf8
+Write-Host "Built and verified SoX $SoxVersion ARM64 libraries in $OutputDirectory"
