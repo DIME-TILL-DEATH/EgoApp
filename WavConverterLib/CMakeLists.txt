@@ -47,12 +47,45 @@ if(WIN32)
 
     set_target_properties(converter-lib PROPERTIES OUTPUT_NAME WavConverterLib)
 
+    if(CMAKE_GENERATOR_PLATFORM)
+        set(_EGOGIG_WINDOWS_PLATFORM "${CMAKE_GENERATOR_PLATFORM}")
+    elseif(CMAKE_VS_PLATFORM_NAME)
+        set(_EGOGIG_WINDOWS_PLATFORM "${CMAKE_VS_PLATFORM_NAME}")
+    else()
+        set(_EGOGIG_WINDOWS_PLATFORM "${CMAKE_SYSTEM_PROCESSOR}")
+    endif()
+    string(TOLOWER "${_EGOGIG_WINDOWS_PLATFORM}" _EGOGIG_WINDOWS_PLATFORM)
+
+    if(_EGOGIG_WINDOWS_PLATFORM MATCHES "^(arm64|aarch64)$")
+        set(_EGOGIG_SOX_LIBRARY_DIRECTORY
+            "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.msvc2022-arm64")
+    elseif(_EGOGIG_WINDOWS_PLATFORM MATCHES "^(x64|amd64|x86_64)$")
+        set(_EGOGIG_SOX_LIBRARY_DIRECTORY
+            "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.msvc2019")
+    else()
+        message(FATAL_ERROR
+            "Unsupported Windows converter architecture '${_EGOGIG_WINDOWS_PLATFORM}'.")
+    endif()
+
+    foreach(_EGOGIG_SOX_LIBRARY IN ITEMS libsox.lib liblpc10.lib libgsm.lib)
+        if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY_DIRECTORY}/${_EGOGIG_SOX_LIBRARY}")
+            if(_EGOGIG_WINDOWS_PLATFORM MATCHES "^(arm64|aarch64)$")
+                message(FATAL_ERROR
+                    "Missing ARM64 SoX dependency '${_EGOGIG_SOX_LIBRARY}'. "
+                    "Run scripts/build_sox_arm64.ps1 before configuring the Windows ARM64 build.")
+            else()
+                message(FATAL_ERROR
+                    "Missing Windows SoX dependency '${_EGOGIG_SOX_LIBRARY}' in "
+                    "'${_EGOGIG_SOX_LIBRARY_DIRECTORY}'.")
+            endif()
+        endif()
+    endforeach()
+
     target_link_libraries(converter-lib PUBLIC
         Qt6::Core
-
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.msvc2019/libsox.lib
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.msvc2019/liblpc10.lib
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.msvc2019/libgsm.lib
+        "${_EGOGIG_SOX_LIBRARY_DIRECTORY}/libsox.lib"
+        "${_EGOGIG_SOX_LIBRARY_DIRECTORY}/liblpc10.lib"
+        "${_EGOGIG_SOX_LIBRARY_DIRECTORY}/libgsm.lib"
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
