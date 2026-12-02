@@ -18,7 +18,7 @@ if (-not $VSWherePath -or -not (Test-Path $VSWherePath)) {
 }
 
 $instancesJson = & $VSWherePath -latest -products "*" -format json
-if ($LASTEXITCODE -ne 0) {
+if ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) {
     throw "vswhere failed with exit code $LASTEXITCODE."
 }
 $instances = @($instancesJson | ConvertFrom-Json)
