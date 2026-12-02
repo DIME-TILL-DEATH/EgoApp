@@ -61,6 +61,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libva2 libva-drm2 libva-x11-2 libpipewire-0.3-0
 
+      - name: Install CMake required by Qt 6.12
+        if: runner.os == 'Linux'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Pin CMake to Qt 6.12 minimum
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python -m pip install cmake==3.25.2
+          cmake --version
+
       - name: Verify toolchain versions
         shell: bash
         env:
@@ -132,7 +145,7 @@ jobs:
         include:
           - platform: Ubuntu 22.04
             os: ubuntu-22.04
-            qt-version: '6.12.1'
+            qt-version: '6.11.2'
             qt-arch: linux_gcc_64
             install-deps: true
             artifact-name: release-build-ubuntu-22-04
@@ -164,6 +177,50 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libva2 libva-drm2 libva-x11-2 libpipewire-0.3-0
 
+      - name: Install Python for Qt 6.11 CMake
+        if: runner.os == 'Linux'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Pin CMake to Qt 6.11 minimum
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python -m pip install cmake==3.22.6
+          cmake --version
+
+      - name: Install CQtDeployer
+        if: runner.os == 'Linux'
+        uses: QuasarApp/cqtdeployer-install-action@v1.2.3
+        with:
+          version: 'v1.7.97.f63f2cff'
+
+      - name: Verify tracked Microsoft VC++ Redistributable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $redist = Join-Path $PWD "deploy_windows/release/VC_redist.x64.exe"
+          if (-not (Test-Path $redist)) {
+            throw "Tracked Microsoft VC++ Redistributable is missing: $redist"
+          }
+          $signature = Get-AuthenticodeSignature -FilePath $redist
+          if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "CN=Microsoft Corporation") {
+            throw "VC++ Redistributable must have a valid Microsoft Authenticode signature. Status: $($signature.Status); signer: $($signature.SignerCertificate.Subject)"
+          }
+          $version = [version](Get-Item $redist).VersionInfo.FileVersion
+          $minimum = [version]"14.44.35211.0"
+          if ($version -lt $minimum) {
+            throw "VC++ Redistributable $version is older than the required $minimum."
+          }
+          $expectedSha256 = "CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B"
+          $actualSha256 = (Get-FileHash $redist -Algorithm SHA256).Hash
+          if ($actualSha256 -ne $expectedSha256) {
+            throw "VC++ Redistributable SHA-256 mismatch. Expected $expectedSha256, got $actualSha256."
+          }
+          "Verified Microsoft VC++ Redistributable version: $version"
+          "Verified Microsoft VC++ Redistributable SHA-256: $actualSha256"
+
       - name: Verify toolchain versions
         shell: bash
         env:
@@ -175,14 +232,26 @@ jobs:
           test "$actual_qt_version" = "$EXPECTED_QT_VERSION"
           cmake --version
 
-      - name: Configure full application (Release, packaging disabled)
+      - name: Configure full application (Release, Linux package build)
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
           cmake -S . -B build-release \
             -DBUILD_TESTING=OFF \
             -DCMAKE_BUILD_TYPE=Release \
-            -DEGOGIG_ENABLE_RELEASE_PACKAGING=OFF \
+            -DEGOGIG_ENABLE_RELEASE_PACKAGING=ON \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" 2>&1 | tee configure-release.log
+
+      - name: Configure full application (Release, Windows installer smoke test)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-release \
+            -DBUILD_TESTING=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DEGOGIG_ENABLE_RELEASE_PACKAGING=ON \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" 2>&1 | tee configure-release.log
 
       - name: Build full application (Release)
@@ -192,6 +261,45 @@ jobs:
           cmake --build build-release \
             --config Release \
             --parallel 2 2>&1 | tee build-release.log
+
+      - name: Verify Linux release packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="build-release/deploy_linux/EgoGIG.tar.gz"
+          deb="build-release/deploy_linux/EgoGIG.deb"
+
+          test -s "$archive"
+          test -s "$deb"
+
+          tar -tzf "$archive" | tee archive-contents.txt
+          grep -q '^app/bin/EgoGIG$' archive-contents.txt
+          grep -q '^app/bin/WavConverter$' archive-contents.txt
+          if grep -q '^home/' archive-contents.txt; then
+            echo "Archive contains a machine-specific absolute build path."
+            exit 1
+          fi
+
+          dpkg-deb --info "$deb"
+          deb_package="$(dpkg-deb -f "$deb" Package)"
+          deb_arch="$(dpkg-deb -f "$deb" Architecture)"
+          test "$deb_package" = "egogig"
+          test "$deb_arch" = "amd64"
+          echo "Verified DEB metadata: Package=$deb_package Architecture=$deb_arch"
+
+          dpkg-deb --contents "$deb" | tee deb-contents.txt
+          grep -q '/usr/local/EgoGIG/Application/bin/EgoGIG' deb-contents.txt
+          grep -q '/usr/local/EgoGIG/Application/bin/WavConverter' deb-contents.txt
+
+      - name: Verify Windows installer compile smoke test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Join-Path $PWD "build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe"
+          if (-not (Test-Path $installer)) {
+            throw "Inno Setup did not produce the expected x64 installer: $installer"
+          }
 
       - name: Upload Release build logs
         if: always()
@@ -205,6 +313,11 @@ jobs:
             build-release.log
             build-release/CMakeFiles/CMakeConfigureLog.yaml
             build-release/CMakeCache.txt
+            build-release/deploy_linux/EgoGIG.tar.gz
+            build-release/deploy_linux/EgoGIG.deb
+            build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe
+            archive-contents.txt
+            deb-contents.txt
             build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
             build-release/WavConverterLib/CMakeFiles/converter-lib.dir/build.make
             build-release/MainApplication/CMakeFiles/EgoGig.dir/build.make

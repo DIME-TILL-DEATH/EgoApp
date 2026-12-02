@@ -32,7 +32,7 @@ elseif(APPLE)
         PROPERTIES MACOSX_PACKAGE_LOCATION "Resources"
     )
 
-elseif(LINUX)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(EGOGIG_APP_TARGET EgoGig)
 elseif(ANDROID)
     # Android previously inherited the root project name; preserve it explicitly.
@@ -170,16 +170,40 @@ if(WIN32)
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+        # Derive the installer architecture from the active generator/toolchain.
+        # Fail closed rather than emitting an installer with a misleading filename.
+        if(CMAKE_GENERATOR_PLATFORM)
+            set(_EGOGIG_WINDOWS_PLATFORM "${CMAKE_GENERATOR_PLATFORM}")
+        elseif(CMAKE_VS_PLATFORM_NAME)
+            set(_EGOGIG_WINDOWS_PLATFORM "${CMAKE_VS_PLATFORM_NAME}")
+        else()
+            set(_EGOGIG_WINDOWS_PLATFORM "${CMAKE_SYSTEM_PROCESSOR}")
+        endif()
+        string(TOLOWER "${_EGOGIG_WINDOWS_PLATFORM}" _EGOGIG_WINDOWS_PLATFORM)
+        if(_EGOGIG_WINDOWS_PLATFORM MATCHES "^(arm64|aarch64)$")
+            set(EGOGIG_WINDOWS_ARCH "arm64")
+            set(EGOGIG_INNO_ARCHITECTURE "arm64")
+        elseif(_EGOGIG_WINDOWS_PLATFORM MATCHES "^(x64|amd64|x86_64)$")
+            set(EGOGIG_WINDOWS_ARCH "x64")
+            set(EGOGIG_INNO_ARCHITECTURE "x64")
+        else()
+            message(FATAL_ERROR
+                "Unsupported Windows target architecture '${_EGOGIG_WINDOWS_PLATFORM}'. "
+                "EgoGIG Windows Release packaging supports x64 and ARM64 only.")
+        endif()
+
         set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_windows")
         set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows")
+        set(EGOGIG_VC_REDIST_NAME "VC_redist.${EGOGIG_WINDOWS_ARCH}.exe")
         set(EGOGIG_VC_REDIST_PATH
-            "${DEPLOY_SOURCE_PATH}/release/vc_redist.x64.exe"
-            CACHE FILEPATH "Path to the Microsoft Visual C++ x64 redistributable installer"
+            "${DEPLOY_SOURCE_PATH}/release/${EGOGIG_VC_REDIST_NAME}"
+            CACHE FILEPATH "Path to the Microsoft Visual C++ redistributable for the target architecture"
         )
         if(NOT EXISTS "${EGOGIG_VC_REDIST_PATH}")
             message(FATAL_ERROR
-                "The Windows installer requires vc_redist.x64.exe. Set "
-                "EGOGIG_VC_REDIST_PATH to the Microsoft Visual C++ x64 redistributable installer."
+                "The Windows installer requires ${EGOGIG_VC_REDIST_NAME}. Set "
+                "EGOGIG_VC_REDIST_PATH to a Microsoft Visual C++ redistributable matching "
+                "the target architecture (${EGOGIG_WINDOWS_ARCH})."
             )
         endif()
         if(NOT IS_DIRECTORY "${DEPLOY_SOURCE_PATH}/resources")
@@ -206,7 +230,7 @@ if(WIN32)
                 "${DEPLOY_PATH}/resources"
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 "${EGOGIG_VC_REDIST_PATH}"
-                "${DEPLOY_PATH}/release/vc_redist.x64.exe"
+                "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}"
             VERBATIM
         )
 
@@ -468,7 +492,18 @@ if(APPLE)
     endif()
 endif()
 
-if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
+    # Resolve every deployment tool at configure time. An empty command in a
+    # POST_BUILD rule must not silently produce a partial package.
+    find_program(CQTDEPLOYER_EXECUTABLE NAMES cqtdeployer REQUIRED)
+    find_program(QMAKE_EXECUTABLE
+        NAMES qmake6 qmake
+        HINTS "${Qt6_DIR}/../../../bin"
+        REQUIRED
+    )
+    find_program(TAR_EXECUTABLE NAMES tar REQUIRED)
+    find_program(DPKG_DEB_EXECUTABLE NAMES dpkg-deb REQUIRED)
+
     add_dependencies(${EGOGIG_APP_TARGET} WavConverter)
 
     set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux")
@@ -508,13 +543,14 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Rel
             -extralibs "libavformat"
             -qmlDir "${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterShell"
             -qmake "${QMAKE_EXECUTABLE}"
-            -disableRunScript
+            -disableRunScript WavConverter
+            -disableShortCut WavConverter
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
         COMMAND "$<$<CONFIG:Release>:${TAR_EXECUTABLE}>" -czvf
             "${DEPLOY_PATH}/EgoGIG.tar.gz"
-            "${DEPLOY_PATH}/app/"
+            -C "${DEPLOY_PATH}" "app/"
     )
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
@@ -522,6 +558,17 @@ if(LINUX AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Rel
             "${DEPLOY_PATH}/app/"
             "${DEPLOY_PATH}/debian_deploy/EgoGIG/usr/local/EgoGIG/"
     )
+
+    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _EGOGIG_LINUX_PROCESSOR)
+    if(_EGOGIG_LINUX_PROCESSOR MATCHES "^(x86_64|amd64|x64)$")
+        set(EGOGIG_DEB_ARCH "amd64")
+    elseif(_EGOGIG_LINUX_PROCESSOR MATCHES "^(aarch64|arm64)$")
+        set(EGOGIG_DEB_ARCH "arm64")
+    else()
+        message(FATAL_ERROR
+            "Unsupported Linux DEB architecture '${CMAKE_SYSTEM_PROCESSOR}'. "
+            "Supported architectures are x86_64 and ARM64.")
+    endif()
 
     configure_file(
         ${DEPLOY_SOURCE_PATH}/DEBIAN/control

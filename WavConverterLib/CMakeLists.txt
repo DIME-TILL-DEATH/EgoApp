@@ -20,7 +20,7 @@ if(ANDROID)
     )
 endif()
 
-if(LINUX)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(converter-lib PUBLIC
         Qt6::Core
 

@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QModelIndex>
 #include <QPointer>
 #include <QSettings>
@@ -199,6 +200,57 @@ private slots:
         QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
                  recoveredPath);
     }
+    void deletingMediaFromLibraryImmediatelyRefreshesOpenPlaylist()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(
+            QDir::homePath() + QStringLiteral("/EgoAppMediaDeleteIntegration-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(createWorkspace(workspace.path(), QStringLiteral("Live")));
+
+        const QString songsDirectory = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsDirectory));
+        const QString trackPath = QDir(songsDirectory).filePath(QStringLiteral("Track.wav"));
+        QFile trackFile(trackPath);
+        QVERIFY(trackFile.open(QIODevice::WriteOnly));
+        QCOMPARE(trackFile.write("audio"), qint64(5));
+        trackFile.close();
+
+        const QString recordPath = QDir(workspace.path()).filePath(
+            QStringLiteral("PLAYLIST/Live/0.ego"));
+        QFile recordFile(recordPath);
+        QVERIFY(recordFile.open(QIODevice::WriteOnly));
+        QCOMPARE(recordFile.write("/SONGS/Track.wav\n"), qint64(17));
+        recordFile.close();
+
+        QVERIFY(configureSettings(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        PlaylistModel *const playlist = core.currentPlaylist();
+        QVERIFY(playlist);
+        QCOMPARE(playlist->rowCount(QModelIndex{}), 1);
+        const QModelIndex songIndex = playlist->index(0, 0);
+        QVERIFY(!playlist->data(songIndex, PlaylistModel::T1MissingRole).toBool());
+
+        QSignalSpy changedSpy(playlist, &QAbstractItemModel::dataChanged);
+        QVERIFY(changedSpy.isValid());
+
+        SdContentModel *const mediaModel = core.sdContentModel();
+        QTRY_VERIFY_WITH_TIMEOUT(mediaModel->index(trackPath).isValid(), 5000);
+        const QModelIndex sourceIndex = mediaModel->index(trackPath);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            mediaModel->sdProxyModel()->mapFromSource(sourceIndex).isValid(), 5000);
+        const QModelIndex proxyIndex = mediaModel->sdProxyModel()->mapFromSource(sourceIndex);
+
+        mediaModel->deleteObject(proxyIndex);
+
+        QVERIFY(!QFileInfo::exists(trackPath));
+        QCOMPARE(changedSpy.count(), 1);
+        QVERIFY(playlist->data(songIndex, PlaylistModel::T1MissingRole).toBool());
+    }
+
 };
 
 QTEST_MAIN(WorkspaceApplicationIntegrationTests)

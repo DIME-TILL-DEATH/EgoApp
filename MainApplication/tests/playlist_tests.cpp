@@ -381,6 +381,44 @@ private slots:
         QVERIFY(!model.resolveMediaPath("../outside.wav", &resolved));
     }
 
+    void serviceNotifiesPlaylistWhenExternalMediaIsDeletedAndRestored()
+    {
+        const QString songsRoot = QDir(m_workspacePath).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsRoot));
+        const QString songsDirectory = QDir(songsRoot).filePath("Set");
+        const QString trackPath = QDir(songsDirectory).filePath("Track.wav");
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"),
+                          "/SONGS/Set/Track.wav\n"));
+
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+        PlaylistModel *const model = service.playlistAt(0);
+        QVERIFY(model);
+        const QModelIndex songIndex = model->index(0, 0);
+        QVERIFY(songIndex.isValid());
+        QVERIFY(model->data(songIndex, PlaylistModel::T1MissingRole).toBool());
+
+        QSignalSpy changedSpy(model, &QAbstractItemModel::dataChanged);
+        QVERIFY(changedSpy.isValid());
+
+        // Creating a nested directory must be observed through the SONGS root
+        // watch, then registered as its own watch for later file changes.
+        QVERIFY(QDir().mkpath(songsDirectory));
+        QVERIFY(writeFile(trackPath, "audio"));
+        QTRY_VERIFY_WITH_TIMEOUT(changedSpy.count() >= 1, 5000);
+        QVERIFY(!model->data(songIndex, PlaylistModel::T1MissingRole).toBool());
+
+        changedSpy.clear();
+        QVERIFY(QFile::remove(trackPath));
+        QTRY_VERIFY_WITH_TIMEOUT(changedSpy.count() >= 1, 5000);
+        QVERIFY(model->data(songIndex, PlaylistModel::T1MissingRole).toBool());
+
+        changedSpy.clear();
+        QVERIFY(writeFile(trackPath, "restored audio"));
+        QTRY_VERIFY_WITH_TIMEOUT(changedSpy.count() >= 1, 5000);
+        QVERIFY(!model->data(songIndex, PlaylistModel::T1MissingRole).toBool());
+    }
+
     void serviceAcceptsTrackTwoOnlyAndRejectsSongsWithoutTracks()
     {
         QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));

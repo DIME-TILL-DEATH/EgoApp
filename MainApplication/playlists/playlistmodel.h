@@ -68,6 +68,7 @@ private:
     friend class PlaylistService;
 
     void setCorrupted(bool corrupted);
+    void refreshMediaValidity();
     bool ensureEditable();
 
     QString m_playlistName;

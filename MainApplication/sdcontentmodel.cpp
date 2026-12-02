@@ -942,6 +942,7 @@ void SdContentModel::deleteObject(QModelIndex index)
     }
 
     m_sdProxyModel.invalidate();
+    emit mediaFilesystemChanged();
 }
 
 bool SdContentModel::canSetTrack() const
