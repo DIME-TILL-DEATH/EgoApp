@@ -131,6 +131,7 @@ If the `AMT-Notarization` profile is absent on a machine, follow `deploy_mac/Sta
 - [ ] Verify the ARM64 installer filename and bundled architecture-matched runtime.
 - [ ] Install on a native Windows ARM64 device and verify runtime installation/upgrade behavior.
 - [ ] Launch and exercise core media/workspace flows on Windows ARM64.
+- [ ] Run the legacy WavConverter on representative WAV fixtures; verify conversion succeeds, output metadata/content is valid, and the result plays correctly on a native ARM64 device.
 
 ### Minimum supported OS runtime
 
