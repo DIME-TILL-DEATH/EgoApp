@@ -17,7 +17,7 @@ A Windows Server 2022 GitHub Actions job verified that:
 - The file version is at least the installer's configured minimum `14.44.35211.0`.
 - The SHA-256 matches the value above.
 
-The verification step passed in CI run [46854290419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46854290419). The run was later cancelled while the overall matrix was being updated; this manifest records the successful binary-verification step, not a successful installer build.
+The verification step passed in the complete CI run [46864766760](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46864766760). In that same run, the Windows x64 Release job compiled the installer and confirmed the expected `EgoGIG_Setup-x64.exe` artifact. The signature, signer, file version, and SHA-256 were all checked from the clean Git checkout.
 
 ## Updating the redistributable
 
