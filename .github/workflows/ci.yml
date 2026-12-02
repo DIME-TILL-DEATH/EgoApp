@@ -213,8 +213,13 @@ jobs:
           if ($version -lt $minimum) {
             throw "VC++ Redistributable $version is older than the required $minimum."
           }
-          Get-FileHash $redist -Algorithm SHA256 | Format-List
+          $expectedSha256 = "CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B"
+          $actualSha256 = (Get-FileHash $redist -Algorithm SHA256).Hash
+          if ($actualSha256 -ne $expectedSha256) {
+            throw "VC++ Redistributable SHA-256 mismatch. Expected $expectedSha256, got $actualSha256."
+          }
           "Verified Microsoft VC++ Redistributable version: $version"
+          "Verified Microsoft VC++ Redistributable SHA-256: $actualSha256"
 
       - name: Verify toolchain versions
         shell: bash
