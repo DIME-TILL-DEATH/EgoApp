@@ -1,0 +1,22 @@
+# Audio playback lifecycle
+
+## Architecture
+
+- SoundCore is the QML-facing playback facade. It validates source model/index requests, resolves workspace-rooted media paths, rejects corrupted playlists and missing/non-file tracks, and exposes playback state/metadata.
+- SoundPlayer coordinates decoder streams, AudioMixer, and the audio-output abstraction.
+- DecodeStream decodes one source per playback session and spools PCM to a temporary file.
+- AudioMixer mixes PCM from zero, one, or two streams without depending on a physical audio device.
+- The production output adapter wraps QAudioSink; tests inject a fake AudioOutput.
+
+## Lifecycle rules
+
+- Each DecodeStream owns one decoder session and invalidates it before retiring the decoder. Successful completion and failure are distinct terminal outcomes.
+- The decoder and its source QFile are observed through QPointer across deferred QObject deletion; the PCM spool is owned through RAII and removed when the stream closes.
+- PCM spool growth is capped at one hour per track at 44.1 kHz, stereo, signed 16-bit (about 606 MiB).
+- Decoder starvation while a source is still decoding is not end-of-stream. Playback completes only after active decoders finish, buffered PCM drains, and the output queue drains.
+- AudioMixer has no audio-device dependency. Seeking across active streams is transactional; failed seeks restore previous stream positions.
+- SoundCore clears selected-track metadata after natural completion or terminal decoder/output errors.
+
+## Verification boundary
+
+Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer state transitions, and SoundCore integration without physical audio output. Production QAudioSink behavior, real device output, codecs, and platform-specific playback still require runtime validation.

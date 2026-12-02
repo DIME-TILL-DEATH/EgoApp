@@ -1,0 +1,33 @@
+# Media browsing and import
+
+## Responsibility boundary
+
+SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, workspace-rooted path validation, folder operations, deletion, and import orchestration. Keep filesystem safety and import transaction logic in C++, not QML.
+
+`m_workspacePath` is authoritative for safety checks. Do not trust `QFileSystemModel::rootPath()` or a stale model index as proof that a path belongs to the active workspace.
+
+## Path and index safety
+
+- Validate that an index belongs to the current model before resolving or using it.
+- Re-resolve the index path and verify containment beneath the active workspace.
+- Reject traversal, foreign/stale indexes, and symlink components where the contract requires workspace containment.
+- Keep workspace path validation independent of UI selection state.
+
+## Import transaction behavior
+
+- MIDI copying and asynchronous WAV/MP3 preparation are orchestrated by SdContentModel.
+- Write outputs through same-directory `QSaveFile` transactions. Do not truncate an existing destination before the replacement is ready.
+- On source-read, decoder, output-write, flush, or commit failure, cancel temporary output and preserve the source and previous destination.
+- Process independent batch items sequentially. Previously committed items remain committed if a later item fails; report partial success explicitly.
+- Workspace changes cancel the active WAV item and discard pending items.
+- Import preparation must not delete source media.
+
+## Filesystem change behavior
+
+After successful app-owned media deletion, SdContentModel emits `mediaFilesystemChanged`; UiCore forwards it to PlaylistService so open playlists refresh missing-media state immediately. PlaylistService also observes external changes under `SONGS`; see [workspace lifecycle](WORKSPACES.md).
+
+## Testing
+
+Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, and injected partial-write/commit failures. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
+
+See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test targets and platform matrix.
