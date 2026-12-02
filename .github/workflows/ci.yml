@@ -332,6 +332,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Test Visual Studio resolver
+        shell: pwsh
+        run: |
+          ./scripts/tests/test_resolve_visual_studio.ps1
+
       - name: Install native ARM64 Qt
         uses: jurplel/install-qt-action@v4
         with:
@@ -353,18 +358,13 @@ jobs:
           if ($qtVersion -ne "6.12.1") {
             throw "Expected Qt 6.12.1, got $qtVersion."
           }
-          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
-          if (-not (Test-Path $vswhere)) {
-            throw "Visual Studio Installer's vswhere.exe is missing."
-          }
-          $vsInstallPath = (& $vswhere -version "[17.0,18.0)" -products "*" -property installationPath | Select-Object -First 1)
-          if (-not $vsInstallPath) {
-            throw "Visual Studio 2022 was not found on the ARM64 runner."
-          }
-          $msbuild = Join-Path $vsInstallPath "MSBuild\Current\Bin\MSBuild.exe"
-          if (-not (Test-Path $msbuild)) {
-            throw "Visual Studio 2022 MSBuild was not found at $msbuild."
-          }
+          $toolchainJson = & ./scripts/resolve_visual_studio.ps1 -RequireArm64
+          $toolchain = $toolchainJson | ConvertFrom-Json
+          Write-Host "Visual Studio: $($toolchain.Version)"
+          Write-Host "CMake generator: $($toolchain.Generator)"
+          Write-Host "MSVC toolset: $($toolchain.Toolset)"
+          "EGOGIG_VS_GENERATOR=$($toolchain.Generator)" >> $env:GITHUB_ENV
+          "EGOGIG_VS_TOOLSET=$($toolchain.Toolset)" >> $env:GITHUB_ENV
 
       - name: Build and verify SoX ARM64 libraries
         shell: pwsh
@@ -374,7 +374,7 @@ jobs:
       - name: Configure ARM64 Debug
         shell: pwsh
         run: |
-          cmake -S . -B build-arm64 -G "Visual Studio 17 2022" -A ARM64 `
+          cmake -S . -B build-arm64 -G "$env:EGOGIG_VS_GENERATOR" -T "$env:EGOGIG_VS_TOOLSET" -A ARM64 `
             -DBUILD_TESTING=ON `
             -DEGOGIG_ENABLE_RELEASE_PACKAGING=OFF `
             -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" 2>&1 | Tee-Object configure-arm64.log
