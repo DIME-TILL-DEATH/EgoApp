@@ -53,10 +53,14 @@ if ($LASTEXITCODE -ne 0 -or $cmakeVersionText -notmatch '(\d+)\.(\d+)\.') {
 }
 $cmakeMajor = [int]$Matches[1]
 
+$toolchainJson = & (Join-Path $PSScriptRoot "resolve_visual_studio.ps1") -RequireArm64
+$toolchain = $toolchainJson | ConvertFrom-Json
+
 $configureArguments = @(
     "-S", $SourceDirectory,
     "-B", $BuildDirectory,
-    "-G", "Visual Studio 17 2022",
+    "-G", $toolchain.Generator,
+    "-T", $toolchain.Toolset,
     "-A", "ARM64"
 )
 if ($cmakeMajor -ge 4) {
@@ -83,22 +87,7 @@ function Find-ReleaseLibrary {
     return $candidate.FullName
 }
 
-$dumpbinCommand = Get-Command "dumpbin.exe" -ErrorAction SilentlyContinue
-if ($dumpbinCommand) {
-    $dumpbin = $dumpbinCommand.Source
-}
-else {
-    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
-    if (-not (Test-Path $vswhere)) {
-        throw "Unable to locate Visual Studio Installer's vswhere.exe."
-    }
-    $vsInstallPath = (& $vswhere -latest -products "*" -property installationPath | Select-Object -First 1)
-    if (-not $vsInstallPath) {
-        throw "Unable to locate a Visual Studio installation."
-    }
-    $dumpbinCommand = Get-ChildItem -Path (Join-Path $vsInstallPath "VC\Tools\MSVC") -Filter "dumpbin.exe" -File -Recurse |
-        Where-Object { $_.FullName -match '[\\/]arm64[\\/]dumpbin\.exe$' } |
-        Select-Object -First 1
+$dumpbin = $toolchain.Dumpbin
 $libraryMap = @{
     "libsox.lib" = (Find-ReleaseLibrary "libsox.lib")
     "libgsm.lib" = (Find-ReleaseLibrary "gsm.lib")
@@ -110,113 +99,7 @@ $manifest = @(
     "SoX $SoxVersion ARM64 static libraries",
     "Upstream: $SoxRepository",
     "Commit: $SoxCommit",
-    "Built with: Visual Studio 2022 / CMake / ARM64",
-    ""
-)
-
-foreach ($entry in $libraryMap.GetEnumerator()) {
-    $destination = Join-Path $OutputDirectory $entry.Key
-    Copy-Item -LiteralPath $entry.Value -Destination $destination -Force
-
-    $headers = (& $dumpbin /headers $destination 2>&1 | Out-String)
-    if ($LASTEXITCODE -ne 0 -or $headers -notmatch 'AA64 machine \(ARM64\)' -or $headers -match '8664 machine') {
-        throw "$($entry.Key) does not contain only ARM64 COFF objects."
-    }
-
-    $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
-    $manifest += "$($entry.Key) SHA-256: $hash"
-}
-
-Set-Content -LiteralPath (Join-Path $OutputDirectory "BUILD-MANIFEST.txt") -Value $manifest -Encoding utf8
-Write-Host "Built and verified SoX $SoxVersion ARM64 libraries in $OutputDirectory"
- } |
-        Select-Object -First 1
-    if (-not $dumpbinCommand) {
-        throw "Unable to locate the ARM64-targeting dumpbin.exe."
-    }
-    $dumpbin = $dumpbinCommand.FullName
-}
-$libraryMap = @{
-    "libsox.lib" = (Find-ReleaseLibrary "libsox.lib")
-    "libgsm.lib" = (Find-ReleaseLibrary "gsm.lib")
-    "liblpc10.lib" = (Find-ReleaseLibrary "lpc10.lib")
-}
-
-New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$manifest = @(
-    "SoX $SoxVersion ARM64 static libraries",
-    "Upstream: $SoxRepository",
-    "Commit: $SoxCommit",
-    "Built with: Visual Studio 2022 / CMake / ARM64",
-    ""
-)
-
-foreach ($entry in $libraryMap.GetEnumerator()) {
-    $destination = Join-Path $OutputDirectory $entry.Key
-    Copy-Item -LiteralPath $entry.Value -Destination $destination -Force
-
-    $headers = (& $dumpbin /headers $destination 2>&1 | Out-String)
-    if ($LASTEXITCODE -ne 0 -or $headers -notmatch 'AA64 machine \(ARM64\)' -or $headers -match '8664 machine') {
-        throw "$($entry.Key) does not contain only ARM64 COFF objects."
-    }
-
-    $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
-    $manifest += "$($entry.Key) SHA-256: $hash"
-}
-
-Set-Content -LiteralPath (Join-Path $OutputDirectory "BUILD-MANIFEST.txt") -Value $manifest -Encoding utf8
-Write-Host "Built and verified SoX $SoxVersion ARM64 libraries in $OutputDirectory"
- } |
-        Select-Object -First 1
-$libraryMap = @{
-    "libsox.lib" = (Find-ReleaseLibrary "libsox.lib")
-    "libgsm.lib" = (Find-ReleaseLibrary "gsm.lib")
-    "liblpc10.lib" = (Find-ReleaseLibrary "lpc10.lib")
-}
-
-New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$manifest = @(
-    "SoX $SoxVersion ARM64 static libraries",
-    "Upstream: $SoxRepository",
-    "Commit: $SoxCommit",
-    "Built with: Visual Studio 2022 / CMake / ARM64",
-    ""
-)
-
-foreach ($entry in $libraryMap.GetEnumerator()) {
-    $destination = Join-Path $OutputDirectory $entry.Key
-    Copy-Item -LiteralPath $entry.Value -Destination $destination -Force
-
-    $headers = (& $dumpbin /headers $destination 2>&1 | Out-String)
-    if ($LASTEXITCODE -ne 0 -or $headers -notmatch 'AA64 machine \(ARM64\)' -or $headers -match '8664 machine') {
-        throw "$($entry.Key) does not contain only ARM64 COFF objects."
-    }
-
-    $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
-    $manifest += "$($entry.Key) SHA-256: $hash"
-}
-
-Set-Content -LiteralPath (Join-Path $OutputDirectory "BUILD-MANIFEST.txt") -Value $manifest -Encoding utf8
-Write-Host "Built and verified SoX $SoxVersion ARM64 libraries in $OutputDirectory"
- } |
-        Select-Object -First 1
-    if (-not $dumpbinCommand) {
-        throw "Unable to locate the ARM64-targeting dumpbin.exe."
-    }
-    $dumpbin = $dumpbinCommand.FullName
-}
-$libraryMap = @{
-    "libsox.lib" = (Find-ReleaseLibrary "libsox.lib")
-    "libgsm.lib" = (Find-ReleaseLibrary "gsm.lib")
-    "liblpc10.lib" = (Find-ReleaseLibrary "lpc10.lib")
-}
-
-New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$manifest = @(
-    "SoX $SoxVersion ARM64 static libraries",
-    "Upstream: $SoxRepository",
-    "Commit: $SoxCommit",
-    "Built with: Visual Studio 2022 / CMake / ARM64",
+    "Built with: Visual Studio $($toolchain.Version), MSVC $($toolchain.Toolset) / CMake / ARM64",
     ""
 )
 
