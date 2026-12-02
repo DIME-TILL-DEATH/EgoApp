@@ -6,8 +6,14 @@
 |---|---:|---|---|---|
 | macOS | 6.7.3 | macOS 11 | macOS 15 Intel | Build/tests in CI; minimum-OS runtime validation required |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Windows Server 2022 | Build/tests in CI; Windows 10 1809 runtime validation required |
-| Windows ARM64 | 6.12.x (planned) | Windows 11 ARM64 (planned) | Blocked by x64-only SoX COFF libraries; native runner/device not configured | Planned; no build or runtime validation yet |
+| Windows ARM64 | 6.12.x (planned) | Windows 11 ARM64 (planned) | GitHub-hosted `windows-11-arm` runner available for this public repo | Planned; blocked by missing ARM64 SoX archives; no build/runtime validation yet |
 | Linux | 6.12.1 | Ubuntu 22.04 | Ubuntu 22.04 | Build/tests in CI; runtime validation required |
+
+## Windows ARM64 feasibility
+
+Qt 6.12 officially supports native Windows ARM64 with MSVC 2022. For a native ARM64 GitHub Actions runner, use `windows-11-arm`; for `jurplel/install-qt-action`, the corresponding native-host Qt architecture is `win64_msvc2022_arm64`. Microsoft publishes an architecture-specific runtime package at [vc_redist.arm64.exe](https://aka.ms/vc14/vc_redist.arm64.exe); pin and verify its Authenticode signer, version, and SHA-256 before tracking it.
+
+The current blocker is the legacy WavConverter dependency: all three tracked SoX COFF archives are x64-only. A candidate route is to build SoX 14.4.2 from a pinned upstream source revision using its CMake/MSVC build and in-tree GSM/LPC10 sources, then select those ARM64 archives from `WavConverterLib/CMakeLists.txt`. This is a feasibility lead, not a validated build. Preserve the existing x64 archives and behavior; test ARM64 archive machine type, resampler behavior, installer packaging, and native-device runtime separately. Review and retain the upstream license notices before adding source/build artifacts.
 
 ## General validation
 Check Qt/OS APIs, compiler and C++ runtime, system libraries/ABI, Qt plugins, audio backend/codecs, signing and packaging, removable-media behavior, and launch on the minimum OS. A build on a current system does not establish compatibility with an older one.
