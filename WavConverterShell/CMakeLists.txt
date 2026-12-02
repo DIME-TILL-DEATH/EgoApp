@@ -19,7 +19,7 @@ elseif(APPLE)
     # the main app's Frameworks/PlugIns/qml (one copy of Qt instead of two).
     set(WAVCONVERTER_TARGET wavconverter)
 
-elseif(LINUX)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(WAVCONVERTER_TARGET WavConverter)
 
 endif()
@@ -85,7 +85,7 @@ if(APPLE)
     set_target_properties(${WAVCONVERTER_TARGET} PROPERTIES MACOSX_BUNDLE FALSE)
 endif()
 
-if(LINUX)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
                 COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy

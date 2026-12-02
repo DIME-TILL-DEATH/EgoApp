@@ -17,6 +17,8 @@ UiCore::UiCore(QObject *parent)
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged,
+            this, [this] { m_playlistService.refreshMediaValidity(); });
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
         m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel);
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore);
@@ -43,6 +45,8 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged,
+            this, [this] { m_playlistService.refreshMediaValidity(); });
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
         m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel);
     m_localizationService = std::make_unique<LocalizationService>(
@@ -82,10 +86,10 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
     if (!result.changed)
         return;
 
-    // The coordinator has replaced the old playlist models. Drop the borrowed
-    // pointer before selecting from the new model set.
-    m_currentPlaylist = nullptr;
-    m_currentPlaylistIndex = -1;
+    // PlaylistService has already destroyed the previous models, so QPointer
+    // has been cleared automatically. Keep the previous index until the setter
+    // compares it with the new model set: resetting it here suppresses the
+    // change notification when the new workspace contains no playlists.
     setCurrentPlaylistIndex(0);
 
     if (!result.loadIssues.isEmpty())

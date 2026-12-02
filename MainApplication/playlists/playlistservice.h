@@ -1,8 +1,10 @@
 #ifndef PLAYLISTSERVICE_H
 #define PLAYLISTSERVICE_H
 
+#include <QFileSystemWatcher>
 #include <QObject>
 #include <QStringList>
+#include <QTimer>
 
 #include <memory>
 #include <vector>
@@ -41,6 +43,7 @@ public:
     bool createPlaylist(const QString &relativePath, QString *errorString = nullptr);
     bool removePlaylist(const QString &relativePath, QString *errorString = nullptr);
     QStringList checkPlaylist(const QString &relativePath) const;
+    void refreshMediaValidity();
     void reload();
 
 signals:
@@ -49,10 +52,14 @@ signals:
 
 private:
     void clearModels();
+    void refreshMediaWatches();
 
     QString m_workspacePath;
     PlaylistRepository m_repository;
     std::vector<std::unique_ptr<PlaylistModel>> m_playlists;
+    QFileSystemWatcher m_mediaWatcher{this};
+    QTimer m_mediaRefreshTimer{this};
+    QTimer m_mediaFallbackTimer{this};
 };
 
 #endif // PLAYLISTSERVICE_H

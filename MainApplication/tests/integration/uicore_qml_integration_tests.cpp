@@ -54,8 +54,11 @@ private slots:
             QDir(workspacesDirectory.path()).filePath(QStringLiteral("first"));
         const QString secondWorkspace =
             QDir(workspacesDirectory.path()).filePath(QStringLiteral("second"));
+        const QString emptyWorkspace =
+            QDir(workspacesDirectory.path()).filePath(QStringLiteral("empty"));
         QVERIFY(createWorkspace(firstWorkspace, QStringLiteral("Initial")));
         QVERIFY(createWorkspace(secondWorkspace, QStringLiteral("Next")));
+        QVERIFY(QDir().mkpath(emptyWorkspace));
         QVERIFY(configureSettings(settingsDirectory, firstWorkspace));
 
         QQmlApplicationEngine engine;
@@ -93,11 +96,29 @@ private slots:
         QCOMPARE(root->property("workspaceChangeCount").toInt(), 2);
         QCOMPARE(root->property("errorCount").toInt(), 0);
         QVERIFY(root->property("currentPlaylist").value<QObject *>());
-        QVERIFY(root->property("currentPlaylist").value<QObject *>() != currentPlaylist);
+        QObject *const secondPlaylist =
+            root->property("currentPlaylist").value<QObject *>();
+        QVERIFY(secondPlaylist);
+        QVERIFY(secondPlaylist != currentPlaylist);
+
+        auto *const secondPlaylistModel = qobject_cast<PlaylistModel *>(secondPlaylist);
+        QVERIFY(secondPlaylistModel);
+        QVERIFY(secondPlaylistModel->insertRows(0, 1));
+        QCOMPARE(secondPlaylistModel->rowCount(QModelIndex()), 1);
+
+        const QString emptyPath = QDir(emptyWorkspace).absolutePath();
+        QVERIFY(QMetaObject::invokeMethod(
+            uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(emptyWorkspace))));
+
+        QCOMPARE(root->property("observedWorkspace").toString(), emptyPath);
+        QCOMPARE(root->property("availablePlaylistCount").toInt(), 0);
+        QCOMPARE(root->property("workspaceChangeCount").toInt(), 3);
+        QCOMPARE(root->property("errorCount").toInt(), 0);
+        QVERIFY(root->property("currentPlaylist").value<QObject *>() == nullptr);
 
         QSettings persistedSettings;
         QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
-                 secondPath);
+                 emptyPath);
     }
 };
 

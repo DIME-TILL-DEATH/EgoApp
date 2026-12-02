@@ -101,6 +101,7 @@ signals:
     void decodingFinished();
 
     void errorOccured(QString errorDescription);
+    void mediaFilesystemChanged();
 
     void canSetTrackChanged();
 

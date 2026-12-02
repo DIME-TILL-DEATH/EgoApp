@@ -65,6 +65,15 @@ bool PlaylistModel::isTrackMissing(const QString &path) const
     return !fileInfo.exists() || !fileInfo.isFile();
 }
 
+void PlaylistModel::refreshMediaValidity()
+{
+    if (m_songList.isEmpty())
+        return;
+
+    emit dataChanged(index(0, 0), index(m_songList.size() - 1, 0),
+                     {MidiExistRole, FileMissingRole, T1MissingRole, T2MissingRole});
+}
+
 QVariant PlaylistModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid() || index.model() != this || index.column() != 0
