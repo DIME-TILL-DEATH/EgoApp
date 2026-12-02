@@ -276,11 +276,9 @@ One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converte
 
 ---
 
-## Current planning status
+## Historical planning checkpoint (superseded)
 
-**No implementation workstream is currently active.** The previously approved engineering plan (T1–T6, including T3–T5 and the PR #21/#22 build/QML refactors) is complete and merged into `dev`. The completed workstreams below are retained as an engineering record, not as pending tasks.
-
-**Next phase: prepare a new feature plan.** Review product needs, identify and prioritize candidate features, define scope and acceptance criteria, inspect firmware dependencies where relevant, and agree on the roadmap before implementation begins. Once approved, implement features using TDD and update the project documentation with each coherent change.
+At this earlier checkpoint, the T1–T6 engineering plan (including T3–T5 and PR #21/#22 build/QML refactors) was complete and no implementation workstream was active. That status was superseded on 2026-12-02 when the owner approved the packaging-reliability and workspace-defect workstream described at the top of this file. The candidate feature ideas below remain unapproved and are not part of PR #24.
 
 ---
 
