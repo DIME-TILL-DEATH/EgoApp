@@ -97,7 +97,8 @@ else {
         throw "Unable to locate a Visual Studio installation."
     }
     $dumpbinCommand = Get-ChildItem -Path (Join-Path $vsInstallPath "VC\Tools\MSVC") -Filter "dumpbin.exe" -File -Recurse |
-        Where-Object { $_.FullName -match '[\\/]arm64[\\/]dumpbin\.exe
+        Where-Object { $_.FullName -match '[\\/]arm64[\\/]dumpbin\.exe$' } |
+        Select-Object -First 1
 $libraryMap = @{
     "libsox.lib" = (Find-ReleaseLibrary "libsox.lib")
     "libgsm.lib" = (Find-ReleaseLibrary "gsm.lib")
