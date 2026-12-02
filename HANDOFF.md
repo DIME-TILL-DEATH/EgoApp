@@ -4,7 +4,7 @@
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
 **Last verified:** 2026-12-02 (CI run [46864766760](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46864766760), all five jobs passed)  
-**Tracking baseline:** branch `fix/release-packaging-reliability`, created from `dev` on 2026-12-02.  
+**Tracking baseline:** branch `fix/release-packaging-reliability-verified`, restored from the last complete implementation commit on 2026-12-02 after a documentation-tree issue; PR #25 targets `dev`.  
 **Current status:** T1–T6 and PRs #21–#23 are complete. Active workstream: packaging reliability and reported UI defects. W1 implementation has started on this branch; no changes have been merged. New behavior changes follow TDD. Any behavior not covered by automated tests must be added to the owner-side manual validation checklist.
 
 ## Current defect and packaging plan
@@ -13,7 +13,7 @@ The following work items combine the owner's reported problems with the earlier 
 
 ### W1 — Windows clean-checkout Release packaging and VC++ Redistributable
 
-**Status:** COMPLETE CI MATRIX PASSED; REDISTRIBUTABLE AUTHENTICODE/VERSION/HASH VERIFIED; X64 RELEASE INSTALLER BUILT; MANUAL INSTALLATION/OS VALIDATION PENDING
+**Status:** COMPLETE CI MATRIX PASSED (5/5); REDISTRIBUTABLE AUTHENTICODE/VERSION/HASH VERIFIED; X64 RELEASE INSTALLER BUILT; MANUAL INSTALLATION/OS VALIDATION PENDING
 
 The original clean Windows x64 checkout failed during CMake configuration because the tracked redistributable was absent. The owner has added `deploy_windows/release/VC_redist.x64.exe`; Windows Server 2022 CI now verifies it and successfully configures/builds the x64 installer from a clean checkout.
 
@@ -34,7 +34,7 @@ The original clean Windows x64 checkout failed during CMake configuration becaus
 
 ### W2 — Linux Release packaging does not produce archive or DEB
 
-**Status:** COMPLETE CI MATRIX PASSED; LINUX TAR/DEB GENERATION AND CONTENT/METADATA ASSERTIONS PASSED ON QT 6.11.2/CMAKE 3.22.6
+**Status:** COMPLETE CI MATRIX PASSED (5/5); LINUX TAR/DEB GENERATION AND CONTENT/METADATA ASSERTIONS PASSED ON QT 6.11.2/CMAKE 3.22.6
 
 With Release packaging enabled, the owner reports that neither `EgoGIG.tar.gz` nor `EgoGIG.deb` appears under the expected `deploy_linux` output. The root project minimum is CMake 3.21.1, but the effective minimum also depends on Qt: Qt 6.11 requires CMake 3.22+, and Qt 6.12 requires CMake 3.25+. The `LINUX` convenience variable was only introduced in CMake 3.25; on CMake 3.21–3.24, old `if(LINUX)` guards evaluate false, so Linux target selection and deployment commands are skipped. The three affected CMake files now use `CMAKE_SYSTEM_NAME STREQUAL "Linux"`. The Linux Release packaging block requires `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb` via `find_program(... REQUIRED)`, so missing tools fail during configure rather than yielding a silent partial package. The Qt 6.12.1 Debug job uses CMake 3.25.2, matching Qt's supported minimum; the Linux Release packaging job uses Qt 6.11.2 with CMake 3.22.6 so the regression test runs below the CMake 3.25 introduction of `LINUX`. A full Linux Release build on Qt 6.11.2/CMake 3.22.6 completed: this deliberately exercises the explicit `CMAKE_SYSTEM_NAME` guard below CMake 3.25, where the old `LINUX` variable was not defined. CMake discovered all required tools, compiled EgoGIG and WavConverter, and generated both packages. The corrected TAR was verified to have a relative `app/` root and both exact executable paths; the DEB also contained both executables. Inspection exposed incorrect DEB metadata (`Package: EgoGIG`, `Architecture: all`); the control template now uses canonical `egogig` and a target-derived architecture (`amd64`/`arm64`). I verified the template with CMake and built/inspected a minimal DEB locally (`Package: egogig`, `Architecture: amd64`; the ARM64 mapping produces `arm64`). The final full application CI run [46864766760](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46864766760) confirmed the corrected metadata in the generated DEB (`Package: egogig`, `Architecture: amd64`) and verified the expected application and converter executables in both package formats.
 
@@ -278,7 +278,7 @@ One commit per task (M1, C1–C6, C7 documentation/validation, C8 Linux converte
 
 ## Historical planning checkpoint (superseded)
 
-At this earlier checkpoint, the T1–T6 engineering plan (including T3–T5 and PR #21/#22 build/QML refactors) was complete and no implementation workstream was active. That status was superseded on 2026-12-02 when the owner approved the packaging-reliability and workspace-defect workstream described at the top of this file. The candidate feature ideas below remain unapproved and are not part of PR #24.
+At this earlier checkpoint, the T1–T6 engineering plan (including T3–T5 and PR #21/#22 build/QML refactors) was complete and no implementation workstream was active. That status was superseded on 2026-12-02 when the owner approved the packaging-reliability and workspace-defect workstream described at the top of this file. The candidate feature ideas below remain unapproved and are not part of PR #25.
 
 ---
 
@@ -788,11 +788,10 @@ The ten commits in the original normalized sequence, in order, are:
 - **macOS bundle identity:** App Store Connect confirms `com.amtelectronics.EgoGIG` as the canonical application Bundle ID. `Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, the Standalone `pkgbuild --identifier`, and the nested converter signing identifiers now use this exact case-sensitive prefix. The helper retains its own `.wavconverter` suffix; this is intentional. Both App Store and Standalone packages are copies of the same app bundle and therefore share the same application Bundle ID.
 
 ## Next action
-1. Complete CI run [46864323877](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46864323877) for commit `98f1edcc96deae62db368d11b41602eefeabc78e`. Confirm all five jobs pass; in particular, Linux Release must pass the new strict checks for `Package: egogig`, `Architecture: amd64`, the relative TAR root, and both executable payloads. Windows Release must pass the tracked Redistributable signature/version/hash check and compile the x64 installer.
-2. If the Linux metadata assertion fails, inspect the generated `build-release/deploy_linux/debian_deploy/EgoGIG/DEBIAN/control` and the DEB's actual control fields before changing the template. Do not weaken the assertion to match an incorrect package.
+1. Continue the owner-approved native Windows ARM64 feasibility work. The current x64 SoX archives are a confirmed blocker for building the legacy WavConverter target; inspect whether a reproducible ARM64 build of SoX and its bundled GSM/LPC10 dependencies can be maintained, or whether the legacy converter can be cleanly excluded from the ARM64 product without changing x64 behavior.
+2. Establish the exact ARM64 toolchain requirements: Qt 6.12 ARM64 modules, MSVC 2022 ARM64 compiler/linker, `VC_redist.arm64.exe`, Inno Setup ARM64 directives, and an available native ARM64 CI runner/device. Keep compile/package and native runtime validation as separate acceptance gates.
 3. Keep the owner manual checklist's Windows clean-checkout, Linux package, W3 media-deletion, and W4 empty-workspace entries as `FAIL — RECHECK` until the owner repeats them successfully. Complete offline Windows installation/runtime skip-upgrade checks, Linux archive/DEB install and launch checks, and workspace/media UI rechecks.
-4. Once x64 packaging and manual checks are stable, plan native Windows ARM64 dependency work: replace the x64-only SoX COFF archives with ARM64 builds, add the ARM64 Qt/runtime toolchain and native runner/device validation. Compile-only evidence must remain distinct from runtime support.
-5. Keep App Store sandbox acceptance and the deferred final installed-icon repeatability check separate. Review the complete PR diff and request owner approval before any merge; do not merge PR #24 without explicit approval.
+4. Review PR #25's complete diff and request owner approval before any squash merge. Do not merge without explicit approval.
 
 PR #23 is merged into `dev` as `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee`; final five-job PR CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check.
 
