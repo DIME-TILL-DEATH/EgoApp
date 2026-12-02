@@ -3,9 +3,9 @@
 > **Purpose:** persistent checkpoint for continuing the engineering plan across work sessions.
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
-**Last verified:** 2026-12-02 (PR #25 merged as `b1b330855b5946975049866886285749e0310db8`; PR #26 CI run [46926294712](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46926294712): x64/Linux/macOS jobs passed; ARM64 SoX archives built and passed machine-type checks; EgoApp Debug linking failed on nine missing SoX module symbols)  
-**Tracking baseline:** active branch `feature/windows-arm64-native`; PR #25 is merged into `dev`; PR #26 is the active native ARM64 workstream.  
-**Current status:** T1–T6 and PRs #21–#25 are complete/merged. W1–W4 implementation passed CI and PR #25 is merged; owner-side installation/UI rechecks remain pending. PR #26's Visual Studio resolver and pinned SoX ARM64 builder now pass CI, and all three SoX archives are verified as ARM64. The first full application Debug build fails while linking `WavConverterLib`: the pinned upstream SoX CMake source lists omit existing DSD/DoP/Sigma-Delta modules referenced by SoX's registries. A tested, idempotent build-metadata patch is being added to include those existing upstream source files; no third-party C implementation is modified. ARM64 application tests and Release remain unverified. New behavior changes follow TDD.
+**Last verified:** 2026-12-02 (PR #26 head `354538b7f15f15f061fb8861a897df3713f3a334`; PR CI run [46930859746](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46930859746): all six jobs passed, including ARM64 Debug/tests/Release and x64/Linux Release packaging)  
+**Tracking baseline:** active branch `feature/windows-arm64-native`; PR #25 is merged into `dev`; PR #26 is validated and ready for squash merge.  
+**Current status:** T1–T6 and PRs #21–#25 are complete/merged. PR #26's native Windows ARM64 compile-feasibility pipeline now passes end-to-end: pinned SoX/GSM/LPC10 ARM64 archives, EgoApp Debug build, all ARM64 Qt tests, and Release build. The PR-triggered matrix also passed all eleven Qt test targets on Windows x64, Ubuntu, and macOS, plus Linux TAR/DEB packaging and Windows x64 installer compilation. The SoX source-list correction changes only cloned upstream CMake build metadata; third-party C implementation and tracked x64 archives remain unchanged. ARM64 installer/runtime integration and physical Windows ARM64 device validation remain future work; ARM64 is not yet a supported release target. New behavior changes follow TDD.
 
 ## Current defect and packaging plan
 
@@ -71,13 +71,13 @@ The regression came from resetting `m_currentPlaylistIndex` to -1 before calling
 
 ### W5 — Native Windows ARM64 builds
 
-**Status:** IMPLEMENTATION IN PROGRESS; TOOLCHAIN DISCOVERY FIX UNDER CI VALIDATION; NO ARM64 BUILD RESULT YET
+**Status:** NATIVE ARM64 COMPILE FEASIBILITY PASSED IN CI; INSTALLER/RUNTIME VALIDATION PENDING
 
 Add a native ARM64 Windows build alongside x64. Qt 6.12 provides the `win64_msvc2022_arm64` package. The `windows-11-arm` hosted image currently provides Visual Studio 2026 with MSVC 14.44/v143; the initial CI attempt failed because the workflow filtered for Visual Studio 2022 and never reached compilation. A shared resolver now maps the installed Visual Studio version to its CMake generator and explicitly selects v143, with PowerShell tests for the supported mappings. The native job installs ARM64 Qt and is configured to build the pinned SoX 14.4.2 archives, select them in `WavConverterLib/CMakeLists.txt`, build Debug, run all Qt tests, and build Release. This pipeline is not yet validated end-to-end. The existing x64 archives remain unchanged.
 
-The branch contains `scripts/build_sox_arm64.ps1`, pinned to upstream SoX commit `0be259eaa9ce3f3fa587a3ef0cf2c0b9c73167a2`, plus the Visual Studio resolver. CI run [46926294712](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46926294712) successfully built `libsox`, `gsm`, and `lpc10`; the builder verified ARM64 COFF machine types. Application linking then exposed that this upstream CMake snapshot omits `dsdiff.c`, `dsf.c`, `dop.c`, and `sdm.c` from its source lists even though the library registries reference their symbols. The fix patches only the cloned upstream `src/CMakeLists.txt` build metadata to register those existing sources; it does not alter third-party C code or tracked x64 libraries. The patch has tests for completeness, idempotence, and upstream-layout drift. ABI/runtime and resampling behavior still require successful application tests and later device validation.
+The branch contains `scripts/build_sox_arm64.ps1`, pinned to upstream SoX commit `0be259eaa9ce3f3fa587a3ef0cf2c0b9c73167a2`, plus the Visual Studio resolver and the tested source-list patcher. The patch adds the existing `dsdiff.c`, `dsf.c`, `dop.c`, and `sdm.c` modules to the cloned upstream CMake lists without modifying third-party C implementation or tracked x64 archives. Regression tests cover completeness, idempotence, and upstream-layout drift. PR-triggered CI run [46930859746](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46930859746) passed all six jobs: ARM64 SoX archives and COFF machine-type checks, full EgoApp ARM64 Debug build, all ARM64 Qt tests, ARM64 Release build, the three-platform Debug test matrix, Linux TAR/DEB packaging assertions, and Windows x64 redistributable verification plus installer compilation. This establishes native ARM64 compile feasibility, not runtime support.
 
-Microsoft publishes a separate ARM64 redistributable at `https://aka.ms/vc14/vc_redist.arm64.exe`; its signature, file version, and SHA-256 must be pinned and checked just like the x64 package. The native `windows-11-arm` CI job and ARM64 Qt installation are now present. After ARM64 Debug/tests/Release pass, add/verify architecture-matched runtime packaging and installer behavior; keep compile/package validation distinct from runtime validation on a physical Windows ARM64 device.
+Microsoft publishes a separate ARM64 redistributable at `https://aka.ms/vc14/vc_redist.arm64.exe`; its signature, file version, and SHA-256 must be pinned and checked just like the x64 package. The native ARM64 application Debug/tests/Release pipeline is now green. Remaining W5 work is to add and verify the architecture-matched redistributable and installer integration, then validate installation and application behavior on physical Windows ARM64 hardware. Keep compile/package validation distinct from native runtime validation.
 
 **Platform scope decision:** Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are out of scope. Keep Windows 10 1809 as the x64 minimum; no legacy Qt 5 compatibility track is planned.
 
@@ -125,9 +125,10 @@ If the `AMT-Notarization` profile is absent on a machine, follow `deploy_mac/Sta
 - [ ] Verify the installer output name matches the selected CMake target architecture.
 - [x] Configure a clean checkout with Release packaging — **PASS in Windows Release CI** (tracked redistributable signature/version/hash and x64 installer compile verified); owner-local installation/offline checks remain pending.
 
-### Windows ARM64 — native build and runtime (pipeline in progress)
+### Windows ARM64 — native build and runtime (compile feasibility passed; installer/runtime pending)
 
-- [ ] Configure and build the native ARM64 Release application and converter.
+- [x] Configure and build the native ARM64 Debug and Release application/converter; run all ARM64 Qt tests — **PASS in PR CI run [46930859746](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46930859746)**.
+- [ ] Verify the ARM64 installer filename and bundled architecture-matched runtime.
 - [ ] Verify the ARM64 installer filename and bundled architecture-matched runtime.
 - [ ] Install on a native Windows ARM64 device and verify runtime installation/upgrade behavior.
 - [ ] Launch and exercise core media/workspace flows on Windows ARM64.
