@@ -3,9 +3,9 @@
 > **Purpose:** persistent checkpoint for continuing the engineering plan across work sessions.
 > This file records the current state, evidence, dependencies, and the next recommended action. It is not a substitute for source code, tests, or detailed design documents.
 
-**Last verified:** 2026-12-02 (CI run [46864766760](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46864766760), all five jobs passed)  
-**Tracking baseline:** branch `fix/release-packaging-reliability-verified`, restored from the last complete implementation commit on 2026-12-02 after a documentation-tree issue; PR #25 targets `dev`.  
-**Current status:** T1–T6 and PRs #21–#23 are complete. Active workstream: packaging reliability and reported UI defects. W1–W4 implementation is complete on this branch and passed the full five-job CI matrix; owner-side manual installation/UI rechecks remain pending. No changes have been merged. New behavior changes follow TDD. Any behavior not covered by automated tests must be added to the owner-side manual validation checklist.
+**Last verified:** 2026-12-02 (PR #25 merged as `b1b330855b5946975049866886285749e0310db8`; PR #26 CI run [46871333272](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46871333272) passed the x64/Windows/macOS/Linux test jobs but failed before ARM64 compilation during Visual Studio discovery)  
+**Tracking baseline:** active branch `feature/windows-arm64-native`; PR #25 is merged into `dev`; PR #26 is the active native ARM64 workstream.  
+**Current status:** T1–T6 and PRs #21–#25 are complete/merged. W1–W4 implementation passed the five-job CI matrix and PR #25 is merged. Owner-side manual installation/UI rechecks remain pending. PR #26 adds the native Windows ARM64 proof-of-feasibility pipeline; the first run exposed that the `windows-11-arm` image provides Visual Studio 2026 while the workflow assumed Visual Studio 2022. The resolver/build-script correction is in progress; no ARM64 application build or test result is claimed yet. New behavior changes follow TDD. Any behavior not covered by automated tests must be added to the owner-side manual validation checklist.
 
 ## Current defect and packaging plan
 
@@ -71,13 +71,13 @@ The regression came from resetting `m_currentPlaylistIndex` to -1 before calling
 
 ### W5 — Native Windows ARM64 builds
 
-**Status:** OWNER-APPROVED; PLANNED; NOT IMPLEMENTED
+**Status:** IMPLEMENTATION IN PROGRESS; TOOLCHAIN DISCOVERY FIX UNDER CI VALIDATION; NO ARM64 BUILD RESULT YET
 
-Add a native ARM64 Windows build alongside x64. Qt 6.12 officially supports Windows on ARM64 with MSVC 2022. GitHub-hosted `windows-11-arm` runners are available to public repositories, so this public repo can run native ARM64 CI rather than relying on x64 emulation. The `install-qt-action` architecture for a native Windows ARM64 host is `win64_msvc2022_arm64`. The current dependency graph is not ARM64-ready: `WavConverterLib/CMakeLists.txt` unconditionally links the three archives under `sox_lib/lib.msvc2019/`. COFF archive inspection confirms all members are x64 (`0x8664`): `libsox.lib` (144 objects), `liblpc10.lib` (34), and `libgsm.lib` (14). No ARM64 (`0xAA64`) variants are tracked.
+Add a native ARM64 Windows build alongside x64. Qt 6.12 provides the `win64_msvc2022_arm64` package. The `windows-11-arm` hosted image currently provides Visual Studio 2026 with MSVC 14.44/v143; the initial CI attempt failed because the workflow filtered for Visual Studio 2022 and never reached compilation. A shared resolver now maps the installed Visual Studio version to its CMake generator and explicitly selects v143, with PowerShell tests for the supported mappings. The native job installs ARM64 Qt and is configured to build the pinned SoX 14.4.2 archives, select them in `WavConverterLib/CMakeLists.txt`, build Debug, run all Qt tests, and build Release. This pipeline is not yet validated end-to-end. The existing x64 archives remain unchanged.
 
-A feasible dependency path has been identified, but not yet tested: the tracked public header declares SoX `14.4.2`; upstream `mansr/sox` at candidate commit `0be259eaa9ce3f3fa587a3ef0cf2c0b9c73167a2` also identifies itself as `14.4.2`. Its CMake project builds `libsox`, `gsm`, and `lpc10` from the in-tree sources when external GSM/LPC10 libraries are not selected, and its installation notes explicitly describe MSVC/CMake support. This could produce the missing ARM64 archives without altering the existing x64 binaries. Before adoption, prove the ARM64 build, confirm the public API/ABI against the tracked header, verify the archive machine type is `0xAA64`, test representative resampling output, and review/retain all applicable third-party license notices. Do not fetch a moving upstream branch during normal application builds; pin the source commit or archive checksum.
+The branch now contains `scripts/build_sox_arm64.ps1`, pinned to upstream SoX commit `0be259eaa9ce3f3fa587a3ef0cf2c0b9c73167a2`, plus a toolchain resolver. The script builds `libsox`, `gsm`, and `lpc10` from the pinned source and verifies the resulting archive machine type is ARM64 before copying them into the architecture-specific dependency directory. The first CI attempt failed before this script ran, so the SoX build, ABI compatibility, archive hashes, and representative resampling output remain unverified. Review/retain all applicable third-party license notices and do not fetch a moving upstream branch during normal application builds.
 
-Microsoft publishes a separate ARM64 redistributable at `https://aka.ms/vc14/vc_redist.arm64.exe`; its signature, file version, and SHA-256 must be pinned and checked just like the x64 package. Add a native `windows-11-arm` CI job with ARM64 Qt modules, build the dependency and full app/installer, and keep compile/package validation distinct from runtime validation on a physical Windows ARM64 device.
+Microsoft publishes a separate ARM64 redistributable at `https://aka.ms/vc14/vc_redist.arm64.exe`; its signature, file version, and SHA-256 must be pinned and checked just like the x64 package. The native `windows-11-arm` CI job and ARM64 Qt installation are now present. Once the toolchain correction passes, add/verify architecture-matched runtime packaging and installer behavior; keep compile/package validation distinct from runtime validation on a physical Windows ARM64 device.
 
 **Platform scope decision:** Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are out of scope. Keep Windows 10 1809 as the x64 minimum; no legacy Qt 5 compatibility track is planned.
 
@@ -123,9 +123,9 @@ If the `AMT-Notarization` profile is absent on a machine, follow `deploy_mac/Sta
 - [ ] Verify a missing or older VC++ runtime is installed silently; test successful, reboot-required (3010), and failure exit paths.
 - [ ] Verify the redistributable is embedded in Setup and installation succeeds offline.
 - [ ] Verify the installer output name matches the selected CMake target architecture.
-- [x] Configure a clean checkout with Release packaging — **FAIL; RECHECK AFTER W1 FIX** (missing `vc_redist.x64.exe` stops CMake configuration).
+- [x] Configure a clean checkout with Release packaging — **PASS in Windows Release CI** (tracked redistributable signature/version/hash and x64 installer compile verified); owner-local installation/offline checks remain pending.
 
-### Windows ARM64 — native build and runtime (planned)
+### Windows ARM64 — native build and runtime (pipeline in progress)
 
 - [ ] Configure and build the native ARM64 Release application and converter.
 - [ ] Verify the ARM64 installer filename and bundled architecture-matched runtime.
@@ -793,10 +793,9 @@ The ten commits in the original normalized sequence, in order, are:
 - **macOS bundle identity:** App Store Connect confirms `com.amtelectronics.EgoGIG` as the canonical application Bundle ID. `Info.plist`, `MACOSX_BUNDLE_GUI_IDENTIFIER`, the Standalone `pkgbuild --identifier`, and the nested converter signing identifiers now use this exact case-sensitive prefix. The helper retains its own `.wavconverter` suffix; this is intentional. Both App Store and Standalone packages are copies of the same app bundle and therefore share the same application Bundle ID.
 
 ## Next action
-1. Continue the owner-approved native Windows ARM64 feasibility work. The current x64 SoX archives are a confirmed blocker for building the legacy WavConverter target; inspect whether a reproducible ARM64 build of SoX and its bundled GSM/LPC10 dependencies can be maintained, or whether the legacy converter can be cleanly excluded from the ARM64 product without changing x64 behavior.
-2. Establish the exact ARM64 toolchain requirements: Qt 6.12 ARM64 modules, MSVC 2022 ARM64 compiler/linker, `VC_redist.arm64.exe`, Inno Setup ARM64 directives, and an available native ARM64 CI runner/device. Keep compile/package and native runtime validation as separate acceptance gates.
-3. Keep the owner manual checklist's Windows clean-checkout, Linux package, W3 media-deletion, and W4 empty-workspace entries as `FAIL — RECHECK` until the owner repeats them successfully. Complete offline Windows installation/runtime skip-upgrade checks, Linux archive/DEB install and launch checks, and workspace/media UI rechecks.
-4. Review PR #25's complete diff and request owner approval before any squash merge. Do not merge without explicit approval.
+1. Complete the corrected native Windows ARM64 CI run: resolve Visual Studio 2026 with the v143 toolset, build the pinned SoX ARM64 archives, configure/build EgoApp Debug and Release, and run all Qt tests. Fix each newly exposed issue before claiming ARM64 compile feasibility.
+2. After CI passes, add and verify the architecture-matched ARM64 VC++ redistributable and installer path, then validate installation and core workflows on a physical Windows ARM64 device. Keep compile/package and native runtime acceptance gates separate.
+3. Complete owner-side manual checks: offline Windows x64 installation/runtime skip-upgrade behavior, Linux archive/DEB installation and launch, and the W3 media-deletion/W4 empty-workspace UI rechecks. Windows clean-checkout packaging is already verified in CI; retain owner installation validation as pending.
 
 PR #23 is merged into `dev` as `c0dc87d4ee8389d469a10ccf8f60ca04cf1865ee`; final five-job PR CI run [46759565393](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/46759565393) passed. Owner-local ordinary Debug build with `BUILD_TESTING=OFF` remains a useful additional check.
 
