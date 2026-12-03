@@ -15,7 +15,8 @@ flowchart TD
  PL --> STORAGE
  STORAGE --> EGO[Numbered .ego files]
  SD --> FSM[Workspace filesystem]
- SD --> DEC[QAudioDecoder]
+ SD --> IMPORT[MediaImportService]
+ IMPORT --> DEC[QAudioDecoder]
  SOUNDCORE --> PLAYER[SoundPlayer]
  PLAYER --> STREAM[DecodeStream × 2]
  STREAM --> MIX[AudioMixer]
@@ -28,6 +29,7 @@ The diagram is conceptual, not a complete call graph.
 
 - `MainApplication/qml/` — QML presentation, compiled into the `EgoApp` module.
 - `MainApplication/` — entry point, QML-facing types, application services, and media model.
+- `MainApplication/mediaimportservice.*` — media output transactions, streaming MIDI copies, and shared SONGS directory preparation.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
 - `MainApplication/tests/` — isolated Qt Test targets and shared test support.
@@ -51,7 +53,8 @@ The diagram is conceptual, not a complete call graph.
 | PlaylistRepository | Playlist directory discovery and safe create/remove operations |
 | PlaylistStorage | Numbered `.ego` persistence and format compatibility |
 | PlaylistModel | One playlist's song state and Qt Model/View contract |
-| SdContentModel | Workspace media browser, selection, import/delete orchestration |
+| SdContentModel | Workspace media browser, selection, decoder lifecycle, QML-facing import state |
+| MediaImportService | Safe WAV/MIDI output transactions and shared SONGS directory preparation |
 | SoundCore | QML playback facade and source/model validation |
 | SoundPlayer | Decoder, mixer, and audio-output lifecycle |
 

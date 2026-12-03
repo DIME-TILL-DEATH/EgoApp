@@ -87,6 +87,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundplayer.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundcore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
@@ -115,6 +116,7 @@
     add_executable(sdcontentmodel_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/sdcontentmodel_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
     )
 
     target_include_directories(sdcontentmodel_tests
@@ -170,6 +172,7 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/workspacecoordinator_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
@@ -202,6 +205,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
@@ -237,6 +241,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
@@ -280,6 +285,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
@@ -322,6 +328,7 @@
     add_executable(media_playback_integration_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/media_playback_integration_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/sdcontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiooutput.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiomixer.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/decodestream.cpp

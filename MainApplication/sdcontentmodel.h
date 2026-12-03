@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QAudioDecoder>
+#include "mediaimportservice.h"
 #include <functional>
 #include <memory>
 #include <utility>
@@ -19,43 +20,6 @@ public:
 private:
 
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
-};
-
-class WavOutputFile
-{
-public:
-    virtual ~WavOutputFile() = default;
-    virtual bool open() = 0;
-    virtual qint64 write(const char *data, qint64 size) = 0;
-    virtual qint64 size() const = 0;
-    virtual bool seek(qint64 position) = 0;
-    virtual bool flush() = 0;
-    virtual bool commit() = 0;
-    virtual void cancelWriting() = 0;
-    virtual bool isOpen() const = 0;
-    virtual QString errorString() const = 0;
-};
-
-class MidiOutputFile
-{
-public:
-    virtual ~MidiOutputFile() = default;
-    virtual bool open() = 0;
-    virtual qint64 write(const char *data, qint64 size) = 0;
-    virtual bool commit() = 0;
-    virtual void cancelWriting() = 0;
-    virtual QString errorString() const = 0;
-};
-
-class MidiInputFile
-{
-public:
-    virtual ~MidiInputFile() = default;
-    virtual bool open() = 0;
-    virtual qint64 read(char *data, qint64 size) = 0;
-    virtual bool atEnd() const = 0;
-    virtual bool hasError() const = 0;
-    virtual QString errorString() const = 0;
 };
 
 class SdContentModel : public QFileSystemModel
@@ -117,27 +81,19 @@ public slots:
 private:
     friend class SdContentModelTests;
 
-    using WavOutputFileFactory =
-        std::function<std::unique_ptr<WavOutputFile>(const QString &)>;
-
-    using MidiOutputFileFactory =
-        std::function<std::unique_ptr<MidiOutputFile>(const QString &)>;
-    using MidiInputFileFactory =
-        std::function<std::unique_ptr<MidiInputFile>(const QString &)>;
-
-    void setWavOutputFileFactoryForTests(WavOutputFileFactory factory)
+    void setWavOutputFileFactoryForTests(MediaImportService::WavOutputFileFactory factory)
     {
-        m_wavOutputFileFactory = std::move(factory);
+        m_mediaImportService.setWavOutputFileFactory(std::move(factory));
     }
 
-    void setMidiOutputFileFactoryForTests(MidiOutputFileFactory factory)
+    void setMidiOutputFileFactoryForTests(MediaImportService::MidiOutputFileFactory factory)
     {
-        m_midiOutputFileFactory = std::move(factory);
+        m_mediaImportService.setMidiOutputFileFactory(std::move(factory));
     }
 
-    void setMidiInputFileFactoryForTests(MidiInputFileFactory factory)
+    void setMidiInputFileFactoryForTests(MediaImportService::MidiInputFileFactory factory)
     {
-        m_midiInputFileFactory = std::move(factory);
+        m_mediaImportService.setMidiInputFileFactory(std::move(factory));
     }
 
     void setRemoveOperationForTests(std::function<bool(const QModelIndex &)> operation)
@@ -145,9 +101,7 @@ private:
         m_removeOperationForTests = std::move(operation);
     }
 
-    WavOutputFileFactory m_wavOutputFileFactory;
-    MidiOutputFileFactory m_midiOutputFileFactory;
-    MidiInputFileFactory m_midiInputFileFactory;
+    MediaImportService m_mediaImportService;
     std::function<bool(const QModelIndex &)> m_removeOperationForTests;
 
     SdProxyModel m_sdProxyModel{this};
@@ -172,6 +126,9 @@ private:
 
     void addWav(QString dstPath, QList<QUrl> filesPathList);
     bool isSafeSongsDirectory(const QString &directoryPath) const;
+    bool resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation,
+                                     QModelIndex *destinationIndex, QString *destinationPath,
+                                     QString *errorMessage);
     void addMidi(QString dstPath, QList<QUrl> filesPathList);
     QString copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath);
     QString m_workspacePath;

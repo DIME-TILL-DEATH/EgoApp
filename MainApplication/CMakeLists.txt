@@ -129,6 +129,8 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/song.h
         playlists/song.cpp
         sdcontentmodel.cpp
+        mediaimportservice.h
+        mediaimportservice.cpp
         uicore.cpp
         uicoredependencies.h
         uicoredependencies_p.h
