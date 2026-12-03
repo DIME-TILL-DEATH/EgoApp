@@ -541,4 +541,17 @@
         <name>UiCore</name>
         <message><source>Enter a playlist name without a folder path.</source><translation>Enter a playlist name without a folder path.</translation></message>
     </context>
+    <context>
+        <name>PlaylistManagerDialog</name>
+        <message><source>No playlist selected — creation in PLAYLIST root</source><translation>No playlist selected — creation in PLAYLIST root</translation></message>
+        <message><source>Select</source><translation>Select</translation></message>
+        <message><source>Root</source><translation>Root</translation></message>
+        <message><source>Enter playlist name</source><translation>Enter playlist name</translation></message>
+        <message><source>Playlist name</source><translation>Playlist name</translation></message>
+        <message><source>Create</source><translation>Create</translation></message>
+        <message><source>Delete</source><translation>Delete</translation></message>
+        <message><source>Delete playlist?</source><translation>Delete playlist?</translation></message>
+        <message><source>Delete %1 and all playlists inside it? The active playlist will be changed.</source><translation>Delete %1 and all playlists inside it? The active playlist will be changed.</translation></message>
+        <message><source>Delete %1 and all playlists inside it?</source><translation>Delete %1 and all playlists inside it?</translation></message>
+    </context>
 </TS>
