@@ -493,18 +493,18 @@ private slots:
         QSignalSpy errors(&core, &UiCore::errorOccured);
         QVERIFY(errors.isValid());
 
-        core.addPlaylistInFolder(QStringLiteral("Rock"), QStringLiteral("Collections"));
+        QVERIFY(core.addPlaylistInFolder(QStringLiteral("Rock"), QStringLiteral("Collections")));
         QCOMPARE(core.avaliablePlaylists(),
                  QStringList({QStringLiteral("Collections"),
                               QStringLiteral("Collections/Rock")}));
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Collections/Rock"));
 
-        core.addPlaylistInFolder(QStringLiteral("Invalid/Name"), QStringLiteral("Collections"));
+        QVERIFY(!core.addPlaylistInFolder(QStringLiteral("Invalid/Name"), QStringLiteral("Collections")));
         QCOMPARE(errors.count(), 1);
         QCOMPARE(core.avaliablePlaylists().size(), 2);
 
-        core.addPlaylistInFolder(QStringLiteral("Jazz"), QStringLiteral("Missing"));
+        QVERIFY(!core.addPlaylistInFolder(QStringLiteral("Jazz"), QStringLiteral("Missing")));
         QCOMPARE(errors.count(), 2);
         QCOMPARE(core.avaliablePlaylists().size(), 2);
         QVERIFY(!QDir(workspace.path()).exists(QStringLiteral("PLAYLIST/Missing")));
