@@ -478,6 +478,48 @@ private slots:
         QCOMPARE(core.currentPlaylist(), selected);
     }
 
+    void nestedPlaylistPathsRemainDistinctAndDeletingActiveParentSelectsRemainingPlaylist()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppNestedPlaylist-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Collections/Rock"));
+        core.addPlaylist(QStringLiteral("Live/Rock"));
+
+        const QStringList expectedPaths{
+            QStringLiteral("Collections"),
+            QStringLiteral("Collections/Rock"),
+            QStringLiteral("Live"),
+            QStringLiteral("Live/Rock")
+        };
+        QCOMPARE(core.avaliablePlaylists(), expectedPaths);
+
+        const int activeNestedIndex =
+            core.avaliablePlaylists().indexOf(QStringLiteral("Collections/Rock"));
+        QVERIFY(activeNestedIndex >= 0);
+        core.setCurrentPlaylistIndex(activeNestedIndex);
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Collections/Rock"));
+
+        const int parentIndex =
+            core.avaliablePlaylists().indexOf(QStringLiteral("Collections"));
+        QVERIFY(parentIndex >= 0);
+        core.deletePlaylist(static_cast<quint16>(parentIndex));
+
+        QCOMPARE(core.avaliablePlaylists(),
+                 QStringList({QStringLiteral("Live"), QStringLiteral("Live/Rock")}));
+        QCOMPARE(core.currentPlaylistIndex(), 0);
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Live"));
+        QVERIFY(QFileInfo::exists(QDir(workspace.path()).filePath(
+            QStringLiteral("PLAYLIST/Live/Rock"))));
+    }
+
     void deletePlaylistPublishesChangesAfterSelectingRemainingPlaylist()
     {
         QTemporaryDir settingsDirectory;
