@@ -25,7 +25,8 @@ public:
     bool loadPlaylist(const QString &workspacePath, const QString &relativePath,
                       PlaylistData *playlist) const;
     bool create(const QString &workspacePath, const QString &relativePath) const;
-    bool remove(const QString &workspacePath, const QString &relativePath) const;
+    bool remove(const QString &workspacePath, const QString &relativePath,
+                QString *errorString = nullptr) const;
 
 private:
     static bool isValidRelativePath(const QString &relativePath);
