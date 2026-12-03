@@ -93,3 +93,24 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
                 "${CMAKE_BINARY_DIR}/deploy_linux/app/bin/WavConverter")
     endif()
 endif()
+
+if(BUILD_TESTING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+
+    add_executable(wavconverter_core_tests
+        tests/core_tests.cpp
+        core.cpp
+    )
+    target_include_directories(wavconverter_core_tests
+        PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterLib"
+    )
+    target_link_libraries(wavconverter_core_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Concurrent
+            Qt6::Test
+            converter-lib
+    )
+    add_test(NAME wavconverter_core_tests COMMAND wavconverter_core_tests)
+endif()
