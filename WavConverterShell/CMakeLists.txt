@@ -70,7 +70,6 @@ if(WIN32)
         set_target_properties(${WAVCONVERTER_TARGET} PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
             PDB_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
-            COMPILE_PDB_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
         )
 
         add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
