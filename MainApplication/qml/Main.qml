@@ -21,7 +21,7 @@ ApplicationWindow {
 
     // Modal dialogs dim the application window with an almost opaque black overlay.
     Overlay.modal: Rectangle {
-        color: "#B3000000"
+        color: "#E6000000"
     }
     Component.onCompleted: UiCore.initialize()
     title: "EgoGig" + " v." + Qt.application.version

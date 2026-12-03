@@ -6,7 +6,8 @@ Rectangle {
     id: _root
 
     border.width: 1
-    border.color: _label.color
+    border.color: palette.highlight
+    radius: 4
 
     color: "transparent"
 

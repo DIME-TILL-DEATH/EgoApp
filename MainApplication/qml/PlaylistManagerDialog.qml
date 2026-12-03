@@ -108,35 +108,51 @@ Dialog {
 
                 width: parent.width
                 height: 36
-                spacing: 8
 
-                Button {
+                Row {
+                    id: managementButtons
                     height: parent.height
-                    text: qsTr("Create")
-                    onClicked: createDialog.open()
-                }
+                    spacing: 8
 
-                Button {
-                    height: parent.height
-                    text: qsTr("Delete")
-                    enabled: root.selectedIndex >= 0
-                    onClicked: removeConfirmation.open()
-                }
+                    Button {
+                        height: parent.height
+                        text: qsTr("Create")
+                        onClicked: createDialog.open()
+                    }
 
-                Button {
-                    height: parent.height
-                    text: qsTr("Clear selection")
-                    onClicked: {
-                        root.selectedPath = ""
-                        root.selectedIndex = -1
-                        playlistTree.selectionModel.clear()
+                    Button {
+                        height: parent.height
+                        text: qsTr("Delete")
+                        enabled: root.selectedIndex >= 0
+                        onClicked: removeConfirmation.open()
                     }
                 }
 
-                Button {
+                Item {
+                    width: parent.width - managementButtons.width - dialogButtons.width
                     height: parent.height
-                    text: qsTr("Cancel")
-                    onClicked: root.reject()
+                }
+
+                Row {
+                    id: dialogButtons
+                    height: parent.height
+                    spacing: 8
+
+                    Button {
+                        height: parent.height
+                        text: qsTr("Clear selection")
+                        onClicked: {
+                            root.selectedPath = ""
+                            root.selectedIndex = -1
+                            playlistTree.selectionModel.clear()
+                        }
+                    }
+
+                    Button {
+                        height: parent.height
+                        text: qsTr("Cancel")
+                        onClicked: root.reject()
+                    }
                 }
             }
         }
