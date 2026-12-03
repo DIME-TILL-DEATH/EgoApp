@@ -5,7 +5,7 @@
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
 **Active branch:** `fix/windows-release-icon-concurrency`  
-**Code baseline:** [`d10ebd7`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d10ebd7fa8b7acab7efc205e0ab74c75dbcfee46)
+**Code baseline:** [`8ac43c4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/8ac43c44ebaf2254c375089aae04df11131d7545)
 
 ## Состояние
 
@@ -15,6 +15,8 @@
 - Linux Release staging через `build/deploy_linux` не менялся — оно уже реализовано.
 - Windows ARM64 остаётся experimental: проверяем native compilation, автоматические тесты и installer compilation в CI. Физического ARM64-устройства у владельца нет; не планировать owner-side device validation и не заявлять runtime support.
 - Media watcher проверен: добавление и удаление файлов обновляет состояние доступности медиа. Отдельная проверка кнопки удаления не нужна.
+
+**CI:** ожидается проверка ветки PR; локальный Qt build в этой сессии не запускался.
 
 ## Оставшаяся проверка
 
