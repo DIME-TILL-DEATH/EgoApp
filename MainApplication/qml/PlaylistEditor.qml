@@ -25,6 +25,51 @@ Rectangle {
             _cbPlayNext.checked = playlist.data(songIndex, PlaylistModel.PlayNextRole);
     }
 
+    function playlistLabel(path) {
+        var parts = path.split("/");
+        var depth = parts.length - 1;
+        var indentation = Array(depth + 1).join("    ");
+        var parent = parts.slice(0, -1).join("/");
+        return indentation + parts[parts.length - 1]
+                + (depth > 0 ? "  (" + parent + ")" : "");
+    }
+
+    function playlistAt(index) {
+        var paths = UiCore.avaliablePlaylists;
+        return index >= 0 && index < paths.length ? paths[index] : "";
+    }
+
+    function nestedPlaylistCount(path) {
+        var paths = UiCore.avaliablePlaylists;
+        var prefix = path + "/";
+        var count = 0;
+        for (var i = 0; i < paths.length; ++i) {
+            if (paths[i].startsWith(prefix))
+                ++count;
+        }
+        return count;
+    }
+
+    function isActivePlaylistInside(path) {
+        if (UiCore.currentPlaylist === null)
+            return false;
+        var activePath = UiCore.currentPlaylist.playlistPath;
+        return activePath === path || activePath.startsWith(path + "/");
+    }
+
+    function playlistRemovalMessage() {
+        var path = playlistAt(_plsCombo.currentIndex);
+        if (path === "")
+            return "";
+        var descendants = nestedPlaylistCount(path);
+        var message = qsTr("Delete playlist '%1'?").arg(path);
+        if (descendants > 0)
+            message += "\n\n" + qsTr("This also permanently deletes %1 nested playlist(s) and their .ego files.").arg(descendants);
+        if (isActivePlaylistInside(path))
+            message += "\n\n" + qsTr("The active playlist is included and will be closed.");
+        return message;
+    }
+
     ColumnLayout{
         anchors.fill: parent
 
@@ -51,7 +96,7 @@ Rectangle {
                     required property string modelData
 
                     width: _plsCombo.width
-                    text: modelData
+                    text: _root.playlistLabel(modelData)
                     highlighted: _plsCombo.highlightedIndex === index
                     opacity: UiCore.currentPlaylistIndex === index
                              && UiCore.currentPlaylist !== null
@@ -368,7 +413,7 @@ Rectangle {
                 enabled: UiCore.currentPlaylist !== null
 
                 onClicked: {
-                    UiCore.checkPlaylist(_plsCombo.currentText)
+                    UiCore.checkPlaylist(_root.playlistAt(_plsCombo.currentIndex))
                 }
             }
         }
@@ -575,7 +620,7 @@ Rectangle {
     Dialog{
         id: _playlistNameDialog
 
-        title: qsTr("Enter playlist name")
+        title: qsTr("Enter playlist path")
 
         width: 300
         height: 100
@@ -586,17 +631,24 @@ Rectangle {
             validator: RegularExpressionValidator{
                 id: _onlyFileNamesValidator
 
-                regularExpression: /^[a-zA-Z0-9][a-zA-Z0-9_\-\.\s\(\)]*$/
+                regularExpression: /^[a-zA-Z0-9][a-zA-Z0-9_\\-\\.\\s\\(\\)]*(\\/[a-zA-Z0-9][a-zA-Z0-9_\\-\\.\\s\\(\\)]*)*$/
             }
 
 
-            text: "default"
+            placeholderText: qsTr("Folder/Playlist")
         }
 
         standardButtons: Dialog.Ok | Dialog.Cancel
 
+        onOpened: {
+            var selectedPath = _root.playlistAt(_plsCombo.currentIndex);
+            _folderTextField.text = selectedPath === "" ? "" : selectedPath + "/";
+        }
+
         onAccepted: {
-           UiCore.addPlaylist(_folderTextField.text);
+            var playlistPath = _folderTextField.text.trim();
+            if (playlistPath !== "")
+                UiCore.addPlaylist(playlistPath);
         }
     }
 
@@ -622,7 +674,7 @@ Rectangle {
 
         title: qsTr("Remove playlist?")
 
-        text: qsTr("Do you really want to delete playlist?")
+        text: _root.playlistRemovalMessage()
 
         buttons: QmlDialogs.MessageDialog.Ok
                 | QmlDialogs.MessageDialog.Cancel
