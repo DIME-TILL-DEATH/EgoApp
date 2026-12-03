@@ -115,7 +115,7 @@ void UiCore::addPlaylist(QString playlistPath)
         setCurrentPlaylistIndex(playlistIndex);
 }
 
-void UiCore::addPlaylistInFolder(QString playlistName, QString parentPath)
+bool UiCore::addPlaylistInFolder(QString playlistName, QString parentPath)
 {
     static const QRegularExpression namePattern(
         QStringLiteral("^[A-Za-z0-9][A-Za-z0-9_.() -]*$"));
@@ -124,20 +124,31 @@ void UiCore::addPlaylistInFolder(QString playlistName, QString parentPath)
     {
         emit errorOccured(QCoreApplication::translate(
             "UiCore", "Playlist name must be a single folder name."));
-        return;
+        return false;
     }
 
     if (!parentPath.isEmpty() && m_playlistService.indexOfPath(parentPath) < 0)
     {
         emit errorOccured(QCoreApplication::translate(
             "UiCore", "The selected playlist folder no longer exists."));
-        return;
+        return false;
     }
 
     const QString playlistPath = parentPath.isEmpty()
                                      ? playlistName
                                      : parentPath + '/' + playlistName;
-    addPlaylist(playlistPath);
+    QString errorString;
+    if (!m_playlistService.createPlaylist(playlistPath, &errorString))
+    {
+        emit errorOccured(errorString);
+        return false;
+    }
+
+    emit workspaceChanged();
+    const int playlistIndex = m_playlistService.indexOfPath(playlistPath);
+    if (playlistIndex >= 0)
+        setCurrentPlaylistIndex(playlistIndex);
+    return playlistIndex >= 0;
 }
 
 void UiCore::deletePlaylist(quint16 index)
