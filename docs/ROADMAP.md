@@ -51,7 +51,7 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 ### Stage 3 — Playlist editor keyboard navigation
 
-- Ensure Up/Down navigate songs in the editor when the playlist-selection combo box is visible/focused, without breaking intentional combo-box keyboard operation.
+- Ensure Up/Down navigate songs in the editor without breaking intentional keyboard navigation and expansion/selection in the playlist-manager tree.
 - Define clear focus and shortcut ownership.
 - Add UI tests for focus and key-event propagation.
 
