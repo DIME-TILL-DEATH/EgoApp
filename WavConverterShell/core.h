@@ -2,6 +2,7 @@
 #define CORE_H
 
 #include <QObject>
+#include <QFuture>
 #include <QVariant>
 #include <QDir>
 #include <QFileInfo>
@@ -13,6 +14,7 @@ class Core : public QObject
     Q_OBJECT
 public:
     explicit Core(QObject *parent = nullptr);
+    ~Core() override;
 
     Q_INVOKABLE void setOutputFormat(QVariant sampleRate, QVariant bitsDepth, QVariant channels, QVariant maxFileSize);
     Q_INVOKABLE void setPrefixSuffix(QString prefix, QString suffix);
@@ -31,6 +33,7 @@ private:
     QDir m_destinationDir;
 
     WavFormat m_outputWavFormat;
+    QFuture<void> m_conversionFuture;
 
     void convertFiles(QStringList inputFiles);
     QString constructOutputPath(const QString& inputFilePath);
