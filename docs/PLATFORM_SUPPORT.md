@@ -20,7 +20,6 @@ Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not i
 - ARM64 targets Windows 11 ARM64 and remains experimental. Validation scope is native compilation, automated tests, and installer compilation in CI; no owner-side physical-device test is planned.
 - ARM64 CI uses the native `windows-11-arm` runner, Qt `win64_msvc2022_arm64`, and the MSVC v143 toolset.
 - The x64 and ARM64 VC++ redistributables are tracked under `deploy_windows/release/`; their signatures, versions, and hashes are verified in CI. The matching redistributable is staged into each installer payload.
-- Outstanding packaging adjustment: local Windows Release outputs should be collected under the application-root `deploy_windows_bin`, not left in the build directory.
 
 ## macOS
 
@@ -35,7 +34,6 @@ Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not i
 - Qt 6.12 requires CMake 3.25+; Qt 6.11 requires CMake 3.22+.
 - Release packaging requires `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb`; missing tools fail configuration.
 - CI verifies TAR archive layout and DEB metadata (`Package: egogig`, `Architecture: amd64`).
-- Outstanding packaging adjustment: place Release outputs in the application directory using the same deployment-directory approach as macOS, rather than leaving artifacts in the build directory.
 
 ## CI
 
