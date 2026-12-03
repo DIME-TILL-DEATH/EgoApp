@@ -16,7 +16,8 @@ UiCore::UiCore(QObject *parent)
     , m_settingsStore(*m_ownedSettingsStore)
     , m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
 {
-    m_playlistTreeModel.setItemRoleNames({{Qt::UserRole + 1, "playlistPath"},
+    m_playlistTreeModel.setItemRoleNames({{Qt::DisplayRole, "display"},
+                                           {Qt::UserRole + 1, "playlistPath"},
                                            {Qt::UserRole + 2, "playlistIndex"},
                                            {Qt::UserRole + 3, "playlistName"}});
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
@@ -47,7 +48,8 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
     , m_settingsStore(settingsStore)
     , m_workspaceFileSystem(workspaceFileSystem)
 {
-    m_playlistTreeModel.setItemRoleNames({{Qt::UserRole + 1, "playlistPath"},
+    m_playlistTreeModel.setItemRoleNames({{Qt::DisplayRole, "display"},
+                                           {Qt::UserRole + 1, "playlistPath"},
                                            {Qt::UserRole + 2, "playlistIndex"},
                                            {Qt::UserRole + 3, "playlistName"}});
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
