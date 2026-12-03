@@ -49,12 +49,13 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 ### Stage 3 — Playlist editor keyboard navigation
 
-- Ensure Up/Down navigate songs in the editor when the playlist-selection combo box is visible/focused, without breaking intentional combo-box keyboard operation.
-- Define clear focus and shortcut ownership.
-- Add UI tests for focus and key-event propagation.
+- Ensure Up/Down navigate songs in the current playlist editor without requiring a prior mouse selection.
+- Define clear focus ownership: the song list receives initial focus and regains it when a song is clicked; other focused controls keep their normal arrow-key behavior.
+- Define predictable empty-selection and boundary behavior: Down selects the first song, Up selects the last, and navigation does not wrap at either end.
+- Add Qt Quick UI tests for initial focus, key-event propagation, empty selection, and boundaries.
 
 **Owner manual checklist:**
-- Confirm the final keyboard interaction feels natural: song navigation with Up/Down and deliberate opening/selection in the combo box.
+- Confirm the final keyboard interaction feels natural when the editor first opens and after clicking a song; verify other controls still consume their own arrow keys when focused.
 
 ### Stage 4 — MediaImportService extraction
 
