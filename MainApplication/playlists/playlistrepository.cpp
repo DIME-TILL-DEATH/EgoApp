@@ -276,12 +276,12 @@ bool PlaylistRepository::remove(const QString &workspacePath, const QString &rel
 
     if (!isValidRelativePath(relativePath))
         return fail(QCoreApplication::translate(
-            "PlaylistRepository", "The playlist path is invalid."));
+            "PlaylistService", "The playlist path is invalid."));
 
     const QString rootPath = canonicalPlaylistRoot(workspacePath);
     if (rootPath.isEmpty())
         return fail(QCoreApplication::translate(
-            "PlaylistRepository", "The PLAYLIST directory is unavailable or invalid."));
+            "PlaylistService", "The PLAYLIST directory is unavailable or invalid."));
 
     QString currentPath = rootPath;
     const QStringList components = relativePath.split('/');
@@ -291,26 +291,26 @@ bool PlaylistRepository::remove(const QString &workspacePath, const QString &rel
         const QFileInfo componentInfo(currentPath);
         if (componentInfo.isSymLink())
             return fail(QCoreApplication::translate(
-                "PlaylistRepository", "Refusing to delete a playlist path containing a symbolic link."));
+                "PlaylistService", "Refusing to delete a playlist path containing a symbolic link."));
         if (!componentInfo.exists() || !componentInfo.isDir())
             return fail(QCoreApplication::translate(
-                "PlaylistRepository", "The playlist directory does not exist: %1")
+                "PlaylistService", "The playlist directory does not exist: %1")
                             .arg(relativePath));
 
         const QString canonicalPath = componentInfo.canonicalFilePath();
         if (canonicalPath.isEmpty() || !isPathInside(rootPath, canonicalPath))
             return fail(QCoreApplication::translate(
-                "PlaylistRepository", "The playlist path escapes the PLAYLIST directory."));
+                "PlaylistService", "The playlist path escapes the PLAYLIST directory."));
         currentPath = canonicalPath;
     }
 
     if (!isPathInside(rootPath, currentPath))
         return fail(QCoreApplication::translate(
-            "PlaylistRepository", "The playlist path escapes the PLAYLIST directory."));
+            "PlaylistService", "The playlist path escapes the PLAYLIST directory."));
 
     if (!QDir(currentPath).removeRecursively())
         return fail(QCoreApplication::translate(
-            "PlaylistRepository", "Unable to delete playlist directory: %1")
+            "PlaylistService", "Unable to delete playlist directory: %1")
                         .arg(relativePath));
 
     return true;
