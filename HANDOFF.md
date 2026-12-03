@@ -4,27 +4,31 @@
 
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
-**Active branch:** `fix/windows-release-icon-concurrency`  
-**Code baseline:** [`0198331`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/0198331404d871a48848f81c4097e8863a3d91b4)
+**Active branch:** `dev` (documentation planning only; no implementation topic branch is active)  
+**Code baseline:** [`3ef8080`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/3ef80804d871a48848f81c4097e8863a3d91b4)
 
 ## Состояние
 
-- Windows Release: main app, converter executable и converter DLL теперь собираются непосредственно в корневой `deploy_windows/release/`; установщик — в `deploy_windows/bin/`. Debug и промежуточные файлы остаются в build-каталоге. Ресурсы и tracked VC++ redistributables остаются на своих местах.
-- Windows application icon: EgoGIG ICO добавлен в Qt resources и явно назначен через `QGuiApplication::setWindowIcon()`. Контракт проверяется Windows ARM64 CI script; визуальное подтверждение на Windows 10 ещё не выполнено.
-- WavConverter: `QtConcurrent::run()` future хранится в `Core`; деструктор ждёт завершения worker, повторный запуск во время активной конвертации отклоняется. Добавлен тест асинхронного завершения с test resampler.
-- Linux Release staging через `build/deploy_linux` не менялся — оно уже реализовано.
-- Windows ARM64 остаётся experimental: проверяем native compilation, автоматические тесты и installer compilation в CI. Физического ARM64-устройства у владельца нет; не планировать owner-side device validation и не заявлять runtime support.
-- Media watcher проверен: добавление и удаление файлов обновляет состояние доступности медиа. Отдельная проверка кнопки удаления не нужна.
+- Windows Release staging and converter lifecycle changes are present in the latest code baseline above. The corresponding PR #28 is no longer an open work item; the current branch list contains only `dev` and `master`.
+- Linux Release staging through `build/deploy_linux` remains implemented.
+- Windows ARM64 remains experimental: CI native compilation/tests/installer compilation only. No physical ARM64 device validation is available or planned; do not claim runtime support.
+- Media watcher add/remove behavior was previously verified; do not request the deletion-button check again.
+- The latest `dev` commit is documentation-only planning. No implementation stage has started.
 
-**CI:** cross-platform test/build and Release packaging checks are tracked in the PR checks; локальный Qt build в этой сессии не запускался.
+## Approved work plan
 
-## Оставшаяся проверка
+The owner approved the ordered stages in [`docs/ROADMAP.md`](docs/ROADMAP.md). Next action is **Stage 0 — verify the working baseline**, then proceed sequentially through Stages 1–9. Do not add a separate dependency matrix or reorder stages.
 
-- [ ] Windows 10: визуально подтвердить, что окно приложения использует EgoGIG icon после чистой Release-сборки.
+At the end of each stage:
+- record exact automated test/build/CI evidence and limitations;
+- prepare only the minimal owner manual checklist for subjective UI behavior or hardware/OS behavior not covered by automation;
+- distinguish owner-pending checks from checks actually completed.
 
-## Ограничения
+## Constraints
 
-- Windows x64 minimum: Windows 10 1809; ARM64 target: Windows 11 ARM64, experimental.
-- Linux baseline: Ubuntu 22.04.
-- Qt Multimedia — основной audio path; SoX — legacy. Не менять third-party SoX implementation.
-- Новое поведение — через TDD; документацию обновлять в той же логической группе изменений.
+- Qt Multimedia is the primary audio path; SoX is legacy. Do not modify third-party SoX implementation.
+- Preserve user data and the existing numbered `.ego` format.
+- Workspace-rooted media paths in `.ego` retain their leading slash as a workspace-root marker, never host-root semantics.
+- New behavior follows TDD; update applicable documentation in the same logical change.
+- Create short-lived topic branches from `dev` for implementation and use PRs targeting `dev`; do not merge without explicit owner approval.
+- Windows x64 minimum: Windows 10 1809; ARM64 target remains experimental. Linux baseline: Ubuntu 22.04.
