@@ -511,7 +511,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (C
     add_dependencies(${EGOGIG_APP_TARGET} WavConverter)
 
     set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_linux")
-    set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
+    set(DEPLOY_PATH "${CMAKE_SOURCE_DIR}/deploy_linux")
     file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/bin" "${DEPLOY_PATH}/app/docs" "${DEPLOY_PATH}/app/lib" "${DEPLOY_PATH}/debian_deploy/EgoGIG/DEBIAN")
 
     add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD

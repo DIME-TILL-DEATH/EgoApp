@@ -90,6 +90,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
                 COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
                 "$<TARGET_FILE:${WAVCONVERTER_TARGET}>"
-                "${CMAKE_BINARY_DIR}/deploy_linux/app/bin/WavConverter")
+                "${CMAKE_SOURCE_DIR}/deploy_linux/app/bin/WavConverter")
     endif()
 endif()

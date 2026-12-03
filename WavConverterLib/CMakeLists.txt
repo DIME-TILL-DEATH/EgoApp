@@ -28,7 +28,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
-        set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_linux")
+        set(DEPLOY_PATH "${CMAKE_SOURCE_DIR}/deploy_linux")
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/app/lib")
         add_custom_command(TARGET converter-lib POST_BUILD
                 COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy

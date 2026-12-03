@@ -9,7 +9,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 | macOS | 6.7.3 | macOS 11 | Build/tests in CI; minimum-OS runtime and release-signing validation are owner-side |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
 | Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native Debug/tests and Release installer compilation pass in CI; runtime support is not claimed |
-| Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI |
+| Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
 
 Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not infer support for Ubuntu 24.04, Debian, or other distributions.
 
@@ -33,7 +33,8 @@ Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not i
 - Ubuntu 22.04 is the minimum and only claimed distribution baseline.
 - Qt 6.12 requires CMake 3.25+; Qt 6.11 requires CMake 3.22+.
 - Release packaging requires `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb`; missing tools fail configuration.
-- CI verifies TAR archive layout and DEB metadata (`Package: egogig`, `Architecture: amd64`).
+- Linux Release artifacts (`EgoGIG.tar.gz` and `EgoGIG.deb`) are staged in the repository-level `deploy_linux/` directory, independent of the CMake build directory.
+- CI verifies TAR archive layout and DEB metadata (`Package: egogig`, `Architecture: amd64`) at that location.
 
 ## CI
 

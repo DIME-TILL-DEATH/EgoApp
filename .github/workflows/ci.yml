@@ -267,11 +267,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="build-release/deploy_linux/EgoGIG.tar.gz"
-          deb="build-release/deploy_linux/EgoGIG.deb"
+          archive="deploy_linux/EgoGIG.tar.gz"
+          deb="deploy_linux/EgoGIG.deb"
 
           test -s "$archive"
           test -s "$deb"
+          test ! -e "build-release/deploy_linux/EgoGIG.tar.gz"
+          test ! -e "build-release/deploy_linux/EgoGIG.deb"
 
           tar -tzf "$archive" | tee archive-contents.txt
           grep -q '^app/bin/EgoGIG$' archive-contents.txt
@@ -313,8 +315,8 @@ jobs:
             build-release.log
             build-release/CMakeFiles/CMakeConfigureLog.yaml
             build-release/CMakeCache.txt
-            build-release/deploy_linux/EgoGIG.tar.gz
-            build-release/deploy_linux/EgoGIG.deb
+            deploy_linux/EgoGIG.tar.gz
+            deploy_linux/EgoGIG.deb
             deploy_windows/bin/EgoGIG_Setup-x64.exe
             archive-contents.txt
             deb-contents.txt
