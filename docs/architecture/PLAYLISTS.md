@@ -13,7 +13,7 @@
 
 A playlist's stable identifier is its path relative to `PLAYLIST/`, not its basename. For example, `Collections/Rock` and `Live/Rock` are distinct playlists. Every directory below `PLAYLIST/` is exposed as a playlist; a directory may contain its own numbered .ego files and child directories. Existing top-level identifiers remain unchanged.
 
-Repository operations reject traversal and symbolic-link components and verify canonical containment before recursively deleting a playlist directory. Removing a parent removes its subtree. Nesting does not change .ego file locations, names, contents, or serialization.
+Repository operations reject traversal and symbolic-link components and verify canonical containment before recursively deleting a playlist directory. Removal reports invalid paths, symlink rejection, missing directories, containment violations, and ordinary filesystem deletion failures as distinct errors. Removing a parent removes its subtree. Nesting does not change .ego file locations, names, contents, or serialization.
 
 The playlist selector presents the repository's pre-order path list as an indented hierarchy. The full relative path remains the selection identity, so equal basenames in different folders are distinct. Creating a playlist accepts a slash-separated path relative to PLAYLIST; the dialog starts with the selected playlist path as a parent prefix, which can be edited to create elsewhere or at the root. Empty playlist directories are valid selectable playlists with zero songs.
 
