@@ -231,9 +231,6 @@ bool UiCore::createPlaylist(const QString &parentPath, const QString &name)
     }
     rebuildPlaylistTree();
     emit workspaceChanged();
-    const int playlistIndex = m_playlistService.indexOfPath(playlistPath);
-    if (playlistIndex >= 0)
-        setCurrentPlaylistIndex(playlistIndex);
     return true;
 }
 
