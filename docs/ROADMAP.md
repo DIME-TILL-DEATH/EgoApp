@@ -6,7 +6,7 @@ This file contains proposals and the current next workstream. It is not a promis
 
 ### Windows ARM64 installer and runtime
 
-Native ARM64 compilation and Qt tests pass in CI. The remaining work is architecture-matched VC++ redistributable verification, installer integration, and native-device installation/runtime validation. See HANDOFF for the ordered execution plan.
+Native ARM64 compilation and Qt tests pass in CI. The ARM64 VC++ redistributable is now tracked; CI has been extended to verify its Microsoft signature/version and compile the architecture-matched installer with the runtime bundled. The first CI run and binary manifest are pending, followed by native-device installation/runtime validation. See HANDOFF for the ordered execution plan.
 
 ## Unscheduled candidates
 

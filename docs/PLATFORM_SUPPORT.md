@@ -8,7 +8,7 @@ Target versions are owner-defined. CI compilation is not proof of runtime suppor
 |---|---:|---|---|
 | macOS | 6.7.3 | macOS 11 | Build/tests in CI; minimum-OS runtime and release-signing validation are owner-side |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; installation/runtime checks remain owner-side |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native Debug/tests/Release pass in CI; installer/runtime/device validation pending |
+| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native Debug/tests/Release pass in CI; ARM64 installer compilation and redistributable verification are now added to CI and await a run; installation/runtime/device validation remains owner-side |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; installation/launch validation remains owner-side |
 
 Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not infer support for Ubuntu 24.04, Debian, or other distributions.
@@ -20,7 +20,8 @@ Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not i
 - Windows ARM64 is experimental, not a supported release target.
 - ARM64 CI uses the native `windows-11-arm` runner, Qt `win64_msvc2022_arm64`, and the MSVC v143 toolset selected by `scripts/resolve_visual_studio.ps1`.
 - `scripts/build_sox_arm64.ps1` builds pinned SoX 14.4.2/GSM/LPC10 ARM64 archives. The source-list patch changes only cloned upstream CMake metadata; it does not modify third-party C implementation or tracked x64 archives.
-- Remaining ARM64 work: pin/verify the ARM64 VC++ redistributable, bundle it in the matching installer, and validate installation/runtime on native ARM64 hardware.
+- `deploy_windows/release/VC_redist.arm64.exe` is now tracked. The native ARM64 CI job checks its Microsoft Authenticode signature and minimum file version, then builds `EgoGIG_Setup-arm64.exe` with the matching redistributable staged into the installer payload. The first run must provide the SHA-256 used to complete the adjacent manifest.
+- Remaining ARM64 work after CI: record the verified redistributable manifest/hash and validate installation/runtime on native ARM64 hardware.
 
 The x64 VC++ redistributable is tracked at `deploy_windows/release/VC_redist.x64.exe`; its signer, version, and hash are recorded in the adjacent manifest. The installer embeds the redistributable so end-user installation can work offline. CI verifies the binary and compiles the x64 Inno Setup installer; it does not exercise installation or runtime upgrade behavior.
 
@@ -44,8 +45,8 @@ The x64 VC++ redistributable is tracked at `deploy_windows/release/VC_redist.x64
 The source of truth is `.github/workflows/ci.yml`.
 
 - The Debug test matrix runs eleven Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
-- A native Windows 11 ARM64 job runs the Visual Studio resolver and SoX integration tests, builds the ARM64 dependencies, builds Debug, runs CTest, and builds Release.
-- The Release packaging job runs for pull requests targeting `dev` or `master`, and pushes to `master`. It builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
+- A native Windows 11 ARM64 job runs the Visual Studio resolver, SoX, and installer configuration regression tests; builds the ARM64 dependencies; builds Debug and runs CTest; verifies the ARM64 VC++ redistributable's signature/version; and compiles the ARM64 Inno Setup installer, checking its output and staged runtime.
+- The Release packaging job runs for pull requests targeting `dev` or `master`, and pushes to `master`. It builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer. ARM64 installer packaging is checked in the native ARM64 job.
 - macOS signing/package generation remains owner-local.
 
 ## Evidence and limits
