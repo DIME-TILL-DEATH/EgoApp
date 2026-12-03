@@ -1,12 +1,12 @@
 # Roadmap candidates
 
-This file contains proposals and the current next workstream. It is not a promise or release schedule. The active task and acceptance evidence are tracked in [HANDOFF.md](../HANDOFF.md).
+This file contains proposals and the current next workstream. It is not a promise or release schedule. Active tasks and acceptance evidence are tracked in [HANDOFF.md](../HANDOFF.md).
 
 ## Active next workstream
 
-### Windows ARM64 physical-device validation
+### Release output staging and build cleanup
 
-The native Windows 11 ARM64 CI path now passes Debug/tests and compiles the architecture-matched Release installer with the verified Microsoft VC++ redistributable bundled. The redistributable's signature, version, SHA-256, and file metadata are recorded in its adjacent manifest. PR #27 is ready for owner review and squash merge; after integration, validate installation, runtime skip/upgrade/reboot behavior, and core application workflows on physical Windows 11 ARM64 hardware before changing the experimental support status. See HANDOFF for current CI evidence and the ordered validation checklist.
+Align Windows and Linux Release artifact locations with the existing application-local deployment layout, fix the Windows 10 application window icon, and remove the ignored `QtConcurrent::run()` result warning. See HANDOFF for the concise task list.
 
 ## Unscheduled candidates
 
