@@ -5,8 +5,10 @@ ListView {
 
     focus: true
     activeFocusOnTab: true
+    currentIndex: -1
     boundsBehavior: Flickable.StopAtBounds
 
+    Keys.enabled: root.activeFocus
     Keys.priority: Keys.BeforeItem
 
     Keys.onUpPressed: function(event) {
@@ -25,5 +27,11 @@ ListView {
         event.accepted = true;
     }
 
-    Component.onCompleted: forceActiveFocus()
+    function focusWhenReady() {
+        if (window && visible)
+            forceActiveFocus()
+    }
+
+    onWindowChanged: focusWhenReady()
+    Component.onCompleted: Qt.callLater(focusWhenReady)
 }

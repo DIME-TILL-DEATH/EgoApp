@@ -25,7 +25,7 @@ Creation opens a separate name-entry dialog. The selected tree node determines t
 
 ## Playlist editor keyboard navigation
 
-The song list owns keyboard navigation while it has active focus. The editor gives it initial focus, and clicking a song returns focus to the list. Up/Down move the current song without requiring a prior mouse selection: Down from no selection selects the first song, while Up selects the last. Navigation stops at the first and last rows rather than wrapping. The list consumes these keys only while it owns focus; other focused controls retain their normal arrow-key behavior. Switching the active playlist clears the current song selection. The behavior is covered by a Qt Quick key-event test using the production list-view component.
+The song list owns keyboard navigation only while it has active focus. It starts with no selected row and requests initial focus after it is attached to a visible window; clicking a song returns focus to the list. Up/Down move the current song without requiring a prior mouse selection: Down from no selection selects the first song, while Up selects the last. Navigation stops at the first and last rows rather than wrapping. The list consumes these keys only while it owns focus; other focused controls retain their normal arrow-key behavior. Switching the active playlist clears the current song selection. The behavior is covered by a Qt Quick key-event test using the production list-view component.
 
 ## .ego format and persistence
 
