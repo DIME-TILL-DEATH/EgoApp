@@ -216,7 +216,6 @@ if(WIN32)
         set_target_properties(${EGOGIG_APP_TARGET} PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
             PDB_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
-            COMPILE_PDB_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
         )
 
         # The Inno Setup script consumes the converter, its library, and
