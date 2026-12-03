@@ -1,3 +1,5 @@
+#include <cstdlib>
+
 #include <QCoreApplication>
 #include <QSignalSpy>
 #include <QStandardPaths>
