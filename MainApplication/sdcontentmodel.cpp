@@ -950,7 +950,10 @@ void SdContentModel::deleteObject(QModelIndex index)
         return;
     }
 
-    if (!remove(realIndex))
+    const bool removed = m_removeOperationForTests
+        ? m_removeOperationForTests(realIndex)
+        : QFileSystemModel::remove(realIndex);
+    if (!removed)
     {
         emit errorOccured(QObject::tr("Can't delete: ") + target);
         return;

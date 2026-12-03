@@ -140,9 +140,15 @@ private:
         m_midiInputFileFactory = std::move(factory);
     }
 
+    void setRemoveOperationForTests(std::function<bool(const QModelIndex &)> operation)
+    {
+        m_removeOperationForTests = std::move(operation);
+    }
+
     WavOutputFileFactory m_wavOutputFileFactory;
     MidiOutputFileFactory m_midiOutputFileFactory;
     MidiInputFileFactory m_midiInputFileFactory;
+    std::function<bool(const QModelIndex &)> m_removeOperationForTests;
 
     SdProxyModel m_sdProxyModel{this};
 

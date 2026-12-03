@@ -1308,6 +1308,9 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, nonEmptyDirectory).isValid(), 5000);
+        model.setRemoveOperationForTests([](const QModelIndex &) {
+            return false;
+        });
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         model.deleteObject(proxyIndexForPath(model, nonEmptyDirectory));
         QCOMPARE(errors.count(), 1);
