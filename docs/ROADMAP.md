@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0 and 1 are complete (2026-12-03).** Stage 1 PR #29 was squash-merged into `dev` at [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784). Its cross-platform CI passed and the owner confirmed all manual checks. See `HANDOFF.md` for exact evidence and coverage limitations. **Next: Stage 2 — hierarchical playlist selection and management.**
+**Stages 0 and 1 are complete (2026-12-03).** Stage 1 PR #29 was squash-merged into `dev` at [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784). Its cross-platform CI passed and the owner confirmed all manual checks. See `HANDOFF.md` for exact evidence and coverage limitations. **Stage 2 — hierarchical playlist selection and management is in progress** on `feature/stage-2-playlist-manager-dialog`. PR #30 was closed and its implementation discarded after the owner clarified the required UI: a dedicated modal playlist-manager dialog with an expandable folder tree and folder-scoped creation. See `HANDOFF.md` for current status.
 
 ## Approved execution plan
 
@@ -36,15 +36,18 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 ### Stage 2 — Hierarchical playlist selection and management
 
-- Present playlists in their folder hierarchy, supporting the repository's supported nesting depth.
-- Support selecting, creating, and deleting playlists in nested folders.
+- Replace the inline playlist ComboBox and adjacent add/remove buttons with a dedicated modal QML dialog that blocks and dims the main window.
+- Present playlists in an expandable folder hierarchy; each playlist directory can also contain child playlists.
+- Provide create/delete actions in the dialog. Creation accepts only a plain playlist name and uses the selected folder as its parent; no selection means the `PLAYLIST/` root.
+- Keep playlist activation separate from selecting a parent folder for creation.
 - Preserve playlist identifiers, storage layout, numbered `.ego` format, and user data.
 - Define and test empty folders, duplicate names in different folders, deletion of the active playlist, and empty-folder behavior.
 - Provide clear confirmation and actionable filesystem error handling.
 
 **Owner manual checklist:**
-- Review the selection dialog's visual hierarchy and whether navigation/selection feels natural.
-- Try creating and deleting a playlist in a nested folder, including the active-playlist confirmation flow, if the final UI design is not fully covered by UI automation.
+- Review the modal window, dimmed/inactive main window, expandable tree, and whether folder selection and playlist activation are clear.
+- Create a playlist at the root and inside a selected folder; confirm the name field accepts no path separators.
+- Delete a nested playlist folder and confirm the warning when the active playlist is inside the removed subtree.
 
 ### Stage 3 — Playlist editor keyboard navigation
 
