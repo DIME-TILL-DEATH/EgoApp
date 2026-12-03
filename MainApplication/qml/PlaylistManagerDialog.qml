@@ -29,7 +29,6 @@ Dialog {
             model: UiCore.playlistTreeModel
 
             delegate: TreeViewDelegate {
-                required property string display
                 required property string playlistPath
                 required property int playlistIndex
                 required property string playlistName
