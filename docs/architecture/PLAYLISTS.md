@@ -15,6 +15,10 @@ A playlist's stable identifier is its path relative to `PLAYLIST/`, not its base
 
 Repository operations reject traversal and symbolic-link components and verify canonical containment before recursively deleting a playlist directory. Removing a parent removes its subtree. Nesting does not change .ego file locations, names, contents, or serialization.
 
+The playlist selector presents the repository's pre-order path list as an indented hierarchy. The full relative path remains the selection identity, so equal basenames in different folders are distinct. Creating a playlist accepts a slash-separated path relative to PLAYLIST; the dialog starts with the selected playlist path as a parent prefix, which can be edited to create elsewhere or at the root. Empty playlist directories are valid selectable playlists with zero songs.
+
+Deletion confirmation reports the number of descendant playlists and explicitly warns when the active playlist is part of the removed subtree. Repository deletion remains recursive: confirming a parent deletion permanently removes that parent and all descendant .ego data. Empty ancestor directories are retained; there is no separate empty-folder entity outside the playlist-directory model.
+
 ## .ego format and persistence
 
 - Preserve the existing numbered two-line .ego format, including the optional `>` marker. Do not introduce a migration as part of playlist refactoring.
