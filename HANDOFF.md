@@ -4,13 +4,14 @@
 
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
-**Active branch:** `dev` (Stage 1 complete; next: Stage 2)  
+**Active branch:** `feature/stage-2-playlist-manager-dialog` (Stage 2 implementation in progress; based on `dev`)  
 **Stage 1 PR:** [#29](https://github.com/DIME-TILL-DEATH/EgoApp/pull/29), squash-merge into `dev`  
 **Stage 1 PR head before merge:** `fd6297b39231d561fa5abd5b3ffeaedc9d20d4bd`  
 **Squash merge commit on `dev`:** [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784)
 
 ## Состояние
 
+- **Stage 2 — Hierarchical playlist selection and management: in progress.** The first attempt (PR #30) was rejected by the owner because it modified the inline ComboBox rather than introducing the requested dedicated modal window; PR #30 is closed unmerged and its topic branch was reset to the `dev` baseline. The replacement branch is `feature/stage-2-playlist-manager-dialog`. The current implementation adds a standalone `PlaylistManagerDialog.qml`, opens it modally with Qt Quick Controls' dimming overlay, shows an expandable playlist-directory hierarchy, separates choosing an active playlist from choosing a parent folder, and creates a playlist from a plain name under the selected folder (or at the `PLAYLIST/` root when none is selected). UiCore validates the name and parent. A regression test covers folder-scoped creation and rejects path separators/missing parents. CI and QML runtime validation are pending; do not mark the stage complete until CI and the owner's minimal UI checks pass.
 - **Stage 1 — Local correctness and configuration fixes: complete.** PR #29 passed automated CI run [47133022723](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47133022723) on the final PR head. Windows Server 2022, Windows 11 ARM64, Ubuntu 22.04, and macOS 15 Intel jobs all succeeded. The Windows ARM64 job also built the Release installer successfully. The separate generic Release build matrix job was skipped by this push workflow; do not treat it as verified.
 - Owner confirmed that all four Stage 1 manual checks passed:
   1. Windows/Linux Release show version `1.1.14` in the window title and About dialog.
@@ -28,7 +29,7 @@
 
 ## Approved work plan
 
-The owner approved the ordered stages in [`docs/ROADMAP.md`](docs/ROADMAP.md). Stages 0 and 1 are complete. **Next: Stage 2 — hierarchical playlist selection and management.** Do not add a separate dependency matrix or reorder stages.
+The owner approved the ordered stages in [`docs/ROADMAP.md`](docs/ROADMAP.md). Stages 0 and 1 are complete. **Stage 2 — hierarchical playlist selection and management is in progress** on `feature/stage-2-playlist-manager-dialog`. Do not add a separate dependency matrix or reorder stages.
 
 At the end of each stage:
 - record exact automated test/build/CI evidence and limitations;
