@@ -6,7 +6,8 @@
 **Integration:** `dev`  
 **Active branch:** `dev` (Stage 1 complete; next: Stage 2)  
 **Stage 1 PR:** [#29](https://github.com/DIME-TILL-DEATH/EgoApp/pull/29), squash-merge into `dev`  
-**Stage 1 source head before merge:** `d08f9e19478204181549eba56d1e592560f36613`
+**Stage 1 PR head before merge:** `fd6297b39231d561fa5abd5b3ffeaedc9d20d4bd`  
+**Squash merge commit on `dev`:** [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784)
 
 ## Состояние
 

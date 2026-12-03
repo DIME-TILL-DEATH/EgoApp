@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stage 0 is complete (2026-12-03).** Stage 1 implementation is now in `feature/stage-1-local-correctness`; its tests and cross-platform CI evidence are pending. See `HANDOFF.md` for the current branch and validation boundary. **Next after Stage 1 review: Stage 2 — hierarchical playlist selection and management.**
+**Stages 0 and 1 are complete (2026-12-03).** Stage 1 PR #29 was squash-merged into `dev` at [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784). Its cross-platform CI passed and the owner confirmed all manual checks. See `HANDOFF.md` for exact evidence and coverage limitations. **Next: Stage 2 — hierarchical playlist selection and management.**
 
 ## Approved execution plan
 
