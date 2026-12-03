@@ -32,7 +32,7 @@ $requiredInstallerContracts = @(
     'ArchitecturesAllowed=@EGOGIG_INNO_ARCHITECTURE@',
     'ArchitecturesInstallIn64BitMode=@EGOGIG_INNO_ARCHITECTURE@',
     'OutputBaseFilename=EgoGIG_Setup-@EGOGIG_WINDOWS_ARCH@',
-    'Runtimes\\14\.0\\VC\\Runtimes\\@EGOGIG_WINDOWS_ARCH@',
+    'VisualStudio\\14\.0\\VC\\Runtimes\\@EGOGIG_WINDOWS_ARCH@',
     "case ResultCode of",
     '3010: NeedsRestart := True',
     '1638:'
