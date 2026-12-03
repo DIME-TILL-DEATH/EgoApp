@@ -488,11 +488,10 @@ private slots:
 
         UiCore core;
         core.initialize();
-        core.addPlaylist(QStringLiteral("Collections"));
-
         QSignalSpy errors(&core, &UiCore::errorOccured);
         QVERIFY(errors.isValid());
 
+        QVERIFY(core.addPlaylistInFolder(QStringLiteral("Collections"), QString()));
         QVERIFY(core.addPlaylistInFolder(QStringLiteral("Rock"), QStringLiteral("Collections")));
         QCOMPARE(core.avaliablePlaylists(),
                  QStringList({QStringLiteral("Collections"),
