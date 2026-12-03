@@ -606,6 +606,9 @@ private slots:
 
         UiCore core;
         core.initialize();
+        QVERIFY(PlaylistModel::staticMetaObject.indexOfProperty("playlistPath") >= 0);
+        QVERIFY(PlaylistModel::staticMetaObject.indexOfProperty("playlistName") >= 0);
+
         QVERIFY(core.createPlaylist(QString(), QStringLiteral("Collections")));
         QVERIFY(core.createPlaylist(QStringLiteral("Collections"), QStringLiteral("Rock")));
         QVERIFY(core.createPlaylist(QString(), QStringLiteral("Live")));
