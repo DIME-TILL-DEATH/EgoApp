@@ -632,7 +632,8 @@ private slots:
 
         core.setCurrentPlaylistIndex(core.avaliablePlaylists().indexOf(QStringLiteral("Collections/Rock")));
         QVERIFY(core.removePlaylist(QStringLiteral("Collections")));
-        QCOMPARE(core.avaliablePlaylists(), QStringList{QStringLiteral("Live"), QStringLiteral("Live/Rock")});
+        const QStringList remainingPlaylists{QStringLiteral("Live"), QStringLiteral("Live/Rock")};
+        QCOMPARE(core.avaliablePlaylists(), remainingPlaylists);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Live"));
         QCOMPARE(core.playlistTreeModel()->rowCount(), 1);

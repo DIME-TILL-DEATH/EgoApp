@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0 and 1 are complete (2026-12-03).** Stage 1 PR #29 was squash-merged into `dev` at [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784). Its cross-platform CI passed and the owner confirmed all manual checks. See `HANDOFF.md` for exact evidence and coverage limitations. **Next: Stage 2 — hierarchical playlist selection and management.**
+**Stages 0, 1, and 2 are complete (2026-12-03).** Stage 1 PR #29 was squash-merged into `dev` at [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784). Stage 2 PR #32 adds hierarchical playlist selection and management; its implementation and UX were accepted by the owner. **Next: Stage 3 — Playlist editor keyboard navigation.**
 
 ## Approved execution plan
 
@@ -45,9 +45,7 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 - Define and test empty folders, duplicate names in different folders, deletion of the active playlist, and empty-folder behavior.
 - Provide clear confirmation and actionable filesystem error handling.
 
-**Owner manual checklist:**
-- Review the selection dialog's visual hierarchy and whether navigation/selection feels natural.
-- Try creating and deleting a playlist in a nested folder, including the active-playlist confirmation flow, if the final UI design is not fully covered by UI automation.
+**Status:** Complete. The owner accepted the final playlist-manager interface and confirmed the implementation works.
 
 ### Stage 3 — Playlist editor keyboard navigation
 
