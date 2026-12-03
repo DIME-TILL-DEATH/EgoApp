@@ -515,6 +515,30 @@
         <source>The PLAYLIST directory became unavailable while loading.</source>
         <translation>The PLAYLIST directory became unavailable while loading.</translation>
     </message>
+    <message>
+        <source>The playlist path is invalid.</source>
+        <translation>The playlist path is invalid.</translation>
+    </message>
+    <message>
+        <source>The PLAYLIST directory is unavailable or invalid.</source>
+        <translation>The PLAYLIST directory is unavailable or invalid.</translation>
+    </message>
+    <message>
+        <source>Refusing to delete a playlist path containing a symbolic link.</source>
+        <translation>Refusing to delete a playlist path containing a symbolic link.</translation>
+    </message>
+    <message>
+        <source>The playlist directory does not exist: %1</source>
+        <translation>The playlist directory does not exist: %1</translation>
+    </message>
+    <message>
+        <source>The playlist path escapes the PLAYLIST directory.</source>
+        <translation>The playlist path escapes the PLAYLIST directory.</translation>
+    </message>
+    <message>
+        <source>Unable to delete playlist directory: %1</source>
+        <translation>Unable to delete playlist directory: %1</translation>
+    </message>
 </context>
 
 <context>
