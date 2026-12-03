@@ -4,9 +4,9 @@ This file contains proposals and the current next workstream. It is not a promis
 
 ## Active next workstream
 
-### Windows ARM64 installer and runtime
+### Windows ARM64 physical-device validation
 
-Native ARM64 compilation and Qt tests pass in CI. The ARM64 VC++ redistributable is now tracked; CI has been extended to verify its Microsoft signature/version and compile the architecture-matched installer with the runtime bundled. The first CI run and binary manifest are pending, followed by native-device installation/runtime validation. See HANDOFF for the ordered execution plan.
+The native Windows 11 ARM64 CI path now passes Debug/tests and compiles the architecture-matched Release installer with the verified Microsoft VC++ redistributable bundled. The redistributable's signature, version, SHA-256, and file metadata are recorded in its adjacent manifest. PR #27 is ready for owner review and squash merge; after integration, validate installation, runtime skip/upgrade/reboot behavior, and core application workflows on physical Windows 11 ARM64 hardware before changing the experimental support status. See HANDOFF for current CI evidence and the ordered validation checklist.
 
 ## Unscheduled candidates
 
