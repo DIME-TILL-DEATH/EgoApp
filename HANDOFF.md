@@ -5,11 +5,11 @@
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
 **Active branch:** `fix/windows-release-icon-concurrency`  
-**Code baseline:** [`8ac43c4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/8ac43c44ebaf2254c375089aae04df11131d7545)
+**Code baseline:** [`facb20c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/facb20ca2382fe22e16f0ce5706f8d1b7fea27de)
 
 ## Состояние
 
-- Windows Release: main app, converter executable и converter DLL теперь складываются в корневой `deploy_windows/release/`; установщик — в `deploy_windows/bin/`. Ресурсы и tracked VC++ redistributables остаются на своих местах.
+- Windows Release: main app, converter executable и converter DLL теперь собираются непосредственно в корневой `deploy_windows/release/`; установщик — в `deploy_windows/bin/`. Debug и промежуточные файлы остаются в build-каталоге. Ресурсы и tracked VC++ redistributables остаются на своих местах.
 - Windows application icon: EgoGIG ICO добавлен в Qt resources и явно назначен через `QGuiApplication::setWindowIcon()`. Контракт проверяется Windows ARM64 CI script; визуальное подтверждение на Windows 10 ещё не выполнено.
 - WavConverter: `QtConcurrent::run()` future хранится в `Core`; деструктор ждёт завершения worker, повторный запуск во время активной конвертации отклоняется. Добавлен тест асинхронного завершения с test resampler.
 - Linux Release staging через `build/deploy_linux` не менялся — оно уже реализовано.
