@@ -9,14 +9,14 @@
 ## Состояние
 
 - Windows ARM64: native Debug/CTest и Release installer compilation проходят в CI. Проверяем компиляцию и автоматические тесты; физического ARM64-устройства у владельца нет. Не планировать owner-side device validation и не заявлять runtime support.
-- Windows x64 и Linux: Release packaging собирается в CI; расположение итоговых файлов после локальной Release-сборки требует исправления.
+- Linux Release: размещение и упаковка артефактов через существующий `deploy_linux` уже реализованы; отдельной задачи на перенос Linux-артефактов нет.
+- Windows x64: Release packaging собирается в CI, но локальная сборка оставляет staging в build-каталоге вместо существующего каталога проекта `deploy_windows`.
 - Media watcher проверен: добавление и удаление файлов обновляет состояние доступности медиа. Отдельная проверка именно кнопки удаления не нужна.
 
 ## Оставшиеся работы
 
 - [ ] Windows 10: исправить иконку окна приложения — сейчас отображается стандартная Qt/приложения вместо EgoGIG.
-- [ ] Windows Release: складывать все выходные артефакты в `deploy_windows_bin` в каталоге приложения, а не оставлять их в `build`.
-- [ ] Linux Release: организовать аналогичное размещение выходных файлов в каталоге приложения, по принятой схеме macOS.
+- [ ] Windows Release: перенести generated staging из `build/deploy_windows` в существующий `deploy_windows` в корне проекта, используя принятую структуру `release/` и `bin/`. Не создавать новый каталог `deploy_windows_bin`; сохранить tracked installer resources и redistributables.
 - [ ] Устранить предупреждение `-Wunused-result` в `WavConverterShell/core.cpp:63`: результат `QtConcurrent::run()` помечен `nodiscard`, но не используется. Выбрать корректный запуск через `QThreadPool::start(Callable&&)` либо явно управлять возвращаемым future.
 
 ## Ограничения
