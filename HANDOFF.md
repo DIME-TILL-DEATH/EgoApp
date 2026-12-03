@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
-**Active branch:** `dev` (Stage 2 complete; PR #32 merged)  
+**Active branch:** `feat/stage-3-playlist-keyboard-navigation` (Stage 3 implementation in progress; based on `dev` at `edb81a1`)  
 **Stage 1 PR:** [#29](https://github.com/DIME-TILL-DEATH/EgoApp/pull/29), squash-merge into `dev`  
 **Stage 1 PR head before merge:** `fd6297b39231d561fa5abd5b3ffeaedc9d20d4bd`  
 **Squash merge commit on `dev`:** [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784)
@@ -29,8 +29,8 @@
 ## Current stage
 
 - **Stage 2 — Hierarchical playlist selection and management: complete.** PR #32 was accepted by the owner after manual review of the final interface. The feature provides a modal hierarchical playlist manager, explicit activation, nested creation/deletion, selection clearing/cancellation, and consistent visual styling.
+- **Stage 3 — Playlist editor keyboard navigation: in progress.** Owner manual checks passed. CI run [47199318145](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47199318145) confirmed the new target is now built and run on every platform, but `playlist_keyboard_navigation_tests` fails on Windows x64, Windows ARM64, Ubuntu, and macOS. The common failure is that the list does not own active focus when the test window is shown; the separate-control test also exposed that the key handler must be explicitly disabled while the list lacks active focus. The component now initializes `currentIndex` to `-1`, defers initial focus until it is attached to a visible window, and gates its Keys handlers on `activeFocus`. The test requests window activation before asserting focus. Re-run all CI jobs before treating Stage 3 as complete.
 - The subsystem contract and durable implementation details remain in [`docs/architecture/PLAYLISTS.md`](docs/architecture/PLAYLISTS.md).
-- **Next: Stage 3 — Playlist editor keyboard navigation**, as defined in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Constraints
 

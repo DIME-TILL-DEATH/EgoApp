@@ -23,6 +23,10 @@ The tree view exposes the standard `display` role as well as playlist path/index
 
 Creation opens a separate name-entry dialog. The selected tree node determines the parent folder; with no node selected, creation targets the `PLAYLIST/` root. The name field accepts a single folder name only; `UiCore::createPlaylist(parentPath, name)` composes the repository-relative identifier in C++. Creating a playlist does not activate it; activation requires the explicit `Select` action. Deletion is enabled only for a selected node and removes its directory subtree after confirmation. If the active playlist is in the removed subtree, selection falls back to the first remaining playlist; otherwise the active playlist is preserved.
 
+## Playlist editor keyboard navigation
+
+The song list owns keyboard navigation only while it has active focus. It starts with no selected row and requests initial focus after it is attached to a visible window; clicking a song returns focus to the list. Up/Down move the current song without requiring a prior mouse selection: Down from no selection selects the first song, while Up selects the last. Navigation stops at the first and last rows rather than wrapping. The list consumes these keys only while it owns focus; other focused controls retain their normal arrow-key behavior. Switching the active playlist clears the current song selection. The behavior is covered by a Qt Quick key-event test using the production list-view component.
+
 ## .ego format and persistence
 
 - Preserve the existing numbered two-line .ego format, including the optional `>` marker. Do not introduce a migration as part of playlist refactoring.

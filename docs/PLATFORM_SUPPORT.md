@@ -40,7 +40,7 @@ Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not i
 
 The source of truth is `.github/workflows/ci.yml`.
 
-- The Debug test matrix runs twelve Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
+- The Debug test matrix runs thirteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
 - The native Windows 11 ARM64 job builds dependencies, runs Debug/CTest, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
 - macOS signing/package generation remains owner-local.

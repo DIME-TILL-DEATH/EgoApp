@@ -67,7 +67,7 @@ Rectangle {
 
             color: "transparent"
 
-            ListView{
+            PlaylistSongListView {
                 id: _listView
                 clip: true
 
@@ -161,6 +161,7 @@ Rectangle {
 
                                 onPressed: (mouse) =>
                                 {
+                                    _listView.forceActiveFocus()
                                     _listView.currentIndex = index
                                     _delegateRoot.modelIndex = _thing.visualIndex
                                 }
@@ -568,6 +569,7 @@ Rectangle {
         target: UiCore
 
         function onCurrentPlaylistChanged() {
+            _listView.currentIndex = -1
             if (UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted)
                 _brokenPlaylistDialog.open()
         }

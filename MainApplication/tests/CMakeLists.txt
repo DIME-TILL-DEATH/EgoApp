@@ -13,6 +13,26 @@
         )
     endfunction()
 
+    # Verify real Qt Quick key-event delivery to the production playlist list view.
+    add_executable(playlist_keyboard_navigation_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/playlist_keyboard_navigation_tests.cpp
+    )
+    target_compile_definitions(playlist_keyboard_navigation_tests
+        PRIVATE PLAYLIST_KEYBOARD_NAVIGATION_TEST_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml/PlaylistKeyboardNavigationHarness.qml"
+    )
+    target_link_libraries(playlist_keyboard_navigation_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Qml
+            Qt6::Quick
+            Qt6::Test
+    )
+    add_test(NAME playlist_keyboard_navigation_tests COMMAND playlist_keyboard_navigation_tests)
+    set_tests_properties(playlist_keyboard_navigation_tests PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+
     add_executable(playlist_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
