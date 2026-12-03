@@ -58,6 +58,10 @@ Dialog {
                 validator: RegularExpressionValidator { regularExpression: /^[^\/\\]+$/ }
             }
             Button {
+                text: qsTr("Root")
+                onClicked: root.selectedPath = ""
+            }
+            Button {
                 text: qsTr("Create")
                 enabled: nameField.text.trim().length > 0
                          && nameField.text.trim() !== "."
