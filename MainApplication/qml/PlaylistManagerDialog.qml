@@ -4,91 +4,149 @@ import QtQuick.Layouts
 
 Dialog {
     id: root
+
     title: qsTr("Manage playlists")
     modal: true
     dim: true
     focus: true
-    width: Math.min(480, parent ? parent.width * 0.85 : 480)
-    height: Math.min(420, parent ? parent.height * 0.85 : 420)
+    closePolicy: Popup.CloseOnEscape
+    width: Math.min(520, parent ? parent.width * 0.9 : 520)
+    height: Math.min(500, parent ? parent.height * 0.9 : 500)
     anchors.centerIn: Overlay.overlay
-    property string selectedPath: ""
 
-    function createSelectedPlaylist() {
-        if (UiCore.createPlaylist(selectedPath, nameField.text.trim())) {
-            nameField.clear()
-            playlistTree.forceLayout()
-        }
-    }
+    property string selectedPath: ""
+    property int selectedIndex: -1
 
     contentItem: ColumnLayout {
         spacing: 10
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
-            text: root.selectedPath.length > 0
-                  ? qsTr("New playlist will be created in: %1").arg(root.selectedPath)
-                  : qsTr("New playlist will be created in PLAYLIST")
-        }
+
         TreeView {
             id: playlistTree
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             model: UiCore.playlistTreeModel
+
             delegate: TreeViewDelegate {
+                required property string display
                 required property string playlistPath
                 required property int playlistIndex
                 required property string playlistName
-                text: playlistName
+                required property int row
+                required property int column
+                required property bool hasChildren
+
+                text: display
+                highlighted: row === playlistTree.currentRow
+
                 onClicked: {
+                    playlistTree.currentIndex = playlistTree.index(row, column)
                     root.selectedPath = playlistPath
-                    UiCore.currentPlaylistIndex = playlistIndex
+                    root.selectedIndex = playlistIndex
+                    if (hasChildren)
+                        playlistTree.toggleExpanded(row)
                 }
             }
+
             ScrollBar.vertical: ScrollBar {}
         }
+
         RowLayout {
             Layout.fillWidth: true
-            TextField {
-                id: nameField
+            spacing: 8
+
+            Label {
                 Layout.fillWidth: true
-                placeholderText: qsTr("Playlist name")
-                selectByMouse: true
-                onAccepted: root.createSelectedPlaylist()
-                validator: RegularExpressionValidator { regularExpression: /^[^\/\\]+$/ }
+                elide: Text.ElideMiddle
+                text: root.selectedPath.length > 0
+                      ? root.selectedPath
+                      : qsTr("No playlist selected — creation in PLAYLIST root")
             }
+
+            Button {
+                text: qsTr("Select")
+                enabled: root.selectedIndex >= 0
+                onClicked: {
+                    UiCore.currentPlaylistIndex = root.selectedIndex
+                    root.accept()
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            Button {
+                text: qsTr("Create")
+                onClicked: createDialog.open()
+            }
+
+            Button {
+                text: qsTr("Delete")
+                enabled: root.selectedIndex >= 0
+                onClicked: removeConfirmation.open()
+            }
+
             Button {
                 text: qsTr("Root")
                 onClicked: {
                     root.selectedPath = ""
+                    root.selectedIndex = -1
                     playlistTree.currentIndex = Qt.invalidModelIndex
                 }
             }
-            Button {
-                text: qsTr("Create")
-                enabled: nameField.text.trim().length > 0
-                         && nameField.text.trim() !== "."
-                         && nameField.text.trim() !== ".."
-                onClicked: root.createSelectedPlaylist()
+
+            Item { Layout.fillWidth: true }
+        }
+    }
+
+    Dialog {
+        id: createDialog
+
+        title: qsTr("Enter playlist name")
+        modal: true
+        dim: true
+        closePolicy: Popup.CloseOnEscape
+        anchors.centerIn: Overlay.overlay
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        contentItem: TextField {
+            id: nameField
+            width: 300
+            placeholderText: qsTr("Playlist name")
+            selectByMouse: true
+            validator: RegularExpressionValidator {
+                regularExpression: /^[^\/\\]+$/
             }
-            Button {
-                text: qsTr("Delete")
-                enabled: root.selectedPath.length > 0
-                onClicked: removeConfirmation.open()
-            }
+        }
+
+        onOpened: {
+            nameField.clear()
+            nameField.forceActiveFocus()
+        }
+
+        onAccepted: {
+            if (UiCore.createPlaylist(root.selectedPath, nameField.text.trim()))
+                nameField.clear()
         }
     }
 
     Dialog {
         id: removeConfirmation
+
         title: qsTr("Delete playlist?")
         modal: true
         dim: true
+        closePolicy: Popup.CloseOnEscape
         anchors.centerIn: Overlay.overlay
         standardButtons: Dialog.Yes | Dialog.No
+
         property bool activePlaylistIsInside: UiCore.currentPlaylist !== null
                                              && (UiCore.currentPlaylist.playlistPath === root.selectedPath
                                                  || UiCore.currentPlaylist.playlistPath.startsWith(root.selectedPath + "/"))
+
         contentItem: Label {
             width: 320
             wrapMode: Text.Wrap
@@ -96,9 +154,11 @@ Dialog {
                   ? qsTr("Delete %1 and all playlists inside it? The active playlist will be changed.").arg(root.selectedPath)
                   : qsTr("Delete %1 and all playlists inside it?").arg(root.selectedPath)
         }
+
         onAccepted: {
             if (UiCore.removePlaylist(root.selectedPath)) {
                 root.selectedPath = ""
+                root.selectedIndex = -1
                 playlistTree.currentIndex = Qt.invalidModelIndex
             }
         }
@@ -106,7 +166,7 @@ Dialog {
 
     onOpened: {
         selectedPath = ""
+        selectedIndex = -1
         playlistTree.currentIndex = Qt.invalidModelIndex
-        nameField.clear()
     }
 }
