@@ -1,4 +1,5 @@
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QString>
@@ -10,6 +11,7 @@ int main(int argc, char *argv[])
     app.setOrganizationName("AMT electronics");
     app.setOrganizationDomain("amtelectronics.com");
     app.setApplicationName("EgoGig");
+    app.setWindowIcon(QIcon(QStringLiteral(":/icons/EgoGig-App.ico")));
 
     QQuickStyle::setStyle("Fusion");
 
