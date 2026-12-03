@@ -214,8 +214,24 @@
     </message>
     <message>
         <location filename="../PlaylistEditor.qml" line="476"/>
-        <source>Enter playlist name</source>
-        <translation>Введите название плейлиста</translation>
+        <source>Enter playlist path</source>
+        <translation>Введите путь плейлиста</translation>
+    </message>
+    <message>
+        <source>Folder/Playlist</source>
+        <translation>Папка/Плейлист</translation>
+    </message>
+    <message>
+        <source>Delete playlist '%1'?</source>
+        <translation>Удалить плейлист «%1»?</translation>
+    </message>
+    <message>
+        <source>This also permanently deletes %1 nested playlist(s) and their .ego files.</source>
+        <translation>Это также безвозвратно удалит вложенные плейлисты (%1) и их файлы .ego.</translation>
+    </message>
+    <message>
+        <source>The active playlist is included and will be closed.</source>
+        <translation>Активный плейлист также будет удалён и закрыт.</translation>
     </message>
     <message>
         <location filename="../PlaylistEditor.qml" line="504"/>
