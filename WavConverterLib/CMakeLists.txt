@@ -89,11 +89,13 @@ if(WIN32)
     )
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
-        file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/deploy_windows/release")
-        add_custom_command(TARGET converter-lib POST_BUILD
-                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
-                "$<TARGET_FILE:converter-lib>"
-                "${CMAKE_BINARY_DIR}/deploy_windows/release/WavConverterLib.dll")
+        set(_EGOGIG_WINDOWS_DEPLOY_RELEASE "${CMAKE_SOURCE_DIR}/deploy_windows/release")
+        file(MAKE_DIRECTORY "${_EGOGIG_WINDOWS_DEPLOY_RELEASE}")
+        set_target_properties(converter-lib PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY_RELEASE "${_EGOGIG_WINDOWS_DEPLOY_RELEASE}"
+            ARCHIVE_OUTPUT_DIRECTORY_RELEASE "${_EGOGIG_WINDOWS_DEPLOY_RELEASE}"
+            PDB_OUTPUT_DIRECTORY_RELEASE "${_EGOGIG_WINDOWS_DEPLOY_RELEASE}"
+        )
     endif()
 endif()
 

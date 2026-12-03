@@ -103,7 +103,7 @@ jobs:
           set -euo pipefail
           cmake --build build-tests \
             --config Debug \
-            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspacecoordinator_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests media_playback_integration_tests \
+            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspacecoordinator_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests media_playback_integration_tests converter_core_tests \
             --parallel 2 2>&1 | tee build.log
 
       - name: Run tests
@@ -296,7 +296,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $installer = Join-Path $PWD "build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe"
+          $installer = Join-Path $PWD "deploy_windows/bin/EgoGIG_Setup-x64.exe"
           if (-not (Test-Path $installer)) {
             throw "Inno Setup did not produce the expected x64 installer: $installer"
           }
@@ -315,7 +315,7 @@ jobs:
             build-release/CMakeCache.txt
             build-release/deploy_linux/EgoGIG.tar.gz
             build-release/deploy_linux/EgoGIG.deb
-            build-release/deploy_windows/bin/EgoGIG_Setup-x64.exe
+            deploy_windows/bin/EgoGIG_Setup-x64.exe
             archive-contents.txt
             deb-contents.txt
             build-release/WavConverterShell/CMakeFiles/WavConverter.dir/build.make
@@ -441,9 +441,9 @@ jobs:
         run: |
           cmake --build build-arm64-release --config Release --parallel 2 2>&1 | Tee-Object build-arm64-release.log
           if ($LASTEXITCODE -ne 0) { throw "ARM64 Release installer build failed." }
-          $installer = Join-Path $PWD "build-arm64-release/deploy_windows/bin/EgoGIG_Setup-arm64.exe"
+          $installer = Join-Path $PWD "deploy_windows/bin/EgoGIG_Setup-arm64.exe"
           if (-not (Test-Path $installer)) { throw "Inno Setup did not produce the ARM64 installer: $installer" }
-          $stagedRedist = Join-Path $PWD "build-arm64-release/deploy_windows/release/VC_redist.arm64.exe"
+          $stagedRedist = Join-Path $PWD "deploy_windows/release/VC_redist.arm64.exe"
           if (-not (Test-Path $stagedRedist)) { throw "ARM64 redistributable was not staged into the installer payload." }
 
       - name: Upload ARM64 build logs

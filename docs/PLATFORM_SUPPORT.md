@@ -7,7 +7,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 | Target | Qt used in CI | Minimum / baseline OS | Status |
 |---|---:|---|---|
 | macOS | 6.7.3 | macOS 11 | Build/tests in CI; minimum-OS runtime and release-signing validation are owner-side |
-| Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI |
+| Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
 | Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native Debug/tests and Release installer compilation pass in CI; runtime support is not claimed |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI |
 
@@ -39,7 +39,7 @@ Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not i
 
 The source of truth is `.github/workflows/ci.yml`.
 
-- The Debug test matrix runs eleven Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
+- The Debug test matrix runs twelve Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
 - The native Windows 11 ARM64 job builds dependencies, runs Debug/CTest, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
 - macOS signing/package generation remains owner-local.

@@ -3,21 +3,24 @@
 > Краткий checkpoint текущей работы. Долговременные правила — в `AGENTS.md`, архитектурные контракты — в `docs/`.
 
 **Updated:** 2026-12-03  
-**Integration:** `dev` — [`cd4e7cee`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/cd4e7cee5e7e85b1b79d75d6bf242fb6082aee0)  
-**Последнее изменение:** PR [#27](https://github.com/DIME-TILL-DEATH/EgoApp/pull/27) — Windows ARM64 installer/runtime packaging, squash-merged.
+**Integration:** `dev`  
+**Active branch:** `fix/windows-release-icon-concurrency`  
+**Code baseline:** [`0198331`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/0198331404d871a48848f81c4097e8863a3d91b4)
 
 ## Состояние
 
-- Windows ARM64: native Debug/CTest и Release installer compilation проходят в CI. Проверяем компиляцию и автоматические тесты; физического ARM64-устройства у владельца нет. Не планировать owner-side device validation и не заявлять runtime support.
-- Linux Release: размещение и упаковка артефактов через существующий `deploy_linux` уже реализованы; отдельной задачи на перенос Linux-артефактов нет.
-- Windows x64: Release packaging собирается в CI, но локальная сборка оставляет staging в build-каталоге вместо существующего каталога проекта `deploy_windows`.
-- Media watcher проверен: добавление и удаление файлов обновляет состояние доступности медиа. Отдельная проверка именно кнопки удаления не нужна.
+- Windows Release: main app, converter executable и converter DLL теперь собираются непосредственно в корневой `deploy_windows/release/`; установщик — в `deploy_windows/bin/`. Debug и промежуточные файлы остаются в build-каталоге. Ресурсы и tracked VC++ redistributables остаются на своих местах.
+- Windows application icon: EgoGIG ICO добавлен в Qt resources и явно назначен через `QGuiApplication::setWindowIcon()`. Контракт проверяется Windows ARM64 CI script; визуальное подтверждение на Windows 10 ещё не выполнено.
+- WavConverter: `QtConcurrent::run()` future хранится в `Core`; деструктор ждёт завершения worker, повторный запуск во время активной конвертации отклоняется. Добавлен тест асинхронного завершения с test resampler.
+- Linux Release staging через `build/deploy_linux` не менялся — оно уже реализовано.
+- Windows ARM64 остаётся experimental: проверяем native compilation, автоматические тесты и installer compilation в CI. Физического ARM64-устройства у владельца нет; не планировать owner-side device validation и не заявлять runtime support.
+- Media watcher проверен: добавление и удаление файлов обновляет состояние доступности медиа. Отдельная проверка кнопки удаления не нужна.
 
-## Оставшиеся работы
+**CI:** cross-platform test/build and Release packaging checks are tracked in the PR checks; локальный Qt build в этой сессии не запускался.
 
-- [ ] Windows 10: исправить иконку окна приложения — сейчас отображается стандартная Qt/приложения вместо EgoGIG.
-- [ ] Windows Release: перенести generated staging из `build/deploy_windows` в существующий `deploy_windows` в корне проекта, используя принятую структуру `release/` и `bin/`. Не создавать новый каталог `deploy_windows_bin`; сохранить tracked installer resources и redistributables.
-- [ ] Устранить предупреждение `-Wunused-result` в `WavConverterShell/core.cpp:63`: результат `QtConcurrent::run()` помечен `nodiscard`, но не используется. Выбрать корректный запуск через `QThreadPool::start(Callable&&)` либо явно управлять возвращаемым future.
+## Оставшаяся проверка
+
+- [ ] Windows 10: визуально подтвердить, что окно приложения использует EgoGIG icon после чистой Release-сборки.
 
 ## Ограничения
 
