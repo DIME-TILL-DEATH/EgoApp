@@ -9,7 +9,7 @@
 
 ## Состояние
 
-- Stage 1 implementation is on `feature/stage-1-local-correctness`; automated CI evidence is pending PR creation. Local Qt builds/tests were not run in this environment.
+- Stage 1 implementation is on `feature/stage-1-local-correctness` and PR #29 is open against `dev`. CI run `47127665527` failed on all four Debug platforms because the deletion-failure test relied on removing a non-empty directory failing; the filesystem model successfully removed it on CI. The test now injects a deterministic remove failure through a private test seam. CI rerun for commit `d48caf0` is pending. Local Qt builds/tests were not run in this environment.
 - Confirmed and addressed: literal case-insensitive SD-tree prefix filtering; WAV destination collision protection; MIDI dialog folder persistence alias; duplicate playback error dialogs caused by both editor panels being instantiated; missing Qt application version metadata; and loss of the `autoselect` language preference.
 - Deletion safety and ordinary filesystem failure were already classified separately in `deleteObject()`; added regression coverage for a non-empty directory removal failure. No production change was needed for that item.
 - The automatic language preference is now retained as `autoselect`, resolved at startup and whenever the System default option is applied. Existing installations whose old code already persisted a concrete language code cannot be distinguished from an intentional explicit choice.
