@@ -198,10 +198,13 @@ bool PlaylistService::removePlaylist(const QString &relativePath, QString *error
         return false;
     }
 
-    if (!m_repository.remove(m_workspacePath, relativePath))
+    QString repositoryError;
+    if (!m_repository.remove(m_workspacePath, relativePath, &repositoryError))
     {
         if (errorString)
-            *errorString = QCoreApplication::translate("UiCore", "Refusing to delete a folder outside of PLAYLIST");
+            *errorString = repositoryError.isEmpty()
+                               ? QCoreApplication::translate("UiCore", "Can't delete playlist")
+                               : repositoryError;
         return false;
     }
 
