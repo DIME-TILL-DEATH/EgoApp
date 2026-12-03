@@ -35,6 +35,16 @@ foreach ($pattern in $requiredCMakeContracts) {
     }
 }
 
+$releaseOutputContract = 'RUNTIME_OUTPUT_DIRECTORY_RELEASE'
+foreach ($source in @($cmake, $converterCmake, $converterLibCmake)) {
+    if ($source -notmatch $releaseOutputContract) {
+        throw "Windows runtime targets must emit Release binaries directly into deploy_windows/release."
+    }
+}
+if ($converterLibCmake -notmatch 'ARCHIVE_OUTPUT_DIRECTORY_RELEASE') {
+    throw "The Windows converter import library must use the Release deployment directory."
+}
+
 $deployPathContract = '\$\{CMAKE_SOURCE_DIR\}/deploy_windows'
 foreach ($source in @($cmake, $converterCmake, $converterLibCmake)) {
     if ($source -notmatch $deployPathContract) {
