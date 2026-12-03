@@ -478,6 +478,38 @@ private slots:
         QCOMPARE(core.currentPlaylist(), selected);
     }
 
+    void addPlaylistInSelectedFolderAcceptsOnlyAPlainName()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppPlaylistFolder-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        core.addPlaylist(QStringLiteral("Collections"));
+
+        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QVERIFY(errors.isValid());
+
+        core.addPlaylistInFolder(QStringLiteral("Rock"), QStringLiteral("Collections"));
+        QCOMPARE(core.avaliablePlaylists(),
+                 QStringList({QStringLiteral("Collections"),
+                              QStringLiteral("Collections/Rock")}));
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Collections/Rock"));
+
+        core.addPlaylistInFolder(QStringLiteral("Invalid/Name"), QStringLiteral("Collections"));
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(core.avaliablePlaylists().size(), 2);
+
+        core.addPlaylistInFolder(QStringLiteral("Jazz"), QStringLiteral("Missing"));
+        QCOMPARE(errors.count(), 2);
+        QCOMPARE(core.avaliablePlaylists().size(), 2);
+        QVERIFY(!QDir(workspace.path()).exists(QStringLiteral("PLAYLIST/Missing")));
+    }
+
     void deletePlaylistPublishesChangesAfterSelectingRemainingPlaylist()
     {
         QTemporaryDir settingsDirectory;
