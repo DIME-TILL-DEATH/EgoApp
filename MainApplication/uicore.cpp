@@ -217,7 +217,7 @@ bool UiCore::createPlaylist(const QString &parentPath, const QString &name)
     const QString trimmedName = name.trimmed();
     if (trimmedName.isEmpty() || trimmedName == "." || trimmedName == ".."
         || trimmedName.startsWith('.') || trimmedName.contains('/')
-        || trimmedName.contains('\\\\'))
+        || trimmedName.contains('\\'))
     {
         emit errorOccured(tr("Enter a playlist name without a folder path."));
         return false;
