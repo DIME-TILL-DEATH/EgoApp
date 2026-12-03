@@ -2,6 +2,7 @@
 #define UICORE_H
 
 #include <QPointer>
+#include <QStandardItemModel>
 #include <QUrl>
 #include <memory>
 
@@ -20,6 +21,7 @@ class UiCore : public QObject
     QML_SINGLETON
 
     Q_PROPERTY(SdContentModel* sdContentModel READ sdContentModel CONSTANT)
+    Q_PROPERTY(QAbstractItemModel* playlistTreeModel READ playlistTreeModel CONSTANT)
     Q_PROPERTY(PlaylistModel* currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL)
     Q_PROPERTY(QStringList avaliablePlaylists READ avaliablePlaylists NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL)
@@ -44,10 +46,13 @@ public:
 
     // Accepts a slash-separated path relative to PLAYLIST, e.g. "Collections/Rock".
     Q_INVOKABLE void addPlaylist(QString playlistPath);
+    Q_INVOKABLE bool createPlaylist(const QString &parentPath, const QString &name);
+    Q_INVOKABLE bool removePlaylist(const QString &relativePath);
     Q_INVOKABLE void deletePlaylist(quint16 index);
 
     QString workspacePath() const;
     QStringList avaliablePlaylists() const;
+    QAbstractItemModel *playlistTreeModel();
     PlaylistModel* currentPlaylist() const;
 
     int currentPlaylistIndex() const;
@@ -81,6 +86,8 @@ private:
     UiCoreSettingsStore &m_settingsStore;
     UiCoreWorkspaceFileSystem &m_workspaceFileSystem;
     PlaylistService m_playlistService;
+    QStandardItemModel m_playlistTreeModel{this};
+    void rebuildPlaylistTree();
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
     std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;
