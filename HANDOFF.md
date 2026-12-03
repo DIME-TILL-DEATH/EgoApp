@@ -16,7 +16,7 @@
 - Windows ARM64 остаётся experimental: проверяем native compilation, автоматические тесты и installer compilation в CI. Физического ARM64-устройства у владельца нет; не планировать owner-side device validation и не заявлять runtime support.
 - Media watcher проверен: добавление и удаление файлов обновляет состояние доступности медиа. Отдельная проверка кнопки удаления не нужна.
 
-**CI:** run [47101791316](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47101791316) проверяет code baseline выше; локальный Qt build в этой сессии не запускался.
+**CI:** cross-platform test/build and Release packaging checks are tracked in the PR checks; локальный Qt build в этой сессии не запускался.
 
 ## Оставшаяся проверка
 
