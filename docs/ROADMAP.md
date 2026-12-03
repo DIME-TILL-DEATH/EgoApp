@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stage 0 — verify the working baseline.** Confirm current `dev` and `master` heads, closed/merged PR #28, clean integration state, CI evidence, and whether `HANDOFF.md` still reflects the repository. Record the verified code baseline before starting implementation. No feature implementation is active yet.
+**Stage 0 is complete (2026-12-03).** Verified branch heads, topic branches, PR #28, open PR list, branch divergence, and current CI state. The verified code baseline is `36763f270df474848b1bd273ff51638232923590`. The latest `dev` CI run `47123714255` was still in progress at checkpoint time; its Release packaging job was skipped by the workflow trigger. Prior PR #28 CI run `47102505683` passed. See `HANDOFF.md` for exact evidence and limitations. **Next: Stage 1 — local correctness and configuration fixes.**
 
 ## Approved execution plan
 
