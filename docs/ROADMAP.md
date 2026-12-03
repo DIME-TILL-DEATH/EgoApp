@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0, 1, and 2 are complete (2026-12-03).** Stage 1 PR #29 was squash-merged into `dev` at [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784). Stage 2 PR #32 adds hierarchical playlist selection and management; its implementation and UX were accepted by the owner. **Next: Stage 3 — Playlist editor keyboard navigation.**
+**Stages 0–3 are complete (2026-12-04).** Stage 3 PR [#33](https://github.com/DIME-TILL-DEATH/EgoApp/pull/33) was squash-merged into `dev` at [`40381cf`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/40381cfda972ccdbf070344999ee2d9107442648); all six CI jobs passed and the owner confirmed the manual checks. **Next: Stage 4 — MediaImportService extraction.**
 
 ## Approved execution plan
 
