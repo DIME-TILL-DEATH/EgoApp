@@ -342,6 +342,11 @@ jobs:
         run: |
           ./scripts/tests/test_patch_sox_arm64_sources.ps1
 
+      - name: Test Windows installer architecture/runtime contract
+        shell: pwsh
+        run: |
+          ./scripts/tests/test_windows_installer_configuration.ps1
+
       - name: Install native ARM64 Qt
         uses: jurplel/install-qt-action@v4
         with:
@@ -399,11 +404,47 @@ jobs:
           ctest --test-dir build-arm64 -C Debug --output-on-failure --verbose 2>&1 | Tee-Object test-arm64.log
           if ($LASTEXITCODE -ne 0) { throw "ARM64 tests failed." }
 
-      - name: Build ARM64 Release
+      - name: Install Inno Setup
         shell: pwsh
         run: |
-          cmake --build build-arm64 --config Release --parallel 2 2>&1 | Tee-Object build-arm64-release.log
-          if ($LASTEXITCODE -ne 0) { throw "ARM64 Release build failed." }
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed." }
+
+      - name: Verify Microsoft ARM64 VC++ Redistributable
+        shell: pwsh
+        run: |
+          $redist = Join-Path $PWD "deploy_windows/release/VC_redist.arm64.exe"
+          if (-not (Test-Path $redist)) { throw "Tracked ARM64 VC++ Redistributable is missing: $redist" }
+          $signature = Get-AuthenticodeSignature -FilePath $redist
+          if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "CN=Microsoft Corporation") {
+            throw "ARM64 VC++ Redistributable must have a valid Microsoft Authenticode signature. Status: $($signature.Status); signer: $($signature.SignerCertificate.Subject)"
+          }
+          $version = [version](Get-Item $redist).VersionInfo.FileVersion
+          $minimum = [version]"14.44.35211.0"
+          if ($version -lt $minimum) { throw "ARM64 VC++ Redistributable $version is older than required $minimum." }
+          $hash = (Get-FileHash $redist -Algorithm SHA256).Hash
+          Write-Host "Verified ARM64 VC++ Redistributable version: $version"
+          Write-Host "ARM64 VC++ Redistributable SHA-256: $hash"
+
+      - name: Configure ARM64 Release packaging
+        shell: pwsh
+        run: |
+          cmake -S . -B build-arm64-release -G "$env:EGOGIG_VS_GENERATOR" -T "$env:EGOGIG_VS_TOOLSET" -A ARM64 `
+            -DBUILD_TESTING=OFF `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DEGOGIG_ENABLE_RELEASE_PACKAGING=ON `
+            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" 2>&1 | Tee-Object configure-arm64-release.log
+          if ($LASTEXITCODE -ne 0) { throw "ARM64 Release packaging configuration failed." }
+
+      - name: Build ARM64 Release installer
+        shell: pwsh
+        run: |
+          cmake --build build-arm64-release --config Release --parallel 2 2>&1 | Tee-Object build-arm64-release.log
+          if ($LASTEXITCODE -ne 0) { throw "ARM64 Release installer build failed." }
+          $installer = Join-Path $PWD "build-arm64-release/deploy_windows/bin/EgoGIG_Setup-arm64.exe"
+          if (-not (Test-Path $installer)) { throw "Inno Setup did not produce the ARM64 installer: $installer" }
+          $stagedRedist = Join-Path $PWD "build-arm64-release/deploy_windows/release/VC_redist.arm64.exe"
+          if (-not (Test-Path $stagedRedist)) { throw "ARM64 redistributable was not staged into the installer payload." }
 
       - name: Upload ARM64 build logs
         if: always()
@@ -416,5 +457,6 @@ jobs:
             configure-arm64.log
             build-arm64-debug.log
             test-arm64.log
+            configure-arm64-release.log
             build-arm64-release.log
             build-arm64/Testing/Temporary/
