@@ -18,6 +18,8 @@ ApplicationWindow {
     maximumHeight: 1000
 
     visible: true
+
+    Overlay.modal: Rectangle { color: "#80000000" }
     Component.onCompleted: UiCore.initialize()
     title: "EgoGig" + " v." + Qt.application.version
 
