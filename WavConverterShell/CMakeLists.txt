@@ -67,10 +67,11 @@ if(WIN32)
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_SOURCE_DIR}/deploy_windows")
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/release")
-        add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
-                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
-                "$<TARGET_FILE:${WAVCONVERTER_TARGET}>"
-                "${DEPLOY_PATH}/release/WavConverter.exe")
+        set_target_properties(${WAVCONVERTER_TARGET} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
+            PDB_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
+            COMPILE_PDB_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
+        )
 
         add_custom_command(TARGET ${WAVCONVERTER_TARGET} POST_BUILD
                 COMMAND "$<$<CONFIG:Release>:${WINDEPLOYQT_EXECUTABLE}>" "${DEPLOY_PATH}/release/WavConverter.exe"
