@@ -420,7 +420,7 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
         return;
     }
 
-    const QByteArray placeholderHeader(MediaImportService::wavHeaderSize, '\0');
+    const QByteArray placeholderHeader(MediaImportService::MediaImportService::wavHeaderSize, '\0');
     if (m_wavOutputFile->write(placeholderHeader.constData(), placeholderHeader.size()) != placeholderHeader.size())
     {
         const QString error = QObject::tr("Can't initialize temporary WAV file: ")
@@ -451,10 +451,10 @@ bool SdContentModel::finalizeCurrentDecode(QString *errorMessage)
         return fail(QObject::tr("WAV output file is not available"));
 
     const qint64 fileSize = m_wavOutputFile->size();
-    if (fileSize <= wavHeaderSize)
+    if (fileSize <= MediaImportService::wavHeaderSize)
         return fail(QObject::tr("Decoded WAV contains no audio data"));
 
-    const quint64 pcmDataSize = static_cast<quint64>(fileSize - wavHeaderSize);
+    const quint64 pcmDataSize = static_cast<quint64>(fileSize - MediaImportService::wavHeaderSize);
     if (pcmDataSize % MediaImportService::wavBlockAlign != 0)
         return fail(QObject::tr("Decoded WAV data has an invalid PCM block size"));
 
@@ -464,7 +464,7 @@ bool SdContentModel::finalizeCurrentDecode(QString *errorMessage)
         return fail(QObject::tr("Decoded WAV exceeds the RIFF file size limit"));
 
     const QByteArray header = m_mediaImportService.makePcmWavHeader(static_cast<quint32>(pcmDataSize));
-    if (header.size() != wavHeaderSize
+    if (header.size() != MediaImportService::wavHeaderSize
         || !m_wavOutputFile->seek(0)
         || m_wavOutputFile->write(header.constData(), header.size()) != header.size()
         || !m_wavOutputFile->flush())
