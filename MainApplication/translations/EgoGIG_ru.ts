@@ -515,6 +515,30 @@
         <source>The PLAYLIST directory became unavailable while loading.</source>
         <translation>Папка PLAYLIST стала недоступна во время загрузки.</translation>
     </message>
+    <message>
+        <source>The playlist path is invalid.</source>
+        <translation>Путь плейлиста некорректен.</translation>
+    </message>
+    <message>
+        <source>The PLAYLIST directory is unavailable or invalid.</source>
+        <translation>Папка PLAYLIST недоступна или имеет неверный формат.</translation>
+    </message>
+    <message>
+        <source>Refusing to delete a playlist path containing a symbolic link.</source>
+        <translation>Удаление пути плейлиста, содержащего символическую ссылку, запрещено.</translation>
+    </message>
+    <message>
+        <source>The playlist directory does not exist: %1</source>
+        <translation>Папка плейлиста не существует: %1</translation>
+    </message>
+    <message>
+        <source>The playlist path escapes the PLAYLIST directory.</source>
+        <translation>Путь плейлиста выходит за пределы папки PLAYLIST.</translation>
+    </message>
+    <message>
+        <source>Unable to delete playlist directory: %1</source>
+        <translation>Не удалось удалить папку плейлиста: %1</translation>
+    </message>
 </context>
 
 <context>
