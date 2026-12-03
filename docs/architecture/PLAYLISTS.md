@@ -17,7 +17,11 @@ Repository operations reject traversal and symbolic-link components and verify c
 
 ## Playlist manager UI
 
-Playlist management is presented in the dedicated modal `PlaylistManagerDialog.qml`. The modal blocks the main window and uses the application modal overlay for dimming. Its tree displays playlist directories hierarchically; selecting a node selects that playlist and also sets the destination folder for creation. With no node selected, creation targets the `PLAYLIST/` root. The name field accepts a single folder name only; `UiCore::createPlaylist(parentPath, name)` composes the repository-relative identifier in C++. Deletion removes the selected directory subtree after confirmation. If the active playlist is in the removed subtree, selection falls back to the first remaining playlist; otherwise the active playlist is preserved.
+Playlist management is presented in the dedicated modal `PlaylistManagerDialog.qml`. The modal blocks interaction with the main window; `Main.qml` supplies the application-wide modal overlay color (`#E6000000`, approximately 90% opaque black). The dialog does not close when the user clicks outside it; Escape or an explicit action closes it.
+
+The tree view exposes the standard `display` role as well as playlist path/index/name roles. A clicked row becomes the highlighted current tree row and updates the pending selection, but does not activate the playlist. The adjacent `Select` button is enabled only for a selected playlist and commits the selection to UiCore. The main editor displays the active playlist path through PlaylistModel's QML properties.
+
+Creation opens a separate name-entry dialog. The selected tree node determines the parent folder; with no node selected, creation targets the `PLAYLIST/` root. The name field accepts a single folder name only; `UiCore::createPlaylist(parentPath, name)` composes the repository-relative identifier in C++. Creating a playlist does not activate it; activation requires the explicit `Select` action. Deletion is enabled only for a selected node and removes its directory subtree after confirmation. If the active playlist is in the removed subtree, selection falls back to the first remaining playlist; otherwise the active playlist is preserved.
 
 ## .ego format and persistence
 
