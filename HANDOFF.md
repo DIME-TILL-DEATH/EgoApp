@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
-**Active branch:** `feature/stage-2-playlist-manager` (Stage 2 implementation in progress; PR pending)  
+**Active branch:** `feature/stage-2-playlist-manager` (Stage 2 implementation in PR #32)  
 **Stage 1 PR:** [#29](https://github.com/DIME-TILL-DEATH/EgoApp/pull/29), squash-merge into `dev`  
 **Stage 1 PR head before merge:** `fd6297b39231d561fa5abd5b3ffeaedc9d20d4bd`  
 **Squash merge commit on `dev`:** [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784)
@@ -37,7 +37,7 @@ At the end of each stage:
 
 ## Stage 2 implementation checkpoint
 
-The previous draft on `feature/stage-2-hierarchical-playlists` was abandoned at the owner's request and its PR was closed without merging. The replacement design uses a dedicated modal `PlaylistManagerDialog.qml`, a hierarchical tree model exposed by UiCore, separate create/delete controls, and a single-component name field. The selected tree node determines the parent folder; no selection means `PLAYLIST/` root. PR #32 contains a UiCore regression test for hierarchy construction, same-name playlists in separate branches, path-name rejection, and active-subtree deletion. English/Russian UI translations are included. CI and owner visual review are pending.
+The previous draft on `feature/stage-2-hierarchical-playlists` was abandoned at the owner's request and its PR was closed without merging. The replacement design uses a dedicated modal `PlaylistManagerDialog.qml`, a hierarchical tree model exposed by UiCore, separate create/delete controls, and a single-component name field. The selected tree node determines the parent folder; no selection means `PLAYLIST/` root. PR #32 contains a UiCore regression test for hierarchy construction, same-name playlists in separate branches, path-name rejection, and active-subtree deletion. English/Russian UI translations are included. PR #32: https://github.com/DIME-TILL-DEATH/EgoApp/pull/32. CI run [47149050938](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47149050938) is in progress on an earlier branch head; the final small ownership/selection fixes were pushed afterward and need fresh CI confirmation. Owner visual review is pending.
 
 ## Constraints
 
