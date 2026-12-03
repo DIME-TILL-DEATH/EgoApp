@@ -4,9 +4,9 @@ This file contains proposals and the current next workstream. It is not a promis
 
 ## Active next workstream
 
-### Release output staging and build cleanup
+### Windows Release output staging and build cleanup
 
-Align Windows and Linux Release artifact locations with the existing application-local deployment layout, fix the Windows 10 application window icon, and remove the ignored `QtConcurrent::run()` result warning. See HANDOFF for the concise task list.
+Move generated Windows Release staging from the build directory into the existing repository-level `deploy_windows` layout without disturbing tracked installer resources or redistributables, fix the Windows 10 application window icon, and remove the ignored `QtConcurrent::run()` result warning. Linux Release artifact staging through `deploy_linux` is already implemented and is not part of this workstream. See HANDOFF for the concise task list.
 
 ## Unscheduled candidates
 
