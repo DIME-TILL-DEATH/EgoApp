@@ -16,6 +16,8 @@ class PlaylistModel : public QAbstractListModel
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(bool corrupted READ isCorrupted CONSTANT)
+    Q_PROPERTY(QString playlistPath READ playlistPath CONSTANT)
+    Q_PROPERTY(QString playlistName READ playlistName CONSTANT)
 
 public:
     enum ListRoles {
