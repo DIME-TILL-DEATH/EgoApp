@@ -35,11 +35,23 @@ Rectangle {
 
             Label { text: qsTr("Playlist:") }
 
-            Label {
+            Rectangle {
                 Layout.fillWidth: true
-                elide: Text.ElideMiddle
-                text: UiCore.currentPlaylist !== null ? UiCore.currentPlaylist.playlistPath : qsTr("No playlist selected")
-                opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
+                Layout.preferredHeight: 28
+                radius: 4
+                color: "transparent"
+                border.width: 1
+                border.color: UiCore.currentPlaylist !== null ? palette.highlight : palette.mid
+
+                Label {
+                    anchors.fill: parent
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideMiddle
+                    text: UiCore.currentPlaylist !== null ? UiCore.currentPlaylist.playlistPath : qsTr("No playlist selected")
+                    opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
+                }
             }
 
             Button {
@@ -540,6 +552,7 @@ Rectangle {
 
     PlaylistManagerDialog {
         id: _playlistManager
+        parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
     }
 

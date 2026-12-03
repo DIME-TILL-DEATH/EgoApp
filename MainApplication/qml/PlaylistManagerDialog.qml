@@ -32,8 +32,11 @@ Dialog {
                 clip: true
                 model: UiCore.playlistTreeModel
                 selectionModel: ItemSelectionModel {}
+                columnWidthProvider: function(column) { return playlistTree.width }
 
                 delegate: TreeViewDelegate {
+                    id: treeDelegate
+
                     required property string playlistPath
                     required property int playlistIndex
                     required property string playlistName
@@ -42,6 +45,12 @@ Dialog {
                     // Read the model role explicitly to avoid shadowing that property.
                     text: model.display
                     highlighted: current
+                    palette.buttonText: "white"
+                    background: Rectangle {
+                        color: treeDelegate.current ? "#2878D0"
+                             : treeDelegate.hovered ? "#3A78B8"
+                             : "#304A90D9"
+                    }
 
                     onClicked: {
                         root.selectedPath = playlistPath
@@ -61,14 +70,24 @@ Dialog {
                 height: 36
                 spacing: 8
 
-                Label {
+                Rectangle {
                     width: parent.width - selectButton.width - parent.spacing
                     height: parent.height
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideMiddle
-                    text: root.selectedPath.length > 0
-                          ? root.selectedPath
-                          : qsTr("No playlist selected — creation in PLAYLIST root")
+                    radius: 4
+                    color: "transparent"
+                    border.width: 1
+                    border.color: root.selectedPath.length > 0 ? "#2878D0" : palette.mid
+
+                    Label {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideMiddle
+                        text: root.selectedPath.length > 0
+                              ? root.selectedPath
+                              : qsTr("No playlist selected — creation in PLAYLIST root")
+                    }
                 }
 
                 Button {
@@ -106,12 +125,18 @@ Dialog {
 
                 Button {
                     height: parent.height
-                    text: qsTr("Root")
+                    text: qsTr("Clear selection")
                     onClicked: {
                         root.selectedPath = ""
                         root.selectedIndex = -1
                         playlistTree.selectionModel.clear()
                     }
+                }
+
+                Button {
+                    height: parent.height
+                    text: qsTr("Cancel")
+                    onClicked: root.reject()
                 }
             }
         }
