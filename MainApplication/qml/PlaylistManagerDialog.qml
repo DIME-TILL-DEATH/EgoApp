@@ -114,7 +114,7 @@ Dialog {
             return;
 
         var newPath = selectedPath === "" ? name : selectedPath + "/" + name;
-        UiCore.addPlaylist(newPath);
+        UiCore.addPlaylistInFolder(name, selectedPath);
         selectedPath = newPath;
         expandParentPaths(newPath);
         rebuildTree();
