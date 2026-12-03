@@ -59,7 +59,10 @@ Dialog {
             }
             Button {
                 text: qsTr("Root")
-                onClicked: root.selectedPath = ""
+                onClicked: {
+                    root.selectedPath = ""
+                    playlistTree.currentIndex = Qt.invalidModelIndex
+                }
             }
             Button {
                 text: qsTr("Create")
@@ -94,13 +97,16 @@ Dialog {
                   : qsTr("Delete %1 and all playlists inside it?").arg(root.selectedPath)
         }
         onAccepted: {
-            if (UiCore.removePlaylist(root.selectedPath))
+            if (UiCore.removePlaylist(root.selectedPath)) {
                 root.selectedPath = ""
+                playlistTree.currentIndex = Qt.invalidModelIndex
+            }
         }
     }
 
     onOpened: {
         selectedPath = ""
+        playlistTree.currentIndex = Qt.invalidModelIndex
         nameField.clear()
     }
 }
