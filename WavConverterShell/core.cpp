@@ -18,6 +18,12 @@ Core::Core(QObject *parent)
 
 }
 
+Core::~Core()
+{
+    // convertFiles() accesses this object until its worker finishes.
+    m_conversionFuture.waitForFinished();
+}
+
 void Core::setOutputFormat(QVariant sampleRate, QVariant bitsDepth, QVariant channels, QVariant maxFileSize)
 {
     m_outputWavFormat.sampleRate = sampleRate.toUInt();
@@ -59,8 +65,12 @@ bool Core::setDestinationPath(QString newDestinationPath)
 
 void Core::startConvert(QStringList fileList)
 {
-//        QtConcurrent::run(this, &Core::convertFiles, fileList);
-    QtConcurrent::run(&Core::convertFiles, this, fileList);
+    if (m_conversionFuture.isRunning()) {
+        emit sgError(QObject::tr("A conversion is already in progress."));
+        return;
+    }
+
+    m_conversionFuture = QtConcurrent::run(&Core::convertFiles, this, fileList);
 }
 
 void Core::convertFiles(QStringList inputFiles)
