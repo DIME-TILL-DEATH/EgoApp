@@ -86,7 +86,7 @@ private:
     UiCoreSettingsStore &m_settingsStore;
     UiCoreWorkspaceFileSystem &m_workspaceFileSystem;
     PlaylistService m_playlistService;
-    QStandardItemModel m_playlistTreeModel{this};
+    QStandardItemModel m_playlistTreeModel;
     void rebuildPlaylistTree();
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
