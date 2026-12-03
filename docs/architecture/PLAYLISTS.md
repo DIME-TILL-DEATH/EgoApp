@@ -15,6 +15,10 @@ A playlist's stable identifier is its path relative to `PLAYLIST/`, not its base
 
 Repository operations reject traversal and symbolic-link components and verify canonical containment before recursively deleting a playlist directory. Removing a parent removes its subtree. Nesting does not change .ego file locations, names, contents, or serialization.
 
+## Playlist manager UI
+
+Playlist management is presented in the dedicated modal `PlaylistManagerDialog.qml`. The modal blocks the main window and uses the application modal overlay for dimming. Its tree displays playlist directories hierarchically; selecting a node selects that playlist and also sets the destination folder for creation. With no node selected, creation targets the `PLAYLIST/` root. The name field accepts a single folder name only; `UiCore::createPlaylist(parentPath, name)` composes the repository-relative identifier in C++. Deletion removes the selected directory subtree after confirmation. If the active playlist is in the removed subtree, selection falls back to the first remaining playlist; otherwise the active playlist is preserved.
+
 ## .ego format and persistence
 
 - Preserve the existing numbered two-line .ego format, including the optional `>` marker. Do not introduce a migration as part of playlist refactoring.
