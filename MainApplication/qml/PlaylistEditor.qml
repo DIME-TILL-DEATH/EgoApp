@@ -33,52 +33,30 @@ Rectangle {
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 1
 
-            Label{
-                text: qsTr("Playlist:")
-            }
+            Label { text: qsTr("Playlist:") }
 
-            ComboBox{
-                id: _plsCombo
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 28
+                radius: 4
+                color: "transparent"
+                border.width: 1
+                border.color: UiCore.currentPlaylist !== null ? palette.highlight : palette.mid
 
-                Layout.preferredWidth: _root.width/2
-
-                model: UiCore.avaliablePlaylists
-                currentIndex: UiCore.currentPlaylistIndex
-                opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
-
-                delegate: ItemDelegate {
-                    required property int index
-                    required property string modelData
-
-                    width: _plsCombo.width
-                    text: modelData
-                    highlighted: _plsCombo.highlightedIndex === index
-                    opacity: UiCore.currentPlaylistIndex === index
-                             && UiCore.currentPlaylist !== null
-                             && UiCore.currentPlaylist.corrupted ? 0.45 : 1
-                }
-
-                onActivated:{
-                    UiCore.currentPlaylistIndex = _plsCombo.currentIndex
+                Label {
+                    anchors.fill: parent
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideMiddle
+                    text: UiCore.currentPlaylist !== null ? UiCore.currentPlaylist.playlistPath : qsTr("No playlist selected")
+                    opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
                 }
             }
 
-            Button{
-                text: "+"
-
-                Layout.fillWidth: true
-
-                onClicked: _playlistNameDialog.open()
-            }
-
-            Button{
-                text: "-"
-
-                Layout.fillWidth: true
-
-                enabled: _plsCombo.count > 0
-
-                onClicked: _removePlsConfirmationDialog.open()
+            Button {
+                text: qsTr("Manage playlists…")
+                onClicked: _playlistManager.open()
             }
         }
 
@@ -368,7 +346,7 @@ Rectangle {
                 enabled: UiCore.currentPlaylist !== null
 
                 onClicked: {
-                    UiCore.checkPlaylist(_plsCombo.currentText)
+                    UiCore.checkPlaylist(UiCore.currentPlaylist.playlistPath)
                 }
             }
         }
@@ -572,32 +550,10 @@ Rectangle {
         }
     }
 
-    Dialog{
-        id: _playlistNameDialog
-
-        title: qsTr("Enter playlist name")
-
-        width: 300
-        height: 100
-
-        contentItem: TextField{
-            id: _folderTextField
-
-            validator: RegularExpressionValidator{
-                id: _onlyFileNamesValidator
-
-                regularExpression: /^[a-zA-Z0-9][a-zA-Z0-9_\-\.\s\(\)]*$/
-            }
-
-
-            text: "default"
-        }
-
-        standardButtons: Dialog.Ok | Dialog.Cancel
-
-        onAccepted: {
-           UiCore.addPlaylist(_folderTextField.text);
-        }
+    PlaylistManagerDialog {
+        id: _playlistManager
+        parent: Overlay.overlay
+        anchors.centerIn: Overlay.overlay
     }
 
     QmlDialogs.MessageDialog{
@@ -614,21 +570,6 @@ Rectangle {
         function onCurrentPlaylistChanged() {
             if (UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted)
                 _brokenPlaylistDialog.open()
-        }
-    }
-
-    QmlDialogs.MessageDialog{
-        id: _removePlsConfirmationDialog
-
-        title: qsTr("Remove playlist?")
-
-        text: qsTr("Do you really want to delete playlist?")
-
-        buttons: QmlDialogs.MessageDialog.Ok
-                | QmlDialogs.MessageDialog.Cancel
-
-        onAccepted: {
-           UiCore.deletePlaylist(_plsCombo.currentIndex);
         }
     }
 

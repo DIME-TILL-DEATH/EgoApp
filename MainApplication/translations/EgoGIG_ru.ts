@@ -519,4 +519,43 @@
     <message><source>track 1</source><translation>трек 1</translation></message>
     <message><source>track 2</source><translation>трек 2</translation></message>
 </context>
+    <context>
+        <name>PlaylistEditor</name>
+        <message><source>No playlist selected</source><translation>Плейлист не выбран</translation></message>
+        <message><source>Manage playlists…</source><translation>Управление плейлистами…</translation></message>
+    </context>
+    <context>
+        <name>PlaylistManagerDialog</name>
+        <message><source>Manage playlists</source><translation>Управление плейлистами</translation></message>
+        <message><source>New playlist will be created in: %1</source><translation>Новый плейлист будет создан в: %1</translation></message>
+        <message><source>New playlist will be created in PLAYLIST</source><translation>Новый плейлист будет создан в корне PLAYLIST</translation></message>
+        <message><source>Playlist name</source><translation>Имя плейлиста</translation></message>
+        <message><source>Clear selection</source><translation>Снять выделение</translation></message>
+        <message><source>Create</source><translation>Создать</translation></message>
+        <message><source>Delete</source><translation>Удалить</translation></message>
+        <message><source>Delete playlist?</source><translation>Удалить плейлист?</translation></message>
+        <message><source>Delete %1 and all playlists inside it? The active playlist will be changed.</source><translation>Удалить %1 и все вложенные плейлисты? Активный плейлист будет изменён.</translation></message>
+        <message><source>Delete %1 and all playlists inside it?</source><translation>Удалить %1 и все вложенные плейлисты?</translation></message>
+    </context>
+    <context>
+        <name>UiCore</name>
+        <message><source>Enter a playlist name without a folder path.</source><translation>Введите имя плейлиста без пути к папке.</translation></message>
+    </context>
+    <context>
+        <name>PlaylistManagerDialog</name>
+        <message><source>No playlist selected — creation in PLAYLIST root</source><translation>Плейлист не выбран — создание в корне PLAYLIST</translation></message>
+        <message><source>Select</source><translation>Выбрать</translation></message>
+        <message><source>Clear selection</source><translation>Снять выделение</translation></message>
+        <message><source>Enter playlist name</source><translation>Введите название плейлиста</translation></message>
+        <message><source>Playlist name</source><translation>Название плейлиста</translation></message>
+        <message><source>Create</source><translation>Создать</translation></message>
+        <message><source>Delete</source><translation>Удалить</translation></message>
+        <message><source>Delete playlist?</source><translation>Удалить плейлист?</translation></message>
+        <message><source>Delete %1 and all playlists inside it? The active playlist will be changed.</source><translation>Удалить %1 и все вложенные плейлисты? Активный плейлист будет изменён.</translation></message>
+        <message><source>Delete %1 and all playlists inside it?</source><translation>Удалить %1 и все вложенные плейлисты?</translation></message>
+    </context>
+    <context>
+        <name>PlaylistManagerDialog</name>
+        <message><source>Cancel</source><translation>Отмена</translation></message>
+    </context>
 </TS>

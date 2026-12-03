@@ -2,6 +2,8 @@
 #include "uicoredependencies_p.h"
 
 #include <QQmlEngine>
+#include <QStandardItem>
+#include <QDir>
 
 #include <memory>
 #include <utility>
@@ -14,6 +16,10 @@ UiCore::UiCore(QObject *parent)
     , m_settingsStore(*m_ownedSettingsStore)
     , m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
 {
+    m_playlistTreeModel.setItemRoleNames({{Qt::DisplayRole, "display"},
+                                           {Qt::UserRole + 1, "playlistPath"},
+                                           {Qt::UserRole + 2, "playlistIndex"},
+                                           {Qt::UserRole + 3, "playlistName"}});
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
@@ -42,6 +48,10 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
     , m_settingsStore(settingsStore)
     , m_workspaceFileSystem(workspaceFileSystem)
 {
+    m_playlistTreeModel.setItemRoleNames({{Qt::DisplayRole, "display"},
+                                           {Qt::UserRole + 1, "playlistPath"},
+                                           {Qt::UserRole + 2, "playlistIndex"},
+                                           {Qt::UserRole + 3, "playlistName"}});
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
@@ -71,6 +81,7 @@ void UiCore::initialize()
         emit playlistLoadIssuesFound(result.loadIssues);
 
     setLanguage(m_localizationService->preferredLanguageCode());
+    rebuildPlaylistTree();
     emit workspaceChanged();
 }
 
@@ -94,6 +105,7 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
 
     if (!result.loadIssues.isEmpty())
         emit playlistLoadIssuesFound(result.loadIssues);
+    rebuildPlaylistTree();
     emit workspaceChanged();
 }
 
@@ -106,6 +118,7 @@ void UiCore::addPlaylist(QString playlistPath)
         return;
     }
 
+    rebuildPlaylistTree();
     emit workspaceChanged();
 
     const int playlistIndex = m_playlistService.indexOfPath(playlistPath);
@@ -142,6 +155,36 @@ QStringList UiCore::avaliablePlaylists() const
     return m_playlistService.playlistPaths();
 }
 
+QAbstractItemModel *UiCore::playlistTreeModel()
+{
+    return &m_playlistTreeModel;
+}
+
+void UiCore::rebuildPlaylistTree()
+{
+    m_playlistTreeModel.clear();
+    QStringList paths = m_playlistService.playlistPaths();
+    paths.sort(Qt::CaseSensitive);
+    QHash<QString, QStandardItem *> items;
+    for (const QString &path : paths)
+    {
+        const int separator = path.lastIndexOf('/');
+        const QString parentPath = separator < 0 ? QString() : path.left(separator);
+        const QString name = separator < 0 ? path : path.mid(separator + 1);
+        auto *item = new QStandardItem(name);
+        item->setData(path, Qt::UserRole + 1);
+        item->setData(m_playlistService.indexOfPath(path), Qt::UserRole + 2);
+        item->setData(name, Qt::UserRole + 3);
+        if (parentPath.isEmpty())
+            m_playlistTreeModel.appendRow(item);
+        else if (items.contains(parentPath))
+            items.value(parentPath)->appendRow(item);
+        else
+            continue;
+        items.insert(path, item);
+    }
+}
+
 PlaylistModel* UiCore::currentPlaylist() const
 {
     return m_currentPlaylist.data();
@@ -169,6 +212,45 @@ void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 
     emit currentPlaylistChanged();
     emit currentPlaylistIndexChanged();
+}
+
+bool UiCore::createPlaylist(const QString &parentPath, const QString &name)
+{
+    const QString trimmedName = name.trimmed();
+    if (trimmedName.isEmpty() || trimmedName == "." || trimmedName == ".."
+        || trimmedName.startsWith('.') || trimmedName.contains('/')
+        || trimmedName.contains('\\'))
+    {
+        emit errorOccured(tr("Enter a playlist name without a folder path."));
+        return false;
+    }
+    const QString playlistPath = parentPath.isEmpty() ? trimmedName : parentPath + '/' + trimmedName;
+    QString errorString;
+    if (!m_playlistService.createPlaylist(playlistPath, &errorString))
+    {
+        emit errorOccured(errorString);
+        return false;
+    }
+    rebuildPlaylistTree();
+    emit workspaceChanged();
+    return true;
+}
+
+bool UiCore::removePlaylist(const QString &relativePath)
+{
+    const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
+    QString errorString;
+    if (!m_playlistService.removePlaylist(relativePath, &errorString))
+    {
+        emit errorOccured(errorString);
+        return false;
+    }
+    rebuildPlaylistTree();
+    emit workspaceChanged();
+    const bool removedActive = activePath == relativePath || activePath.startsWith(relativePath + '/');
+    const int preservedIndex = removedActive ? -1 : m_playlistService.indexOfPath(activePath);
+    setCurrentPlaylistIndex(preservedIndex >= 0 ? preservedIndex : 0);
+    return true;
 }
 
 void UiCore::checkPlaylist(const QString &playlistPath)

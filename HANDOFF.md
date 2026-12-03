@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
-**Active branch:** `dev` (Stage 1 complete; next: Stage 2)  
+**Active branch:** `dev` (Stage 2 complete; PR #32 merged)  
 **Stage 1 PR:** [#29](https://github.com/DIME-TILL-DEATH/EgoApp/pull/29), squash-merge into `dev`  
 **Stage 1 PR head before merge:** `fd6297b39231d561fa5abd5b3ffeaedc9d20d4bd`  
 **Squash merge commit on `dev`:** [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784)
@@ -26,14 +26,11 @@
 - Media watcher add/remove behavior was previously verified; do not request the deletion-button check again.
 - Stage 0 baseline verification found that `dev` and `master` had diverged. The release-branch history is not being reconciled as part of the current work.
 
-## Approved work plan
+## Current stage
 
-The owner approved the ordered stages in [`docs/ROADMAP.md`](docs/ROADMAP.md). Stages 0 and 1 are complete. **Next: Stage 2 — hierarchical playlist selection and management.** Do not add a separate dependency matrix or reorder stages.
-
-At the end of each stage:
-- record exact automated test/build/CI evidence and limitations;
-- prepare only the minimal owner manual checklist for subjective UI behavior or hardware/OS behavior not covered by automation;
-- distinguish owner-pending checks from checks actually completed.
+- **Stage 2 — Hierarchical playlist selection and management: complete.** PR #32 was accepted by the owner after manual review of the final interface. The feature provides a modal hierarchical playlist manager, explicit activation, nested creation/deletion, selection clearing/cancellation, and consistent visual styling.
+- The subsystem contract and durable implementation details remain in [`docs/architecture/PLAYLISTS.md`](docs/architecture/PLAYLISTS.md).
+- **Next: Stage 3 — Playlist editor keyboard navigation**, as defined in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Constraints
 
