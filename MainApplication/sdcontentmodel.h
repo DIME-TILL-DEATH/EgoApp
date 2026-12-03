@@ -140,9 +140,15 @@ private:
         m_midiInputFileFactory = std::move(factory);
     }
 
+    void setRemoveOperationForTests(std::function<bool(const QModelIndex &)> operation)
+    {
+        m_removeOperationForTests = std::move(operation);
+    }
+
     WavOutputFileFactory m_wavOutputFileFactory;
     MidiOutputFileFactory m_midiOutputFileFactory;
     MidiInputFileFactory m_midiInputFileFactory;
+    std::function<bool(const QModelIndex &)> m_removeOperationForTests;
 
     SdProxyModel m_sdProxyModel{this};
 
@@ -155,6 +161,7 @@ private:
 
     QList<QUrl> m_wavsListToUpload;
     QString dstWavFolderPath;
+    QString m_currentWavDestinationPath;
     std::unique_ptr<WavOutputFile> m_wavOutputFile;
     bool m_decodeActive = false;
     bool m_wavImportBatchActive = false;

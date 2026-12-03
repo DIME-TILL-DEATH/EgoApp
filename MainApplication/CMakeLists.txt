@@ -1,6 +1,7 @@
 set(MY_PRODUCT_NUMBER 1)
 set(MY_PRODUCT_VERSION 1)
 set(MY_BUILD_NUMBER 14)
+set(EGOGIG_APP_VERSION "${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}")
 
 if(WIN32)
     configure_file(
@@ -53,6 +54,10 @@ qt_policy(SET QTP0001 NEW)
 qt_add_executable(${EGOGIG_APP_TARGET}
     main.cpp
     ${PLATFORM_SPECIFIC_SOURCES}
+)
+
+target_compile_definitions(${EGOGIG_APP_TARGET}
+    PRIVATE EGOGIG_APP_VERSION=\"${EGOGIG_APP_VERSION}\"
 )
 
 # Keep generated QML module metadata outside the source tree. The import

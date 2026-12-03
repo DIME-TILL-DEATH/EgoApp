@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QSaveFile>
 #include <QMetaObject>
+#include <QRegularExpression>
 #include <QThread>
 #include <limits>
 
@@ -544,6 +545,16 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
     const QFileInfo sourceInfo(wavUrl.toLocalFile());
     const QString resultFileName = sourceInfo.completeBaseName() + QStringLiteral(".wav");
     const QString destinationPath = QDir(dstWavFolderPath).filePath(resultFileName);
+    m_currentWavDestinationPath = destinationPath;
+    const QFileInfo destinationInfo(destinationPath);
+    if (destinationInfo.exists() || destinationInfo.isSymLink())
+    {
+        emit errorOccured(QObject::tr("File already exists: ") + resultFileName);
+        QMetaObject::invokeMethod(this, [this, batchGeneration]() {
+            startDecoding(batchGeneration);
+        }, Qt::QueuedConnection);
+        return;
+    }
 
     if (m_wavOutputFileFactory)
         m_wavOutputFile = m_wavOutputFileFactory(destinationPath);
@@ -615,6 +626,10 @@ bool SdContentModel::finalizeCurrentDecode(QString *errorMessage)
     {
         return fail(QObject::tr("Can't finalize WAV header: ") + m_wavOutputFile->errorString());
     }
+
+    const QFileInfo destinationInfo(m_currentWavDestinationPath);
+    if (destinationInfo.exists() || destinationInfo.isSymLink())
+        return fail(QObject::tr("File already exists: ") + destinationInfo.fileName());
 
     if (!m_wavOutputFile->commit())
         return fail(QObject::tr("Can't commit WAV file: ") + m_wavOutputFile->errorString());
@@ -935,7 +950,10 @@ void SdContentModel::deleteObject(QModelIndex index)
         return;
     }
 
-    if (!remove(realIndex))
+    const bool removed = m_removeOperationForTests
+        ? m_removeOperationForTests(realIndex)
+        : QFileSystemModel::remove(realIndex);
+    if (!removed)
     {
         emit errorOccured(QObject::tr("Can't delete: ") + target);
         return;
@@ -975,5 +993,8 @@ void SdContentModel::setFilterString(const QString &newFilterString)
     m_filterString = newFilterString;
     emit filterStringChanged();
 
-    m_sdProxyModel.setFilterRegularExpression(m_filterString);
+    const QRegularExpression expression(
+        QStringLiteral("^%1").arg(QRegularExpression::escape(m_filterString)),
+        QRegularExpression::CaseInsensitiveOption);
+    m_sdProxyModel.setFilterRegularExpression(expression);
 }

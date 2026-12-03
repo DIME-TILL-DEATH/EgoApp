@@ -31,3 +31,9 @@ After successful app-owned media deletion, SdContentModel emits `mediaFilesystem
 Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, and injected partial-write/commit failures. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
 
 See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test targets and platform matrix.
+
+## Search and destination collisions
+
+- The SD-tree filter is a case-insensitive literal prefix search. Characters such as `(`, `+`, and `.` are ordinary text, not regular-expression syntax.
+- WAV/MP3 imports map the source basename to a `.wav` destination. If that destination already exists (including a symlink), the item is skipped and reported; it is checked before decoding and again before commit so an existing destination is not silently replaced.
+- MIDI and WAV import collisions use the same user-facing `File already exists` policy. A failed filesystem deletion is reported as a deletion failure; path-containment/symlink violations are reported as unsafe-path rejections.
