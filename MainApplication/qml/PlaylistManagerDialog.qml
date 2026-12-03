@@ -8,6 +8,7 @@ Dialog {
     title: qsTr("Playlists")
     modal: true
     focus: true
+    parent: Overlay.overlay
     width: Math.min(560, parent ? parent.width * 0.85 : 560)
     height: Math.min(560, parent ? parent.height * 0.85 : 560)
     anchors.centerIn: Overlay.overlay
@@ -251,6 +252,7 @@ Dialog {
         id: createPlaylistDialog
         title: qsTr("New playlist")
         modal: true
+        parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: TextField {
