@@ -44,7 +44,7 @@ public:
 
     // Accepts a slash-separated path relative to PLAYLIST, e.g. "Collections/Rock".
     Q_INVOKABLE void addPlaylist(QString playlistPath);
-    Q_INVOKABLE void addPlaylistInFolder(QString playlistName, QString parentPath);
+    Q_INVOKABLE bool addPlaylistInFolder(QString playlistName, QString parentPath);
     Q_INVOKABLE void deletePlaylist(quint16 index);
 
     QString workspacePath() const;
