@@ -4,12 +4,14 @@
 
 **Updated:** 2026-12-03  
 **Integration:** `dev`  
-**Active branch:** `dev` (Stage 1 complete; next: Stage 2)  
+**Active branch:** `feature/stage-2-hierarchical-playlists` (Stage 2 implementation in progress; based on `dev` after Stage 1 merge)  
 **Stage 1 PR:** [#29](https://github.com/DIME-TILL-DEATH/EgoApp/pull/29), squash-merge into `dev`  
 **Stage 1 PR head before merge:** `fd6297b39231d561fa5abd5b3ffeaedc9d20d4bd`  
 **Squash merge commit on `dev`:** [`8147914`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/81479145151c51f58b9ebeca8e3b2ab17e3f9784)
 
 ## Состояние
+
+- **Stage 2 — Hierarchical playlist selection and management: in progress.** Topic branch `feature/stage-2-hierarchical-playlists` was created from `dev`. The repository/service already discover, create, and recursively remove nested playlist paths; existing repository tests cover nested discovery/removal. This stage changes the QML selector to display indentation and parent context, accepts relative nested paths (prefilled from the selected playlist), warns about descendant deletion and active-playlist removal, and adds a UiCore regression test for duplicate basenames in separate folders plus deletion of the active nested subtree. English/Russian translation sources and `docs/architecture/PLAYLISTS.md` are updated. The new tests and QML have not yet been run in a Qt build; CI evidence is pending. Do not mark Stage 2 complete until CI passes and the owner completes the visual/manual checklist.
 
 - **Stage 1 — Local correctness and configuration fixes: complete.** PR #29 passed automated CI run [47133022723](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47133022723) on the final PR head. Windows Server 2022, Windows 11 ARM64, Ubuntu 22.04, and macOS 15 Intel jobs all succeeded. The Windows ARM64 job also built the Release installer successfully. The separate generic Release build matrix job was skipped by this push workflow; do not treat it as verified.
 - Owner confirmed that all four Stage 1 manual checks passed:
@@ -28,7 +30,7 @@
 
 ## Approved work plan
 
-The owner approved the ordered stages in [`docs/ROADMAP.md`](docs/ROADMAP.md). Stages 0 and 1 are complete. **Next: Stage 2 — hierarchical playlist selection and management.** Do not add a separate dependency matrix or reorder stages.
+The owner approved the ordered stages in [`docs/ROADMAP.md`](docs/ROADMAP.md). Stages 0 and 1 are complete. **Stage 2 — hierarchical playlist selection and management is in progress** on `feature/stage-2-hierarchical-playlists`. Do not add a separate dependency matrix or reorder stages.
 
 At the end of each stage:
 - record exact automated test/build/CI evidence and limitations;
