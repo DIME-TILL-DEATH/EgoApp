@@ -9,5 +9,6 @@
         <file>icons/stop.svg</file>
         <file>icons/midi.svg</file>
         <file>icons/next.svg</file>
+        <file>icons/EgoGig-App.ico</file>
     </qresource>
 </RCC>
