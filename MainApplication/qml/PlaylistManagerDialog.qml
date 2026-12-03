@@ -274,6 +274,7 @@ Dialog {
         id: deletePlaylistDialog
         title: qsTr("Delete playlist?")
         modal: true
+        parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: Label {
