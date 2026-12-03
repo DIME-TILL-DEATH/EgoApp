@@ -228,6 +228,15 @@ if(WIN32)
             VERBATIM
         )
 
+        if(NOT EGOGIG_VC_REDIST_PATH STREQUAL "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}")
+            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
+                    "${EGOGIG_VC_REDIST_PATH}"
+                    "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}"
+                VERBATIM
+            )
+        endif()
+
         configure_file(
             ${DEPLOY_SOURCE_PATH}/template_script.iss
             ${DEPLOY_PATH}/installer_script.iss
@@ -245,14 +254,6 @@ if(WIN32)
                 "/O${DEPLOY_PATH}/bin"
                 "${DEPLOY_PATH}/installer_script.iss"
         )
-        if(NOT EGOGIG_VC_REDIST_PATH STREQUAL "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}")
-            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
-                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
-                    "${EGOGIG_VC_REDIST_PATH}"
-                    "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}"
-                VERBATIM
-            )
-        endif()
     endif()
 endif()
 
