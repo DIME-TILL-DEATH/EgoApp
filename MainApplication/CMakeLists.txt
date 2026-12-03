@@ -192,8 +192,8 @@ if(WIN32)
                 "EgoGIG Windows Release packaging supports x64 and ARM64 only.")
         endif()
 
-        set(DEPLOY_PATH "${CMAKE_BINARY_DIR}/deploy_windows")
-        set(DEPLOY_SOURCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../deploy_windows")
+        set(DEPLOY_PATH "${CMAKE_SOURCE_DIR}/deploy_windows")
+        set(DEPLOY_SOURCE_PATH "${CMAKE_SOURCE_DIR}/deploy_windows")
         set(EGOGIG_VC_REDIST_NAME "VC_redist.${EGOGIG_WINDOWS_ARCH}.exe")
         set(EGOGIG_VC_REDIST_PATH
             "${DEPLOY_SOURCE_PATH}/release/${EGOGIG_VC_REDIST_NAME}"
@@ -225,12 +225,6 @@ if(WIN32)
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/docs"
                 "${DEPLOY_PATH}/release/docs/"
-            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy_directory
-                "${DEPLOY_SOURCE_PATH}/resources"
-                "${DEPLOY_PATH}/resources"
-            COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
-                "${EGOGIG_VC_REDIST_PATH}"
-                "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}"
             VERBATIM
         )
 
@@ -251,6 +245,14 @@ if(WIN32)
                 "/O${DEPLOY_PATH}/bin"
                 "${DEPLOY_PATH}/installer_script.iss"
         )
+        if(NOT EGOGIG_VC_REDIST_PATH STREQUAL "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}")
+            add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
+                COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E copy
+                    "${EGOGIG_VC_REDIST_PATH}"
+                    "${DEPLOY_PATH}/release/${EGOGIG_VC_REDIST_NAME}"
+                VERBATIM
+            )
+        endif()
     endif()
 endif()
 
