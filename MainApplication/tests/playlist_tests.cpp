@@ -356,7 +356,11 @@ private slots:
         QVERIFY(repository.loadPlaylist(m_workspacePath, "Collections/Rock", &loaded));
         QCOMPARE(loaded.songs.size(), 1);
         QVERIFY(!repository.create(m_workspacePath, "../Outside"));
-        QVERIFY(!repository.remove(m_workspacePath, "../Outside"));
+        QString removalError;
+        QVERIFY(!repository.remove(m_workspacePath, "../Outside", &removalError));
+        QVERIFY(!removalError.isEmpty());
+        QVERIFY(!repository.remove(m_workspacePath, "Collections/Missing", &removalError));
+        QVERIFY(removalError.contains(QStringLiteral("Collections/Missing")));
 
         QVERIFY(repository.remove(m_workspacePath, "Collections"));
         QVERIFY(!QFileInfo::exists(QDir(m_workspacePath).filePath("PLAYLIST/Collections")));
