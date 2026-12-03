@@ -23,7 +23,11 @@ private:
 
         *listView = list;
         view->show();
-        if (!QTest::qWaitForWindowExposed(view.get()))
+        // The offscreen platform used by CI does not guarantee an exposed
+        // native window. Visibility and active-focus assertions below are
+        // the relevant conditions for synthetic Qt Quick key events.
+        QTest::qWait(50);
+        if (!view->isVisible())
             return {};
         return view;
     }

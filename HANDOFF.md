@@ -29,7 +29,7 @@
 ## Current stage
 
 - **Stage 2 — Hierarchical playlist selection and management: complete.** PR #32 was accepted by the owner after manual review of the final interface. The feature provides a modal hierarchical playlist manager, explicit activation, nested creation/deletion, selection clearing/cancellation, and consistent visual styling.
-- **Stage 3 — Playlist editor keyboard navigation: in progress.** The active UI no longer contains the old playlist-selection ComboBox. The current implementation is being updated so Up/Down navigate the song list even when no song has been selected, with focus ownership limited to the song list. Automated Qt Quick key-event coverage and CI results are pending.
+- **Stage 3 — Playlist editor keyboard navigation: in progress.** The feature and owner manual checks are complete. PR #33 CI run [47195703946](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47195703946) exposed two test-infrastructure issues: the explicit cross-platform build target list omitted `playlist_keyboard_navigation_tests`, so CTest could not find its executable on Windows x64, Ubuntu, and macOS; Windows ARM64 built and launched the test but the test failed in its offscreen Qt Quick window setup. The CI target list is being corrected, and the test harness no longer waits for native window exposure on the offscreen platform. Re-run all CI jobs before treating Stage 3 as complete.
 - The subsystem contract and durable implementation details remain in [`docs/architecture/PLAYLISTS.md`](docs/architecture/PLAYLISTS.md).
 
 ## Constraints
