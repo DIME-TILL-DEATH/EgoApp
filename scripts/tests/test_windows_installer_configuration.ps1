@@ -76,4 +76,15 @@ if ($workflow -notmatch 'VC_redist\.arm64\.exe') {
     throw "CI must verify the ARM64 VC++ redistributable."
 }
 
+if ($workflow -match 'build-release/deploy_windows|build-arm64-release/deploy_windows') {
+    throw "CI must inspect Windows installer outputs in the repository deploy_windows directory."
+}
+if ($workflow -notmatch 'deploy_windows/bin/EgoGIG_Setup-x64\.exe' -or
+    $workflow -notmatch 'deploy_windows/bin/EgoGIG_Setup-arm64\.exe') {
+    throw "CI must verify x64 and ARM64 installers in deploy_windows/bin."
+}
+if ($workflow -notmatch 'converter_core_tests') {
+    throw "CI must build and run the converter lifecycle regression test."
+}
+
 Write-Host "Windows installer staging, icon, architecture, and runtime contract tests passed."
