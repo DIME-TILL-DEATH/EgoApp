@@ -47,6 +47,9 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore,
     , m_settingsStore(settingsStore)
     , m_workspaceFileSystem(workspaceFileSystem)
 {
+    m_playlistTreeModel.setItemRoleNames({{Qt::UserRole + 1, "playlistPath"},
+                                           {Qt::UserRole + 2, "playlistIndex"},
+                                           {Qt::UserRole + 3, "playlistName"}});
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
