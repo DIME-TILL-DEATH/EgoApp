@@ -1,4 +1,4 @@
-    find_package(Qt6 REQUIRED COMPONENTS Test Widgets)
+    find_package(Qt6 REQUIRED COMPONENTS Test Widgets Concurrent)
 
     # Tests that exercise the production translator need the bundled catalogs,
     # but must generate their own resource sources instead of reusing the
@@ -331,3 +331,27 @@
     set_tests_properties(media_playback_integration_tests PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+
+    # Exercise Core's asynchronous converter lifecycle without linking the
+    # legacy SoX implementation; the test resampler is a deterministic stub.
+    add_executable(converter_core_tests
+        converter_core_tests.cpp
+        converter_resampler_stub.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell/core.cpp
+    )
+    target_include_directories(converter_core_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
+    )
+    target_compile_definitions(converter_core_tests
+        PRIVATE WAVCONVERTERLIB_LIBRARY
+    )
+    target_link_libraries(converter_core_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Concurrent
+            Qt6::Test
+    )
+    add_test(NAME converter_core_tests COMMAND converter_core_tests)
+
