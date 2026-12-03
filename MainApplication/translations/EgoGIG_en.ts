@@ -214,7 +214,23 @@
     </message>
     <message>
         <location filename="../PlaylistEditor.qml" line="476"/>
-        <source>Enter playlist name</source>
+        <source>Enter playlist path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder/Playlist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete playlist '%1'?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This also permanently deletes %1 nested playlist(s) and their .ego files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The active playlist is included and will be closed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
