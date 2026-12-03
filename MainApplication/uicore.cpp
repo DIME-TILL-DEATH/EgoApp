@@ -2,6 +2,8 @@
 #include "uicoredependencies_p.h"
 
 #include <QQmlEngine>
+#include <QCoreApplication>
+#include <QRegularExpression>
 
 #include <memory>
 #include <utility>
@@ -111,6 +113,31 @@ void UiCore::addPlaylist(QString playlistPath)
     const int playlistIndex = m_playlistService.indexOfPath(playlistPath);
     if (playlistIndex >= 0)
         setCurrentPlaylistIndex(playlistIndex);
+}
+
+void UiCore::addPlaylistInFolder(QString playlistName, QString parentPath)
+{
+    static const QRegularExpression namePattern(
+        QStringLiteral("^[A-Za-z0-9][A-Za-z0-9_.() -]*$"));
+
+    if (!namePattern.match(playlistName).hasMatch())
+    {
+        emit errorOccured(QCoreApplication::translate(
+            "UiCore", "Playlist name must be a single folder name."));
+        return;
+    }
+
+    if (!parentPath.isEmpty() && m_playlistService.indexOfPath(parentPath) < 0)
+    {
+        emit errorOccured(QCoreApplication::translate(
+            "UiCore", "The selected playlist folder no longer exists."));
+        return;
+    }
+
+    const QString playlistPath = parentPath.isEmpty()
+                                     ? playlistName
+                                     : parentPath + '/' + playlistName;
+    addPlaylist(playlistPath);
 }
 
 void UiCore::deletePlaylist(quint16 index)
