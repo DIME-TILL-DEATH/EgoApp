@@ -618,6 +618,7 @@ private slots:
 
         QCOMPARE(core.avaliablePlaylists().size(), 4);
         QCOMPARE(core.playlistTreeModel()->rowCount(), 2);
+        QCOMPARE(core.playlistTreeModel()->roleNames().value(Qt::DisplayRole), QByteArray("display"));
         QModelIndex collections;
         for (int row = 0; row < core.playlistTreeModel()->rowCount(); ++row) {
             const QModelIndex candidate = core.playlistTreeModel()->index(row, 0);
