@@ -51,6 +51,6 @@ The source of truth is `.github/workflows/ci.yml`.
 
 ## Evidence and limits
 
-- [PR CI run 47073792776](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47073792776) passed all six jobs: native Windows 11 ARM64 Debug/tests/Release installer, Windows x64 Release installer smoke test, Ubuntu Release TAR/DEB packaging, and the Linux/macOS/Windows test matrix.
+- [Latest PR CI run 47077440493](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47077440493) passed all six jobs on the current ARM64 installer branch head: native Windows 11 ARM64 Debug/tests/Release installer, Windows x64 Release installer smoke test, Ubuntu Release TAR/DEB packaging, and the Linux/macOS/Windows test matrix.
 - [Push CI run 47073784310](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47073784310) passed all four applicable test/build jobs, including native ARM64 installer packaging; the generic Release packaging job was skipped for this feature-branch push event.
 - CI does not establish runtime compatibility with macOS 11, Windows 10 1809, or real Ubuntu desktop environments. Nor does ARM64 compile/installer success establish physical-device support.

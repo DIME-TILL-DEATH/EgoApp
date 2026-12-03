@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-03  
 **Integration branch:** `dev` (`c77d7a6296c5ffb0705f842364fd8cb32c7eeb17`)  
-**Active branch:** `feature/windows-arm64-installer` (`bf2d0e09f45625382c86cc40a0a1433545585159`)  
+**Active branch:** `feature/windows-arm64-installer` (`432df23d7b0c944b467e9c0b7dd4937cc006bf25`)  
 **Active PR:** [#27 Windows ARM64 installer and VC++ runtime packaging](https://github.com/DIME-TILL-DEATH/EgoApp/pull/27).
 
 ## Current state
@@ -17,7 +17,7 @@
 
 ## CI evidence
 
-- [PR CI run 47073792776](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47073792776): all six jobs passed. This includes native Windows 11 ARM64 Debug/tests/Release installer, Windows x64 Release installer smoke test, Ubuntu Release TAR/DEB packaging, and the Linux/macOS/Windows test matrix.
+- [Latest PR CI run 47077440493](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47077440493): all six jobs passed on the current head `432df23`. This includes native Windows 11 ARM64 Debug/tests/Release installer, Windows x64 Release installer smoke test, Ubuntu Release TAR/DEB packaging, and the Linux/macOS/Windows test matrix.
 - [Push CI run 47073784310](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47073784310): all four applicable test/build jobs passed, including the complete native ARM64 installer job. The generic Release packaging job is skipped for this feature-branch push event.
 - ARM64 redistributable evidence is recorded in [VC_redist.arm64.manifest.md](deploy_windows/release/VC_redist.arm64.manifest.md): version `14.44.35211.0`, size `11,722,336` bytes, SHA-256 `5139E1440C3A20B92153A4DB561C069A0175AAF76C276C3E5B6F56099EDCF4B0`.
 
