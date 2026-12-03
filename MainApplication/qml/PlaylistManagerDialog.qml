@@ -201,7 +201,7 @@ Dialog {
                         }
                     }
 
-                    onClicked: root.selectedPath = path
+                    onClicked: root.selectedPath = root.selectedPath === path ? "" : path
                 }
 
                 ScrollBar.vertical: ScrollBar {}
