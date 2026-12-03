@@ -595,6 +595,44 @@ private slots:
         QVERIFY(core.currentPlaylist());
         QCOMPARE(selectionWasCleared, QList<bool>({true, true}));
     }
+
+    void playlistManagerBuildsHierarchyAndCreatesNamesWithinSelectedFolder()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoPlaylistManager-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        core.initialize();
+        QVERIFY(core.createPlaylist(QString(), QStringLiteral("Collections")));
+        QVERIFY(core.createPlaylist(QStringLiteral("Collections"), QStringLiteral("Rock")));
+        QVERIFY(core.createPlaylist(QString(), QStringLiteral("Live")));
+        QVERIFY(core.createPlaylist(QStringLiteral("Live"), QStringLiteral("Rock")));
+        QVERIFY(!core.createPlaylist(QStringLiteral("Collections"), QStringLiteral("Nested/Path")));
+
+        QCOMPARE(core.avaliablePlaylists().size(), 4);
+        QCOMPARE(core.playlistTreeModel()->rowCount(), 2);
+        QModelIndex collections;
+        for (int row = 0; row < core.playlistTreeModel()->rowCount(); ++row) {
+            const QModelIndex candidate = core.playlistTreeModel()->index(row, 0);
+            if (candidate.data(Qt::DisplayRole).toString() == QStringLiteral("Collections"))
+                collections = candidate;
+        }
+        QVERIFY(collections.isValid());
+        QCOMPARE(core.playlistTreeModel()->rowCount(collections), 1);
+        const QModelIndex rock = core.playlistTreeModel()->index(0, 0, collections);
+        QCOMPARE(rock.data(Qt::UserRole + 1).toString(), QStringLiteral("Collections/Rock"));
+
+        core.setCurrentPlaylistIndex(core.avaliablePlaylists().indexOf(QStringLiteral("Collections/Rock")));
+        QVERIFY(core.removePlaylist(QStringLiteral("Collections")));
+        QCOMPARE(core.avaliablePlaylists(), QStringList{QStringLiteral("Live"), QStringLiteral("Live/Rock")});
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Live"));
+        QCOMPARE(core.playlistTreeModel()->rowCount(), 1);
+    }
+
 };
 
 QTEST_MAIN(UiCoreTests)
