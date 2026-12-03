@@ -36,7 +36,10 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 ### Stage 2 — Hierarchical playlist selection and management
 
-- Present playlists in their folder hierarchy, supporting the repository's supported nesting depth.
+- Present playlists in a dedicated modal window that blocks and dims the main application.
+- Display playlists in an expandable folder tree.
+- Provide separate create and delete controls; the selected tree folder is the creation parent, and no selection means the `PLAYLIST/` root.
+- Accept only a single playlist name, never a path; C++ composes the repository-relative identifier.
 - Support selecting, creating, and deleting playlists in nested folders.
 - Preserve playlist identifiers, storage layout, numbered `.ego` format, and user data.
 - Define and test empty folders, duplicate names in different folders, deletion of the active playlist, and empty-folder behavior.
