@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stage 0 is complete (2026-12-03).** Verified branch heads, topic branches, PR #28, open PR list, branch divergence, and current CI state. The verified code baseline is `36763f270df474848b1bd273ff51638232923590`. The latest `dev` CI run `47123714255` was still in progress at checkpoint time; its Release packaging job was skipped by the workflow trigger. Prior PR #28 CI run `47102505683` passed. See `HANDOFF.md` for exact evidence and limitations. **Next: Stage 1 — local correctness and configuration fixes.**
+**Stage 0 is complete (2026-12-03).** Stage 1 implementation is now in `feature/stage-1-local-correctness`; its tests and cross-platform CI evidence are pending. See `HANDOFF.md` for the current branch and validation boundary. **Next after Stage 1 review: Stage 2 — hierarchical playlist selection and management.**
 
 ## Approved execution plan
 

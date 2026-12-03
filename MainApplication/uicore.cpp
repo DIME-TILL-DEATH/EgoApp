@@ -195,9 +195,14 @@ void UiCore::setLanguage(QString languageCode)
     emit translatorChanged(result.languageCode);
 }
 
-QString UiCore::appLanguageCode()
+QString UiCore::appLanguageCode() const
 {
-    return m_settingsStore.value("application_language", "en").toString();
+    return m_localizationService->activeLanguageCode();
+}
+
+QString UiCore::appLanguagePreference() const
+{
+    return m_localizationService->preferredLanguageCode();
 }
 
 void UiCore::openManualExternally(QString fileName)

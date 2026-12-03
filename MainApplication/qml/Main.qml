@@ -252,4 +252,13 @@ ApplicationWindow {
             _errorDialog.open();
         }
     }
+
+    Connections{
+        target: SoundCore
+
+        function onErrorOccured(description){
+            _errorDialog.informativeText = description
+            _errorDialog.open();
+        }
+    }
 }

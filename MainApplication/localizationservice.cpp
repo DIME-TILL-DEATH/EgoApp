@@ -78,7 +78,8 @@ LocalizationService::LocalizationService(
 
 LocalizationService::Result LocalizationService::setLanguage(const QString &languageCode)
 {
-    const QString resolvedLanguage = resolveLanguageCode(languageCode);
+    const QString normalizedPreference = languageCode.trimmed().toLower();
+    const QString resolvedLanguage = resolveLanguageCode(normalizedPreference);
     if (resolvedLanguage.isEmpty())
     {
         return {false, false, {}, QStringLiteral("Unsupported application language: %1")
@@ -88,7 +89,7 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
     const QString previousPreference =
         m_settingsStore.value(QString::fromLatin1(LanguageSettingKey),
                               QStringLiteral("autoselect")).toString();
-    const bool preferenceChanged = previousPreference != resolvedLanguage;
+    const bool preferenceChanged = previousPreference != normalizedPreference;
     const bool needsTranslator = !m_translator
         || m_activeLanguageCode != resolvedLanguage;
 
@@ -119,7 +120,7 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
 
     if (preferenceChanged || needsTranslator)
     {
-        m_settingsStore.setValue(QString::fromLatin1(LanguageSettingKey), resolvedLanguage);
+        m_settingsStore.setValue(QString::fromLatin1(LanguageSettingKey), normalizedPreference);
         if (!m_settingsStore.sync())
         {
             m_settingsStore.setValue(QString::fromLatin1(LanguageSettingKey),

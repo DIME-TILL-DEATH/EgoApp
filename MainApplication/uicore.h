@@ -26,6 +26,7 @@ class UiCore : public QObject
     Q_PROPERTY(int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY currentPlaylistIndexChanged FINAL)
 
     Q_PROPERTY(QString appLanguageCode READ appLanguageCode NOTIFY translatorChanged)
+    Q_PROPERTY(QString appLanguagePreference READ appLanguagePreference NOTIFY translatorChanged)
 public:
     explicit UiCore(QObject *parent = nullptr);
     UiCore(UiCoreSettingsStore &settingsStore,
@@ -58,7 +59,8 @@ public:
     Q_INVOKABLE void checkPlaylist(const QString &playlistPath);
 
     Q_INVOKABLE void setLanguage(QString languageCode);
-    QString appLanguageCode();
+    QString appLanguageCode() const;
+    QString appLanguagePreference() const;
 
 signals:
     void workspaceChanged();

@@ -20,3 +20,7 @@
 ## Verification boundary
 
 Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer state transitions, and SoundCore integration without physical audio output. Production QAudioSink behavior, real device output, codecs, and platform-specific playback still require runtime validation.
+
+## Error presentation
+
+SoundCore playback errors are presented once by the application window. PlayerPanel instances are reusable playback controls and do not own error dialogs; this avoids duplicate dialogs when both editor panels are instantiated together.

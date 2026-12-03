@@ -274,7 +274,7 @@ Item{
         }
 
         Settings{
-            property alias path: _wavFileDialog.currentFolder
+            property alias path: _midiFileDialog.currentFolder
         }
     }
 

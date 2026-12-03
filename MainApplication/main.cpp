@@ -11,6 +11,7 @@ int main(int argc, char *argv[])
     app.setOrganizationName("AMT electronics");
     app.setOrganizationDomain("amtelectronics.com");
     app.setApplicationName("EgoGig");
+    app.setApplicationVersion(QStringLiteral(EGOGIG_APP_VERSION));
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/EgoGig-App.ico")));
 
     QQuickStyle::setStyle("Fusion");

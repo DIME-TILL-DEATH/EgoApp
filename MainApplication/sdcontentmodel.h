@@ -155,6 +155,7 @@ private:
 
     QList<QUrl> m_wavsListToUpload;
     QString dstWavFolderPath;
+    QString m_currentWavDestinationPath;
     std::unique_ptr<WavOutputFile> m_wavOutputFile;
     bool m_decodeActive = false;
     bool m_wavImportBatchActive = false;

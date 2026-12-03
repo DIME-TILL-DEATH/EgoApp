@@ -34,11 +34,22 @@ MenuBar{
              }
 
              Action{
+                 id: menuSystem
+
+                 text: qsTr("System default")
+                 checkable: true
+                 checked: UiCore.appLanguagePreference === "autoselect"
+                 ActionGroup.group: languageGroup
+
+                 onTriggered: UiCore.setLanguage("autoselect");
+             }
+
+             Action{
                  id: menuEn
 
                  text: "English"
                  checkable: true
-                 checked: UiCore.appLanguageCode === "en"
+                 checked: UiCore.appLanguagePreference === "en"
                  ActionGroup.group: languageGroup
 
                  onTriggered: UiCore.setLanguage("en");
@@ -48,7 +59,7 @@ MenuBar{
 
                  text: "Русский"
                  checkable: true
-                 checked: UiCore.appLanguageCode === "ru"
+                 checked: UiCore.appLanguagePreference === "ru"
                  ActionGroup.group: languageGroup
 
                  onTriggered: UiCore.setLanguage("ru");

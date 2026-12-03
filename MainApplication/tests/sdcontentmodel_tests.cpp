@@ -957,7 +957,7 @@ private slots:
 #endif
     }
 
-    void failedWavDecodePreservesExistingDestinationAndFinishes()
+    void failedWavDecodeReportsFailureAndFinishesWithoutCreatingDestination()
     {
         QTemporaryDir workspace;
         QTemporaryDir sourceDirectory;
@@ -966,13 +966,6 @@ private slots:
 
         const QString songsPath = QDir(workspace.path()).filePath("SONGS");
         QVERIFY(QDir().mkpath(songsPath));
-
-        const QByteArray previousDestination("previous destination");
-        const QString destinationPath = QDir(songsPath).filePath("track.wav");
-        QFile destination(destinationPath);
-        QVERIFY(destination.open(QIODevice::WriteOnly));
-        QCOMPARE(destination.write(previousDestination), qint64(previousDestination.size()));
-        destination.close();
 
         const QByteArray invalidAudio("not a wave");
         const QString sourcePath = QDir(sourceDirectory.path()).filePath("track.wav");
@@ -992,9 +985,7 @@ private slots:
 
         QTRY_VERIFY_WITH_TIMEOUT(!errors.isEmpty(), 10000);
 
-        QFile preservedDestination(destinationPath);
-        QVERIFY(preservedDestination.open(QIODevice::ReadOnly));
-        QCOMPARE(preservedDestination.readAll(), previousDestination);
+        QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("track.wav")));
 
         QTRY_VERIFY_WITH_TIMEOUT(!finished.isEmpty(), 10000);
 
@@ -1096,13 +1087,6 @@ private slots:
         QCOMPARE(wavSource.write("not a wav file"), qint64(14));
         wavSource.close();
 
-        const QByteArray previousWavDestination("preserve previous wav");
-        QFile wavDestination(QDir(songsPath).filePath("failed.wav"));
-        QVERIFY(wavDestination.open(QIODevice::WriteOnly));
-        QCOMPARE(wavDestination.write(previousWavDestination),
-                 qint64(previousWavDestination.size()));
-        wavDestination.close();
-
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
@@ -1120,9 +1104,7 @@ private slots:
         QVERIFY(importedMidi.open(QIODevice::ReadOnly));
         QCOMPARE(importedMidi.readAll(), QByteArray("valid midi"));
 
-        QFile preservedWav(QDir(songsPath).filePath("failed.wav"));
-        QVERIFY(preservedWav.open(QIODevice::ReadOnly));
-        QCOMPARE(preservedWav.readAll(), previousWavDestination);
+        QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("failed.wav")));
 
         QFile preservedMidiSource(midiSourcePath);
         QVERIFY(preservedMidiSource.open(QIODevice::ReadOnly));
@@ -1133,7 +1115,7 @@ private slots:
         QCOMPARE(preservedWavSource.readAll(), QByteArray("not a wav file"));
     }
 
-    void partialWavWriteCancelsOutputAndPreservesExistingDestination()
+    void partialWavWriteCancelsOutputAndDoesNotCreateDestination()
     {
         QTemporaryDir workspace;
         QTemporaryDir sourceDirectory;
@@ -1143,11 +1125,7 @@ private slots:
         const QString songsPath = QDir(workspace.path()).filePath("SONGS");
         QVERIFY(QDir().mkpath(songsPath));
 
-        const QByteArray previousDestination("previous wav destination");
-        QFile destination(QDir(songsPath).filePath("track.wav"));
-        QVERIFY(destination.open(QIODevice::WriteOnly));
-        QCOMPARE(destination.write(previousDestination), qint64(previousDestination.size()));
-        destination.close();
+        const QString destinationPath = QDir(songsPath).filePath("track.wav");
 
         const QByteArray sourceBytes = makePcmWavFixture();
         const QString sourcePath = QDir(sourceDirectory.path()).filePath("track.wav");
@@ -1177,16 +1155,14 @@ private slots:
         QVERIFY(!writerState->committed);
         QVERIFY(!errors.isEmpty());
 
-        QFile preservedDestination(QDir(songsPath).filePath("track.wav"));
-        QVERIFY(preservedDestination.open(QIODevice::ReadOnly));
-        QCOMPARE(preservedDestination.readAll(), previousDestination);
+        QVERIFY(!QFileInfo::exists(destinationPath));
 
         QFile preservedSource(sourcePath);
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
         QCOMPARE(preservedSource.readAll(), sourceBytes);
     }
 
-    void wavCommitFailureCancelsOutputAndPreservesExistingDestination()
+    void wavCommitFailureCancelsOutputAndDoesNotCreateDestination()
     {
         QTemporaryDir workspace;
         QTemporaryDir sourceDirectory;
@@ -1196,11 +1172,7 @@ private slots:
         const QString songsPath = QDir(workspace.path()).filePath("SONGS");
         QVERIFY(QDir().mkpath(songsPath));
 
-        const QByteArray previousDestination("previous wav destination");
-        QFile destination(QDir(songsPath).filePath("track.wav"));
-        QVERIFY(destination.open(QIODevice::WriteOnly));
-        QCOMPARE(destination.write(previousDestination), qint64(previousDestination.size()));
-        destination.close();
+        const QString destinationPath = QDir(songsPath).filePath("track.wav");
 
         const QByteArray sourceBytes = makePcmWavFixture();
         const QString sourcePath = QDir(sourceDirectory.path()).filePath("track.wav");
@@ -1230,9 +1202,7 @@ private slots:
         QVERIFY(!writerState->committed);
         QVERIFY(!errors.isEmpty());
 
-        QFile preservedDestination(QDir(songsPath).filePath("track.wav"));
-        QVERIFY(preservedDestination.open(QIODevice::ReadOnly));
-        QCOMPARE(preservedDestination.readAll(), previousDestination);
+        QVERIFY(!QFileInfo::exists(destinationPath));
 
         QFile preservedSource(sourcePath);
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
@@ -1289,6 +1259,98 @@ private slots:
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
         QCOMPARE(preservedSource.readAll(), sourceBytes);
     }
+
+    void filterTreatsSpecialCharactersAsLiteralCaseInsensitivePrefixes()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsPath));
+        const QString parenthesizedPath = QDir(songsPath).filePath("track(1).wav");
+        const QString plusPath = QDir(songsPath).filePath("track+2.wav");
+        const QString dottedPath = QDir(songsPath).filePath("track.3.wav");
+        const QString otherPath = QDir(songsPath).filePath("other.wav");
+        for (const QString &path : {parenthesizedPath, plusPath, dottedPath, otherPath}) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("audio"), qint64(5));
+        }
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+        for (const QString &path : {parenthesizedPath, plusPath, dottedPath, otherPath})
+            QTRY_VERIFY_WITH_TIMEOUT(model.index(path).isValid(), 5000);
+        model.setFilterString("TRACK(");
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, parenthesizedPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, plusPath).isValid());
+        QVERIFY(!proxyIndexForPath(model, dottedPath).isValid());
+        QVERIFY(!proxyIndexForPath(model, otherPath).isValid());
+        model.setFilterString("track+");
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, plusPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, parenthesizedPath).isValid());
+        model.setFilterString("track.");
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, dottedPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, parenthesizedPath).isValid());
+    }
+
+    void deleteObjectReportsFilesystemFailureSeparatelyFromUnsafePath()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        const QString nonEmptyDirectory = QDir(songsPath).filePath("non-empty");
+        QVERIFY(QDir().mkpath(nonEmptyDirectory));
+        const QString childPath = QDir(nonEmptyDirectory).filePath("keep.wav");
+        QFile child(childPath);
+        QVERIFY(child.open(QIODevice::WriteOnly));
+        QCOMPARE(child.write("audio"), qint64(5));
+        child.close();
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, nonEmptyDirectory).isValid(), 5000);
+        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        model.deleteObject(proxyIndexForPath(model, nonEmptyDirectory));
+        QCOMPARE(errors.count(), 1);
+        QVERIFY(errors.first().first().toString().startsWith(QStringLiteral("Can't delete: ")));
+        QVERIFY(QFileInfo::exists(childPath));
+    }
+
+    void addContentReportsWavConversionCollisionAndPreservesExistingFile()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsPath));
+        const QString destinationPath = QDir(songsPath).filePath("track.wav");
+        QFile destination(destinationPath);
+        QVERIFY(destination.open(QIODevice::WriteOnly));
+        QCOMPARE(destination.write("old destination"), qint64(15));
+        destination.close();
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath("track.wav");
+        QFile source(sourcePath);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        const QByteArray sourceBytes = makePcmWavFixture();
+        QCOMPARE(source.write(sourceBytes), qint64(sourceBytes.size()));
+        source.close();
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        model.addContent(proxyIndexForPath(model, songsPath), {QUrl::fromLocalFile(sourcePath)});
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
+        QCOMPARE(errors.count(), 1);
+        QVERIFY(errors.first().first().toString().contains(QStringLiteral("File already exists: track.wav")));
+        QFile preservedDestination(destinationPath);
+        QVERIFY(preservedDestination.open(QIODevice::ReadOnly));
+        QCOMPARE(preservedDestination.readAll(), QByteArray("old destination"));
+        QFile preservedSource(sourcePath);
+        QVERIFY(preservedSource.open(QIODevice::ReadOnly));
+        QCOMPARE(preservedSource.readAll(), sourceBytes);
+    }
+
 };
 
 QTEST_GUILESS_MAIN(SdContentModelTests)

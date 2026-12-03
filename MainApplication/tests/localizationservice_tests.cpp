@@ -102,7 +102,7 @@ private slots:
         QVERIFY(result.success);
         QCOMPARE(result.languageCode, QStringLiteral("ru"));
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
-        QCOMPARE(service.preferredLanguageCode(), QStringLiteral("ru"));
+        QCOMPARE(service.preferredLanguageCode(), QStringLiteral("autoselect"));
         QCOMPARE(factory.states.size(), 1);
         QCOMPARE(factory.states.first()->languageCode, QStringLiteral("ru"));
     }
@@ -166,6 +166,39 @@ private slots:
         QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
                  QStringLiteral("ru"));
     }
+
+    void localizationAutoselectReevaluatesLocaleAcrossRestartsAndWhenReapplied()
+    {
+        FakeSettingsStore settings;
+        auto systemLocale = std::make_shared<QString>(QStringLiteral("ru_RU"));
+        FakeLocalizationFactory firstFactory;
+        {
+            LocalizationService firstRun(settings, firstFactory.factory(), [systemLocale] {
+                return *systemLocale;
+            });
+            const auto firstResult = firstRun.setLanguage(QStringLiteral("autoselect"));
+            QVERIFY(firstResult.success);
+            QCOMPARE(firstRun.activeLanguageCode(), QStringLiteral("ru"));
+            QCOMPARE(firstRun.preferredLanguageCode(), QStringLiteral("autoselect"));
+        }
+        *systemLocale = QStringLiteral("en_US");
+        FakeLocalizationFactory secondFactory;
+        LocalizationService secondRun(settings, secondFactory.factory(), [systemLocale] {
+            return *systemLocale;
+        });
+        const auto restarted = secondRun.setLanguage(secondRun.preferredLanguageCode());
+        QVERIFY(restarted.success);
+        QVERIFY(restarted.changed);
+        QCOMPARE(secondRun.activeLanguageCode(), QStringLiteral("en"));
+        QCOMPARE(secondRun.preferredLanguageCode(), QStringLiteral("autoselect"));
+        *systemLocale = QStringLiteral("ru_RU");
+        const auto reapplied = secondRun.setLanguage(secondRun.preferredLanguageCode());
+        QVERIFY(reapplied.success);
+        QVERIFY(reapplied.changed);
+        QCOMPARE(secondRun.activeLanguageCode(), QStringLiteral("ru"));
+        QCOMPARE(secondRun.preferredLanguageCode(), QStringLiteral("autoselect"));
+    }
+
 };
 
 QTEST_MAIN(LocalizationServiceTests)
