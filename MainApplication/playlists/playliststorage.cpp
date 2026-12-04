@@ -16,7 +16,6 @@
 
 #include <algorithm>
 
-
 namespace
 {
 bool writeRecordAtomically(const QDir &directory, const QString &fileName,
@@ -360,7 +359,7 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
                                   const QList<Song> &oldSongs,
                                   const QList<Song> &newSongs,
                                   int firstIndex, int lastIndex,
-                                  QString *errorString)
+                                  QString *errorString) const
 {
     const QDir directory(directoryPath);
     if (!directory.exists())
@@ -459,9 +458,7 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
     }
 
 
-    applyPersistencePlan(directory, filesToWrite, filesToRemove, newContents, &failure);
-
-    if (failure.isEmpty())
+    if (applyPersistencePlan(directory, filesToWrite, filesToRemove, newContents, &failure))
         return true;
 
     const QStringList restorationErrors =
