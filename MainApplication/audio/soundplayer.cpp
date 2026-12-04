@@ -61,8 +61,11 @@ SoundPlayer::SoundPlayer(std::unique_ptr<AudioOutput> audioOutput, QObject *pare
     connect(&m_streamTrack1, &DecodeStream::errorOccurred, this, handleDecodeError);
     connect(&m_streamTrack2, &DecodeStream::errorOccurred, this, handleDecodeError);
 
+    m_outputAvailable = m_audioOutput->isAvailable();
     m_audioOutput->setStateChangedHandler(
         [this](QtAudio::State state) { handlePlayerStateChanged(state); });
+    m_audioOutput->setAvailabilityChangedHandler(
+        [this](bool available) { handleOutputAvailabilityChanged(available); });
     connect(&m_mixer, &AudioMixer::positionUpdated, this, &SoundPlayer::positionUpdated);
 }
 
@@ -71,6 +74,7 @@ SoundPlayer::~SoundPlayer()
     if (m_audioOutput)
     {
         m_audioOutput->setStateChangedHandler({});
+        m_audioOutput->setAvailabilityChangedHandler({});
         m_audioOutput->stop();
     }
 }
@@ -127,6 +131,12 @@ void SoundPlayer::pauseResume()
         return;
     }
 
+    if (!m_outputAvailable)
+    {
+        emit playbackStateChanged();
+        return;
+    }
+
     if (m_audioOutput->state() == QAudio::SuspendedState)
     {
         m_audioOutput->resume();
@@ -146,7 +156,7 @@ void SoundPlayer::pauseResume()
 
 bool SoundPlayer::isPaused() const
 {
-    return m_paused;
+    return m_paused || (m_state != State::Idle && !m_outputAvailable);
 }
 
 void SoundPlayer::stop()
@@ -154,8 +164,10 @@ void SoundPlayer::stop()
     m_stopping = true;
     m_paused = false;
     m_outputStarted = false;
+    m_recoveryPosition = 0;
     if (m_audioOutput)
         m_audioOutput->stop();
+    m_outputAvailable = m_audioOutput && m_audioOutput->isAvailable();
 
     m_streamTrack1.close();
     m_streamTrack2.close();
@@ -182,7 +194,11 @@ void SoundPlayer::setPlayPosition(qint64 msPosition)
         return;
 
     if (m_mixer.seekToPosition(msPosition))
+    {
+        if (!m_outputAvailable)
+            m_recoveryPosition = m_mixer.position();
         startOutputIfReady();
+    }
 }
 
 SoundPlayer::State SoundPlayer::state() const
@@ -245,6 +261,12 @@ void SoundPlayer::handlePlayerStateChanged(QtAudio::State state)
 
     case QAudio::StoppedState:
     {
+        if (!m_outputAvailable || !m_audioOutput->isAvailable())
+        {
+            if (m_outputAvailable)
+                handleOutputAvailabilityChanged(false);
+            break;
+        }
         const QAudio::Error sinkError = m_audioOutput->error();
         const QString error = sinkError == QAudio::OpenError
                                   ? tr("Unable to open the audio output device.")
@@ -255,12 +277,38 @@ void SoundPlayer::handlePlayerStateChanged(QtAudio::State state)
     }
 
     case QAudio::IdleState:
+        if (!m_outputAvailable) break;
         if (allTracksFinishedAndDrained())
             finishPlayback();
         else
             startOutputIfReady();
         break;
     }
+}
+
+void SoundPlayer::handleOutputAvailabilityChanged(bool available)
+{
+    if (m_state == State::Idle || m_outputAvailable == available) return;
+    if (!available)
+    {
+        m_recoveryPosition = m_mixer.position();
+        m_outputAvailable = false;
+        m_outputStarted = false;
+        if (m_audioOutput) m_audioOutput->stop();
+        emit playbackStateChanged();
+        return;
+    }
+    m_outputAvailable = true;
+    if (!m_paused && m_recoveryPosition > 0)
+        m_mixer.seekToPosition(m_recoveryPosition);
+    m_recoveryPosition = 0;
+    if (!m_paused && allTracksFinishedAndDrained())
+    {
+        finishPlayback();
+        return;
+    }
+    startOutputIfReady();
+    emit playbackStateChanged();
 }
 
 void SoundPlayer::handleTrackDataAvailable()
@@ -278,6 +326,7 @@ void SoundPlayer::handleTrackFinished()
         startOutputIfReady();
         return;
     }
+    if (!m_outputAvailable || m_paused) return;
 
     if (!m_outputStarted
         || (!m_paused && m_audioOutput
@@ -299,8 +348,8 @@ bool SoundPlayer::allTracksFinishedAndDrained() const
 
 void SoundPlayer::startOutputIfReady()
 {
-    if (m_stopping || m_state == State::Idle || m_paused || !m_audioOutput
-        || m_mixer.bytesAvailable() == 0)
+    if (m_stopping || m_state == State::Idle || m_paused || !m_outputAvailable
+        || !m_audioOutput || m_mixer.bytesAvailable() == 0)
         return;
 
     if (m_audioOutput->state() == QAudio::ActiveState

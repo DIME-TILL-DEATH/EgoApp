@@ -2,11 +2,11 @@
 
 > Краткий checkpoint текущей работы. Долговременные правила — в `AGENTS.md`, архитектурные контракты — в `docs/`.
 
-**Updated:** 2026-12-04  
+**Updated:** 2026-12-05  
 **Integration branch:** `dev`  
-**Working branch:** `remove-sd-benchmark-utility` (cleanup PR in progress)  
-**Branch baseline:** [`8214061`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/82140610c1ef34ab16a87cdf2f1823b17857991c)  
-**Active work:** Stage 7 — audio-device change resilience
+**Working branch:** `audio-device-resilience`  
+**Branch baseline:** [`d500c7d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d500c7d178f0037dd4bf02b1d086aa9756a9f4f9)  
+**Active work:** Stage 8 — playlist persistence and architecture follow-up
 
 ## Completed stages
 
@@ -30,9 +30,9 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 **Localization artifact note:** the tracked `.ts` sources include the new Hotkeys translations, but the binary `.qm` catalogs have not been regenerated in this environment. Verify/update them with Qt `lrelease` if runtime language catalogs are expected to contain these strings; this is a known packaging/localization limitation, not a code-test failure.
 
-## Next stage
+## Active stage
 
-**Stage 7 — Audio-device change resilience.** Define and implement recovery for default output-device changes, disconnection, and no available output while preserving playback target identity and truthful UI state. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
+**Stage 7 — Audio-device change resilience: complete.** PR [#39](https://github.com/DIME-TILL-DEATH/EgoApp/pull/39) passed all six CI jobs in run [47428109256](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47428109256). The owner confirmed successful real-device checks for output switching/disconnection, playback-position recovery, and startup without available audio devices. The implementation observes output availability, recreates QAudioSink on default-output changes, and retains playback state during temporary device loss. Fake-output tests cover initial no-device waiting, disconnect/reconnect position recovery, explicit pause persistence, and completion after a drained track regains an output. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
 
 ## Stage 6 — measured results and current audit
 

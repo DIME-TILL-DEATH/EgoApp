@@ -6,7 +6,8 @@
 - SoundPlayer coordinates decoder streams, AudioMixer, and the audio-output abstraction.
 - DecodeStream decodes one source per playback session and spools PCM to a temporary file.
 - AudioMixer mixes PCM from zero, one, or two streams without depending on a physical audio device.
-- The production output adapter wraps QAudioSink; tests inject a fake AudioOutput.
+- The production output adapter wraps QAudioSink and observes QMediaDevices::audioOutputsChanged; tests inject a fake AudioOutput.
+- AudioOutput exposes availability independently from sink state, separating temporary device loss from a genuine sink failure.
 
 ## Lifecycle rules
 
@@ -16,10 +17,14 @@
 - Decoder starvation while a source is still decoding is not end-of-stream. Playback completes only after active decoders finish, buffered PCM drains, and the output queue drains.
 - AudioMixer has no audio-device dependency. Seeking across active streams is transactional; failed seeks restore previous stream positions.
 - SoundCore clears selected-track metadata after natural completion or terminal decoder/output errors.
+- On a default-output change or disconnection, QAudioSinkOutput retires the old sink and creates a sink for the new default when available. It creates no sink while the output list is empty.
+- SoundPlayer retains decoder streams, mixer, selected target, and playback state while output is unavailable. The UI reports this waiting state as paused; playback resumes automatically when an output returns.
+- On device loss, SoundPlayer snapshots the mixer cursor and seeks back to it before restarting on a replacement output. The cursor is PCM handed to the output, not an acoustic measurement of the last sample heard; hardware buffering can cause a small forward discrepancy.
+- Explicit user pause remains in effect across device changes. A real sink error while an output remains available remains terminal.
 
 ## Verification boundary
 
-Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer state transitions, and SoundCore integration without physical audio output. Production QAudioSink behavior, real device output, codecs, and platform-specific playback still require runtime validation.
+Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer transitions including no-device wait and disconnect/reconnect, and SoundCore integration without physical audio output. These tests simulate availability transitions; OS notification timing, real QAudioSink recreation, hardware buffering, codecs, and platform-specific playback still require runtime validation.
 
 ## Selection-aware playback
 

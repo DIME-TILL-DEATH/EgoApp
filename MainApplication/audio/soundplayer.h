@@ -57,6 +57,7 @@ private slots:
     void handlePlayerStateChanged(QtAudio::State state);
     void handleTrackDataAvailable();
     void handleTrackFinished();
+    void handleOutputAvailabilityChanged(bool available);
 
 private:
     bool allTracksFinishedAndDrained() const;
@@ -91,6 +92,8 @@ private:
     bool m_stopping{false};
     bool m_paused{false};
     bool m_outputStarted{false};
+    bool m_outputAvailable{true};
+    qint64 m_recoveryPosition{0};
     qint64 m_track1Duration{0};
     qint64 m_track2Duration{0};
 };

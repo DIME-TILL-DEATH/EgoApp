@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0–6 are complete (2026-12-04).**  **Next: Stage 7.**
+**Stages 0–7 are complete (2026-12-05).**  **Next: Stage 8.**
 
 ## Approved execution plan
 
@@ -112,13 +112,17 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 ### Stage 7 — Audio-device change resilience
 
-- Define behavior for default output-device changes, device disconnection, and no available output.
-- Implement safe output recreation/recovery while preserving target identity and a truthful UI state.
-- Verify `QAudioSink`/output lifecycle and failure cleanup.
+- Observe Qt's audio-output device list and react to default-device changes, active-device disconnection, and an empty output list.
+- Recreate QAudioSink for the new default output; do not construct or start a sink when no output is available.
+- Preserve the active playback target, decoder streams, and mixer position during temporary output loss. Expose the waiting state as paused, then resume automatically when an output returns unless the user explicitly paused playback.
+- Keep genuine sink failures and decoder failures terminal and distinct from temporary device unavailability.
+- Verify QAudioSink/output ownership and cleanup across repeated changes and shutdown.
 - Add fake-output automated tests and document the boundary between simulated and real-device coverage.
 
 **Owner manual checklist:**
 - On a supported desktop, start playback and switch or disconnect the active output device; confirm the documented recovery/no-device behavior. This is the only required owner-side check for this stage.
+
+**Status:** Complete. All six CI jobs passed in [run 47428109256](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47428109256). The owner confirmed real-device validation: switching/disconnecting the active output recovers playback and position, and the application starts correctly with no available audio output.
 
 ### Stage 8 — Playlist persistence and architecture follow-up
 
