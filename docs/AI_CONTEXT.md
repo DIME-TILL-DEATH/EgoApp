@@ -19,6 +19,7 @@ EgoApp is a Qt desktop application for AMT EgoGig4. It manages workspaces, playl
 - Preserve the existing numbered `.ego` file format.
 - `.ego` media paths are rooted at the selected workspace; a leading slash is a workspace-root marker, never a host-filesystem root.
 - Keep filesystem/domain logic out of QML. Respect Qt Model/View notification and index contracts.
+- In the editors, selection never starts playback. Playback requires an explicit user command; keyboard focus is visually distinct from row selection.
 - Use explicit ownership and lifetime semantics; treat asynchronous cancellation/failure as distinct from success.
 - Qt Multimedia is the primary audio path. SoX is legacy; do not edit third-party SoX internals.
 - Add a failing regression test before behavior changes; keep tests out of ordinary builds unless `BUILD_TESTING=ON`.

@@ -39,9 +39,9 @@ ApplicationWindow {
     }
 
     GridLayout{
+        id: _contentLayout
         anchors.fill: parent
         anchors.margins: 5
-
         columns: 5
 
         Label{
@@ -131,6 +131,7 @@ ApplicationWindow {
         }
 
         SdContentEditor{
+            id: _sdContentEditor
             Layout.fillWidth: true
             Layout.fillHeight: true
         }
@@ -164,6 +165,21 @@ ApplicationWindow {
         }
     }
 
+    EditorNavigationController {
+        id: _navigationController
+        playlistTarget: _playlistEditor
+        audioTreeTarget: _sdContentEditor
+    }
+    Binding { target: _playlistEditor; property: "navigationController"; value: _navigationController }
+    Binding { target: _sdContentEditor; property: "navigationController"; value: _navigationController }
+    Connections {
+        target: _playlistEditor
+        function onNavigationRequested() { _navigationController.activatePlaylist() }
+    }
+    Connections {
+        target: _sdContentEditor
+        function onNavigationRequested() { _navigationController.activateAudioTree() }
+    }
     Popup{
         id: _wait
 
