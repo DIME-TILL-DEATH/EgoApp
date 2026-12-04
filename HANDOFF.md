@@ -4,9 +4,9 @@
 
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
-**Working branch:** `stage-6-qt-sd-write-benchmark`  
+**Working branch:** none (Stage 6 completed; next work starts from `dev`)  
 **Branch baseline:** [`7221752`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/72217527acdd68b120a1a7ce77c669be9aa5e985)  
-**Active work:** Stage 6 — WAV conversion output throughput to SD card
+**Active work:** Stage 7 — audio-device change resilience
 
 ## Completed stages
 
@@ -30,23 +30,37 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 **Localization artifact note:** the tracked `.ts` sources include the new Hotkeys translations, but the binary `.qm` catalogs have not been regenerated in this environment. Verify/update them with Qt `lrelease` if runtime language catalogs are expected to contain these strings; this is a known packaging/localization limitation, not a code-test failure.
 
-## Active work
+## Next stage
 
-**Stage 6 — WAV conversion output throughput to SD card.** The topic branch now contains a test-only Qt diagnostic executable, `sd_write_benchmark`, plus a macOS runner at `scripts/run_sd_write_benchmark_macos.sh`.
+**Stage 7 — Audio-device change resilience.** Define and implement recovery for default output-device changes, disconnection, and no available output while preserving playback target identity and truthful UI state. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
 
-- Synthetic PCM tests compare legacy `QFile` open/append/close per chunk, one long-lived `QFile`, and the actual production `MediaImportService::createWavOutputFile()` implementation backed by `QSaveFile`.
-- Chunk sizes are configurable; the default set is 16, 64, 256, and 1024 KiB. The report separates payload writes, WAV header finalization, `flush()`, and close/`commit()`.
-- Optional `--audio-input` runs the real `QAudioDecoder` at the production 44.1 kHz, stereo, Int16 output format through all three writer strategies.
-- Optional `--sox-input` measures the legacy `Resampler::convertFile()` temp-WAV-and-copy path when `converter-lib` is built.
-- Successful test WAVs are removed after size/header/SHA-256 verification; failed files are retained. The report is saved incrementally in a new unique folder on the selected volume. No raw device access or destructive operations are used.
-- Usage and interpretation: [Qt SD-card write benchmark](docs/SD_WRITE_BENCHMARK.md).
+## Stage 6 — measured results and current audit
 
-**Pull request:** [#36 — Add Qt SD-card write benchmark](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36).
+The owner ran the Qt SD benchmark on macOS ARM64 with Qt 6.7.3 and a FAT (MS-DOS) SD volume. The 43 MiB `Nas_net_T1.wav` input produced 2,758 decoder buffers:
 
-**Validation status:** source and CMake changes are present on this branch. Automated build/CTest for the current branch head and owner-side macOS/SD-card measurements are pending. Do not treat the benchmark as validated until CI and the owner run are complete.
+- Legacy per-buffer QFile open/append/close: 17.9 s, 2.4 MiB/s.
+- QFile opened once: 2.6–3.5 s, 12.2–16.4 MiB/s.
+- Production MediaImportService QSaveFile: 2.67 s, 16.1 MiB/s.
+- The legacy pattern was about 6.7× slower than production. The old write callback consumed about 17.5 s; the one-open variants spent only about 5–6 ms in summed write callbacks.
+- A 256 MiB synthetic run measured 16.9–17.7 MiB/s for one-open QFile and QSaveFile. Most elapsed time was at close/commit, demonstrating deferred filesystem writeback.
+- Legacy SoX conversion plus destination write took 2.85 s for the 43 MiB input/output. No performance-driven SoX change is planned.
 
-**Next action:** run CI for this branch, fix any build/test findings, then have the owner run the macOS helper against `/Volumes/SD_EGO` and upload `EgoApp_Qt_Benchmark_Report.json`.
+The benchmark did not force `fsync`; no power-loss durability claim is made.
 
+The measurements cover one owner-supplied SD card and one real decoder source file (plus a 256 MiB synthetic workload); they do not constitute a cross-card or broad source-format comparison. Full results and interpretation are in [docs/SD_WRITE_BENCHMARK.md](docs/SD_WRITE_BENCHMARK.md) and [the media import contract](docs/architecture/MEDIA_IMPORT.md).
+
+### Audit result
+
+- Current `SdContentModel::startDecoding()` creates and opens one `WavOutputFile` before starting the decoder.
+- `slBufferReady()` writes each decoded buffer through the same long-lived writer.
+- `finalizeCurrentDecode()` rewrites the header, flushes, and commits that writer.
+- `MediaImportService` uses same-directory `QSaveFile` with direct-write fallback disabled.
+- Repository search found no remaining per-buffer open/close pattern in the main Qt import path. `DecodeStream` writes a temporary playback spool and is unrelated to SD import. The SoX converter is a separate legacy utility.
+- No production writer changes are justified. A regression test was added to assert one writer factory invocation, one open, multiple writes, and one commit for a successful decoded WAV import. Existing tests cover output integrity, partial writes, cancellation, and commit failure.
+
+**Stage 6 completion:** PR [#36](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36) was squash-merged into `dev` at [`b8ac9f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/b8ac9f04bfb31714ff99dd976009943cf907da3e); its CI run [47356762385](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47356762385) passed all six jobs. PR [#37](https://github.com/DIME-TILL-DEATH/EgoApp/pull/37) passed all six jobs in CI run [47367930158](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367930158) and was squash-merged into `dev` (merge details recorded in the PR history). The owner confirmed the macOS ARM64 SD benchmark and successful test results.
+
+The diagnostic utility, exact commands, report format, measured results, and interpretation are documented in [docs/SD_WRITE_BENCHMARK.md](docs/SD_WRITE_BENCHMARK.md). The benchmark did not force `fsync`, so it does not establish power-loss durability. Measurements cover one owner-supplied SD card and one real source WAV plus a 256 MiB synthetic workload; they are not a cross-card/source-format matrix.
 
 ## Project constraints
 

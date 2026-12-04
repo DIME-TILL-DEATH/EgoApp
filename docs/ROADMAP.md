@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0–5 are complete (2026-12-04).**  **Next: Stage 6.**
+**Stages 0–6 are complete (2026-12-04).**  **Next: Stage 7.**
 
 ## Approved execution plan
 
@@ -92,13 +92,24 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 - Investigate reports that adding audio files to `SONGS` is slow when the application converts the source audio to WAV and writes the converted file to the workspace/SD card. The concern is the output/write stage after conversion, not SD-card read speed during playback.
 - Treat inefficient write block sizes or write patterns as a hypothesis, not an established root cause. Measure before changing implementation.
-- Build a reproducible benchmark that separates source decoding/conversion, WAV output buffering, filesystem write calls, flush, and close. Compare representative file sizes, source formats, and SD cards. The owner-run Qt diagnostic target and macOS instructions are documented in [SD_WRITE_BENCHMARK.md](SD_WRITE_BENCHMARK.md).
+- Build a reproducible benchmark that separates source decoding/conversion, WAV output buffering, filesystem write calls, flush, and close. The Qt diagnostic utility and macOS runner are documented in [SD_WRITE_BENCHMARK.md](SD_WRITE_BENCHMARK.md).
 - Inspect the WAV output writer and evaluate block/chunk sizes, buffering, write batching, avoidable copies, and other I/O overhead. Select an approach based on measurements; do not assume that simply increasing the buffer is sufficient.
 - Record before/after throughput and latency metrics, and add correctness/regression tests for output integrity, partial writes, cancellation, and failures.
 - Preserve bounded memory, responsiveness, source data, safe destination replacement, and truthful completion/error reporting.
 
 **Owner manual checklist:**
 - If representative target SD media is available, import a few audio files and run the documented write benchmark on that card; report the card/device and measurements. Do not substitute playback/read-speed tests for this investigation.
+
+**Stage 6 findings and implementation status (2026-12-04):**
+
+- The owner-run SD benchmark confirmed that the former per-buffer open/append/close pattern was the bottleneck (17.9 s / 2.4 MiB/s) and that the current one-open production `QSaveFile` path reaches 2.67 s / 16.1 MiB/s on the tested 43 MiB file.
+- The 256 MiB synthetic test measured 16.9–17.7 MiB/s for both one-open QFile and QSaveFile. No block-size tuning or asynchronous writer is justified by these results.
+- The audit of current `dev` found no remaining per-buffer open/close writer in the main Qt import path. `DecodeStream` writes to a playback spool, not the SD import destination; the separate SoX converter is legacy and showed no speed issue in the measured case.
+- A regression test now guards one writer instance and one open per decoded WAV import. Existing tests already cover WAV output integrity, partial writes, cancellation, and commit failure.
+- Keep the existing QSaveFile implementation; no production writer rewrite, block-size tuning, or asynchronous writer is justified by the measurements.
+- Benchmark utility PR [#36](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36) was squash-merged into `dev` at [`b8ac9f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/b8ac9f04bfb31714ff99dd976009943cf907da3e); CI run [47356762385](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47356762385) passed all six jobs.
+- Regression/documentation PR [#37](https://github.com/DIME-TILL-DEATH/EgoApp/pull/37) passed all six CI jobs in run [47367930158](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367930158). The owner confirmed the benchmark run and successful tests.
+- The benchmark did not force `fsync`; it does not establish power-loss durability. Coverage is limited to one owner-supplied SD card and one real decoder source file, plus a 256 MiB synthetic workload.
 
 ### Stage 7 — Audio-device change resilience
 
