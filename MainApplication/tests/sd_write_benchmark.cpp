@@ -1,6 +1,10 @@
 #include "mediaimportservice.h"
 
 #include <QCommandLineParser>
+#include <QAudioBuffer>
+#include <QAudioDecoder>
+#include <QAudioFormat>
+#include <QEventLoop>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -16,6 +20,8 @@
 #include <QStorageInfo>
 #include <QSysInfo>
 #include <QTextStream>
+#include <QTimer>
+#include <QUrl>
 
 #ifdef EGOGIG_HAS_SOX
 #include "resampler.h"
@@ -334,7 +340,7 @@ Measurement runScenario(const Scenario &scenario, int repeat,
     else if (scenario.mode == WriterMode::QFileSingleOpen)
     {
         QFile file(filePath);
-        if (!file.open(QIODevice::ReadWrite | QIODevice::NewOnly))
+        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly))
         {
             error = file.errorString();
         }
