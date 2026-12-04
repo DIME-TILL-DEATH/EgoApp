@@ -22,6 +22,7 @@
 #include <QTextStream>
 #include <QTimer>
 #include <QUrl>
+#include <QVariant>
 
 #ifdef EGOGIG_HAS_SOX
 #include "resampler.h"
@@ -1166,7 +1167,7 @@ int run(int argc, char **argv)
     out.flush();
 
     QList<Scenario> scenarios;
-    for (int i = 0; i < qMin(2, chunkSizes.size()); ++i)
+    for (int i = 0; i < qMin(2, static_cast<int>(chunkSizes.size())); ++i)
     {
         const qint64 chunk = chunkSizes.at(i);
         scenarios.append({QStringLiteral("qfile_reopen_%1k").arg(chunk / 1024),
