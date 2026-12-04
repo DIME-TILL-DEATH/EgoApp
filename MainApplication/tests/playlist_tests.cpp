@@ -132,6 +132,30 @@ private slots:
         QVERIFY(!model.data(index, Qt::UserRole + 1000).isValid());
     }
 
+    void modelUsesFileNumberAsPersistentRecordIdentity()
+    {
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("2.ego"), "/SONGS/A.wav\\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("10.ego"), "/SONGS/B.wav\\n"));
+
+        const PlaylistLoadResult loaded = PlaylistStorage::loadSongs(m_playlistDirectory);
+        QVERIFY2(loaded.errors.isEmpty(), qPrintable(loaded.errors.join("\\n")));
+        QCOMPARE(loaded.songs.size(), 2);
+        QCOMPARE(loaded.songs.at(0).fileNum, quint16(2));
+        QCOMPARE(loaded.songs.at(1).fileNum, quint16(10));
+
+        PlaylistModel model(loaded.songs);
+        model.setDir(QDir(m_playlistDirectory));
+        QVERIFY(model.setLink(model.index(0, 0), 0, "/SONGS/A-edited.wav"));
+
+        QFile firstRecord(QDir(m_playlistDirectory).filePath("2.ego"));
+        QVERIFY(firstRecord.open(QIODevice::ReadOnly));
+        QCOMPARE(firstRecord.readAll(), QByteArray("/SONGS/A-edited.wav\\n"));
+        QFile secondRecord(QDir(m_playlistDirectory).filePath("10.ego"));
+        QVERIFY(secondRecord.open(QIODevice::ReadOnly));
+        QCOMPARE(secondRecord.readAll(), QByteArray("/SONGS/B.wav\\n"));
+        QVERIFY(!QFileInfo::exists(QDir(m_playlistDirectory).filePath("0.ego")));
+    }
+
     void modelInsertAndRemoveRenumberTheAffectedSuffix()
     {
         const QList<Song> initial{
