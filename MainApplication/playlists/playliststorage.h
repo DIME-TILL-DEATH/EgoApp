@@ -22,7 +22,7 @@ public:
                      const QList<Song> &oldSongs,
                      const QList<Song> &newSongs,
                      int firstIndex, int lastIndex,
-                            QString *errorString = nullptr) const;
+                     QString *errorString = nullptr) const;
 };
 
 #endif // PLAYLISTSTORAGE_H
