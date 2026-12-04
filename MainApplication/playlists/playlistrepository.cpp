@@ -72,7 +72,7 @@ void loadDirectories(const QString &rootPath,
         playlist.name = child.fileName();
         playlist.relativePath = relativePath;
         playlist.directoryPath = canonicalPath;
-        const PlaylistLoadResult loadResult = PlaylistStorage::loadSongs(canonicalPath);
+        const PlaylistLoadResult loadResult = m_storage.loadSongs(canonicalPath);
         playlist.songs = loadResult.songs;
         playlist.loadErrors = loadResult.errors;
         result.append(playlist);
@@ -195,7 +195,7 @@ bool PlaylistRepository::loadPlaylist(const QString &workspacePath,
     loadedPlaylist.name = components.constLast();
     loadedPlaylist.relativePath = relativePath;
     loadedPlaylist.directoryPath = currentPath;
-    const PlaylistLoadResult loadResult = PlaylistStorage::loadSongs(currentPath);
+    const PlaylistLoadResult loadResult = m_storage.loadSongs(currentPath);
     loadedPlaylist.songs = loadResult.songs;
     loadedPlaylist.loadErrors = loadResult.errors;
     *playlist = loadedPlaylist;
