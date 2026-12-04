@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0–3 are complete (2026-12-04).** Stage 3 PR [#33](https://github.com/DIME-TILL-DEATH/EgoApp/pull/33) was squash-merged into `dev` at [`40381cf`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/40381cfda972ccdbf070344999ee2d9107442648); all six CI jobs passed and the owner confirmed the manual checks. **Next: Stage 4 — MediaImportService extraction.**
+**Stages 0–4 are complete (2026-12-04).**  **Next: Stage 5.**
 
 ## Approved execution plan
 
@@ -70,30 +70,33 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 **Owner manual checklist:**
 - If suitable removable media is available, perform one representative import to the target workspace and confirm the resulting files are visible to the device workflow. Do not repeat exhaustive failure cases that are covered by automated tests.
 
-### Stage 5 — Selection-aware playback state machine and Space shortcut
+### Stage 5 — Selection-aware playback and unified keyboard navigation
 
 - Model playback target identity and explicit states/events/transitions in the audio/controller layer.
 - A newly selected WAV/song becomes the new target and starts; repeated Space presses with unchanged selection toggle that target between playing and paused.
-- Keep UI state consistent on selection changes, stop/reset, end-of-track, and playback errors.
-- Define focus behavior when text inputs or other controls should consume Space.
-- Expose playback state to QML without moving playback ownership into QML.
-- Test transition sequences, repeated key presses, target changes, and failure/end events.
+- Introduce one explicit navigation-context state machine with two contexts: playlist and audio-file tree. Keep context transitions and keyboard routing in one place rather than duplicating conditional logic across QML controls.
+- Both mouse selection/clicks and the Tab key must request the same context transition. Tab switches between the playlist and audio-file tree contexts; it must not merely follow the default tab order through unrelated controls.
+- Route Up/Down to the list belonging to the active context only. In the playlist context, preserve the established behavior: Down from no selection selects the first song, Up selects the last, and navigation stops at the first/last row without wrapping. In the audio context, Up/Down move the current selection through the visible rows of the audio-file tree, respecting its expanded/collapsed hierarchy.
+- Keep selection and focus feedback synchronized when the context changes; clicking either list must make its context active. Define initial context and behavior when a text input or another control owns keyboard input.
+- Expose playback/navigation state to QML without moving playback ownership into QML. Test state transitions from both mouse and keyboard inputs, key routing in both contexts, empty selections, boundaries, and focus ownership.
+- Update the user-facing Hotkeys dialog to describe Tab context switching and Up/Down navigation in both contexts; keep translations in sync.
 
 **Owner manual checklist:**
 - Play a WAV and a playlist song, pause/resume each with Space, then change selection and confirm the new item starts rather than toggling the previous item.
-- Confirm Space still types/activates normally when focus is in a text input or another control that owns the key.
+- Switch navigation context with both mouse and Tab; verify Up/Down operate on the active list and that clicking either list selects the same context as Tab.
+- Confirm Space and navigation keys remain available to text inputs and other controls when those controls own keyboard input.
 
-### Stage 6 — WAV conversion throughput and real-time audio performance
+### Stage 6 — WAV conversion output throughput to SD card
 
-- Establish reproducible benchmarks separating decode/encode, buffering, filesystem writes, flush, and close.
-- Compare representative files, formats, and storage media; investigate chunk sizes, buffering, copies, batching, and pipeline overhead rather than assuming larger buffers solve the issue.
-- Profile `AudioMixer::readData()` and investigate callback allocations/locking before changing its synchronization or buffer strategy.
-- Measure filesystem work in playlist `data()` before considering cache changes; ensure cache invalidation follows workspace and watcher changes.
-- Record before/after metrics and add correctness/regression tests.
-- Preserve bounded memory, responsiveness, cancellation, output integrity, and error reporting.
+- Investigate reports that adding audio files to `SONGS` is slow when the application converts the source audio to WAV and writes the converted file to the workspace/SD card. The concern is the output/write stage after conversion, not SD-card read speed during playback.
+- Treat inefficient write block sizes or write patterns as a hypothesis, not an established root cause. Measure before changing implementation.
+- Build a reproducible benchmark that separates source decoding/conversion, WAV output buffering, filesystem write calls, flush, and close. Compare representative file sizes, source formats, and SD cards.
+- Inspect the WAV output writer and evaluate block/chunk sizes, buffering, write batching, avoidable copies, and other I/O overhead. Select an approach based on measurements; do not assume that simply increasing the buffer is sufficient.
+- Record before/after throughput and latency metrics, and add correctness/regression tests for output integrity, partial writes, cancellation, and failures.
+- Preserve bounded memory, responsiveness, source data, safe destination replacement, and truthful completion/error reporting.
 
 **Owner manual checklist:**
-- If the owner has representative target SD media, run the documented benchmark on it and report the device/card and measurements. No subjective performance check is needed if benchmark evidence is sufficient.
+- If representative target SD media is available, import a few audio files and run the documented write benchmark on that card; report the card/device and measurements. Do not substitute playback/read-speed tests for this investigation.
 
 ### Stage 7 — Audio-device change resilience
 
@@ -137,37 +140,6 @@ Before firmware-related implementation or compatibility claims, follow the versi
 
 The following sections retain the detailed problem statements and review findings behind the approved stages. They are reference material, not a second or competing execution order.
 
-## Near-term feature candidates
-
-The following descriptions provide additional acceptance detail for Stages 2, 3, 5, and 6. Before implementation, inspect the current UI/audio architecture and add focused tests using TDD.
-
-### Hierarchical playlist selection and management
-
-Replace or extend the current playlist-selection dialog with a dialog that presents playlists in their folder hierarchy. Users must be able to navigate/select playlists nested at arbitrary supported folder depth, create playlists in the relevant folder, and delete playlists with clear confirmation and error handling. Preserve existing playlist identifiers, storage layout, and user data. Define behavior for empty folders, duplicate names, deleting a playlist currently in use, and folders that become empty; do not silently delete unrelated playlists or folder contents.
-
-### Selection-aware playback state machine and Space shortcut
-
-Make the Space key consistently control start/pause for the currently selected playback item, while ensuring a newly selected WAV file or song starts the newly selected item rather than toggling the previous item's paused state. The intended behavior is selection-aware:
-
-- Repeated Space presses with an unchanged selection toggle that item's playing/paused state.
-- A change to the selected WAV file or song establishes a new playback target and starts it.
-- Subsequent Space presses toggle the new target.
-- Selection changes, end-of-track, playback errors, and explicit stop/reset actions must leave the playback state and selected target consistent.
-
-Design this as an explicit playback state machine with named states/events/transitions (including target identity), not scattered QML/C++ conditionals. Define how the shortcut behaves when focus is inside text input or another control that consumes Space. Keep playback ownership in the appropriate audio/controller layer and expose state to QML; test transition sequences, repeated key presses, selection changes, and failure/end events.
-
-### Playlist navigation keyboard behavior
-
-When a playlist-selection combo box is present, Up/Down must still navigate between songs in the editor rather than unexpectedly changing the selected playlist. Define and implement clear keyboard focus/shortcut ownership so song navigation remains predictable with the combo box focused or visible, while preserving intentional keyboard operation of the combo box (for example, opening it and explicitly choosing an item). Add UI-level tests for focus and key-event propagation.
-
-### WAV conversion throughput investigation and optimization
-
-Investigate why the built-in WAV conversion path can be slower than copying already-converted files, with particular attention to writes to SD cards. Establish reproducible benchmarks that separate conversion/encoding time, buffering, filesystem write time, and flush/close time. Compare representative file sizes, formats, and storage media. Evaluate larger processing/output buffers and other appropriate approaches (chunk sizes, avoidable copies, write batching, and conversion pipeline overhead), but do not assume buffer growth alone is the solution. Preserve bounded memory use, cancellation/error handling, output integrity, and responsiveness; never report success before data is fully written. Record before/after measurements and add correctness/regression tests alongside any optimization.
-
-### Repository-wide code-style alignment
-
-After the planned functional and performance changes have settled, align formatting and code conventions consistently across the repository, including C++, headers, QML, and tests. First define or adopt explicit formatter configuration and documented conventions, then apply formatting in coherent batches without mixing unrelated behavioral changes. Ensure generated files and third-party/vendor code are handled deliberately. Run the formatter in CI (or add a check mode) so style does not drift again. This is a later quality pass, not a prerequisite for implementing the features above.
-
 ## Later candidate details
 
 ### macOS App Store workspace authorization
@@ -180,40 +152,14 @@ Before implementation, define first-run and missing-bookmark behavior, bookmark 
 
 Investigate filename/folder constraints and feature capabilities against the relevant released EgoGIG firmware tag and current `main`. Do not infer visible UI character support from FatFs configuration alone. Keep folder names distinct from WAV/MIDI basename rules and define conservative behavior for unknown/newer firmware versions.
 
-### Architecture and quality review findings
+### Remaining review candidates not covered by the approved stages
 
-The following items are an unprioritized backlog, not an execution sequence or an approved implementation commitment. The review findings were compared with the current source and subsystem documentation. Before starting any item, re-check the relevant code and add focused regression tests where behavior is involved.
+The following performance concerns are deliberately kept outside the current execution sequence. Validate them against current code and measure before proposing an implementation; they are not approved work packages.
 
-#### Correctness, data safety, and user-visible behavior
-
-- **SD-tree filter semantics:** `SdContentModel::setFilterString()` passes user input directly to `setFilterRegularExpression()`. Treating ordinary search text as a regular expression is surprising and malformed expressions can produce unexpected results. Decide whether the UI intends literal substring search or an explicitly documented regex mode; add tests for characters such as `(`, `+`, and `.`.
-- **WAV import name collisions:** verify and define collision policy when different source extensions map to the same destination WAV name (for example, `a.mp3` and `a.wav`). The current review reports that an existing WAV can be replaced without the collision behavior users receive for MIDI. Preserve existing user data; test the chosen behavior and unsupported-extension feedback.
-- **Deletion error classification:** distinguish path-safety rejection from ordinary filesystem failures such as permission denial, busy files, or media removal. The current generic “outside of PLAYLIST” message is misleading when the path is valid but deletion fails.
-- **Playback error presentation:** verify whether the `PlayerPanel` instances in both editors can show duplicate dialogs for one `SoundCore.errorOccured` signal, given that each panel owns its own dialog/connection. Consolidate error presentation only after confirming the actual QML visibility/instantiation behavior.
-- **MIDI dialog settings binding:** correct the apparent `Settings` alias in `SdContentEditor.qml` that points to `_wavFileDialog.currentFolder`; confirm the intended MIDI dialog folder property and add a focused QML-level check if practical.
-- **Audio-device changes:** define expected behavior when the system's default/output device changes while the app is running. The review reports that `QAudioSink` is created once and not recreated on device-change notifications. This matters for stage use; specify recovery, stream continuity, and no-device behavior before implementation.
-
-#### Performance and real-time audio
+#### Performance follow-up
 
 - **Filesystem work in playlist `data()`:** media-presence roles perform filesystem checks while data is queried. Measure the impact on realistic long playlists and slower/removable SD media before selecting a cache strategy. Any cache must be invalidated on workspace changes and filesystem watcher events, and must not make stale availability state authoritative.
 - **Audio callback allocations and locking:** the review reports two `QByteArray` allocations and a mutex in `AudioMixer::readData()`. Treat this as a real-time-path concern, but profile and inspect the callback contract before redesigning it. Prefer bounded/preallocated buffers and a synchronization design that avoids blocking the audio callback.
-- **Audio-device runtime verification:** automated tests use a fake output adapter; they do not establish production `QAudioSink` behavior. Keep physical-device and platform-specific checks explicit when this work is eventually addressed.
-
-#### Architecture and maintainability
-
-- **Split `SdContentModel` responsibilities:** the class currently combines the QML filesystem model, selection/filter state, path safety, import orchestration, MIDI copying, WAV decoding/output, and file-operation abstractions. Explore extracting a focused `MediaImportService` for import transactions and conversion orchestration. Keep Qt model/view state and QML-facing notifications in the model; avoid a broad rewrite or moving code merely to reduce the header's line count. The repeated “find/create SONGS and choose destination” flow in `addContent` and `addFolder` should have one shared implementation.
-- **Test seams in production declarations:** review `friend` test classes and `...ForTests` setters. Prefer constructor-injected collaborators or narrow interfaces when they represent genuine runtime dependencies and improve production design. Do not remove private test access mechanically if doing so adds abstraction without improving ownership or testability.
-- **UiCore dependency wiring:** assess whether the dependency layer, private headers, and similar `UiCore` constructors create meaningful complexity relative to the application's size. Consolidate duplicated composition logic where it reduces divergence, but preserve `UiCore` as the QML facade/composition root and do not expose internal services just to shorten delegations.
-- **Playlist persistence/model state:** revisit the separate `fileNum` state and the `PlaylistStorage` static-only API alongside the model's `m_storage` member. The review notes that row moves now preserve the numbering scheme more reliably; this is a design cleanup candidate, not by itself evidence of a current data-corruption bug.
-- **Long filesystem/persistence operations:** decompose `PlaylistStorage::saveChanges`, `SdContentModel::deleteObject`, and `SdContentModel::addContent` into named, testable steps. Preserve their current transactional guarantees and partial-failure semantics while refactoring.
-- **Shared WAV header generation:** remove duplicated PCM WAV-header construction between `SdContentModel` and `WavUtils` if their format assumptions are in fact identical. Establish one shared implementation and tests for byte layout/format parameters rather than merging superficially similar code.
-- **Localization boundaries:** keep source-code literals and internal diagnostics in English; user-visible messages must go through Qt translation facilities. Audit `WorkspaceCoordinator`, `LocalizationService`, and `ExternalToolLauncher` to distinguish user-facing errors from internal/debug text before changing them.
-- **Translatable QML strings:** replace fragile concatenation of translated fragments with complete translatable phrases and placeholders where appropriate. A concatenation is not automatically a bug, but translators must be able to reorder words and punctuation; avoid artificial translations of whitespace-only fragments.
-
-#### Configuration and behavior requiring confirmation
-
-- **Application version metadata:** `Qt.application.version` is used by QML, but the review did not find an explicit `setApplicationVersion()` call. Verify the actual value in clean Release builds on Windows and Linux first. If empty, define a single version source and set it before loading QML; add a startup/version test.
-- **Automatic language selection:** verify whether the saved `autoselect` preference is resolved against the current system locale whenever language selection is applied, or whether the resolved language is persisted and becomes stale. The existence of an `autoselect` setting alone does not establish the reported bug. Test changing the system-locale resolver between application starts and while running, then define the intended refresh policy.
 
 ## Planning and completion rules
 

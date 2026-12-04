@@ -11,8 +11,6 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 | Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native Debug/tests and Release installer compilation pass in CI; runtime support is not claimed |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
 
-Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not infer support for Ubuntu 24.04, Debian, or other distributions.
-
 ## Windows
 
 - Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are out of scope.
@@ -30,7 +28,7 @@ Ubuntu 22.04 is the only Linux distribution baseline currently claimed. Do not i
 
 ## Linux
 
-- Ubuntu 22.04 is the minimum and only claimed distribution baseline.
+- Ubuntu 22.04 is the minimum distribution baseline.
 - Qt 6.12 requires CMake 3.25+; Qt 6.11 requires CMake 3.22+.
 - Release packaging requires `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb`; missing tools fail configuration.
 - Linux Release artifacts (`EgoGIG.tar.gz` and `EgoGIG.deb`) are staged in the repository-level `deploy_linux/` directory, independent of the CMake build directory.
@@ -44,8 +42,3 @@ The source of truth is `.github/workflows/ci.yml`.
 - The native Windows 11 ARM64 job builds dependencies, runs Debug/CTest, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
 - macOS signing/package generation remains owner-local.
-
-## Evidence
-
-- [PR CI run 47081340432](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47081340432): all six jobs passed on the merged PR #27 head.
-- CI does not establish runtime compatibility with macOS 11, Windows 10 1809, or real Ubuntu desktop environments. ARM64 CI establishes compile/test/installer feasibility only, not device runtime support.
