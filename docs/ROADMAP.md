@@ -92,7 +92,7 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 - Investigate reports that adding audio files to `SONGS` is slow when the application converts the source audio to WAV and writes the converted file to the workspace/SD card. The concern is the output/write stage after conversion, not SD-card read speed during playback.
 - Treat inefficient write block sizes or write patterns as a hypothesis, not an established root cause. Measure before changing implementation.
-- Use the owner-run comparative measurements to distinguish decoder/conversion time from output I/O, including the complete operation through flush/commit. The temporary diagnostic utility used for this investigation is not retained in the product repository.
+- Use comparative measurements to distinguish decoder/conversion time from output I/O, including the complete operation through flush/commit.
 - Inspect the WAV output writer and evaluate block/chunk sizes, buffering, write batching, avoidable copies, and other I/O overhead. Select an approach based on measurements; do not assume that simply increasing the buffer is sufficient.
 - Record before/after throughput and latency metrics, and add correctness/regression tests for output integrity, partial writes, cancellation, and failures.
 - Preserve bounded memory, responsiveness, source data, safe destination replacement, and truthful completion/error reporting.
