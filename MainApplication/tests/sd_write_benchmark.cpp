@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <limits>
 
 namespace
 {
@@ -383,11 +384,6 @@ Measurement runScenario(const Scenario &scenario, int repeat,
             error = file ? file->errorString()
                          : QStringLiteral("Production WAV output factory returned null");
         }
-        else if (!writeAll(*reinterpret_cast<QIODevice *>(nullptr), nullptr, 0, nullptr))
-        {
-            // Unreachable placeholder avoided below: WavOutputFile intentionally
-            // exposes only the production writer contract, not QIODevice.
-        }
         else
         {
             // The production abstraction is deliberately driven through its
@@ -742,7 +738,7 @@ int run(int argc, char **argv)
         {QStringLiteral("cpu_architecture"), QSysInfo::currentCpuArchitecture()},
         {QStringLiteral("build_abi"), QSysInfo::buildAbi()},
         {QStringLiteral("target_root"), rootInfo.absoluteFilePath()},
-        {QStringLiteral("volume_name"), QString::fromUtf8(storage.name())},
+        {QStringLiteral("volume_name"), storage.name()},
         {QStringLiteral("filesystem_type"), QString::fromUtf8(storage.fileSystemType())},
         {QStringLiteral("volume_bytes_total"), storage.bytesTotal()},
         {QStringLiteral("volume_bytes_available_before"), storage.bytesAvailable()},
