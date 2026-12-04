@@ -833,7 +833,6 @@ Measurement runScenario(const Scenario &scenario, int repeat,
                 if (!success)
                     error = file->errorString();
             }
-            }
             if (!success)
                 file->cancelWriting();
         }
