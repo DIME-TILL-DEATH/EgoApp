@@ -4,9 +4,9 @@
 
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
-**Working branch:** `stage-6-import-writer-regression` (PR preparation)  
+**Working branch:** none (Stage 6 completed; next work starts from `dev`)  
 **Branch baseline:** [`7221752`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/72217527acdd68b120a1a7ce77c669be9aa5e985)  
-**Active work:** Stage 6 — audit and regression guard for WAV import output writes
+**Active work:** Stage 7 — audio-device change resilience
 
 ## Completed stages
 
@@ -32,7 +32,7 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 ## Next stage
 
-**Stage 6 — WAV conversion output throughput to SD card.** Investigate the output/write stage after conversion using a reproducible benchmark; separate decode, buffering, filesystem writes, flush, and close. Measure before changing buffer sizes or write patterns. Preserve bounded memory, responsiveness, source data, and transactional output guarantees. See [Stage 6](docs/ROADMAP.md#stage-6--wav-conversion-output-throughput-to-sd-card) for scope and the minimal owner-side SD-card benchmark check.
+**Stage 7 — Audio-device change resilience.** Define and implement recovery for default output-device changes, disconnection, and no available output while preserving playback target identity and truthful UI state. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
 
 ## Stage 6 — measured results and current audit
 
@@ -58,7 +58,9 @@ The measurements cover one owner-supplied SD card and one real decoder source fi
 - Repository search found no remaining per-buffer open/close pattern in the main Qt import path. `DecodeStream` writes a temporary playback spool and is unrelated to SD import. The SoX converter is a separate legacy utility.
 - No production writer changes are justified. A regression test was added to assert one writer factory invocation, one open, multiple writes, and one commit for a successful decoded WAV import. Existing tests cover output integrity, partial writes, cancellation, and commit failure.
 
-**Current validation:** source audit and test/documentation changes are in PR [#37](https://github.com/DIME-TILL-DEATH/EgoApp/pull/37). Benchmark utility PR [#36](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36) has a passing CI run [47356762385](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47356762385); owner-side benchmark is complete. CI for the latest PR #37 commit is pending (push run [47367779434](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367779434)). PR #36 remains open and must be integrated before Stage 6 is marked complete.
+**Stage 6 completion:** PR [#36](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36) was squash-merged into `dev` at [`b8ac9f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/b8ac9f04bfb31714ff99dd976009943cf907da3e); its CI run [47356762385](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47356762385) passed all six jobs. PR [#37](https://github.com/DIME-TILL-DEATH/EgoApp/pull/37) passed all six jobs in CI run [47367930158](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367930158) and was squash-merged into `dev` (merge details recorded in the PR history). The owner confirmed the macOS ARM64 SD benchmark and successful test results.
+
+The diagnostic utility, exact commands, report format, measured results, and interpretation are documented in [docs/SD_WRITE_BENCHMARK.md](docs/SD_WRITE_BENCHMARK.md). The benchmark did not force `fsync`, so it does not establish power-loss durability. Measurements cover one owner-supplied SD card and one real source WAV plus a 256 MiB synthetic workload; they are not a cross-card/source-format matrix.
 
 ## Project constraints
 
