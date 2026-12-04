@@ -48,7 +48,8 @@ QString canonicalPlaylistRoot(const QString &workspacePath)
 void loadDirectories(const QString &rootPath,
                      const QString &directoryPath,
                      const QString &relativeDirectoryPath,
-                     QList<PlaylistData> &result)
+                     QList<PlaylistData> &result,
+                     PlaylistStorage &storage)
 {
     const QDir directory(directoryPath);
     const QFileInfoList children =
@@ -72,12 +73,12 @@ void loadDirectories(const QString &rootPath,
         playlist.name = child.fileName();
         playlist.relativePath = relativePath;
         playlist.directoryPath = canonicalPath;
-        const PlaylistLoadResult loadResult = m_storage.loadSongs(canonicalPath);
+        const PlaylistLoadResult loadResult = storage.loadSongs(canonicalPath);
         playlist.songs = loadResult.songs;
         playlist.loadErrors = loadResult.errors;
         result.append(playlist);
 
-        loadDirectories(rootPath, canonicalPath, relativePath, result);
+        loadDirectories(rootPath, canonicalPath, relativePath, result, storage);
     }
 }
 }
@@ -150,7 +151,7 @@ QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath,
         return result;
     }
 
-    loadDirectories(rootPath, rootPath, {}, result);
+    loadDirectories(rootPath, rootPath, {}, result, m_storage);
 
     // Do not expose a partial snapshot if the root disappeared or became
     // inaccessible while the directory tree was being enumerated.
