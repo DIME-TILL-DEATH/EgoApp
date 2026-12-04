@@ -396,14 +396,22 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
         if (!decoding)
         {
             if (decoder.error() != QAudioDecoder::NoError && error->isEmpty())
+            {
                 *error = decoder.errorString();
+                if (error->isEmpty())
+                    *error = QStringLiteral("Qt audio decoder reported an error");
+            }
             loop.quit();
         }
     });
     QObject::connect(&decoder, qOverload<QAudioDecoder::Error>(&QAudioDecoder::error),
                      &loop, [&](QAudioDecoder::Error) {
         if (error->isEmpty())
+        {
             *error = decoder.errorString();
+            if (error->isEmpty())
+                *error = QStringLiteral("Qt audio decoder reported an error");
+        }
         decoder.stop();
         loop.quit();
     });
