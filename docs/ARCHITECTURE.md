@@ -32,7 +32,7 @@ The diagram is conceptual, not a complete call graph.
 - `MainApplication/mediaimportservice.*` — media output transactions, streaming MIDI copies, and shared SONGS directory preparation.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
-- `MainApplication/tests/` — isolated Qt Test targets and shared test support.
+- `MainApplication/tests/` — isolated Qt Test targets, shared test support, and test-only diagnostic utilities such as the removable-media write benchmark.
 - `WavConverterLib/` and `WavConverterShell/` — legacy SoX-based converter path.
 
 ## Runtime and QML boundary
