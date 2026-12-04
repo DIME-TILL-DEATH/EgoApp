@@ -30,8 +30,11 @@ The song list owns keyboard navigation only while it has active focus. It starts
 ## .ego format and persistence
 
 - Preserve the existing numbered two-line .ego format, including the optional `>` marker. Do not introduce a migration as part of playlist refactoring.
+- `Song::fileNum` is the persistent numbered-record identity, not a row index. Loading may retain gaps; edits address the existing number, while insert/delete may renumber only the affected suffix. Moving a row changes which song occupies a number but does not change the numbering scheme.
+- `PlaylistStorage` is an instance-owned collaborator of `PlaylistRepository` and `PlaylistModel`; its read/write operations are instance methods rather than a static utility API.
+- `PlaylistModel::m_corrupted` is the single source of truth for the read-only state. It is set from structural/load errors; missing media remains a separate validation state.
 - Individual record updates use same-directory `QSaveFile`.
-- Multi-file updates back up affected records before replacement/removal. On detected failure, storage attempts restoration; if restoration cannot be confirmed, retain the backup and report its path.
+- Multi-file updates are planned, backed up, applied, and restored in separate named storage steps. Affected records are backed up before replacement/removal. On detected failure, storage attempts restoration; if restoration cannot be confirmed, retain the backup and report its path.
 - This is rollback after detected filesystem errors, not crash/power-loss atomicity.
 - Loading validates numeric filenames, duplicates/out-of-range numbers, UTF-8 content, record structure, and read errors. Read-error playlists are read-only to avoid overwriting records that could not be loaded.
 - Structural .ego/filename/numbering errors mark a playlist corrupted. Missing media is a separate validation state and does not mark the playlist corrupted.
