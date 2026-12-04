@@ -299,8 +299,14 @@ void SoundPlayer::handleOutputAvailabilityChanged(bool available)
         return;
     }
     m_outputAvailable = true;
-    if (!m_paused && m_recoveryPosition > 0) m_mixer.seekToPosition(m_recoveryPosition);
+    if (!m_paused && m_recoveryPosition > 0)
+        m_mixer.seekToPosition(m_recoveryPosition);
     m_recoveryPosition = 0;
+    if (!m_paused && allTracksFinishedAndDrained())
+    {
+        finishPlayback();
+        return;
+    }
     startOutputIfReady();
     emit playbackStateChanged();
 }

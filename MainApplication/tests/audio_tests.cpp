@@ -903,6 +903,29 @@ private slots:
         player.stop();
     }
 
+    void soundPlayerCompletesDrainedTrackWhenOutputReturns()
+    {
+        auto wave = makeWaveFile(100);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        fake->simulateAvailability(false);
+        SoundPlayer player(std::move(output));
+        QSignalSpy finished(&player, &SoundPlayer::playingFinished);
+        QVERIFY(finished.isValid());
+
+        QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
+        player.setPlayPosition(10000);
+        QTest::qWait(300);
+        QCOMPARE(player.state(), SoundPlayer::PlaySd);
+        QCOMPARE(finished.count(), 0);
+        QCOMPARE(fake->startCount(), 0);
+
+        fake->simulateAvailability(true);
+        QTRY_COMPARE_WITH_TIMEOUT(player.state(), SoundPlayer::Idle, 5000);
+        QCOMPARE(finished.count(), 1);
+    }
+
 };
 QTEST_GUILESS_MAIN(AudioTests)
 #include "audio_tests.moc"

@@ -32,7 +32,7 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 ## Active stage
 
-**Stage 7 — Audio-device change resilience.** PR [#39](https://github.com/DIME-TILL-DEATH/EgoApp/pull/39) is open from `audio-device-resilience`. The implementation observes output availability, recreates QAudioSink on default-output changes, and retains playback state during temporary device loss. Fake-output tests cover initial no-device waiting, disconnect/reconnect position recovery, and explicit pause persistence. CI run [47427676788](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47427676788) is pending. Real-device validation remains pending; do not mark the stage complete until CI and the owner-side device-switch check are reviewed. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
+**Stage 7 — Audio-device change resilience.** PR [#39](https://github.com/DIME-TILL-DEATH/EgoApp/pull/39) is open from `audio-device-resilience`. The implementation observes output availability, recreates QAudioSink on default-output changes, and retains playback state during temporary device loss. Fake-output tests cover initial no-device waiting, disconnect/reconnect position recovery, explicit pause persistence, and completion after a drained track regains an output. CI run [47427676788](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47427676788) is pending. Real-device validation remains pending; do not mark the stage complete until CI and the owner-side device-switch check are reviewed. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
 
 ## Stage 6 — measured results and current audit
 
