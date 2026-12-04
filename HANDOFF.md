@@ -4,9 +4,9 @@
 
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
-**Working branch:** none (Stage 5 merged into `dev`)  
-**Branch baseline:** [`9df76f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9df76f064b52c71a5bbcf19c749795c670b8e6be)  
-**Active work:** Stage 6 — WAV conversion output throughput to SD card
+**Working branch:** `stage-6-import-writer-regression` (PR preparation)  
+**Branch baseline:** [`7221752`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/72217527acdd68b120a1a7ce77c669be9aa5e985)  
+**Active work:** Stage 6 — audit and regression guard for WAV import output writes
 
 ## Completed stages
 
@@ -33,6 +33,30 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 ## Next stage
 
 **Stage 6 — WAV conversion output throughput to SD card.** Investigate the output/write stage after conversion using a reproducible benchmark; separate decode, buffering, filesystem writes, flush, and close. Measure before changing buffer sizes or write patterns. Preserve bounded memory, responsiveness, source data, and transactional output guarantees. See [Stage 6](docs/ROADMAP.md#stage-6--wav-conversion-output-throughput-to-sd-card) for scope and the minimal owner-side SD-card benchmark check.
+
+## Stage 6 — measured results and current audit
+
+The owner ran the Qt SD benchmark on macOS ARM64 with Qt 6.7.3 and a FAT (MS-DOS) SD volume. The 43 MiB `Nas_net_T1.wav` input produced 2,758 decoder buffers:
+
+- Legacy per-buffer QFile open/append/close: 17.9 s, 2.4 MiB/s.
+- QFile opened once: 2.6–3.5 s, 12.2–16.4 MiB/s.
+- Production MediaImportService QSaveFile: 2.67 s, 16.1 MiB/s.
+- The legacy pattern was about 6.7× slower than production. The old write callback consumed about 17.5 s; the one-open variants spent only about 5–6 ms in summed write callbacks.
+- A 256 MiB synthetic run measured 16.9–17.7 MiB/s for one-open QFile and QSaveFile. Most elapsed time was at close/commit, demonstrating deferred filesystem writeback.
+- Legacy SoX conversion plus destination write took 2.85 s for the 43 MiB input/output. No performance-driven SoX change is planned.
+
+The benchmark did not force `fsync`; no power-loss durability claim is made. Full results and interpretation are in [docs/SD_WRITE_BENCHMARK.md](docs/SD_WRITE_BENCHMARK.md) and [the media import contract](docs/architecture/MEDIA_IMPORT.md).
+
+### Audit result
+
+- Current `SdContentModel::startDecoding()` creates and opens one `WavOutputFile` before starting the decoder.
+- `slBufferReady()` writes each decoded buffer through the same long-lived writer.
+- `finalizeCurrentDecode()` rewrites the header, flushes, and commits that writer.
+- `MediaImportService` uses same-directory `QSaveFile` with direct-write fallback disabled.
+- Repository search found no remaining per-buffer open/close pattern in the main Qt import path. `DecodeStream` writes a temporary playback spool and is unrelated to SD import. The SoX converter is a separate legacy utility.
+- No production writer changes are justified. A regression test was added to assert one writer factory invocation, one open, multiple writes, and one commit for a successful decoded WAV import. Existing tests cover output integrity, partial writes, cancellation, and commit failure.
+
+**Current validation:** source audit and test/documentation changes prepared; automated CI for this branch is pending. Benchmark utility PR [#36](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36) remains separate and must be integrated before Stage 6 is marked complete.
 
 ## Project constraints
 
