@@ -5,6 +5,7 @@ import "../../qml" as App
 Rectangle {
     width: 240
     height: 180
+    property alias playlistList: songList
 
     function isWithin(item, ancestor) {
         while (item) {
@@ -18,7 +19,7 @@ Rectangle {
     Keys.onPressed: function(event) {
         var hostWindow = Window.window
         var focused = hostWindow ? hostWindow.activeFocusItem : null
-        var inPlaylist = isWithin(focused, songList)
+        var inPlaylist = isWithin(focused, playlistList)
         var inAudioTree = isWithin(focused, audioTreeTarget)
         if (!inPlaylist && !inAudioTree) return
         if (inPlaylist) navigationController.activatePlaylist()
@@ -40,8 +41,8 @@ Rectangle {
         property int focusCount: 0
         property int lastDelta: 0
         property int toggleCount: 0
-        function focusNavigationList() { focusCount++; songList.forceActiveFocus() }
-        function moveSelection(delta) { lastDelta = delta; songList.moveSelection(delta) }
+        function focusNavigationList() { focusCount++; playlistList.forceActiveFocus() }
+        function moveSelection(delta) { lastDelta = delta; playlistList.moveSelection(delta) }
         function togglePlayback() { toggleCount++ }
     }
     Item {
@@ -66,7 +67,7 @@ Rectangle {
         audioTreeTarget: audioTreeTarget
     }
     App.PlaylistSongListView {
-        objectName: "songList"
+        objectName: "playlistList"
         anchors.fill: parent
         model: ["First", "Second", "Third"]
         delegate: Text {
