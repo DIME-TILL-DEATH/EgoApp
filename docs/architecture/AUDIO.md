@@ -25,8 +25,9 @@ Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer
 
 - SoundCore owns playback target identity. A playlist target is identified by its playlist model, persistent song index, and linked workspace paths; an SD audio target is identified by its source model and resolved absolute file path.
 - PlayPause toggles pause/resume only when the requested identity matches the active target. A different song or WAV file starts a new playback session.
-- Editors request playback when their selected row changes. Space is routed by the shared editor navigation controller to the active editor.
+- Selection in either editor changes only the current target; it never starts or toggles playback. Playback starts or pauses only after an explicit user command through Space or a PlayerPanel control.
 - Folders and non-WAV files do not start SD playback. Tab switches playlist/audio-tree context; Up/Down and Space are routed only while focus belongs to one of these navigation views.
+- The focused navigation delegate has a distinct outline in addition to the persistent selected-row highlight, so keyboard focus is distinguishable from selection.
 
 ## Error presentation
 

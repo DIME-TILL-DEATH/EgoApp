@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Working branch:** `stage-5-selection-aware-navigation`  
 **Branch baseline:** [`5ee42b1`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/5ee42b1c7f554dfcf59a6b4f18842d2ff0cbd7b0)  
-**Active work:** Stage 5 (implementation in progress; keyboard-navigation test harness fix pending CI)
+**Active work:** Stage 5 follow-up (selection must not trigger playback; focused delegate outline)
 
 ## Completed stages
 
@@ -18,11 +18,11 @@
 
 ## Active stage
 
-Stage 5 — selection-aware playback and unified keyboard navigation. The shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch.
+Stage 5 — selection-aware playback and unified keyboard navigation. The shared navigation controller, explicit playback commands, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch. Selection-triggered playback was identified during owner validation as incorrect and is being removed; focus indication is being clarified with a separate delegate outline.
 
 CI for HEAD `930b19a` (PR run [47332334283](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47332334283)) has passed the Ubuntu 22.04 / Qt 6.12.1 suite (all 13 test targets; playlist keyboard navigation 7/7), Windows Server 2022 / Qt 6.12.1 tests, Ubuntu Release build/package checks, and Windows Server 2022 Release/installer smoke checks. Windows ARM64 / Qt 6.12.1 Debug build and tests have passed; its Release installer build is still running. macOS 15 / Qt 6.7.3 test-target compilation is still running.
 
-The English and Russian `.ts` catalogs contain the new Hotkeys strings, but the tracked `.qm` runtime catalogs are unchanged from `dev` and must be regenerated with `lrelease` before merge. Owner interaction checks remain pending: selection-triggered playback and Space pause/resume in both editors, Tab/mouse context switching, and focus ownership in text inputs/other controls.
+The English and Russian `.ts` catalogs contain the new Hotkeys strings, but the tracked `.qm` runtime catalogs are unchanged from `dev` and must be regenerated with `lrelease` before merge. Owner validation found that selection must not start playback; this follow-up removes that behavior and adds a distinct focus outline. Re-run CI and verify mouse/keyboard selection without playback, explicit Space/PlayerPanel playback, Tab/mouse context switching, and focus ownership in text inputs/other controls.
 
 ## Project constraints
 

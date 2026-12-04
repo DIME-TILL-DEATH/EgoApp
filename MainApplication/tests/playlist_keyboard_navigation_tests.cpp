@@ -81,6 +81,25 @@ private slots:
         QCOMPARE(list->property("currentIndex").toInt(), -1);
     }
 
+    void changingSelectionDoesNotRequestPlayback()
+    {
+        QObject *list = nullptr;
+        auto view = createView(&list);
+        QVERIFY(view);
+
+        QObject *playlist = view->rootObject()->findChild<QObject *>(QStringLiteral("playlistTarget"));
+        QVERIFY(playlist);
+
+        list->setProperty("currentIndex", 0);
+        QCOMPARE(playlist->property("toggleCount").toInt(), 0);
+
+        list->setProperty("currentIndex", 1);
+        QCOMPARE(playlist->property("toggleCount").toInt(), 0);
+
+        QTest::keyClick(view.get(), Qt::Key_Space);
+        QCOMPARE(playlist->property("toggleCount").toInt(), 1);
+    }
+
     void navigationControllerRoutesKeysToTheActiveContext()
     {
         QObject *list = nullptr;
@@ -95,6 +114,7 @@ private slots:
         QTest::keyClick(view.get(), Qt::Key_Down);
         QCOMPARE(playlist->property("lastDelta").toInt(), 1);
         QCOMPARE(list->property("currentIndex").toInt(), 0);
+        QCOMPARE(playlist->property("toggleCount").toInt(), 0);
         QTest::keyClick(view.get(), Qt::Key_Tab);
         QCOMPARE(controller->property("activeContext").toInt(), 1);
         QCOMPARE(tree->property("focusCount").toInt(), 1);

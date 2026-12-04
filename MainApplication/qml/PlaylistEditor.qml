@@ -95,15 +95,6 @@ Rectangle {
                     _root.navigationController.activatePlaylist()
                     if (_root.navigationController.handleKey(event.key)) event.accepted = true
                 }
-                onCurrentIndexChanged: {
-                    var selectedSong = currentItem
-                    if (currentIndex >= 0 && selectedSong && UiCore.currentPlaylist !== null
-                            && !_root.currentPlaylistCorrupted
-                            && (selectedSong.trackT1Path !== "" || selectedSong.trackT2Path !== "")) {
-                        SoundCore.PlayPause(SoundPlayer.PlayEgo, UiCore.currentPlaylist.index(currentIndex, 0))
-                    }
-                }
-
                 DropArea{
                     anchors.fill: parent
 
@@ -263,6 +254,15 @@ Rectangle {
 
                                     source: "qrc:/icons/next.svg"
                                 }
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: "transparent"
+                                border.width: visible ? 1 : 0
+                                border.color: palette.highlightedText
+                                visible: _listView.activeFocus && _listView.currentIndex === index
+                                z: 1
                             }
 
                             states: State {

@@ -90,7 +90,6 @@ Item{
 
                 onCurrentChanged: {
                     UiCore.sdContentModel.currentSelectionChanged(currentIndex)
-                    if (currentIndex.valid) SoundCore.PlayPause(SoundPlayer.PlaySd, currentIndex)
                 }
             }
             onActiveFocusChanged: if (activeFocus) _root.navigationRequested()
@@ -110,6 +109,15 @@ Item{
                         _root.navigationRequested()
                     }
                 }
+                Rectangle {
+                    anchors.fill: parent
+                    color: "transparent"
+                    border.width: visible ? 1 : 0
+                    border.color: palette.highlightedText
+                    visible: _treeView.activeFocus && _delegate.current
+                    z: 2
+                }
+
                 DropArea{
                     id: _dropArea
                     anchors.fill: parent
