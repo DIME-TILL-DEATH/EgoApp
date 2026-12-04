@@ -382,39 +382,3 @@
     )
     add_test(NAME converter_core_tests COMMAND converter_core_tests)
 
-
-
-    # Owner-run diagnostic benchmark for removable-media WAV output.
-    # This is built only with BUILD_TESTING=ON and is not part of the app.
-    add_executable(sd_write_benchmark
-        sd_write_benchmark.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/mediaimportservice.cpp
-    )
-    target_include_directories(sd_write_benchmark
-        PRIVATE
-            ${EGOGIG_MAINAPP_SOURCE_DIR}
-    )
-    target_link_libraries(sd_write_benchmark
-        PRIVATE
-            Qt6::Core
-            Qt6::Multimedia
-    )
-    if(APPLE AND TARGET converter-lib)
-        target_include_directories(sd_write_benchmark PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
-        )
-        target_link_libraries(sd_write_benchmark PRIVATE converter-lib)
-        target_compile_definitions(sd_write_benchmark PRIVATE EGOGIG_HAS_SOX)
-    endif()
-
-    set(_sd_benchmark_smoke_target
-        "${CMAKE_CURRENT_BINARY_DIR}/sd_write_benchmark_smoke_target")
-    file(MAKE_DIRECTORY "${_sd_benchmark_smoke_target}")
-    add_test(NAME sd_write_benchmark_smoke
-        COMMAND sd_write_benchmark
-            --target-dir "${_sd_benchmark_smoke_target}"
-            --size-mib 4
-            --repeats 1
-            --chunk-sizes 16,64
-    )
-    set_tests_properties(sd_write_benchmark_smoke PROPERTIES TIMEOUT 120)
