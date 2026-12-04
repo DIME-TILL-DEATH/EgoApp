@@ -134,6 +134,8 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 **Owner manual checklist:** none expected; rely on persistence/model regression tests. Request owner validation only if a deliberate user-visible behavior change is introduced.
 
+**Implementation:** PR [#40](https://github.com/DIME-TILL-DEATH/EgoApp/pull/40) contains the Stage 8 changes; cross-platform CI is pending. No owner-side manual check is expected.
+
 ### Stage 9 — Repository-wide code-style alignment
 
 - Define formatter configuration and conventions for C++, headers, QML, and tests.
