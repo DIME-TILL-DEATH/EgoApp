@@ -23,6 +23,29 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 - Workspace changes cancel the active WAV item and discard pending items.
 - Import preparation must not delete source media.
 
+## WAV output write-performance contract
+
+- For each decoded WAV destination, `SdContentModel` creates one output writer and opens it once before starting `QAudioDecoder`.
+- Every `bufferReady` callback writes its decoded PCM bytes through that same writer. Never reopen/close the destination for individual audio buffers; this defeats buffered I/O and was measured to be about 6.7× slower on the tested SD card.
+- Finalization rewrites the WAV header, flushes, and commits the same `QSaveFile` transaction. Measure the complete operation through commit rather than timing only individual `write()` calls, because filesystem writeback may be deferred until flush/commit.
+- `sdcontentmodel_tests` includes a regression test that asserts one writer factory call and one open per import while multiple writes are issued through that writer.
+
+### Owner-run SD benchmark findings (macOS ARM64)
+
+The owner-run benchmark used Qt 6.7.3 and a FAT (MS-DOS) SD volume. With a 43 MiB PCM WAV source (`Nas_net_T1.wav`, 2,758 decoder buffers):
+
+| Writer strategy | Total time | Throughput |
+|---|---:|---:|
+| Legacy open/append/close for every buffer | 17.9 s | 2.4 MiB/s |
+| QFile opened once | 2.6–3.5 s | 12.2–16.4 MiB/s |
+| Production QSaveFile | 2.67 s | 16.1 MiB/s |
+
+The old per-buffer pattern took about 6.7× as long as the production writer. Its write callback time was about 17.5 s, versus roughly 5–6 ms summed across the one-open writers.
+
+A 256 MiB synthetic test measured approximately 16.9–17.7 MiB/s for both one-open QFile and production QSaveFile. Most elapsed time was observed at close/commit, so payload `write()` duration alone is not a useful throughput metric. The legacy SoX path completed conversion plus destination write in 2.85 s for the 43 MiB source/output; no speed-driven SoX change is indicated.
+
+These measurements do not include a forced `fsync` and therefore do not establish power-loss durability. They describe completion time reported by Qt and the filesystem on the tested Mac/SD-card combination, not a universal card-speed guarantee.
+
 ## Filesystem change behavior
 
 After successful app-owned media deletion, SdContentModel emits `mediaFilesystemChanged`; UiCore forwards it to PlaylistService so open playlists refresh missing-media state immediately. PlaylistService also observes external changes under `SONGS`; see [workspace lifecycle](WORKSPACES.md).
