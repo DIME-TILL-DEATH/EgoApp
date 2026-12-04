@@ -10,6 +10,7 @@
 
 struct FakeWavOutputState
 {
+    int openCalls = 0;
     int writeCalls = 0;
     int failWriteCall = 0;
     int commitCalls = 0;
@@ -31,6 +32,7 @@ public:
 
     bool open() override
     {
+        ++m_state->openCalls;
         m_state->open = true;
         return true;
     }
@@ -1207,6 +1209,53 @@ private slots:
         QFile preservedSource(sourcePath);
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
         QCOMPARE(preservedSource.readAll(), sourceBytes);
+    }
+
+    void wavImportOpensOneWriterAndReusesItForAllDecoderBuffers()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QByteArray sourceBytes = makePcmWavFixture();
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath("track.wav");
+        QFile source(sourcePath);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write(sourceBytes), qint64(sourceBytes.size()));
+        source.close();
+
+        const auto writerState = std::make_shared<FakeWavOutputState>();
+        int writerFactoryCalls = 0;
+
+        SdContentModel model;
+        model.setWavOutputFileFactoryForTests([writerState, &writerFactoryCalls](const QString &) {
+            ++writerFactoryCalls;
+            return std::make_unique<FakeWavOutputFile>(writerState);
+        });
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+
+        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        model.addContent(proxyIndexForPath(model, songsPath),
+                         {QUrl::fromLocalFile(sourcePath)});
+
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
+        QVERIFY2(errors.isEmpty(), qPrintable(errors.isEmpty()
+                    ? QString()
+                    : errors.first().first().toString()));
+
+        QCOMPARE(writerFactoryCalls, 1);
+        QCOMPARE(writerState->openCalls, 1);
+        QVERIFY2(writerState->writeCalls >= 3,
+                 "The same open writer must receive the initial header, decoded buffers, and final header");
+        QCOMPARE(writerState->commitCalls, 1);
+        QVERIFY(writerState->committed);
+        QVERIFY(!writerState->cancelled);
     }
 
     void successfulWavDecodeCommitsAValidOutputFile()
