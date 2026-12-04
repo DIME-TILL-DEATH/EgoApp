@@ -20,9 +20,9 @@
 
 Stage 5 — selection-aware playback and unified keyboard navigation. The shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch.
 
-The latest fix (`7af0e0a`) makes the keyboard-navigation UI test assert that focus returns within the playlist view rather than requiring the ListView itself to be the exact active focus item. This accommodates Qt Quick focus ownership by child items while still verifying that Tab returns focus to the playlist context.
+CI for HEAD `930b19a` (PR run [47332334283](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47332334283)) has passed the Ubuntu 22.04 / Qt 6.12.1 suite (all 13 test targets; playlist keyboard navigation 7/7), Windows Server 2022 / Qt 6.12.1 tests, Ubuntu Release build/package checks, and Windows Server 2022 Release/installer smoke checks. Windows ARM64 / Qt 6.12.1 Debug build and tests have passed; its Release installer build is still running. macOS 15 / Qt 6.7.3 test-target compilation is still running.
 
-CI for HEAD `7af0e0a` is running (push run [47331961107](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47331961107), PR run [47331971714](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47331971714)). The preceding run for `122135a` built the application and all Release packaging checks passed, but the Qt Test suite failed only at the final exact-focus assertion in `playlist_keyboard_navigation_tests`; all other 12 test targets passed. The updated focus assertion is awaiting cross-platform CI confirmation. Owner manual interaction checks remain pending.
+The English and Russian `.ts` catalogs contain the new Hotkeys strings, but the tracked `.qm` runtime catalogs are unchanged from `dev` and must be regenerated with `lrelease` before merge. Owner interaction checks remain pending: selection-triggered playback and Space pause/resume in both editors, Tab/mouse context switching, and focus ownership in text inputs/other controls.
 
 ## Project constraints
 
