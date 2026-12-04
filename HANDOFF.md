@@ -7,6 +7,11 @@
 **Latest integration:** [`7c848e4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/7c848e4187b43bf364d498983ee89dd113f647fa)  
 **Active feature work:** none
 
+## Latest documentation checkpoint
+
+- [`899a352`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/899a352d3766c273922d7673c3adbe3464badc88) updates `docs/ROADMAP.md` with the approved informational Spotlight tour: native Qt Quick/QML, useful with empty workspace/playlist/SD-card content, no user actions or demo data, and manual replay through Help.
+- No implementation has started. Before coding, inspect startup/settings ownership and resolve unfinished-tour dismissal plus changelog presentation and precedence; then prepare TDD coverage.
+
 ## Current baseline
 
 - Repository-wide C++/QML formatting, formatter configuration, script, and CI validation are integrated.
