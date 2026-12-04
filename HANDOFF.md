@@ -5,7 +5,7 @@
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
 **Working branch:** `stage-6-qt-sd-write-benchmark`  
-**Branch baseline:** [`9df76f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9df76f064b52c71a5bbcf19c749795c670b8e6be)  
+**Branch baseline:** [`7221752`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/72217527acdd68b120a1a7ce77c669be9aa5e985)  
 **Active work:** Stage 6 — WAV conversion output throughput to SD card
 
 ## Completed stages
