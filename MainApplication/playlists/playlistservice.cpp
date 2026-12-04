@@ -254,7 +254,7 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath) const
                 appendTrackError(
                     QCoreApplication::translate(
                         "UiCore", "Song %1 (%2) has an invalid workspace path: %3")
-                        .arg(songNumber, trackLabel, storedPath));
+                        .arg(songNumber).arg(trackLabel).arg(storedPath));
             }
             else
             {
