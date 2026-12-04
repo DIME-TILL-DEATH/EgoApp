@@ -38,7 +38,7 @@ The optional legacy SoX converter can also be measured by passing a third argume
 bash scripts/run_sd_write_benchmark_macos.sh /Volumes/SD_EGO "/path/to/source-audio-file" "/path/to/source-audio-file"
 ```
 
-The SoX run is a legacy-path reference, not the primary EgoApp import path. The current legacy converter reads the temporary WAV data into a QByteArray before writing the destination, so use a moderate representative source file and expect memory use to scale with the converted output size.
+The SoX run is a legacy-path reference, not the primary EgoApp import path. The benchmark stages the source under a unique temporary basename to avoid colliding with the converter's basename-derived temp WAV. The current legacy converter reads the temporary WAV data into a QByteArray before writing the destination, so use a moderate representative source file and expect memory use to scale with the converted output size. Source-staging copy time is recorded separately and excluded from conversion timing.
 
 ## Manual build and run
 
