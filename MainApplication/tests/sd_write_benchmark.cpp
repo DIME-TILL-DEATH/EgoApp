@@ -952,6 +952,20 @@ QJsonObject runSoxConversion(const QString &inputPath, const QString &runDirecto
         return {};
     }
 
+    const QByteArray wavSignature = output.read(12);
+    if (wavSignature.size() != 12
+        || wavSignature.left(4) != QByteArrayLiteral("RIFF")
+        || wavSignature.mid(8, 4) != QByteArrayLiteral("WAVE"))
+    {
+        *error = QStringLiteral("Legacy SoX output does not have a RIFF/WAVE signature");
+        return {};
+    }
+    if (!output.seek(0))
+    {
+        *error = output.errorString();
+        return {};
+    }
+
     QCryptographicHash hash(QCryptographicHash::Sha256);
     QByteArray buffer(static_cast<qsizetype>(MiB), Qt::Uninitialized);
     while (true)
