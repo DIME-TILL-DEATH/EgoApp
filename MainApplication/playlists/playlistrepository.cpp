@@ -49,7 +49,7 @@ void loadDirectories(const QString &rootPath,
                      const QString &directoryPath,
                      const QString &relativeDirectoryPath,
                      QList<PlaylistData> &result,
-                     PlaylistStorage &storage)
+                     const PlaylistStorage &storage)
 {
     const QDir directory(directoryPath);
     const QFileInfoList children =
