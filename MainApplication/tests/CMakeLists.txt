@@ -400,6 +400,9 @@
             Qt6::Multimedia
     )
     if(TARGET converter-lib)
+        target_include_directories(sd_write_benchmark PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
+        )
         target_link_libraries(sd_write_benchmark PRIVATE converter-lib)
         target_compile_definitions(sd_write_benchmark PRIVATE EGOGIG_HAS_SOX)
     endif()
