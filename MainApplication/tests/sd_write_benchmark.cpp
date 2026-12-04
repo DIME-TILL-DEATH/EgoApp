@@ -29,6 +29,7 @@
 #endif
 
 #include <algorithm>
+#include <cstdio>
 #include <memory>
 #include <limits>
 
