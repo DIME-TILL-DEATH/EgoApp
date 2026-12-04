@@ -2,6 +2,11 @@
 
 CI compilation is not proof of runtime support. Supported OS baselines remain owner-defined.
 
+## Build tools
+
+- The project-wide minimum is CMake 3.25. This applies to every supported Qt configuration, including Qt 6.7. A newer CMake is backward-compatible with the project's declared CMake 3.25 baseline.
+- CI pins CMake 3.25.2 for Linux Qt 6.11 and Qt 6.12 jobs; other runners must provide CMake 3.25 or newer.
+
 ## Target matrix
 
 | Target | Qt used in CI | Minimum / baseline OS | Status |
