@@ -89,8 +89,12 @@ Rectangle {
                 spacing: 2
                 onNavigationRequested: _root.navigationRequested()
                 onCurrentIndexChanged: {
-                    if (currentIndex >= 0 && UiCore.currentPlaylist !== null && !_root.currentPlaylistCorrupted)
+                    var selectedSong = currentItem
+                    if (currentIndex >= 0 && selectedSong && UiCore.currentPlaylist !== null
+                            && !_root.currentPlaylistCorrupted
+                            && (selectedSong.trackT1Path !== "" || selectedSong.trackT2Path !== "")) {
                         SoundCore.PlayPause(SoundPlayer.PlayEgo, UiCore.currentPlaylist.index(currentIndex, 0))
+                    }
                 }
 
                 DropArea{
