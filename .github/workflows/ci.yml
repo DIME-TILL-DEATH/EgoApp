@@ -90,10 +90,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            BUILD_CONVERTER=ON
+          else
+            BUILD_CONVERTER=OFF
+          fi
           cmake -S . -B build-tests \
             -DBUILD_TESTING=ON \
             -DCMAKE_BUILD_TYPE=Debug \
-            -DEGOGIG_BUILD_CONVERTER=OFF \
+            -DEGOGIG_BUILD_CONVERTER="$BUILD_CONVERTER" \
             -DEGOGIG_ENABLE_RELEASE_PACKAGING=OFF \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" 2>&1 | tee configure.log
 
@@ -103,7 +108,7 @@ jobs:
           set -euo pipefail
           cmake --build build-tests \
             --config Debug \
-            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspacecoordinator_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests media_playback_integration_tests converter_core_tests playlist_keyboard_navigation_tests \
+            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspacecoordinator_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests media_playback_integration_tests converter_core_tests playlist_keyboard_navigation_tests sd_write_benchmark \
             --parallel 2 2>&1 | tee build.log
 
       - name: Run tests
