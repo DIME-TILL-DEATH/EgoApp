@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import "../../qml" as App
 
 Rectangle {
@@ -15,7 +16,8 @@ Rectangle {
 
     Keys.priority: Keys.BeforeItem
     Keys.onPressed: function(event) {
-        var focused = window.activeFocusItem
+        var hostWindow = Window.window
+        var focused = hostWindow ? hostWindow.activeFocusItem : null
         var inPlaylist = isWithin(focused, songList)
         var inAudioTree = isWithin(focused, audioTreeTarget)
         if (!inPlaylist && !inAudioTree) return

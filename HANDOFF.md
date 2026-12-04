@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Working branch:** `stage-5-selection-aware-navigation`  
 **Branch baseline:** [`5ee42b1`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/5ee42b1c7f554dfcf59a6b4f18842d2ff0cbd7b0)  
-**Active work:** Stage 5 (implementation in progress; validation pending)
+**Active work:** Stage 5 (implementation in progress; CI rerun pending)
 
 ## Completed stages
 
@@ -18,7 +18,7 @@
 
 ## Active stage
 
-Stage 5 — selection-aware playback and unified keyboard navigation. Shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch. Build, Qt Test, and CI validation remain pending.
+Stage 5 — selection-aware playback and unified keyboard navigation. Shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch. CI run [47316293619](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47316293619) built the application successfully, but the keyboard-navigation test failed on all four test platforms. The failure was traced to unqualified `window` references in the playlist focus helper and test harness; these now use the Qt Quick `Window.window` attached property. CI rerun and manual interaction checks remain pending.
 
 ## Project constraints
 
@@ -28,3 +28,4 @@ Stage 5 — selection-aware playback and unified keyboard navigation. Shared nav
 - New behavior follows TDD; keep applicable documentation in sync.
 - Use short-lived topic branches from `dev` and PRs targeting `dev`; squash-merge only with explicit owner approval.
 - Windows x64 minimum: Windows 10 1809; ARM64 remains experimental. Linux baseline: Ubuntu 22.04.
+}
