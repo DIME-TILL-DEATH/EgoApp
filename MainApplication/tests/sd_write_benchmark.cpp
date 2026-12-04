@@ -833,10 +833,9 @@ Measurement runScenario(const Scenario &scenario, int repeat,
                 if (!success)
                     error = file->errorString();
             }
-            else
-            {
-                file->cancelWriting();
             }
+            if (!success)
+                file->cancelWriting();
         }
     }
 
@@ -1110,7 +1109,7 @@ int run(int argc, char **argv)
     QJsonObject report{
         {QStringLiteral("title"), QStringLiteral("EgoApp Qt SD write benchmark")},
         {QStringLiteral("started_at_local"), QDateTime::currentDateTime().toString(Qt::ISODateWithMs)},
-        {QStringLiteral("qt_version"), QStringLiteral(QT_VERSION_STR)},
+        {QStringLiteral("qt_version"), QString::fromLatin1(QT_VERSION_STR)},
         {QStringLiteral("os"), QSysInfo::prettyProductName()},
         {QStringLiteral("kernel"), QSysInfo::kernelType() + QLatin1Char(' ') + QSysInfo::kernelVersion()},
         {QStringLiteral("cpu_architecture"), QSysInfo::currentCpuArchitecture()},
