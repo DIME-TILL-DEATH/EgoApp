@@ -103,7 +103,7 @@ jobs:
           set -euo pipefail
           cmake --build build-tests \
             --config Debug \
-            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspacecoordinator_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests media_playback_integration_tests converter_core_tests playlist_keyboard_navigation_tests \
+            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspacecoordinator_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests media_playback_integration_tests converter_core_tests playlist_keyboard_navigation_tests sd_write_benchmark \
             --parallel 2 2>&1 | tee build.log
 
       - name: Run tests
