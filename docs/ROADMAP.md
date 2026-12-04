@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0–7 are complete (2026-12-05).**  **Next: Stage 8.**
+**Stages 0–8 are complete (2026-12-05).**  **Next: Stage 9 — repository-wide code-style alignment.**
 
 ## Approved execution plan
 
@@ -134,7 +134,9 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 **Owner manual checklist:** none expected; rely on persistence/model regression tests. Request owner validation only if a deliberate user-visible behavior change is introduced.
 
-**Implementation:** PR [#40](https://github.com/DIME-TILL-DEATH/EgoApp/pull/40) contains the Stage 8 changes; cross-platform CI is pending. No owner-side manual check is expected.
+**Status:** Complete. PR [#40](https://github.com/DIME-TILL-DEATH/EgoApp/pull/40) was squash-merged into `dev` at [`832d1d2`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/832d1d230636a2e206b055f8756feb397ec66ccd). All six jobs passed in [CI run 47433717432](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47433717432), covering Ubuntu Debug/Release, macOS Intel, Windows x64 Debug/Release, and Windows ARM64. The regression suite covers sparse numbered-record editing and complete validation-message formatting. No owner-side manual check was required.
+
+**Localization artifact note:** English/Russian `.ts` sources were updated; checked-in binary `.qm` catalogs were not regenerated in this environment and may need regeneration with Qt `lrelease` for packaged runtime translations.
 
 ### Stage 9 — Repository-wide code-style alignment
 
