@@ -4,8 +4,8 @@
 
 #include <QtTest>
 
-using TestSupport::FakeSettingsStore;
 using TestSupport::FakeLocalizationFactory;
+using TestSupport::FakeSettingsStore;
 
 class LocalizationServiceTests final : public QObject
 {
@@ -21,8 +21,7 @@ private slots:
         QVERIFY2(result.success, qPrintable(result.error));
         QCOMPARE(result.languageCode, QStringLiteral("en"));
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
-        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
-                 QStringLiteral("en"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(), QStringLiteral("en"));
 
         const auto russian = service.setLanguage(QStringLiteral("ru"));
         QVERIFY2(russian.success, qPrintable(russian.error));
@@ -34,17 +33,14 @@ private slots:
     {
         FakeSettingsStore settings;
         FakeLocalizationFactory factory;
-        LocalizationService service(settings, factory.factory(), [] {
-            return QStringLiteral("ru_RU");
-        });
+        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("ru_RU"); });
 
         const auto russian = service.setLanguage(QStringLiteral("ru"));
         QVERIFY(russian.success);
         QVERIFY(russian.changed);
         QCOMPARE(russian.languageCode, QStringLiteral("ru"));
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
-        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
-                 QStringLiteral("ru"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(), QStringLiteral("ru"));
         QCOMPARE(factory.states.size(), 1);
         QVERIFY(factory.states.at(0)->installed);
 
@@ -66,9 +62,7 @@ private slots:
     {
         FakeSettingsStore settings;
         FakeLocalizationFactory factory;
-        LocalizationService service(settings, factory.factory(), [] {
-            return QStringLiteral("en");
-        });
+        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("en"); });
 
         QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
         const auto activeTranslator = factory.states.at(0);
@@ -77,8 +71,7 @@ private slots:
         QVERIFY(!unsupported.success);
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
         QVERIFY(activeTranslator->installed);
-        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
-                 QStringLiteral("ru"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(), QStringLiteral("ru"));
 
         factory.nextLoadResult = false;
         const auto missingCatalog = service.setLanguage(QStringLiteral("en"));
@@ -86,17 +79,14 @@ private slots:
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
         QVERIFY(activeTranslator->installed);
         QCOMPARE(activeTranslator->removeCalls, 0);
-        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
-                 QStringLiteral("ru"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(), QStringLiteral("ru"));
     }
 
     void localizationAutoselectResolvesToSupportedLanguageCode()
     {
         FakeSettingsStore settings;
         FakeLocalizationFactory factory;
-        LocalizationService service(settings, factory.factory(), [] {
-            return QStringLiteral("ru_RU");
-        });
+        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("ru_RU"); });
 
         const auto result = service.setLanguage(QStringLiteral("autoselect"));
         QVERIFY(result.success);
@@ -111,9 +101,7 @@ private slots:
     {
         FakeSettingsStore settings;
         FakeLocalizationFactory factory;
-        LocalizationService service(settings, factory.factory(), [] {
-            return QStringLiteral("de_DE");
-        });
+        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("de_DE"); });
 
         const auto result = service.setLanguage(QStringLiteral("autoselect"));
         QVERIFY(result.success);
@@ -125,9 +113,7 @@ private slots:
     {
         FakeSettingsStore settings;
         FakeLocalizationFactory factory;
-        LocalizationService service(settings, factory.factory(), [] {
-            return QStringLiteral("en");
-        });
+        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("en"); });
 
         QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
         const auto previousTranslator = factory.states.first();
@@ -139,17 +125,14 @@ private slots:
         QVERIFY(previousTranslator->installed);
         QCOMPARE(previousTranslator->removeCalls, 0);
         QVERIFY(!factory.states.last()->installed);
-        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
-                 QStringLiteral("ru"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(), QStringLiteral("ru"));
     }
 
     void localizationPersistenceFailureRollsBackCandidateAndKeepsPreviousTranslator()
     {
         FakeSettingsStore settings;
         FakeLocalizationFactory factory;
-        LocalizationService service(settings, factory.factory(), [] {
-            return QStringLiteral("en");
-        });
+        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("en"); });
 
         QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
         const auto previousTranslator = factory.states.at(0);
@@ -163,8 +146,7 @@ private slots:
         QCOMPARE(factory.states.size(), 2);
         QVERIFY(!factory.states.at(1)->installed);
         QCOMPARE(factory.states.at(1)->removeCalls, 1);
-        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(),
-                 QStringLiteral("ru"));
+        QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(), QStringLiteral("ru"));
     }
 
     void localizationAutoselectReevaluatesLocaleAcrossRestartsAndWhenReapplied()
@@ -173,9 +155,7 @@ private slots:
         auto systemLocale = std::make_shared<QString>(QStringLiteral("ru_RU"));
         FakeLocalizationFactory firstFactory;
         {
-            LocalizationService firstRun(settings, firstFactory.factory(), [systemLocale] {
-                return *systemLocale;
-            });
+            LocalizationService firstRun(settings, firstFactory.factory(), [systemLocale] { return *systemLocale; });
             const auto firstResult = firstRun.setLanguage(QStringLiteral("autoselect"));
             QVERIFY(firstResult.success);
             QCOMPARE(firstRun.activeLanguageCode(), QStringLiteral("ru"));
@@ -183,9 +163,7 @@ private slots:
         }
         *systemLocale = QStringLiteral("en_US");
         FakeLocalizationFactory secondFactory;
-        LocalizationService secondRun(settings, secondFactory.factory(), [systemLocale] {
-            return *systemLocale;
-        });
+        LocalizationService secondRun(settings, secondFactory.factory(), [systemLocale] { return *systemLocale; });
         const auto restarted = secondRun.setLanguage(secondRun.preferredLanguageCode());
         QVERIFY(restarted.success);
         QVERIFY(restarted.changed);
@@ -198,7 +176,6 @@ private slots:
         QCOMPARE(secondRun.activeLanguageCode(), QStringLiteral("ru"));
         QCOMPARE(secondRun.preferredLanguageCode(), QStringLiteral("autoselect"));
     }
-
 };
 
 QTEST_MAIN(LocalizationServiceTests)

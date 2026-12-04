@@ -2,7 +2,8 @@
 #include <QDataStream>
 #include <QIODevice>
 
-WavUtils::WavUtils(QObject *parent) : QObject(parent)
+WavUtils::WavUtils(QObject *parent)
+    : QObject(parent)
 {
 }
 
@@ -11,16 +12,15 @@ QByteArray WavUtils::getHeader(quint16 numberOfChannels, quint32 sampleRate, qui
     QByteArray retBa;
     WavFile wavFile;
 
-    wavFile.riff.fileSize = sampleLength+36;
-    if(wavFile.riff.fileSize&1)
+    wavFile.riff.fileSize = sampleLength + 36;
+    if (wavFile.riff.fileSize & 1)
         wavFile.riff.fileSize++;
 
     wavFile.wave.fmt.numberOfChannels = numberOfChannels;
     wavFile.wave.fmt.sampleRate = sampleRate;
     wavFile.wave.fmt.significantBitPerSample = bitPerSample;
-    wavFile.wave.fmt.blockAlign = wavFile.wave.fmt.significantBitPerSample/8 * wavFile.wave.fmt.numberOfChannels;
+    wavFile.wave.fmt.blockAlign = wavFile.wave.fmt.significantBitPerSample / 8 * wavFile.wave.fmt.numberOfChannels;
     wavFile.wave.fmt.aveBitPerSec = wavFile.wave.fmt.sampleRate * wavFile.wave.fmt.blockAlign;
-
 
     retBa.append(wavFile.riff.id.toUtf8());
     retBa.append(IntToBa(wavFile.riff.fileSize));
@@ -44,8 +44,8 @@ QByteArray WavUtils::getHeader(quint16 numberOfChannels, quint32 sampleRate, qui
     return retBa;
 }
 
-template<typename T>
-QByteArray WavUtils::IntToBa (T val)
+template <typename T>
+QByteArray WavUtils::IntToBa(T val)
 {
     QByteArray retBa;
     QDataStream out(&retBa, QIODevice::WriteOnly);

@@ -50,6 +50,12 @@ Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, 
 - Keep claims evidence-based. Distinguish implemented behavior, automated CI coverage, manual validation, supported targets, and proposals. Never describe a planned check or unverified OS/distribution as supported or tested.
 - When a change makes a statement obsolete, remove or rewrite it rather than appending a contradictory note. Keep duplicate agent instruction files aligned with this file.
 - Documentation-only changes do not need a dedicated branch or pull request: commit them directly to the branch currently used for the active work. When documentation accompanies code/configuration changes, include it in the same logical change and pull request. Create a documentation-only PR only when the user explicitly requests one.
+## Formatting
+- Format C/C++ sources and headers with the root `.clang-format` using clang-format 18.1.8.
+- Format QML with `.qmlformat.ini` using Qt 6.7.3 `qmlformat`.
+- Run `python scripts/format_code.py --write` to apply formatting and `python scripts/format_code.py --check` to verify it.
+- The formatter intentionally excludes generated outputs, deployment payloads, and third-party/vendor trees. Exclusion is only from formatting: never delete, ignore, or untrack these repository assets as part of a formatting task.
+
 ## Firmware repository (EgoGIG)
 
 The companion firmware is developed in the public repository [DIME-TILL-DEATH/EgoGIG](https://github.com/DIME-TILL-DEATH/EgoGIG). Its `main` branch is the current development source. EgoApp and EgoGIG are maintained together; when a question depends on device behavior, firmware implementation is a first-class source of truth, not merely the vendor manual.

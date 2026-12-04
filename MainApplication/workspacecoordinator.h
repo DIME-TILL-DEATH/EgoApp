@@ -14,16 +14,14 @@ class WorkspaceCoordinator
 public:
     struct Result
     {
-        bool success{false};
-        bool changed{false};
+        bool success { false };
+        bool changed { false };
         QString error;
         QStringList loadIssues;
     };
 
-    WorkspaceCoordinator(UiCoreSettingsStore &settingsStore,
-                         UiCoreWorkspaceFileSystem &fileSystem,
-                         PlaylistService &playlistService,
-                         SdContentModel &sdContentModel);
+    WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &fileSystem,
+                         PlaylistService &playlistService, SdContentModel &sdContentModel);
 
     Result initialize();
     Result setWorkspace(const QUrl &workspaceFolderPath);
@@ -36,7 +34,7 @@ private:
     UiCoreWorkspaceFileSystem &m_fileSystem;
     PlaylistService &m_playlistService;
     SdContentModel &m_sdContentModel;
-    bool m_initialized{false};
+    bool m_initialized { false };
 
     Result prepareAndCommit(const QString &workspacePath);
 };

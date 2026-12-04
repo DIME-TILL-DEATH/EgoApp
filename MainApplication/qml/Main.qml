@@ -26,31 +26,28 @@ ApplicationWindow {
     Component.onCompleted: UiCore.initialize()
     title: "EgoGig" + " v." + Qt.application.version
 
-    Settings{
+    Settings {
         property alias width: _mainWindow.width
         property alias height: _mainWindow.height
 
         property alias workspacePath: _folderDialog.currentFolder
     }
 
+    header: MainMenu {}
 
-    header: MainMenu{
-
-    }
-
-    GridLayout{
+    GridLayout {
         id: _contentLayout
         anchors.fill: parent
         anchors.margins: 5
         columns: 5
 
-        Label{
+        Label {
             text: qsTr("Workspace:")
             Layout.columnSpan: 2
             horizontalAlignment: Label.AlignHCenter
         }
 
-        Button{
+        Button {
             Layout.columnSpan: 3
             Layout.fillWidth: true
 
@@ -58,7 +55,7 @@ ApplicationWindow {
 
             onClicked: _folderDialog.open()
 
-            FolderDialog{
+            FolderDialog {
                 id: _folderDialog
 
                 // currentFolder: UiCore.workspacePath
@@ -67,7 +64,7 @@ ApplicationWindow {
             }
         }
 
-        VolumeControl{
+        VolumeControl {
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -78,24 +75,24 @@ ApplicationWindow {
 
             label: "T1"
 
-            onSliderValueChanged: (newValue) => {
-                                    SoundCore.track1Volume = newValue
-                                }
-
-            onTrackMuteChanged: {
-                SoundCore.track1Muted = !SoundCore.track1Muted
+            onSliderValueChanged: newValue => {
+                SoundCore.track1Volume = newValue;
             }
 
-            onLeftMuteChanged: (newValue) => {
-                                   SoundCore.track1LEnabled = newValue
-                               }
+            onTrackMuteChanged: {
+                SoundCore.track1Muted = !SoundCore.track1Muted;
+            }
 
-            onRightMuteChanged: (newValue) => {
-                                   SoundCore.track1REnabled = newValue
-                               }
+            onLeftMuteChanged: newValue => {
+                SoundCore.track1LEnabled = newValue;
+            }
+
+            onRightMuteChanged: newValue => {
+                SoundCore.track1REnabled = newValue;
+            }
         }
 
-        VolumeControl{
+        VolumeControl {
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -106,37 +103,37 @@ ApplicationWindow {
 
             label: "T2"
 
-            onSliderValueChanged: (newValue) => {
-                                    SoundCore.track2Volume = newValue
-                                }
-
-            onTrackMuteChanged: {
-                SoundCore.track2Muted = !SoundCore.track2Muted
+            onSliderValueChanged: newValue => {
+                SoundCore.track2Volume = newValue;
             }
 
-            onLeftMuteChanged: (newValue) => {
-                                   SoundCore.track2LEnabled = newValue
-                               }
+            onTrackMuteChanged: {
+                SoundCore.track2Muted = !SoundCore.track2Muted;
+            }
 
-            onRightMuteChanged: (newValue) => {
-                                   SoundCore.track2REnabled = newValue
-                               }
+            onLeftMuteChanged: newValue => {
+                SoundCore.track2LEnabled = newValue;
+            }
+
+            onRightMuteChanged: newValue => {
+                SoundCore.track2REnabled = newValue;
+            }
         }
 
-        PlaylistEditor{
+        PlaylistEditor {
             id: _playlistEditor
 
             Layout.fillWidth: true
             Layout.fillHeight: true
         }
 
-        SdContentEditor{
+        SdContentEditor {
             id: _sdContentEditor
             Layout.fillWidth: true
             Layout.fillHeight: true
         }
 
-        VolumeControl{
+        VolumeControl {
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -147,21 +144,21 @@ ApplicationWindow {
 
             label: "WAV"
 
-            onSliderValueChanged: (newValue) => {
-                                    SoundCore.sdTrackVolume = newValue
-                                }
-
-            onTrackMuteChanged: {
-                SoundCore.sdTrackMuted = !SoundCore.sdTrackMuted
+            onSliderValueChanged: newValue => {
+                SoundCore.sdTrackVolume = newValue;
             }
 
-            onLeftMuteChanged: (newValue) => {
-                                   SoundCore.sdTrackLEnabled = newValue
-                               }
+            onTrackMuteChanged: {
+                SoundCore.sdTrackMuted = !SoundCore.sdTrackMuted;
+            }
 
-            onRightMuteChanged: (newValue) => {
-                                   SoundCore.sdTrackREnabled = newValue
-                               }
+            onLeftMuteChanged: newValue => {
+                SoundCore.sdTrackLEnabled = newValue;
+            }
+
+            onRightMuteChanged: newValue => {
+                SoundCore.sdTrackREnabled = newValue;
+            }
         }
     }
 
@@ -170,17 +167,29 @@ ApplicationWindow {
         playlistTarget: _playlistEditor
         audioTreeTarget: _sdContentEditor
     }
-    Binding { target: _playlistEditor; property: "navigationController"; value: _navigationController }
-    Binding { target: _sdContentEditor; property: "navigationController"; value: _navigationController }
+    Binding {
+        target: _playlistEditor
+        property: "navigationController"
+        value: _navigationController
+    }
+    Binding {
+        target: _sdContentEditor
+        property: "navigationController"
+        value: _navigationController
+    }
     Connections {
         target: _playlistEditor
-        function onNavigationRequested() { _navigationController.activatePlaylist() }
+        function onNavigationRequested() {
+            _navigationController.activatePlaylist();
+        }
     }
     Connections {
         target: _sdContentEditor
-        function onNavigationRequested() { _navigationController.activateAudioTree() }
+        function onNavigationRequested() {
+            _navigationController.activateAudioTree();
+        }
     }
-    Popup{
+    Popup {
         id: _wait
 
         width: parent.width
@@ -188,24 +197,24 @@ ApplicationWindow {
 
         modal: true
 
-        background: Rectangle{
+        background: Rectangle {
             opacity: 0.6
 
             color: palette.alternateBase
         }
 
-        Column{
+        Column {
             anchors.fill: parent
-            BusyIndicator{
+            BusyIndicator {
                 running: true
 
                 anchors.horizontalCenter: parent.horizontalCenter
 
-                width: parent.width /4
+                width: parent.width / 4
                 height: width
             }
 
-            Label{
+            Label {
                 id: _textString
                 width: parent.width
 
@@ -218,7 +227,7 @@ ApplicationWindow {
                 text: qsTr("Converting and uploading. Files left: ") + filesLeft
             }
 
-            ProgressBar{
+            ProgressBar {
                 id: _progressBar
 
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -230,33 +239,33 @@ ApplicationWindow {
         anchors.centerIn: parent
         closePolicy: Popup.NoAutoClose
 
-        Connections{
+        Connections {
             target: UiCore.sdContentModel
 
-            function onDecodingStarted(filesLeft){
+            function onDecodingStarted(filesLeft) {
                 _textString.filesLeft = filesLeft;
                 _progressBar.value = 0;
-                _wait.open()
+                _wait.open();
             }
 
-            function onDecodingUpdated(processed, fileDuration){
+            function onDecodingUpdated(processed, fileDuration) {
                 _progressBar.to = fileDuration;
                 _progressBar.value += processed;
             }
 
-            function onDecodingFinished(){
-                _wait.close()
+            function onDecodingFinished() {
+                _wait.close();
             }
         }
     }
 
-    MessageDialog{
+    MessageDialog {
         id: _errorDialog
 
         title: qsTr("Error!")
     }
 
-    CheckResultWindow{
+    CheckResultWindow {
         id: _checkResultWindow
 
         width: _mainWindow.width * 0.6
@@ -265,20 +274,20 @@ ApplicationWindow {
         color: _mainWindow.color
     }
 
-    Connections{
+    Connections {
         target: UiCore
 
-        function onErrorOccured(description){
-            _errorDialog.informativeText = description
+        function onErrorOccured(description) {
+            _errorDialog.informativeText = description;
             _errorDialog.open();
         }
     }
 
-    Connections{
+    Connections {
         target: SoundCore
 
-        function onErrorOccured(description){
-            _errorDialog.informativeText = description
+        function onErrorOccured(description) {
+            _errorDialog.informativeText = description;
             _errorDialog.open();
         }
     }

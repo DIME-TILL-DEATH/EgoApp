@@ -21,7 +21,7 @@ private slots:
         QVERIFY(fileSpy.isValid());
         QVERIFY(finishedSpy.isValid());
 
-        core.startConvert({QStringLiteral("input.wav")});
+        core.startConvert({ QStringLiteral("input.wav") });
 
         QTRY_COMPARE_WITH_TIMEOUT(fileSpy.count(), 1, 5000);
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);

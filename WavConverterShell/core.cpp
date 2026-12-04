@@ -6,16 +6,16 @@
 #include "core.h"
 
 Core::Core(QObject *parent)
-    : QObject{parent}
+    : QObject { parent }
 {
 
-    QString folderPath = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).at(0)+"/AMT/EgoGIG/convertedWAV";
+    QString folderPath =
+            QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).at(0) + "/AMT/EgoGIG/convertedWAV";
 
-    if(!QDir(folderPath).exists())
+    if (!QDir(folderPath).exists())
     {
         QDir().mkpath(folderPath);
     }
-
 }
 
 Core::~Core()
@@ -31,12 +31,10 @@ void Core::setOutputFormat(QVariant sampleRate, QVariant bitsDepth, QVariant cha
     m_outputWavFormat.channels = channels.toUInt();
     m_outputWavFormat.maxFileSize = maxFileSize.toUInt();
 
-    //resampler.setOutputFormat(m_outputWavFormat);
+    // resampler.setOutputFormat(m_outputWavFormat);
 
-    qDebug() << "Output wav format: "   << m_outputWavFormat.sampleRate
-                                        << m_outputWavFormat.bitsPerSample
-                                        << m_outputWavFormat.channels
-                                        << m_outputWavFormat.maxFileSize;
+    qDebug() << "Output wav format: " << m_outputWavFormat.sampleRate << m_outputWavFormat.bitsPerSample
+             << m_outputWavFormat.channels << m_outputWavFormat.maxFileSize;
 }
 
 void Core::setPrefixSuffix(QString prefix, QString suffix)
@@ -51,7 +49,7 @@ bool Core::setDestinationPath(QString newDestinationPath)
 {
     QDir destinationDir(newDestinationPath);
 
-    if(destinationDir.exists())
+    if (destinationDir.exists())
     {
         m_destinationDir = destinationDir;
         return true;
@@ -65,7 +63,8 @@ bool Core::setDestinationPath(QString newDestinationPath)
 
 void Core::startConvert(QStringList fileList)
 {
-    if (m_conversionFuture.isRunning()) {
+    if (m_conversionFuture.isRunning())
+    {
         emit sgError(QObject::tr("A conversion is already in progress."));
         return;
     }
@@ -78,12 +77,13 @@ void Core::convertFiles(QStringList inputFiles)
     Resampler resampler;
     resampler.setOutputFormat(m_outputWavFormat);
 
-    for(QString& file : inputFiles)
+    for (QString &file : inputFiles)
     {
         QString destinationPath = constructOutputPath(file);
         bool result = resampler.convertFile(file, destinationPath);
 
-        if(result) emit sgResamplingFinished(file);
+        if (result)
+            emit sgResamplingFinished(file);
     }
 
     emit sgOperationFinished();
@@ -95,11 +95,10 @@ QString Core::constructOutputPath(const QString &inputFilePath)
     QString fileName = fileInfo.fileName();
     QString fileSuffix = fileInfo.suffix();
     int suffixPosition = fileName.lastIndexOf(fileSuffix);
-    if(suffixPosition > 0)
+    if (suffixPosition > 0)
     {
-        fileName.truncate(suffixPosition-1); // "." also
+        fileName.truncate(suffixPosition - 1); // "." also
     }
     fileName = m_prefix + fileName + m_suffix + "." + fileSuffix;
     return m_destinationDir.absolutePath() + "/" + fileName;
 }
-

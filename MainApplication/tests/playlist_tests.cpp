@@ -48,8 +48,7 @@ private:
         if (songs.isEmpty())
             return true;
         QString error;
-        return m_storage.saveChanges(m_playlistDirectory, {}, songs,
-                                             0, songs.size() - 1, &error);
+        return m_storage.saveChanges(m_playlistDirectory, {}, songs, 0, songs.size() - 1, &error);
     }
 
     QDateTime setOldModificationTime(const QString &path)
@@ -80,10 +79,8 @@ private slots:
 
     void storageLoadsNumericOrderAndExistingFormat()
     {
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("10.ego"),
-                          "> /SONGS/Ten.wav\r\n/SONGS/Ten-B.wav\r\n"));
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("2.ego"),
-                          "/SONGS/Two.wav\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("10.ego"), "> /SONGS/Ten.wav\r\n/SONGS/Ten-B.wav\r\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("2.ego"), "/SONGS/Two.wav\n"));
 
         const PlaylistLoadResult result = m_storage.loadSongs(m_playlistDirectory);
         QVERIFY2(result.errors.isEmpty(), qPrintable(result.errors.join("\n")));
@@ -125,7 +122,7 @@ private slots:
 
     void modelReturnsInvalidDataForUnsupportedRoles()
     {
-        PlaylistModel model({song(0, "/SONGS/A.wav")});
+        PlaylistModel model({ song(0, "/SONGS/A.wav") });
         model.setDir(QDir(m_playlistDirectory));
 
         const QModelIndex index = model.index(0, 0);
@@ -159,11 +156,7 @@ private slots:
 
     void modelInsertAndRemoveRenumberTheAffectedSuffix()
     {
-        const QList<Song> initial{
-            song(0, "/SONGS/A.wav"),
-            song(1, "/SONGS/B.wav"),
-            song(2, "/SONGS/C.wav")
-        };
+        const QList<Song> initial { song(0, "/SONGS/A.wav"), song(1, "/SONGS/B.wav"), song(2, "/SONGS/C.wav") };
         QVERIFY(writeSongs(initial));
         const QString firstFile = QDir(m_playlistDirectory).filePath("0.ego");
         const QDateTime untouchedPrefixTime = setOldModificationTime(firstFile);
@@ -186,41 +179,35 @@ private slots:
         QCOMPARE(QFileInfo(firstFile).lastModified(), untouchedPrefixTime);
         QCOMPARE(model.rowCount(QModelIndex()), 3);
         for (int row = 0; row < model.rowCount(QModelIndex()); ++row)
-            QCOMPARE(model.data(model.index(row, 0), PlaylistModel::FileNumRole).toUInt(),
-                     static_cast<uint>(row));
+            QCOMPARE(model.data(model.index(row, 0), PlaylistModel::FileNumRole).toUInt(), static_cast<uint>(row));
         QVERIFY(!QFileInfo::exists(QDir(m_playlistDirectory).filePath("3.ego")));
     }
 
     void modelInsertUsesAnAvailableNumberGap()
     {
-        const QList<Song> initial{song(0, "A"), song(2, "C")};
+        const QList<Song> initial { song(0, "A"), song(2, "C") };
         QVERIFY(writeSongs(initial));
-        const QDateTime untouchedFirstTime =
-            setOldModificationTime(QDir(m_playlistDirectory).filePath("0.ego"));
-        const QDateTime untouchedLastTime =
-            setOldModificationTime(QDir(m_playlistDirectory).filePath("2.ego"));
+        const QDateTime untouchedFirstTime = setOldModificationTime(QDir(m_playlistDirectory).filePath("0.ego"));
+        const QDateTime untouchedLastTime = setOldModificationTime(QDir(m_playlistDirectory).filePath("2.ego"));
         QVERIFY(!untouchedFirstTime.isNull());
         QVERIFY(!untouchedLastTime.isNull());
 
         PlaylistModel model(initial);
         model.setDir(QDir(m_playlistDirectory));
         QVERIFY(model.insertRows(1, 1));
-        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("0.ego")).lastModified(),
-                 untouchedFirstTime);
-        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("2.ego")).lastModified(),
-                 untouchedLastTime);
+        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("0.ego")).lastModified(), untouchedFirstTime);
+        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("2.ego")).lastModified(), untouchedLastTime);
 
         QCOMPARE(model.rowCount(QModelIndex()), 3);
         QCOMPARE(model.data(model.index(0, 0), PlaylistModel::FileNumRole).toUInt(), 0u);
         QCOMPARE(model.data(model.index(1, 0), PlaylistModel::FileNumRole).toUInt(), 1u);
         QCOMPARE(model.data(model.index(2, 0), PlaylistModel::FileNumRole).toUInt(), 2u);
-        QCOMPARE(m_storage.loadSongs(m_playlistDirectory).songs.at(2).t1Path,
-                 QString("C"));
+        QCOMPARE(m_storage.loadSongs(m_playlistDirectory).songs.at(2).t1Path, QString("C"));
     }
 
     void modelRejectsInvalidRowBoundariesAndParents()
     {
-        const QList<Song> initial{song(0, "A")};
+        const QList<Song> initial { song(0, "A") };
         QVERIFY(writeSongs(initial));
         PlaylistModel model(initial);
         model.setDir(QDir(m_playlistDirectory));
@@ -239,9 +226,7 @@ private slots:
 
     void modelMoveSongMovesOneRowAndPreservesNumbering()
     {
-        const QList<Song> initial{
-            song(0, "A"), song(1, "B"), song(2, "C"), song(3, "D")
-        };
+        const QList<Song> initial { song(0, "A"), song(1, "B"), song(2, "C"), song(3, "D") };
         QVERIFY(writeSongs(initial));
 
         PlaylistModel model(initial);
@@ -260,20 +245,15 @@ private slots:
         QVERIFY(!model.moveSong(-1, 0));
         QVERIFY(!model.moveSong(0, 4));
         for (int row = 0; row < model.rowCount(QModelIndex()); ++row)
-            QCOMPARE(model.data(model.index(row, 0), PlaylistModel::FileNumRole).toUInt(),
-                     static_cast<uint>(row));
+            QCOMPARE(model.data(model.index(row, 0), PlaylistModel::FileNumRole).toUInt(), static_cast<uint>(row));
     }
 
     void modelMovePersistsOnlyTheMovedInterval()
     {
-        const QList<Song> initial{
-            song(0, "A"), song(1, "B"), song(2, "C"), song(3, "D")
-        };
+        const QList<Song> initial { song(0, "A"), song(1, "B"), song(2, "C"), song(3, "D") };
         QVERIFY(writeSongs(initial));
-        const QDateTime untouchedFirstTime =
-            setOldModificationTime(QDir(m_playlistDirectory).filePath("0.ego"));
-        const QDateTime untouchedLastTime =
-            setOldModificationTime(QDir(m_playlistDirectory).filePath("3.ego"));
+        const QDateTime untouchedFirstTime = setOldModificationTime(QDir(m_playlistDirectory).filePath("0.ego"));
+        const QDateTime untouchedLastTime = setOldModificationTime(QDir(m_playlistDirectory).filePath("3.ego"));
         QVERIFY(!untouchedFirstTime.isNull());
         QVERIFY(!untouchedLastTime.isNull());
 
@@ -285,15 +265,13 @@ private slots:
         QCOMPARE(model.data(model.index(1, 0), PlaylistModel::T1PathRole).toString(), QString("C"));
         QCOMPARE(model.data(model.index(2, 0), PlaylistModel::T1PathRole).toString(), QString("B"));
         QCOMPARE(model.data(model.index(3, 0), PlaylistModel::T1PathRole).toString(), QString("D"));
-        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("0.ego")).lastModified(),
-                 untouchedFirstTime);
-        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("3.ego")).lastModified(),
-                 untouchedLastTime);
+        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("0.ego")).lastModified(), untouchedFirstTime);
+        QCOMPARE(QFileInfo(QDir(m_playlistDirectory).filePath("3.ego")).lastModified(), untouchedLastTime);
     }
 
     void modelSingleSongEditsPersistOnlyTheirRecordAndNotifyRoles()
     {
-        const QList<Song> initial{song(0, "/SONGS/A.wav"), song(1, "/SONGS/B.wav")};
+        const QList<Song> initial { song(0, "/SONGS/A.wav"), song(1, "/SONGS/B.wav") };
         QVERIFY(writeSongs(initial));
 
         const QString file0 = QDir(m_playlistDirectory).filePath("0.ego");
@@ -307,8 +285,7 @@ private slots:
         QVERIFY(changedSpy.isValid());
 
         QVERIFY(model.setLink(model.index(0, 0), 0, "/SONGS/A1.wav"));
-        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::T1PathRole).toString(),
-                 QString("/SONGS/A1.wav"));
+        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::T1PathRole).toString(), QString("/SONGS/A1.wav"));
         QCOMPARE(changedSpy.size(), 1);
         const QList<int> track1Roles = qvariant_cast<QList<int>>(changedSpy.takeFirst().at(2));
         QVERIFY(track1Roles.contains(PlaylistModel::T1PathRole));
@@ -316,8 +293,7 @@ private slots:
         QVERIFY(track1Roles.contains(PlaylistModel::MidiExistRole));
 
         QVERIFY(model.setLink(model.index(0, 0), 1, "/SONGS/A2.wav"));
-        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::T2PathRole).toString(),
-                 QString("/SONGS/A2.wav"));
+        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::T2PathRole).toString(), QString("/SONGS/A2.wav"));
         QCOMPARE(changedSpy.size(), 1);
         const QList<int> track2Roles = qvariant_cast<QList<int>>(changedSpy.takeFirst().at(2));
         QVERIFY(track2Roles.contains(PlaylistModel::T2PathRole));
@@ -330,7 +306,7 @@ private slots:
         QVERIFY(model.data(model.index(1, 0), PlaylistModel::PlayNextRole).toBool());
         QCOMPARE(changedSpy.size(), 1);
         const QList<int> nextRoles = qvariant_cast<QList<int>>(changedSpy.takeFirst().at(2));
-        QCOMPARE(nextRoles, QList<int>{PlaylistModel::PlayNextRole});
+        QCOMPARE(nextRoles, QList<int> { PlaylistModel::PlayNextRole });
         QCOMPARE(QFileInfo(file0).lastModified(), untouchedFile0Time);
 
         const PlaylistLoadResult reloaded = m_storage.loadSongs(m_playlistDirectory);
@@ -342,7 +318,7 @@ private slots:
 
     void modelRejectsInvalidIndexesAndLeavesMemoryUntouchedOnSaveFailure()
     {
-        const QList<Song> initial{song(0, "/SONGS/A.wav")};
+        const QList<Song> initial { song(0, "/SONGS/A.wav") };
         QVERIFY(writeSongs(initial));
         PlaylistModel model(initial);
         model.setDir(QDir(m_temporaryDirectory->filePath("missing-directory")));
@@ -354,16 +330,14 @@ private slots:
         QVERIFY(!model.data(model.index(0, 0), Qt::UserRole + 100).isValid());
 
         QVERIFY(!model.setLink(model.index(0, 0), 0, "/SONGS/Changed.wav"));
-        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::T1PathRole).toString(),
-                 QString("/SONGS/A.wav"));
+        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::T1PathRole).toString(), QString("/SONGS/A.wav"));
     }
 
     void repositoryCreatesDiscoversAndRemovesNestedPlaylists()
     {
         // init() creates a default Test playlist for the other fixtures. This
         // repository test owns the complete directory tree it wants to assert.
-        const QString defaultPlaylistPath =
-            QDir(m_workspacePath).filePath("PLAYLIST/Test");
+        const QString defaultPlaylistPath = QDir(m_workspacePath).filePath("PLAYLIST/Test");
         QVERIFY(QDir(defaultPlaylistPath).removeRecursively());
 
         PlaylistRepository repository;
@@ -392,7 +366,7 @@ private slots:
         QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
         QVERIFY(writeFile(QDir(m_workspacePath).filePath("SONGS/OnlySecond.wav"), "audio"));
 
-        PlaylistModel model({song(0, {}, "/SONGS/OnlySecond.wav")});
+        PlaylistModel model({ song(0, {}, "/SONGS/OnlySecond.wav") });
         model.setWorkspacePath(m_workspacePath);
 
         QVERIFY(!model.data(model.index(0, 0), PlaylistModel::T1MissingRole).toBool());
@@ -413,8 +387,7 @@ private slots:
         QVERIFY(service.setWorkspacePath(m_workspacePath));
 
         const QStringList errors = service.checkPlaylist("Test");
-        QVERIFY2(errors.join("\n").contains(
-                     "Song 0 (track 1) has an invalid workspace path: ../outside.wav"),
+        QVERIFY2(errors.join("\n").contains("Song 0 (track 1) has an invalid workspace path: ../outside.wav"),
                  qPrintable(errors.join("\n")));
     }
 
@@ -424,8 +397,7 @@ private slots:
         QVERIFY(QDir().mkpath(songsRoot));
         const QString songsDirectory = QDir(songsRoot).filePath("Set");
         const QString trackPath = QDir(songsDirectory).filePath("Track.wav");
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"),
-                          "/SONGS/Set/Track.wav\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"), "/SONGS/Set/Track.wav\n"));
 
         PlaylistService service;
         QVERIFY(service.setWorkspacePath(m_workspacePath));
@@ -460,12 +432,11 @@ private slots:
     {
         QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
         QVERIFY(writeFile(QDir(m_workspacePath).filePath("SONGS/Second.wav"), "dummy"));
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"),
-                          "\n/SONGS/Second.wav"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"), "\n/SONGS/Second.wav"));
 
         PlaylistService service;
         service.setWorkspacePath(m_workspacePath);
-        QCOMPARE(service.playlistPaths(), QStringList{"Test"});
+        QCOMPARE(service.playlistPaths(), QStringList { "Test" });
 
         const QStringList validResult = service.checkPlaylist("Test");
         QVERIFY(validResult.join("\n").contains("Playlist is OK"));

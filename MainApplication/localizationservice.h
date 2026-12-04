@@ -24,15 +24,14 @@ public:
 
     struct Result
     {
-        bool success{false};
-        bool changed{false};
+        bool success { false };
+        bool changed { false };
         QString languageCode;
         QString error;
     };
 
-    explicit LocalizationService(UiCoreSettingsStore &settingsStore,
-                                  TranslatorFactory translatorFactory = {},
-                                  LocaleLanguageResolver localeLanguageResolver = {});
+    explicit LocalizationService(UiCoreSettingsStore &settingsStore, TranslatorFactory translatorFactory = {},
+                                 LocaleLanguageResolver localeLanguageResolver = {});
 
     Result setLanguage(const QString &languageCode);
     QString preferredLanguageCode() const;

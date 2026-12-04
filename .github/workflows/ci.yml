@@ -12,6 +12,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+
+  formatting:
+    name: Repository formatting
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Python and clang-format
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pinned clang-format
+        run: python -m pip install clang-format==18.1.8
+
+      - name: Install pinned Qt QML formatter
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.3'
+          arch: linux_gcc_64
+          install-deps: false
+          cache: true
+
+      - name: Check C++ and QML formatting
+        run: python scripts/format_code.py --check
   tests:
     name: ${{ matrix.platform }} / Qt ${{ matrix.qt-version }}
     runs-on: ${{ matrix.os }}

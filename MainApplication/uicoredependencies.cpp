@@ -9,16 +9,12 @@ namespace
 class QSettingsStore final : public UiCoreSettingsStore
 {
 public:
-    QVariant value(const QString &key,
-                   const QVariant &defaultValue = QVariant()) const override
+    QVariant value(const QString &key, const QVariant &defaultValue = QVariant()) const override
     {
         return m_settings.value(key, defaultValue);
     }
 
-    void setValue(const QString &key, const QVariant &value) override
-    {
-        m_settings.setValue(key, value);
-    }
+    void setValue(const QString &key, const QVariant &value) override { m_settings.setValue(key, value); }
 
     bool sync() override
     {
@@ -26,10 +22,7 @@ public:
         return m_settings.status() == QSettings::NoError;
     }
 
-    void remove(const QString &key) override
-    {
-        m_settings.remove(key);
-    }
+    void remove(const QString &key) override { m_settings.remove(key); }
 
 private:
     QSettings m_settings;
@@ -49,10 +42,7 @@ public:
         return path;
     }
 
-    bool createDirectory(const QString &path) override
-    {
-        return QDir().mkpath(path);
-    }
+    bool createDirectory(const QString &path) override { return QDir().mkpath(path); }
 };
 }
 

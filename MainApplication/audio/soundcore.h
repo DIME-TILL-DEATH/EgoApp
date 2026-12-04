@@ -136,12 +136,12 @@ private:
     QSettings m_settings;
     SoundPlayer m_soundPlayer;
 
-    qint64 m_egoTrackDuration{0};
-    qint64 m_sdTrackDuration{0};
+    qint64 m_egoTrackDuration { 0 };
+    qint64 m_sdTrackDuration { 0 };
 
-    float m_track1Volume{1.0};
-    float m_track2Volume{1.0};
-    float m_sdTrackVolume{1.0};
+    float m_track1Volume { 1.0 };
+    float m_track2Volume { 1.0 };
+    float m_sdTrackVolume { 1.0 };
 
     bool m_track1LEnabled;
     bool m_track1REnabled;
@@ -149,11 +149,11 @@ private:
     bool m_track2REnabled;
     bool m_sdTrackLEnabled;
     bool m_sdTrackREnabled;
-    qint64 m_egoTrackPosition{0};
-    qint64 m_sdTrackPosition{0};
-    bool m_track1Muted{false};
-    bool m_track2Muted{false};
-    bool m_sdTrackMuted{false};
+    qint64 m_egoTrackPosition { 0 };
+    qint64 m_sdTrackPosition { 0 };
+    bool m_track1Muted { false };
+    bool m_track2Muted { false };
+    bool m_sdTrackMuted { false };
     QString m_egoSongPlaying;
     QString m_wavPlaying;
     QString m_playingEgoTrack1Path;

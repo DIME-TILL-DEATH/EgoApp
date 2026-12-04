@@ -15,8 +15,8 @@ public:
     bool load(const QString &languageCode) override
     {
         const QString catalogPath = languageCode == QStringLiteral("ru")
-            ? QStringLiteral(":/translations/EgoGIG_ru.qm")
-            : QStringLiteral(":/translations/EgoGIG_en.qm");
+                ? QStringLiteral(":/translations/EgoGIG_ru.qm")
+                : QStringLiteral(":/translations/EgoGIG_en.qm");
         const bool loaded = m_translator.load(catalogPath);
         m_empty = loaded && m_translator.isEmpty();
         return loaded;
@@ -41,38 +41,29 @@ public:
         m_installed = false;
     }
 
-    ~QtLocalizationTranslator() override
-    {
-        remove();
-    }
+    ~QtLocalizationTranslator() override { remove(); }
 
 private:
     QTranslator m_translator;
-    bool m_empty{false};
-    bool m_installed{false};
+    bool m_empty { false };
+    bool m_installed { false };
 };
 }
 
-LocalizationService::LocalizationService(
-    UiCoreSettingsStore &settingsStore,
-    TranslatorFactory translatorFactory,
-    LocaleLanguageResolver localeLanguageResolver)
+LocalizationService::LocalizationService(UiCoreSettingsStore &settingsStore, TranslatorFactory translatorFactory,
+                                         LocaleLanguageResolver localeLanguageResolver)
     : m_settingsStore(settingsStore)
     , m_translatorFactory(std::move(translatorFactory))
     , m_localeLanguageResolver(std::move(localeLanguageResolver))
 {
     if (!m_translatorFactory)
     {
-        m_translatorFactory = [] {
-            return std::make_unique<QtLocalizationTranslator>();
-        };
+        m_translatorFactory = [] { return std::make_unique<QtLocalizationTranslator>(); };
     }
 
     if (!m_localeLanguageResolver)
     {
-        m_localeLanguageResolver = [] {
-            return QLocale().name().left(2).toLower();
-        };
+        m_localeLanguageResolver = [] { return QLocale().name().left(2).toLower(); };
     }
 }
 
@@ -82,39 +73,34 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
     const QString resolvedLanguage = resolveLanguageCode(normalizedPreference);
     if (resolvedLanguage.isEmpty())
     {
-        return {false, false, {}, QStringLiteral("Unsupported application language: %1")
-                                    .arg(languageCode)};
+        return { false, false, {}, QStringLiteral("Unsupported application language: %1").arg(languageCode) };
     }
 
     const QString previousPreference =
-        m_settingsStore.value(QString::fromLatin1(LanguageSettingKey),
-                              QStringLiteral("autoselect")).toString();
+            m_settingsStore.value(QString::fromLatin1(LanguageSettingKey), QStringLiteral("autoselect")).toString();
     const bool preferenceChanged = previousPreference != normalizedPreference;
-    const bool needsTranslator = !m_translator
-        || m_activeLanguageCode != resolvedLanguage;
+    const bool needsTranslator = !m_translator || m_activeLanguageCode != resolvedLanguage;
 
     if (!preferenceChanged && !needsTranslator)
-        return {true, false, resolvedLanguage, {}};
+        return { true, false, resolvedLanguage, {} };
 
     std::unique_ptr<LocalizationTranslator> candidate;
     if (needsTranslator)
     {
         candidate = m_translatorFactory();
         if (!candidate)
-            return {false, false, {}, QStringLiteral("Could not create a language translator")};
+            return { false, false, {}, QStringLiteral("Could not create a language translator") };
 
         if (!candidate->load(resolvedLanguage))
         {
-            return {false, false, {},
-                    QStringLiteral("Could not load the %1 language catalog")
-                        .arg(resolvedLanguage)};
+            return { false, false, {}, QStringLiteral("Could not load the %1 language catalog").arg(resolvedLanguage) };
         }
 
         if (!candidate->install())
         {
-            return {false, false, {},
-                    QStringLiteral("Could not install the %1 language catalog")
-                        .arg(resolvedLanguage)};
+            return {
+                false, false, {}, QStringLiteral("Could not install the %1 language catalog").arg(resolvedLanguage)
+            };
         }
     }
 
@@ -123,15 +109,13 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
         m_settingsStore.setValue(QString::fromLatin1(LanguageSettingKey), normalizedPreference);
         if (!m_settingsStore.sync())
         {
-            m_settingsStore.setValue(QString::fromLatin1(LanguageSettingKey),
-                                     previousPreference);
+            m_settingsStore.setValue(QString::fromLatin1(LanguageSettingKey), previousPreference);
             (void)m_settingsStore.sync();
 
             if (candidate)
                 candidate->remove();
 
-            return {false, false, {},
-                    QStringLiteral("Could not save the application language preference")};
+            return { false, false, {}, QStringLiteral("Could not save the application language preference") };
         }
     }
 
@@ -144,13 +128,12 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
         m_activeLanguageCode = resolvedLanguage;
     }
 
-    return {true, preferenceChanged || needsTranslator, resolvedLanguage, {}};
+    return { true, preferenceChanged || needsTranslator, resolvedLanguage, {} };
 }
 
 QString LocalizationService::preferredLanguageCode() const
 {
-    return m_settingsStore.value(QString::fromLatin1(LanguageSettingKey),
-                                 QStringLiteral("autoselect")).toString();
+    return m_settingsStore.value(QString::fromLatin1(LanguageSettingKey), QStringLiteral("autoselect")).toString();
 }
 
 QString LocalizationService::activeLanguageCode() const
@@ -164,9 +147,8 @@ QString LocalizationService::resolveLanguageCode(const QString &languageCode) co
     if (normalized == QStringLiteral("autoselect"))
     {
         const QString localeCode = m_localeLanguageResolver().trimmed().left(2).toLower();
-        return localeCode == QStringLiteral("ru") || localeCode == QStringLiteral("en")
-            ? localeCode
-            : QStringLiteral("en");
+        return localeCode == QStringLiteral("ru") || localeCode == QStringLiteral("en") ? localeCode
+                                                                                        : QStringLiteral("en");
     }
 
     if (normalized == QStringLiteral("en") || normalized == QStringLiteral("ru"))

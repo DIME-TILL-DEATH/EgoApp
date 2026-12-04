@@ -32,7 +32,9 @@ Dialog {
                 clip: true
                 model: UiCore.playlistTreeModel
                 selectionModel: ItemSelectionModel {}
-                columnWidthProvider: function(column) { return playlistTree.width }
+                columnWidthProvider: function (column) {
+                    return playlistTree.width;
+                }
 
                 delegate: TreeViewDelegate {
                     id: treeDelegate
@@ -47,16 +49,14 @@ Dialog {
                     highlighted: current
                     palette.buttonText: "white"
                     background: Rectangle {
-                        color: treeDelegate.current ? "#2878D0"
-                             : treeDelegate.hovered ? "#3A78B8"
-                             : "#304A90D9"
+                        color: treeDelegate.current ? "#2878D0" : treeDelegate.hovered ? "#3A78B8" : "#304A90D9"
                     }
 
                     onClicked: {
-                        root.selectedPath = playlistPath
-                        root.selectedIndex = playlistIndex
+                        root.selectedPath = playlistPath;
+                        root.selectedIndex = playlistIndex;
                         if (hasChildren && playlistTree.currentRow >= 0)
-                            playlistTree.toggleExpanded(playlistTree.currentRow)
+                            playlistTree.toggleExpanded(playlistTree.currentRow);
                     }
                 }
 
@@ -84,9 +84,7 @@ Dialog {
                         anchors.rightMargin: 8
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideMiddle
-                        text: root.selectedPath.length > 0
-                              ? root.selectedPath
-                              : qsTr("No playlist selected — creation in PLAYLIST root")
+                        text: root.selectedPath.length > 0 ? root.selectedPath : qsTr("No playlist selected — creation in PLAYLIST root")
                     }
                 }
 
@@ -97,8 +95,8 @@ Dialog {
                     text: qsTr("Select")
                     enabled: root.selectedIndex >= 0
                     onClicked: {
-                        UiCore.currentPlaylistIndex = root.selectedIndex
-                        root.accept()
+                        UiCore.currentPlaylistIndex = root.selectedIndex;
+                        root.accept();
                     }
                 }
             }
@@ -142,9 +140,9 @@ Dialog {
                         height: parent.height
                         text: qsTr("Clear selection")
                         onClicked: {
-                            root.selectedPath = ""
-                            root.selectedIndex = -1
-                            playlistTree.selectionModel.clear()
+                            root.selectedPath = "";
+                            root.selectedIndex = -1;
+                            playlistTree.selectionModel.clear();
                         }
                     }
 
@@ -186,13 +184,13 @@ Dialog {
         }
 
         onOpened: {
-            nameField.clear()
-            nameField.forceActiveFocus()
+            nameField.clear();
+            nameField.forceActiveFocus();
         }
 
         onAccepted: {
             if (UiCore.createPlaylist(root.selectedPath, nameField.text.trim()))
-                nameField.clear()
+                nameField.clear();
         }
     }
 
@@ -207,9 +205,7 @@ Dialog {
         width: 380
         standardButtons: Dialog.Yes | Dialog.No
 
-        property bool activePlaylistIsInside: UiCore.currentPlaylist !== null
-                                             && (UiCore.currentPlaylist.playlistPath === root.selectedPath
-                                                 || UiCore.currentPlaylist.playlistPath.startsWith(root.selectedPath + "/"))
+        property bool activePlaylistIsInside: UiCore.currentPlaylist !== null && (UiCore.currentPlaylist.playlistPath === root.selectedPath || UiCore.currentPlaylist.playlistPath.startsWith(root.selectedPath + "/"))
 
         contentItem: Item {
             implicitWidth: 340
@@ -220,24 +216,22 @@ Dialog {
 
                 width: parent.implicitWidth
                 wrapMode: Text.Wrap
-                text: removeConfirmation.activePlaylistIsInside
-                      ? qsTr("Delete %1 and all playlists inside it? The active playlist will be changed.").arg(root.selectedPath)
-                      : qsTr("Delete %1 and all playlists inside it?").arg(root.selectedPath)
+                text: removeConfirmation.activePlaylistIsInside ? qsTr("Delete %1 and all playlists inside it? The active playlist will be changed.").arg(root.selectedPath) : qsTr("Delete %1 and all playlists inside it?").arg(root.selectedPath)
             }
         }
 
         onAccepted: {
             if (UiCore.removePlaylist(root.selectedPath)) {
-                root.selectedPath = ""
-                root.selectedIndex = -1
-                playlistTree.selectionModel.clear()
+                root.selectedPath = "";
+                root.selectedIndex = -1;
+                playlistTree.selectionModel.clear();
             }
         }
     }
 
     onOpened: {
-        selectedPath = ""
-        selectedIndex = -1
-        playlistTree.selectionModel.clear()
+        selectedPath = "";
+        selectedIndex = -1;
+        playlistTree.selectionModel.clear();
     }
 }

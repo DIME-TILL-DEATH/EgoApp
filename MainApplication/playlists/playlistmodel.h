@@ -20,7 +20,8 @@ class PlaylistModel : public QAbstractListModel
     Q_PROPERTY(QString playlistName READ playlistName CONSTANT)
 
 public:
-    enum ListRoles {
+    enum ListRoles
+    {
         FileNumRole = Qt::UserRole + 1,
         PlayNextRole,
         T1PathRole,
@@ -51,10 +52,8 @@ public:
     bool isCorrupted() const { return m_corrupted; }
     bool resolveMediaPath(const QString &storedPath, QString *resolvedPath) const;
 
-    Q_INVOKABLE bool insertRows(int position, int count,
-                                const QModelIndex &parent = QModelIndex()) override;
-    Q_INVOKABLE bool removeRows(int position, int count,
-                                const QModelIndex &parent = QModelIndex()) override;
+    Q_INVOKABLE bool insertRows(int position, int count, const QModelIndex &parent = QModelIndex()) override;
+    Q_INVOKABLE bool removeRows(int position, int count, const QModelIndex &parent = QModelIndex()) override;
     Q_INVOKABLE bool moveSong(int fromPosition, int toPosition);
 
     Q_INVOKABLE bool setLink(const QModelIndex &index, quint8 trackNum, QString path);
@@ -79,13 +78,13 @@ private:
     QList<Song> m_songList;
     QDir m_dir;
     PlaylistStorage m_storage;
-    bool m_corrupted{false};
+    bool m_corrupted { false };
 
     bool isTrackMissing(const QString &path) const;
     bool persistSongRange(const QList<Song> &songList, int firstIndex, int lastIndex);
 
-    bool moveRows(const QModelIndex &sourceParent, int sourceRow, int count,
-                  const QModelIndex &destinationParent, int destinationChild) override;
+    bool moveRows(const QModelIndex &sourceParent, int sourceRow, int count, const QModelIndex &destinationParent,
+                  int destinationChild) override;
 };
 
 #endif // PLAYLISTMODEL_H

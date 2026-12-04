@@ -31,10 +31,10 @@ protected:
 private:
     struct TrackSettings
     {
-        float volume{1.0f};
-        bool leftEnabled{true};
-        bool rightEnabled{true};
-        bool muted{false};
+        float volume { 1.0f };
+        bool leftEnabled { true };
+        bool rightEnabled { true };
+        bool muted { false };
     };
 
     static constexpr qint64 BytesPerFrame = 2 * sizeof(qint16);
@@ -44,9 +44,9 @@ private:
     QPointer<QIODevice> m_track2;
     TrackSettings m_track1Settings;
     TrackSettings m_track2Settings;
-    bool m_track1Finished{true};
-    bool m_track2Finished{true};
-    qint64 m_positionFrames{0};
+    bool m_track1Finished { true };
+    bool m_track2Finished { true };
+    qint64 m_positionFrames { 0 };
     mutable QMutex m_mutex;
 };
 

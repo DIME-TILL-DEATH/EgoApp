@@ -5,13 +5,13 @@
 #include <QString>
 #include <QByteArray>
 
-//http://www-mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/WAVE.html
-//http://microsin.ru/content/view/1197/44/
+// http://www-mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/WAVE.html
+// http://microsin.ru/content/view/1197/44/
 
 struct idRiff
 {
     const QString id = "RIFF";
-    quint32 fileSize   = 0;     // realFileSize - 8
+    quint32 fileSize = 0; // realFileSize - 8
 };
 
 struct idFmt
@@ -25,7 +25,7 @@ struct idFmt
     quint16 blockAlign;
     quint16 significantBitPerSample;
     quint16 extraFormatByte; // absent if compressionCode = 1;
-    QByteArray *ExtData;     // absent if compressionCode = 1;
+    QByteArray *ExtData; // absent if compressionCode = 1;
 };
 
 struct idData
@@ -48,17 +48,17 @@ struct WavFile
     idWave wave;
 };
 
-
 class WavUtils : public QObject
 {
     Q_OBJECT
 public:
     explicit WavUtils(QObject *parent = nullptr);
-    static QByteArray getHeader(quint16 numberOfChannels, quint32 sampleRate, quint16 bitPerSample, quint32 sampleLength);
+    static QByteArray getHeader(quint16 numberOfChannels, quint32 sampleRate, quint16 bitPerSample,
+                                quint32 sampleLength);
 
 private:
-    template<typename T> static QByteArray IntToBa (T val);
-
+    template <typename T>
+    static QByteArray IntToBa(T val);
 
 signals:
 

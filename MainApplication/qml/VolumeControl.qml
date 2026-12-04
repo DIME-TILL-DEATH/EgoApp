@@ -16,12 +16,12 @@ Rectangle {
     signal sliderValueChanged(var value)
     signal leftMuteChanged(var state)
     signal rightMuteChanged(var state)
-    signal trackMuteChanged()
+    signal trackMuteChanged
 
-    ColumnLayout{
+    ColumnLayout {
         anchors.fill: parent
 
-        Slider{
+        Slider {
             id: _slider
 
             orientation: Qt.Vertical
@@ -40,22 +40,22 @@ Rectangle {
             }
         }
 
-        Button{
+        Button {
             id: _muteButton
 
             icon.source: muted ? "qrc:/icons/sound-off.svg" : "qrc:/icons/sound-on.svg"
 
             property bool muted: false
 
-            Layout.preferredWidth: parent.width * 2/4
+            Layout.preferredWidth: parent.width * 2 / 4
             Layout.alignment: Text.AlignHCenter
 
             onClicked: {
-                _root.trackMuteChanged()
+                _root.trackMuteChanged();
             }
         }
 
-        Label{
+        Label {
             id: _indicatorLabel
 
             Layout.preferredWidth: parent.width
@@ -63,16 +63,16 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
         }
 
-        Row{
+        Row {
             Layout.preferredWidth: parent.width
             Layout.preferredHeight: _chkBoxL.implicitHeight
             Layout.bottomMargin: 5
 
-            CheckBox{
+            CheckBox {
                 id: _chkBoxL
 
                 height: parent.height
-                width: parent.width/2
+                width: parent.width / 2
 
                 text: "L"
 
@@ -88,15 +88,15 @@ Rectangle {
                 }
 
                 onClicked: {
-                    _root.leftMuteChanged(_chkBoxL.checked)
+                    _root.leftMuteChanged(_chkBoxL.checked);
                 }
             }
 
-            CheckBox{
+            CheckBox {
                 id: _chkBoxR
 
                 height: parent.height
-                width: parent.width/2
+                width: parent.width / 2
 
                 text: "R"
 
@@ -113,7 +113,7 @@ Rectangle {
                 }
 
                 onClicked: {
-                    _root.rightMuteChanged(_chkBoxR.checked)
+                    _root.rightMuteChanged(_chkBoxR.checked);
                 }
             }
         }

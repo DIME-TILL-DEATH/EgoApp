@@ -11,15 +11,12 @@ bool hasSymlinkComponent(const QString &rootPath, const QString &targetPath)
 {
     const QString absoluteRoot = QDir::cleanPath(QFileInfo(rootPath).absoluteFilePath());
     const QString absoluteTarget = QDir::cleanPath(QFileInfo(targetPath).absoluteFilePath());
-    const QString relativePath = QDir::fromNativeSeparators(
-        QDir(absoluteRoot).relativeFilePath(absoluteTarget));
+    const QString relativePath = QDir::fromNativeSeparators(QDir(absoluteRoot).relativeFilePath(absoluteTarget));
 
     if (relativePath == QStringLiteral("."))
         return false;
 
-    if (relativePath.isEmpty()
-        || relativePath == QStringLiteral("..")
-        || relativePath.startsWith(QStringLiteral("../"))
+    if (relativePath.isEmpty() || relativePath == QStringLiteral("..") || relativePath.startsWith(QStringLiteral("../"))
         || QDir::isAbsolutePath(relativePath))
     {
         return true;
@@ -36,7 +33,6 @@ bool hasSymlinkComponent(const QString &rootPath, const QString &targetPath)
 
     return false;
 }
-
 
 bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
@@ -59,17 +55,15 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
     if (fileInfo.isFile())
     {
         QRegularExpressionMatch match;
-        const QString fileName =
-            fileSystemModel->data(sourceIndex, QFileSystemModel::FileNameRole).toString();
-        return fileName.contains(filterRegularExpression(), &match)
-            && match.capturedStart() == 0;
+        const QString fileName = fileSystemModel->data(sourceIndex, QFileSystemModel::FileNameRole).toString();
+        return fileName.contains(filterRegularExpression(), &match) && match.capturedStart() == 0;
     }
 
     return true;
 }
 
 SdContentModel::SdContentModel(QObject *parent)
-    : QFileSystemModel{parent}
+    : QFileSystemModel { parent }
 {
     QStringList filter;
     filter.append("*.wav");
@@ -103,8 +97,7 @@ QModelIndex SdContentModel::rootIndex() const
 void SdContentModel::setWorkspace(const QDir &workspaceDir)
 {
     const QString newWorkspacePath = QDir::cleanPath(workspaceDir.absolutePath());
-    if (!m_workspacePath.isEmpty()
-        && QDir::cleanPath(m_workspacePath) != newWorkspacePath)
+    if (!m_workspacePath.isEmpty() && QDir::cleanPath(m_workspacePath) != newWorkspacePath)
     {
         cancelWavImportForWorkspaceChange();
     }
@@ -138,13 +131,12 @@ void SdContentModel::currentSelectionChanged(QModelIndex currentIndex)
         if (sourceIndex.isValid())
         {
             const QFileInfo fileInfo(filePath(sourceIndex));
-            if (fileInfo.isFile()
-                && fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
+            if (fileInfo.isFile() && fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
                 && isSafeSongsDirectory(fileInfo.absolutePath()))
             {
                 canSetTrack = true;
-                selectedPath = QDir::fromNativeSeparators(
-                    QDir(m_workspacePath).relativeFilePath(fileInfo.absoluteFilePath()));
+                selectedPath =
+                        QDir::fromNativeSeparators(QDir(m_workspacePath).relativeFilePath(fileInfo.absoluteFilePath()));
                 if (!selectedPath.startsWith(QLatin1Char('/')))
                     selectedPath.prepend(QLatin1Char('/'));
             }
@@ -208,11 +200,12 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
     addWav(dstPath, sortedAudioList);
 }
 
-bool SdContentModel::resolveDestinationDirectory(
-    QModelIndex parentIndex, bool forFolderCreation, QModelIndex *destinationIndex,
-    QString *destinationPath, QString *errorMessage)
+bool SdContentModel::resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation,
+                                                 QModelIndex *destinationIndex, QString *destinationPath,
+                                                 QString *errorMessage)
 {
-    const auto fail = [errorMessage](const QString &message) {
+    const auto fail = [errorMessage](const QString &message)
+    {
         if (errorMessage)
             *errorMessage = message;
         return false;
@@ -222,8 +215,7 @@ bool SdContentModel::resolveDestinationDirectory(
     if (!parentIndex.isValid())
     {
         QString songsPath;
-        const QString songsError =
-            MediaImportService::ensureSongsDirectory(m_workspacePath, &songsPath);
+        const QString songsError = MediaImportService::ensureSongsDirectory(m_workspacePath, &songsPath);
         if (!songsError.isEmpty())
             return fail(songsError);
         realIndex = index(songsPath);
@@ -232,17 +224,15 @@ bool SdContentModel::resolveDestinationDirectory(
     {
         if (parentIndex.model() != &m_sdProxyModel)
         {
-            return fail(forFolderCreation
-                ? QObject::tr("Invalid folder selection")
-                : QObject::tr("Invalid content destination"));
+            return fail(forFolderCreation ? QObject::tr("Invalid folder selection")
+                                          : QObject::tr("Invalid content destination"));
         }
 
         realIndex = m_sdProxyModel.mapToSource(parentIndex);
         if (!realIndex.isValid())
         {
-            return fail(forFolderCreation
-                ? QObject::tr("Folder selection is no longer valid")
-                : QObject::tr("Content destination is no longer valid"));
+            return fail(forFolderCreation ? QObject::tr("Folder selection is no longer valid")
+                                          : QObject::tr("Content destination is no longer valid"));
         }
 
         const QFileInfo selectedInfo(filePath(realIndex));
@@ -254,17 +244,15 @@ bool SdContentModel::resolveDestinationDirectory(
 
     if (!realIndex.isValid())
     {
-        return fail(forFolderCreation
-            ? QObject::tr("Can't access target folder")
-            : QObject::tr("Can't access content destination"));
+        return fail(forFolderCreation ? QObject::tr("Can't access target folder")
+                                      : QObject::tr("Can't access content destination"));
     }
 
     const QString resolvedPath = filePath(realIndex);
     if (!isSafeSongsDirectory(resolvedPath))
     {
-        return fail(forFolderCreation
-            ? QObject::tr("Refusing to create a folder outside of SONGS")
-            : QObject::tr("Refusing to import outside of the SONGS folder"));
+        return fail(forFolderCreation ? QObject::tr("Refusing to create a folder outside of SONGS")
+                                      : QObject::tr("Refusing to import outside of the SONGS folder"));
     }
 
     if (destinationIndex)
@@ -273,7 +261,6 @@ bool SdContentModel::resolveDestinationDirectory(
         *destinationPath = resolvedPath;
     return true;
 }
-
 
 bool SdContentModel::isSafeSongsDirectory(const QString &directoryPath) const
 {
@@ -284,44 +271,29 @@ bool SdContentModel::isSafeSongsDirectory(const QString &directoryPath) const
     const QFileInfo directoryInfo(directoryPath);
     const QString directory = directoryInfo.canonicalFilePath();
 
-    if (workspaceRoot.isEmpty()
-        || !workspaceInfo.isDir()
-        || songsInfo.isSymLink()
-        || !songsInfo.isDir()
-        || songsRoot.isEmpty()
-        || directoryInfo.isSymLink()
-        || !directoryInfo.isDir()
-        || directory.isEmpty())
+    if (workspaceRoot.isEmpty() || !workspaceInfo.isDir() || songsInfo.isSymLink() || !songsInfo.isDir()
+        || songsRoot.isEmpty() || directoryInfo.isSymLink() || !directoryInfo.isDir() || directory.isEmpty())
     {
         return false;
     }
 
-    const QString expectedSongsRoot =
-        QDir(workspaceRoot).filePath(QStringLiteral("SONGS"));
+    const QString expectedSongsRoot = QDir(workspaceRoot).filePath(QStringLiteral("SONGS"));
     if (QDir::cleanPath(songsRoot) != QDir::cleanPath(expectedSongsRoot)
         || hasSymlinkComponent(songsInfo.absoluteFilePath(), directoryPath))
     {
         return false;
     }
 
-    const QString relativeDirectory = QDir::fromNativeSeparators(
-        QDir(songsRoot).relativeFilePath(directory));
+    const QString relativeDirectory = QDir::fromNativeSeparators(QDir(songsRoot).relativeFilePath(directory));
     return relativeDirectory == QStringLiteral(".")
-        || (!relativeDirectory.isEmpty()
-            && relativeDirectory != QStringLiteral("..")
-            && !relativeDirectory.startsWith(QStringLiteral("../"))
-            && !QDir::isAbsolutePath(relativeDirectory));
+            || (!relativeDirectory.isEmpty() && relativeDirectory != QStringLiteral("..")
+                && !relativeDirectory.startsWith(QStringLiteral("../")) && !QDir::isAbsolutePath(relativeDirectory));
 }
 
 void SdContentModel::addFolder(QModelIndex parentIndex, QString name)
 {
-    if (name.isEmpty()
-        || name != name.trimmed()
-        || name == QStringLiteral(".")
-        || name == QStringLiteral("..")
-        || name.contains(QLatin1Char('/'))
-        || name.contains(QLatin1Char('\\'))
-        || QDir::isAbsolutePath(name)
+    if (name.isEmpty() || name != name.trimmed() || name == QStringLiteral(".") || name == QStringLiteral("..")
+        || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || QDir::isAbsolutePath(name)
         || QFileInfo(name).fileName() != name)
     {
         emit errorOccured(QObject::tr("Invalid folder name"));
@@ -372,9 +344,7 @@ void SdContentModel::addWav(QString dstPath, QList<QUrl> filesPathList)
 
 void SdContentModel::startDecoding(quint64 batchGeneration)
 {
-    if (batchGeneration != m_wavBatchGeneration
-        || !m_wavImportBatchActive
-        || m_ignoreNextStoppedSignal)
+    if (batchGeneration != m_wavBatchGeneration || !m_wavImportBatchActive || m_ignoreNextStoppedSignal)
     {
         return;
     }
@@ -398,9 +368,8 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
     if (destinationInfo.exists() || destinationInfo.isSymLink())
     {
         emit errorOccured(QObject::tr("File already exists: ") + resultFileName);
-        QMetaObject::invokeMethod(this, [this, batchGeneration]() {
-            startDecoding(batchGeneration);
-        }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(
+                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
         return;
     }
 
@@ -408,29 +377,25 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
 
     if (!m_wavOutputFile || !m_wavOutputFile->open())
     {
-        const QString writerError = m_wavOutputFile
-            ? m_wavOutputFile->errorString()
-            : QObject::tr("WAV output factory returned no writer");
+        const QString writerError =
+                m_wavOutputFile ? m_wavOutputFile->errorString() : QObject::tr("WAV output factory returned no writer");
         const QString error = QObject::tr("Can't create temporary WAV file: ") + writerError;
         m_wavOutputFile.reset();
         emit errorOccured(error);
-        QMetaObject::invokeMethod(this, [this, batchGeneration]() {
-            startDecoding(batchGeneration);
-        }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(
+                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
         return;
     }
 
     const QByteArray placeholderHeader(MediaImportService::MediaImportService::wavHeaderSize, '\0');
     if (m_wavOutputFile->write(placeholderHeader.constData(), placeholderHeader.size()) != placeholderHeader.size())
     {
-        const QString error = QObject::tr("Can't initialize temporary WAV file: ")
-            + m_wavOutputFile->errorString();
+        const QString error = QObject::tr("Can't initialize temporary WAV file: ") + m_wavOutputFile->errorString();
         m_wavOutputFile->cancelWriting();
         m_wavOutputFile.reset();
         emit errorOccured(error);
-        QMetaObject::invokeMethod(this, [this, batchGeneration]() {
-            startDecoding(batchGeneration);
-        }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(
+                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
         return;
     }
 
@@ -441,7 +406,8 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
 
 bool SdContentModel::finalizeCurrentDecode(QString *errorMessage)
 {
-    const auto fail = [errorMessage](const QString &message) {
+    const auto fail = [errorMessage](const QString &message)
+    {
         if (errorMessage)
             *errorMessage = message;
         return false;
@@ -459,15 +425,13 @@ bool SdContentModel::finalizeCurrentDecode(QString *errorMessage)
         return fail(QObject::tr("Decoded WAV data has an invalid PCM block size"));
 
     const quint64 maxPcmDataSize =
-        static_cast<quint64>(std::numeric_limits<quint32>::max()) - MediaImportService::wavHeaderOverhead;
+            static_cast<quint64>(std::numeric_limits<quint32>::max()) - MediaImportService::wavHeaderOverhead;
     if (pcmDataSize > maxPcmDataSize)
         return fail(QObject::tr("Decoded WAV exceeds the RIFF file size limit"));
 
     const QByteArray header = m_mediaImportService.makePcmWavHeader(static_cast<quint32>(pcmDataSize));
-    if (header.size() != MediaImportService::wavHeaderSize
-        || !m_wavOutputFile->seek(0)
-        || m_wavOutputFile->write(header.constData(), header.size()) != header.size()
-        || !m_wavOutputFile->flush())
+    if (header.size() != MediaImportService::wavHeaderSize || !m_wavOutputFile->seek(0)
+        || m_wavOutputFile->write(header.constData(), header.size()) != header.size() || !m_wavOutputFile->flush())
     {
         return fail(QObject::tr("Can't finalize WAV header: ") + m_wavOutputFile->errorString());
     }
@@ -506,9 +470,8 @@ void SdContentModel::abortCurrentDecode(const QString &errorMessage)
     }
     else
     {
-        QMetaObject::invokeMethod(this, [this, batchGeneration]() {
-            startDecoding(batchGeneration);
-        }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(
+                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
     }
 }
 
@@ -526,8 +489,7 @@ void SdContentModel::slBufferReady()
 
     if (m_wavOutputFile->write(buffer.constData<char>(), buffer.byteCount()) != buffer.byteCount())
     {
-        abortCurrentDecode(QObject::tr("Can't write decoded audio data: ")
-                           + m_wavOutputFile->errorString());
+        abortCurrentDecode(QObject::tr("Can't write decoded audio data: ") + m_wavOutputFile->errorString());
         return;
     }
 
@@ -548,9 +510,8 @@ void SdContentModel::slDecodingChanged(bool isDecoding)
         if (m_wavImportBatchActive)
         {
             const quint64 batchGeneration = m_wavBatchGeneration;
-            QMetaObject::invokeMethod(this, [this, batchGeneration]() {
-                startDecoding(batchGeneration);
-            }, Qt::QueuedConnection);
+            QMetaObject::invokeMethod(
+                    this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
         }
         return;
     }
@@ -619,8 +580,7 @@ void SdContentModel::cancelWavImportForWorkspaceChange()
     emit decodingFinished();
 }
 
-QString SdContentModel::copyMidiFileAtomically(
-    const QString &sourcePath, const QString &destinationPath)
+QString SdContentModel::copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath)
 {
     return m_mediaImportService.copyMidiFileAtomically(sourcePath, destinationPath);
 }
@@ -653,8 +613,7 @@ void SdContentModel::addMidi(QString dstPath, QList<QUrl> filesPathList)
 
         const QString copyError = copyMidiFileAtomically(sourcePath, destinationPath);
         if (!copyError.isEmpty())
-            emit errorOccured(QObject::tr("Can't copy MIDI file: ")
-                              + sourceInfo.fileName() + QStringLiteral(" (")
+            emit errorOccured(QObject::tr("Can't copy MIDI file: ") + sourceInfo.fileName() + QStringLiteral(" (")
                               + copyError + QLatin1Char(')'));
     }
 }
@@ -670,8 +629,7 @@ QString SdContentModel::fileNameAt(QModelIndex index) const
 
     const QString path = filePath(sourceIndex);
     const QFileInfo itemInfo(path);
-    if (path.isEmpty() || !itemInfo.exists()
-        || !isSafeSongsDirectory(itemInfo.absolutePath()))
+    if (path.isEmpty() || !itemInfo.exists() || !isSafeSongsDirectory(itemInfo.absolutePath()))
     {
         return {};
     }
@@ -698,7 +656,8 @@ void SdContentModel::deleteObject(QModelIndex index)
     }
 
     const QString path = filePath(realIndex);
-    if(path.isEmpty()) return;
+    if (path.isEmpty())
+        return;
 
     // The workspace itself may be a symlink, but SONGS must be a real
     // directory directly below its canonical root. Otherwise a symlinked
@@ -710,36 +669,26 @@ void SdContentModel::deleteObject(QModelIndex index)
     const QFileInfo targetInfo(path);
     const QString target = targetInfo.canonicalFilePath();
 
-    const QString expectedSongsRoot = workspaceRoot.isEmpty()
-        ? QString()
-        : QDir(workspaceRoot).filePath(QStringLiteral("SONGS"));
+    const QString expectedSongsRoot =
+            workspaceRoot.isEmpty() ? QString() : QDir(workspaceRoot).filePath(QStringLiteral("SONGS"));
     const QString relativeTarget = songsRoot.isEmpty() || target.isEmpty()
-        ? QString()
-        : QDir::fromNativeSeparators(QDir(songsRoot).relativeFilePath(target));
-    const bool targetIsDescendant = !relativeTarget.isEmpty()
-        && relativeTarget != QStringLiteral(".")
-        && relativeTarget != QStringLiteral("..")
-        && !relativeTarget.startsWith(QStringLiteral("../"))
-        && !QDir::isAbsolutePath(relativeTarget);
+            ? QString()
+            : QDir::fromNativeSeparators(QDir(songsRoot).relativeFilePath(target));
+    const bool targetIsDescendant = !relativeTarget.isEmpty() && relativeTarget != QStringLiteral(".")
+            && relativeTarget != QStringLiteral("..") && !relativeTarget.startsWith(QStringLiteral("../"))
+            && !QDir::isAbsolutePath(relativeTarget);
 
-    if (workspaceRoot.isEmpty()
-        || !workspaceInfo.isDir()
-        || songsInfo.isSymLink()
-        || !songsInfo.isDir()
-        || songsRoot.isEmpty()
-        || QDir::cleanPath(songsRoot) != QDir::cleanPath(expectedSongsRoot)
-        || hasSymlinkComponent(songsInfo.absoluteFilePath(), path)
-        || targetInfo.isSymLink()
-        || target.isEmpty()
+    if (workspaceRoot.isEmpty() || !workspaceInfo.isDir() || songsInfo.isSymLink() || !songsInfo.isDir()
+        || songsRoot.isEmpty() || QDir::cleanPath(songsRoot) != QDir::cleanPath(expectedSongsRoot)
+        || hasSymlinkComponent(songsInfo.absoluteFilePath(), path) || targetInfo.isSymLink() || target.isEmpty()
         || !targetIsDescendant)
     {
         emit errorOccured(QObject::tr("Refusing to delete an item outside of the SONGS folder"));
         return;
     }
 
-    const bool removed = m_removeOperationForTests
-        ? m_removeOperationForTests(realIndex)
-        : QFileSystemModel::remove(realIndex);
+    const bool removed =
+            m_removeOperationForTests ? m_removeOperationForTests(realIndex) : QFileSystemModel::remove(realIndex);
     if (!removed)
     {
         emit errorOccured(QObject::tr("Can't delete: ") + target);
@@ -780,8 +729,7 @@ void SdContentModel::setFilterString(const QString &newFilterString)
     m_filterString = newFilterString;
     emit filterStringChanged();
 
-    const QRegularExpression expression(
-        QStringLiteral("^%1").arg(QRegularExpression::escape(m_filterString)),
-        QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpression expression(QStringLiteral("^%1").arg(QRegularExpression::escape(m_filterString)),
+                                        QRegularExpression::CaseInsensitiveOption);
     m_sdProxyModel.setFilterRegularExpression(expression);
 }

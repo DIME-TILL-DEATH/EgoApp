@@ -23,13 +23,12 @@ public:
     {
         QString workspacePath;
         QList<PlaylistData> playlists;
-        bool isValid{false};
+        bool isValid { false };
     };
 
     explicit PlaylistService(QObject *parent = nullptr);
 
-    bool prepareWorkspacePath(const QString &workspacePath,
-                              PreparedWorkspace *prepared,
+    bool prepareWorkspacePath(const QString &workspacePath, PreparedWorkspace *prepared,
                               QString *errorString = nullptr) const;
     QStringList commitWorkspace(PreparedWorkspace &&prepared);
     bool setWorkspacePath(const QString &workspacePath, QString *errorString = nullptr);
@@ -57,9 +56,9 @@ private:
     QString m_workspacePath;
     PlaylistRepository m_repository;
     std::vector<std::unique_ptr<PlaylistModel>> m_playlists;
-    QFileSystemWatcher m_mediaWatcher{this};
-    QTimer m_mediaRefreshTimer{this};
-    QTimer m_mediaFallbackTimer{this};
+    QFileSystemWatcher m_mediaWatcher { this };
+    QTimer m_mediaRefreshTimer { this };
+    QTimer m_mediaFallbackTimer { this };
 };
 
 #endif // PLAYLISTSERVICE_H

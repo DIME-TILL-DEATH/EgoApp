@@ -21,15 +21,15 @@ Rectangle {
 
     // property alias timeLabel: _timeLabel.text
 
-    signal moved()
+    signal moved
 
-    signal playPause()
-    signal stop()
+    signal playPause
+    signal stop
 
-    Column{
+    Column {
         anchors.fill: parent
 
-        Label{
+        Label {
             id: _label
 
             x: 5
@@ -41,26 +41,24 @@ Rectangle {
             text: "Label Player"
         }
 
-        RowLayout{
+        RowLayout {
             id: _layout
 
-            width: parent.width - x*2
-            height: parent.height * 2/3
+            width: parent.width - x * 2
+            height: parent.height * 2 / 3
 
             x: 5
 
-            Button{
+            Button {
                 Layout.preferredHeight: parent.height * 0.7
                 Layout.preferredWidth: height
 
-                icon.source: _root.playbackActive && !_root.playbackPaused
-                              ? "qrc:/icons/pause.svg"
-                              : "qrc:/icons/play.svg"
+                icon.source: _root.playbackActive && !_root.playbackPaused ? "qrc:/icons/pause.svg" : "qrc:/icons/play.svg"
 
                 onClicked: _root.playPause()
             }
 
-            Button{
+            Button {
                 Layout.preferredHeight: parent.height * 0.7
                 Layout.preferredWidth: height
 
@@ -69,24 +67,22 @@ Rectangle {
                 onClicked: _root.stop()
             }
 
-            Slider{
+            Slider {
                 id: _slider
 
                 Layout.fillWidth: true
 
-                onMoved:
-                {
+                onMoved: {
                     _root.moved();
                 }
             }
 
-            Label{
+            Label {
                 id: _timeLabel
 
                 Layout.preferredWidth: parent.width / 8
 
-                text:  Math.trunc(_slider.value / 1000 / 60).toString().padStart(2, '0') + ":"
-                       + Math.trunc(_slider.value / 1000 % 60).toString().padStart(2, '0')
+                text: Math.trunc(_slider.value / 1000 / 60).toString().padStart(2, '0') + ":" + Math.trunc(_slider.value / 1000 % 60).toString().padStart(2, '0')
             }
         }
     }

@@ -3,46 +3,48 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs as QmlDialogs
 
-
 Rectangle {
     id: _root
 
     color: "transparent"
 
-    property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null
-                                           && UiCore.currentPlaylist.corrupted
-    property bool hasSelectedSong: UiCore.currentPlaylist !== null
-                                   && _listView.currentIndex >= 0
-                                   && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
+    property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted
+    property bool hasSelectedSong: UiCore.currentPlaylist !== null && _listView.currentIndex >= 0 && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
     property alias navigationFocusItem: _listView
     property var navigationController: null
-    signal navigationRequested()
-    function focusNavigationList() { _listView.forceActiveFocus(Qt.TabFocusReason) }
-    function moveSelection(delta) { if (!_root.currentPlaylistCorrupted) _listView.moveSelection(delta) }
+    signal navigationRequested
+    function focusNavigationList() {
+        _listView.forceActiveFocus(Qt.TabFocusReason);
+    }
+    function moveSelection(delta) {
+        if (!_root.currentPlaylistCorrupted)
+            _listView.moveSelection(delta);
+    }
     function togglePlayback() {
         if (!_root.currentPlaylistCorrupted && _root.hasSelectedSong)
-            SoundCore.PlayPause(SoundPlayer.PlayEgo, UiCore.currentPlaylist.index(_listView.currentIndex, 0))
+            SoundCore.PlayPause(SoundPlayer.PlayEgo, UiCore.currentPlaylist.index(_listView.currentIndex, 0));
     }
 
     function updatePlayNext(state) {
         var playlist = UiCore.currentPlaylist;
         if (playlist === null || !hasSelectedSong)
             return;
-
         var songIndex = playlist.index(_listView.currentIndex, 0);
         if (!playlist.setPlayNext(songIndex, state))
             _cbPlayNext.checked = playlist.data(songIndex, PlaylistModel.PlayNextRole);
     }
 
-    ColumnLayout{
+    ColumnLayout {
         anchors.fill: parent
 
-        RowLayout{
+        RowLayout {
             Layout.preferredWidth: parent.width
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 1
 
-            Label { text: qsTr("Playlist:") }
+            Label {
+                text: qsTr("Playlist:")
+            }
 
             Rectangle {
                 Layout.fillWidth: true
@@ -69,7 +71,7 @@ Rectangle {
             }
         }
 
-        Rectangle{
+        Rectangle {
             Layout.preferredWidth: parent.width
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 5
@@ -90,12 +92,14 @@ Rectangle {
                 spacing: 2
                 onNavigationRequested: _root.navigationRequested()
                 Keys.priority: Keys.BeforeItem
-                Keys.onPressed: function(event) {
-                    if (!_root.navigationController) return
-                    _root.navigationController.activatePlaylist()
-                    if (_root.navigationController.handleKey(event.key)) event.accepted = true
+                Keys.onPressed: function (event) {
+                    if (!_root.navigationController)
+                        return;
+                    _root.navigationController.activatePlaylist();
+                    if (_root.navigationController.handleKey(event.key))
+                        event.accepted = true;
                 }
-                DropArea{
+                DropArea {
                     anchors.fill: parent
 
                     z: -5
@@ -108,13 +112,12 @@ Rectangle {
                     }
                 }
 
-                model: DelegateModel{
+                model: DelegateModel {
                     id: _visualModel
 
                     model: UiCore.currentPlaylist
 
-
-                    delegate: DropArea{
+                    delegate: DropArea {
                         id: _delegateRoot
 
                         height: 20
@@ -128,9 +131,8 @@ Rectangle {
                         property bool trackT1Missing: t1Missing
                         property bool trackT2Missing: t2Missing
 
-
                         onEntered: function (drag) {
-                            if(drag.source.Drag.active){
+                            if (drag.source.Drag.active) {
                                 var from = drag.source.visualIndex;
                                 var to = _thing.visualIndex;
                                 _visualModel.items.move(from, to);
@@ -144,7 +146,7 @@ Rectangle {
                                 _visualModel.items.move(to, from);
                         }
 
-                        Rectangle{
+                        Rectangle {
                             id: _thing
 
                             width: _delegateRoot.width
@@ -170,70 +172,59 @@ Rectangle {
                                 drag.axis: Drag.YAxis
 
                                 drag.minimumY: _listView.y
-                                drag.maximumY: _listView.y +_listView.height - height
-                                               // (_listView.contentHeight < _listView.height ? _listView.contentHeight : _listView.height)
-                                               //      - height
+                                drag.maximumY: _listView.y + _listView.height - height
 
-                                onPressed: (mouse) =>
-                                {
-                                    _listView.forceActiveFocus()
-                                    _listView.currentIndex = index
-                                    _delegateRoot.modelIndex = _thing.visualIndex
+                                // (_listView.contentHeight < _listView.height ? _listView.contentHeight : _listView.height)
+                                //      - height
+
+                                onPressed: mouse => {
+                                    _listView.forceActiveFocus();
+                                    _listView.currentIndex = index;
+                                    _delegateRoot.modelIndex = _thing.visualIndex;
                                 }
 
-                                onReleased:
-                                {
-                                    _thing.Drag.drop()
-                                    _listView.currentIndex = index
+                                onReleased: {
+                                    _thing.Drag.drop();
+                                    _listView.currentIndex = index;
                                 }
 
-                                onPositionChanged: (mouse) =>
-                                {
-                                    if(!_slowDownTimer.running){
-                                        if(mapToItem(_listView ,mouse.x, mouse.y).y < _listView.y && _listView.contentY > _delegateRoot.height)
-                                        {
-                                            _listView.contentY = _listView.contentY - _delegateRoot.height
+                                onPositionChanged: mouse => {
+                                    if (!_slowDownTimer.running) {
+                                        if (mapToItem(_listView, mouse.x, mouse.y).y < _listView.y && _listView.contentY > _delegateRoot.height) {
+                                            _listView.contentY = _listView.contentY - _delegateRoot.height;
                                         }
-
-                                        if(mapToItem(_listView ,mouse.x, mouse.y).y > _listView.y + _listView.height - height
-                                           && _listView.contentY < _listView.contentHeight - _listView.height - height)
-                                        {
-                                           _listView.contentY = _listView.contentY + _delegateRoot.height
+                                        if (mapToItem(_listView, mouse.x, mouse.y).y > _listView.y + _listView.height - height && _listView.contentY < _listView.contentHeight - _listView.height - height) {
+                                            _listView.contentY = _listView.contentY + _delegateRoot.height;
                                         }
-
                                         _slowDownTimer.start();
                                     }
                                 }
 
-                                Timer{
+                                Timer {
                                     id: _slowDownTimer
 
                                     interval: 10
                                 }
                             }
 
-                            Row{
+                            Row {
                                 width: parent.width
                                 height: parent.height
 
-                                Label{
+                                Label {
                                     id: _text
 
-                                    width: parent.width
-                                           - (_midiImage.visible ? _midiImage.width : 0)
-                                           - (_nextImage.visible ? _nextImage.width : 0)
+                                    width: parent.width - (_midiImage.visible ? _midiImage.width : 0) - (_nextImage.visible ? _nextImage.width : 0)
                                     color: fileMissing ? "red" : palette.text
                                     elide: Text.ElideMiddle
                                     wrapMode: Text.NoWrap
                                     clip: true
                                     verticalAlignment: Text.AlignVCenter
 
-                                    text: (index + 1) + ((index != fileNum) ? "(" + fileNum + ".ego)" : "")
-                                           + ": " + (t1Name !== "" ? t1Name : t2Name)
-                                           + (t1Name !== "" && t2Name !== "" ? " | " + t2Name : "")
+                                    text: (index + 1) + ((index != fileNum) ? "(" + fileNum + ".ego)" : "") + ": " + (t1Name !== "" ? t1Name : t2Name) + (t1Name !== "" && t2Name !== "" ? " | " + t2Name : "")
                                 }
 
-                                Image{
+                                Image {
                                     id: _midiImage
 
                                     height: parent.height
@@ -244,7 +235,7 @@ Rectangle {
                                     source: "qrc:/icons/midi.svg"
                                 }
 
-                                Image{
+                                Image {
                                     id: _nextImage
 
                                     height: parent.height
@@ -284,22 +275,22 @@ Rectangle {
                 }
 
                 highlightMoveDuration: 100
-                highlight: Rectangle{
+                highlight: Rectangle {
                     color: palette.highlight
                 }
 
-                ScrollBar.vertical: ScrollBar{
+                ScrollBar.vertical: ScrollBar {
                     policy: ScrollBar.AlwaysOn
                 }
             }
         }
 
-        RowLayout{
+        RowLayout {
             Layout.preferredWidth: parent.width
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 1
 
-            Button{
+            Button {
                 id: _btnAddSong
 
                 Layout.fillWidth: true
@@ -312,29 +303,28 @@ Rectangle {
                     var playlist = UiCore.currentPlaylist;
                     if (playlist === null)
                         return;
-
                     var insertPosition = Math.max(0, _listView.currentIndex + 1);
                     if (playlist.insertRows(insertPosition, 1))
                         _listView.currentIndex = insertPosition;
                 }
 
-                Shortcut{
+                Shortcut {
                     id: _shortcutAddSong
 
                     sequence: "Ctrl+S"
 
                     onActivated: {
-                        if(_btnAddSong.enabled)
+                        if (_btnAddSong.enabled)
                             _btnAddSong.clicked();
                     }
 
                     Component.onCompleted: {
-                        AppGlobals.addSongShortcut = _shortcutAddSong.nativeText
+                        AppGlobals.addSongShortcut = _shortcutAddSong.nativeText;
                     }
                 }
             }
 
-            Button{
+            Button {
                 id: _btnDeleteSong
 
                 Layout.fillWidth: true
@@ -344,26 +334,26 @@ Rectangle {
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
 
                 onClicked: {
-                    _removeSongConfirmationDialog.open()
+                    _removeSongConfirmationDialog.open();
                 }
 
-                Shortcut{
+                Shortcut {
                     id: _shortcutDeleteSong
 
                     sequence: "Ctrl+D"
 
                     onActivated: {
-                        if(_btnDeleteSong.enabled)
+                        if (_btnDeleteSong.enabled)
                             _btnDeleteSong.clicked();
                     }
 
                     Component.onCompleted: {
-                        AppGlobals.deleteSongShortcut = _shortcutDeleteSong.nativeText
+                        AppGlobals.deleteSongShortcut = _shortcutDeleteSong.nativeText;
                     }
                 }
             }
 
-            Button{
+            Button {
                 Layout.fillWidth: true
 
                 text: qsTr("CHECK")
@@ -371,12 +361,12 @@ Rectangle {
                 enabled: UiCore.currentPlaylist !== null
 
                 onClicked: {
-                    UiCore.checkPlaylist(UiCore.currentPlaylist.playlistPath)
+                    UiCore.checkPlaylist(UiCore.currentPlaylist.playlistPath);
                 }
             }
         }
 
-        CheckBox{
+        CheckBox {
             id: _cbPlayNext
 
             text: qsTr("Play next")
@@ -385,16 +375,14 @@ Rectangle {
 
             onClicked: _root.updatePlayNext(_cbPlayNext.checked)
 
-            Binding{
+            Binding {
                 target: _cbPlayNext
                 property: "checked"
-                value: _root.hasSelectedSong
-                       ? UiCore.currentPlaylist.data(UiCore.currentPlaylist.index(_listView.currentIndex, 0), PlaylistModel.PlayNextRole)
-                       : false
+                value: _root.hasSelectedSong ? UiCore.currentPlaylist.data(UiCore.currentPlaylist.index(_listView.currentIndex, 0), PlaylistModel.PlayNextRole) : false
                 restoreMode: Binding.RestoreBinding
             }
 
-            Shortcut{
+            Shortcut {
                 id: _shortcutPlayNext
 
                 sequence: "Ctrl+N"
@@ -404,25 +392,25 @@ Rectangle {
                         return;
                     var playlist = UiCore.currentPlaylist;
                     var songIndex = playlist.index(_listView.currentIndex, 0);
-                    _root.updatePlayNext(!playlist.data(songIndex, PlaylistModel.PlayNextRole))
+                    _root.updatePlayNext(!playlist.data(songIndex, PlaylistModel.PlayNextRole));
                 }
 
                 Component.onCompleted: {
-                    AppGlobals.togglePlayNextShortcut = _shortcutPlayNext.nativeText
+                    AppGlobals.togglePlayNextShortcut = _shortcutPlayNext.nativeText;
                 }
             }
         }
 
-        RowLayout{
+        RowLayout {
             Layout.preferredWidth: parent.width
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 1
 
-            Label{
+            Label {
                 text: "T1"
             }
 
-            TextField{
+            TextField {
                 id: _t1PathFiled
 
                 readOnly: true
@@ -432,49 +420,48 @@ Rectangle {
                 color: _listView.currentItem && _listView.currentItem.trackT1Missing ? "red" : palette.text
             }
 
-            Button{
+            Button {
                 id: _btnSetLinkT1
 
                 text: qsTr("Set link")
 
-                enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
-                         && UiCore.sdContentModel.canSetTrack
+                enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
 
-                onClicked:{
+                onClicked: {
                     if (!_root.hasSelectedSong)
                         return;
                     var indx = UiCore.currentPlaylist.index(_listView.currentIndex, 0);
                     UiCore.currentPlaylist.setLink(indx, 0, UiCore.sdContentModel.selectedPath);
                 }
 
-                Shortcut{
+                Shortcut {
                     id: _shortcutSetLink1
 
                     sequence: "1"
 
                     onActivated: {
-                        if(_btnSetLinkT1.enabled)
+                        if (_btnSetLinkT1.enabled)
                             _btnSetLinkT1.clicked();
                     }
 
                     Component.onCompleted: {
-                        AppGlobals.setLink1Shortcut = _shortcutSetLink1.nativeText
+                        AppGlobals.setLink1Shortcut = _shortcutSetLink1.nativeText;
                     }
                 }
             }
         }
 
-        RowLayout{
+        RowLayout {
             Layout.preferredWidth: parent.width
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 1
 
-            Label{
+            Label {
                 text: "T2"
             }
 
-            TextField{
+            TextField {
                 id: _t2PathFiled
 
                 readOnly: true
@@ -484,7 +471,7 @@ Rectangle {
                 color: _listView.currentItem && _listView.currentItem.trackT2Missing ? "red" : palette.text
             }
 
-            Button{
+            Button {
                 text: qsTr("Clear")
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -496,48 +483,45 @@ Rectangle {
                 }
             }
 
-            Button{
+            Button {
                 id: _btnSetLinkT2
 
                 text: qsTr("Set link")
 
-                enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
-                         && UiCore.sdContentModel.canSetTrack
+                enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
-                onClicked:{
+                onClicked: {
                     if (!_root.hasSelectedSong)
                         return;
                     var indx = UiCore.currentPlaylist.index(_listView.currentIndex, 0);
                     UiCore.currentPlaylist.setLink(indx, 1, UiCore.sdContentModel.selectedPath);
                 }
 
-                Shortcut{
+                Shortcut {
                     id: _shortcutSetLink2
 
                     sequence: "2"
 
                     onActivated: {
-                        if(_btnSetLinkT2.enabled)
+                        if (_btnSetLinkT2.enabled)
                             _btnSetLinkT2.clicked();
                     }
 
                     Component.onCompleted: {
-                        AppGlobals.setLink2Shortcut = _shortcutSetLink2.nativeText
+                        AppGlobals.setLink2Shortcut = _shortcutSetLink2.nativeText;
                     }
                 }
-            }   
+            }
         }
 
-        PlayerPanel{
+        PlayerPanel {
             enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
             opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
 
-            label: SoundCore.egoSongPlaying !== ""
-                       ? qsTr("EGO player, now playing: %1").arg(SoundCore.egoSongPlaying)
-                       : qsTr("EGO player")
+            label: SoundCore.egoSongPlaying !== "" ? qsTr("EGO player, now playing: %1").arg(SoundCore.egoSongPlaying) : qsTr("EGO player")
 
             Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height/8
+            Layout.preferredHeight: parent.height / 8
 
             value: SoundCore.egoTrackPosition
             duration: SoundCore.egoTrackDuration
@@ -555,9 +539,8 @@ Rectangle {
             }
 
             onMoved: {
-                SoundCore.setPosition(SoundPlayer.PlayEgo, duration * position)
+                SoundCore.setPosition(SoundPlayer.PlayEgo, duration * position);
             }
-
         }
     }
 
@@ -567,7 +550,7 @@ Rectangle {
         anchors.centerIn: Overlay.overlay
     }
 
-    QmlDialogs.MessageDialog{
+    QmlDialogs.MessageDialog {
         id: _brokenPlaylistDialog
 
         title: qsTr("Damaged playlist")
@@ -579,28 +562,25 @@ Rectangle {
         target: UiCore
 
         function onCurrentPlaylistChanged() {
-            _listView.currentIndex = -1
+            _listView.currentIndex = -1;
             if (UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted)
-                _brokenPlaylistDialog.open()
+                _brokenPlaylistDialog.open();
         }
     }
 
-    QmlDialogs.MessageDialog{
+    QmlDialogs.MessageDialog {
         id: _removeSongConfirmationDialog
 
         title: qsTr("Remove song?")
 
         text: qsTr("Do you really want to delete song?")
 
-
-        buttons: QmlDialogs.MessageDialog.Ok
-                | QmlDialogs.MessageDialog.Cancel
+        buttons: QmlDialogs.MessageDialog.Ok | QmlDialogs.MessageDialog.Cancel
 
         onAccepted: {
             var removedRow = _listView.currentIndex;
             if (UiCore.currentPlaylist.removeRows(removedRow, 1))
-                _listView.currentIndex = Math.min(removedRow,
-                                                  UiCore.currentPlaylist.rowCount() - 1)
+                _listView.currentIndex = Math.min(removedRow, UiCore.currentPlaylist.rowCount() - 1);
         }
     }
 }

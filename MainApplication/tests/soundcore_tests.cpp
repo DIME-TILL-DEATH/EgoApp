@@ -23,7 +23,12 @@ public:
     void setStateChangedHandler(StateChangedHandler handler) override { m_handler = std::move(handler); }
     QtAudio::State state() const override { return m_state; }
     QAudio::Error error() const override { return m_error; }
-    void start(QIODevice *source) override { m_source = source; ++m_startCount; setState(QtAudio::ActiveState); }
+    void start(QIODevice *source) override
+    {
+        m_source = source;
+        ++m_startCount;
+        setState(QtAudio::ActiveState);
+    }
     void stop() override { setState(QtAudio::IdleState); }
     void suspend() override { setState(QtAudio::SuspendedState); }
     void resume() override { setState(QtAudio::ActiveState); }
@@ -31,13 +36,19 @@ public:
     void setError(QAudio::Error error) { m_error = error; }
     qint64 consume(qint64 bytes) { return m_source ? m_source->read(bytes).size() : 0; }
     void simulateState(QtAudio::State state) { setState(state); }
+
 private:
-    void setState(QtAudio::State state) { m_state = state; if (m_handler) m_handler(state); }
+    void setState(QtAudio::State state)
+    {
+        m_state = state;
+        if (m_handler)
+            m_handler(state);
+    }
     StateChangedHandler m_handler;
-    QIODevice *m_source{nullptr};
-    QtAudio::State m_state{QtAudio::IdleState};
-    QAudio::Error m_error{QAudio::NoError};
-    int m_startCount{0};
+    QIODevice *m_source { nullptr };
+    QtAudio::State m_state { QtAudio::IdleState };
+    QAudio::Error m_error { QAudio::NoError };
+    int m_startCount { 0 };
 };
 
 class SoundCoreTests final : public QObject
@@ -50,8 +61,7 @@ private:
         constexpr quint16 channels = 2;
         constexpr quint16 bitsPerSample = 16;
         constexpr quint32 bytesPerFrame = channels * bitsPerSample / 8;
-        const quint32 dataSize = static_cast<quint32>(
-            quint64(sampleRate) * bytesPerFrame * quint64(durationMs) / 1000);
+        const quint32 dataSize = static_cast<quint32>(quint64(sampleRate) * bytesPerFrame * quint64(durationMs) / 1000);
 
         QFile file(path);
         if (!file.open(QIODevice::WriteOnly))
@@ -61,16 +71,14 @@ private:
         stream.writeRawData("RIFF", 4);
         stream << quint32(36 + dataSize);
         stream.writeRawData("WAVEfmt ", 8);
-        stream << quint32(16) << quint16(1) << channels << sampleRate
-               << quint32(sampleRate * bytesPerFrame)
+        stream << quint32(16) << quint16(1) << channels << sampleRate << quint32(sampleRate * bytesPerFrame)
                << quint16(bytesPerFrame) << bitsPerSample;
         stream.writeRawData("data", 4);
         stream << dataSize;
         if (stream.status() != QDataStream::Ok)
             return false;
-        return file.write(QByteArray(static_cast<qsizetype>(dataSize), '\0'))
-                   == static_cast<qint64>(dataSize)
-               && file.flush();
+        return file.write(QByteArray(static_cast<qsizetype>(dataSize), '\0')) == static_cast<qint64>(dataSize)
+                && file.flush();
     }
 
     static Song makeSong(const QString &track1, const QString &track2 = {})
@@ -130,8 +138,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndex(model, wavPath).isValid(), 5000);
-        QTRY_VERIFY_WITH_TIMEOUT(
-            proxyIndex(model, workspace.filePath("SONGS/Folder")).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndex(model, workspace.filePath("SONGS/Folder")).isValid(), 5000);
         const QModelIndex wavIndex = proxyIndex(model, wavPath);
         const QModelIndex folderIndex = proxyIndex(model, workspace.filePath("SONGS/Folder"));
 
@@ -143,7 +150,7 @@ private slots:
         QVERIFY(model.selectedPath().isEmpty());
         QVERIFY(!model.canSetTrack());
 
-        model.currentSelectionChanged(QModelIndex{});
+        model.currentSelectionChanged(QModelIndex {});
         QVERIFY(model.selectedPath().isEmpty());
         QVERIFY(!model.canSetTrack());
     }
@@ -157,8 +164,8 @@ private slots:
         QVERIFY(writeWave(audioPath));
 
         const Song song = makeSong("/SONGS/shared.wav");
-        PlaylistModel firstModel({song, song});
-        PlaylistModel secondModel({song});
+        PlaylistModel firstModel({ song, song });
+        PlaylistModel secondModel({ song });
         firstModel.setWorkspacePath(workspace.path());
         secondModel.setWorkspacePath(workspace.path());
         const QModelIndex firstIndex = firstModel.index(0, 0);
@@ -197,7 +204,7 @@ private slots:
         const QString audioPath = workspace.filePath("SONGS/track.wav");
         QVERIFY(writeWave(audioPath));
 
-        PlaylistModel model({makeSong("/SONGS/track.wav")});
+        PlaylistModel model({ makeSong("/SONGS/track.wav") });
         model.setWorkspacePath(workspace.path());
         const QModelIndex index = model.index(0, 0);
 
@@ -222,7 +229,6 @@ private slots:
         QVERIFY(stateChanges.count() >= 3);
     }
 
-
     void playbackActiveIsScopedToItsSourcePanel()
     {
         QTemporaryDir workspace;
@@ -233,7 +239,7 @@ private slots:
         QVERIFY(writeWave(playlistPath));
         QVERIFY(writeWave(sdPath));
 
-        PlaylistModel playlist({makeSong("/SONGS/playlist.wav")});
+        PlaylistModel playlist({ makeSong("/SONGS/playlist.wav") });
         playlist.setWorkspacePath(workspace.path());
 
         SdContentModel sdModel;
@@ -285,7 +291,7 @@ private slots:
         QVERIFY(QDir(workspace.path()).mkdir("SONGS"));
         QVERIFY(writeWave(workspace.filePath("SONGS/track.wav")));
 
-        PlaylistModel model({makeSong("/SONGS/track.wav")});
+        PlaylistModel model({ makeSong("/SONGS/track.wav") });
         model.setWorkspacePath(workspace.path());
 
         auto output = std::make_unique<FakeAudioOutput>();
@@ -342,7 +348,7 @@ private slots:
         QVERIFY(invalidFile.flush());
         invalidFile.close();
 
-        PlaylistModel playlist({makeSong("/SONGS/invalid.wav")});
+        PlaylistModel playlist({ makeSong("/SONGS/invalid.wav") });
         playlist.setWorkspacePath(workspace.path());
         auto output = std::make_unique<FakeAudioOutput>();
         SoundCore core(std::move(output));
@@ -371,7 +377,7 @@ private slots:
         const QString path = workspace.filePath("SONGS/track.wav");
         QVERIFY(writeWave(path));
 
-        PlaylistModel playlist({makeSong("/SONGS/track.wav")});
+        PlaylistModel playlist({ makeSong("/SONGS/track.wav") });
         playlist.setWorkspacePath(workspace.path());
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fake = output.get();
@@ -407,7 +413,7 @@ private slots:
         QVERIFY(QDir(workspace.path()).mkdir("SONGS"));
         QVERIFY(writeWave(workspace.filePath("SONGS/short.wav"), 100));
 
-        PlaylistModel playlist({makeSong("/SONGS/short.wav")});
+        PlaylistModel playlist({ makeSong("/SONGS/short.wav") });
         playlist.setWorkspacePath(workspace.path());
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fake = output.get();
@@ -419,11 +425,14 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
         QTRY_VERIFY_WITH_TIMEOUT(core.egoTrackDuration() > 0, 5000);
         qint64 consumed = 0;
-        QTRY_VERIFY_WITH_TIMEOUT([&]() {
-            consumed += fake->consume(17640 - consumed);
-            fake->simulateState(QtAudio::IdleState);
-            return !core.playbackActive();
-        }(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+                [&]()
+                {
+                    consumed += fake->consume(17640 - consumed);
+                    fake->simulateState(QtAudio::IdleState);
+                    return !core.playbackActive();
+                }(),
+                5000);
         QCOMPARE(consumed, qint64(17640));
         QVERIFY(!core.egoPlaybackActive());
         QVERIFY(!core.sdPlaybackActive());
@@ -441,7 +450,7 @@ private slots:
         QVERIFY(QDir(workspace.path()).mkdir("SONGS"));
         QVERIFY(writeWave(workspace.filePath("SONGS/good.wav")));
 
-        PlaylistModel playlist({makeSong("/SONGS/good.wav"), makeSong("/../outside.wav")});
+        PlaylistModel playlist({ makeSong("/SONGS/good.wav"), makeSong("/../outside.wav") });
         playlist.setWorkspacePath(workspace.path());
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fake = output.get();
@@ -476,7 +485,7 @@ private slots:
         QVERIFY(QDir(workspace.path()).mkdir("SONGS"));
         QVERIFY(writeWave(workspace.filePath("SONGS/good.wav")));
 
-        PlaylistModel playlist({makeSong("/SONGS/good.wav")});
+        PlaylistModel playlist({ makeSong("/SONGS/good.wav") });
         playlist.setWorkspacePath(workspace.path());
 
         auto output = std::make_unique<FakeAudioOutput>();
@@ -522,7 +531,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndex(sdModel, sdPath).isValid(), 5000);
         const QModelIndex sdIndex = proxyIndex(sdModel, sdPath);
 
-        PlaylistModel playlist({makeSong("/SONGS/ego.wav")});
+        PlaylistModel playlist({ makeSong("/SONGS/ego.wav") });
         playlist.setWorkspacePath(workspace.path());
 
         auto output = std::make_unique<FakeAudioOutput>();

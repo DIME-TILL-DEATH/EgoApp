@@ -18,13 +18,13 @@ bool incrementFileNum(quint16 &value)
 }
 
 PlaylistModel::PlaylistModel(QObject *parent)
-    : QAbstractListModel{parent}
+    : QAbstractListModel { parent }
 {
 }
 
 PlaylistModel::PlaylistModel(const QList<Song> &songList, QObject *parent)
-    : QAbstractListModel{parent}
-    , m_songList{songList}
+    : QAbstractListModel { parent }
+    , m_songList { songList }
 {
 }
 
@@ -70,13 +70,13 @@ void PlaylistModel::refreshMediaValidity()
         return;
 
     emit dataChanged(index(0, 0), index(m_songList.size() - 1, 0),
-                     {MidiExistRole, FileMissingRole, T1MissingRole, T2MissingRole});
+                     { MidiExistRole, FileMissingRole, T1MissingRole, T2MissingRole });
 }
 
 QVariant PlaylistModel::data(const QModelIndex &index, int role) const
 {
-    if (!index.isValid() || index.model() != this || index.column() != 0
-        || index.row() < 0 || index.row() >= rowCount(QModelIndex()))
+    if (!index.isValid() || index.model() != this || index.column() != 0 || index.row() < 0
+        || index.row() >= rowCount(QModelIndex()))
         return {};
 
     switch (role)
@@ -110,8 +110,7 @@ QVariant PlaylistModel::data(const QModelIndex &index, int role) const
     case ListRoles::MidiExistRole:
     {
         QString trackPath;
-        if (!MediaPath::resolveWorkspacePath(
-                m_workspacePath, m_songList.at(index.row()).t1Path, &trackPath))
+        if (!MediaPath::resolveWorkspacePath(m_workspacePath, m_songList.at(index.row()).t1Path, &trackPath))
             return false;
 
         const QFileInfo trackInfo(trackPath);
@@ -119,15 +118,13 @@ QVariant PlaylistModel::data(const QModelIndex &index, int role) const
             || trackInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0)
             return false;
 
-        const QString midiPath =
-            trackInfo.dir().filePath(trackInfo.completeBaseName() + QStringLiteral(".mid"));
+        const QString midiPath = trackInfo.dir().filePath(trackInfo.completeBaseName() + QStringLiteral(".mid"));
         const QFileInfo midiInfo(midiPath);
         return midiInfo.exists() && midiInfo.isFile();
     }
 
     case ListRoles::FileMissingRole:
-        return isTrackMissing(m_songList.at(index.row()).t1Path)
-               || isTrackMissing(m_songList.at(index.row()).t2Path);
+        return isTrackMissing(m_songList.at(index.row()).t1Path) || isTrackMissing(m_songList.at(index.row()).t2Path);
 
     case ListRoles::T1MissingRole:
         return isTrackMissing(m_songList.at(index.row()).t1Path);
@@ -142,18 +139,11 @@ QVariant PlaylistModel::data(const QModelIndex &index, int role) const
 
 QHash<int, QByteArray> PlaylistModel::roleNames() const
 {
-    return {
-        {ListRoles::FileNumRole, "fileNum"},
-        {ListRoles::PlayNextRole, "playNext"},
-        {ListRoles::T1PathRole, "t1Path"},
-        {ListRoles::T2PathRole, "t2Path"},
-        {ListRoles::T1NameRole, "t1Name"},
-        {ListRoles::T2NameRole, "t2Name"},
-        {ListRoles::MidiExistRole, "midiExist"},
-        {ListRoles::FileMissingRole, "fileMissing"},
-        {ListRoles::T1MissingRole, "t1Missing"},
-        {ListRoles::T2MissingRole, "t2Missing"}
-    };
+    return { { ListRoles::FileNumRole, "fileNum" },     { ListRoles::PlayNextRole, "playNext" },
+             { ListRoles::T1PathRole, "t1Path" },       { ListRoles::T2PathRole, "t2Path" },
+             { ListRoles::T1NameRole, "t1Name" },       { ListRoles::T2NameRole, "t2Name" },
+             { ListRoles::MidiExistRole, "midiExist" }, { ListRoles::FileMissingRole, "fileMissing" },
+             { ListRoles::T1MissingRole, "t1Missing" }, { ListRoles::T2MissingRole, "t2Missing" } };
 }
 
 bool PlaylistModel::insertRows(int position, int count, const QModelIndex &parent)
@@ -162,8 +152,7 @@ bool PlaylistModel::insertRows(int position, int count, const QModelIndex &paren
         return false;
 
     const int currentRowCount = m_songList.size();
-    if (parent.isValid() || count <= 0 || position < 0
-        || position > currentRowCount
+    if (parent.isValid() || count <= 0 || position < 0 || position > currentRowCount
         || count > std::numeric_limits<int>::max() - currentRowCount)
         return false;
 
@@ -258,8 +247,8 @@ bool PlaylistModel::removeRows(int position, int count, const QModelIndex &paren
         return false;
 
     const int currentRowCount = m_songList.size();
-    if (parent.isValid() || count <= 0 || position < 0
-        || position >= currentRowCount || count > currentRowCount - position)
+    if (parent.isValid() || count <= 0 || position < 0 || position >= currentRowCount
+        || count > currentRowCount - position)
         return false;
 
     QList<Song> updatedSongs = m_songList;
@@ -268,9 +257,7 @@ bool PlaylistModel::removeRows(int position, int count, const QModelIndex &paren
 
     // Keep the remaining file numbers contiguous after deletion. Only the
     // suffix beginning at the first removed row can need new .ego numbers.
-    quint32 nextFileNum = position > 0
-                              ? static_cast<quint32>(updatedSongs.at(position - 1).fileNum) + 1
-                              : 0;
+    quint32 nextFileNum = position > 0 ? static_cast<quint32>(updatedSongs.at(position - 1).fileNum) + 1 : 0;
     for (int i = position; i < updatedSongs.size(); ++i)
     {
         if (nextFileNum > std::numeric_limits<quint16>::max())
@@ -281,8 +268,7 @@ bool PlaylistModel::removeRows(int position, int count, const QModelIndex &paren
         updatedSongs[i].fileNum = static_cast<quint16>(nextFileNum++);
     }
 
-    if (!persistSongRange(updatedSongs, position,
-                          qMax(m_songList.size(), updatedSongs.size()) - 1))
+    if (!persistSongRange(updatedSongs, position, qMax(m_songList.size(), updatedSongs.size()) - 1))
         return false;
 
     beginRemoveRows(parent, position, position + count - 1);
@@ -297,8 +283,7 @@ bool PlaylistModel::moveSong(int fromPosition, int toPosition)
         return false;
 
     const int currentRowCount = m_songList.size();
-    if (fromPosition < 0 || fromPosition >= currentRowCount
-        || toPosition < 0 || toPosition >= currentRowCount)
+    if (fromPosition < 0 || fromPosition >= currentRowCount || toPosition < 0 || toPosition >= currentRowCount)
         return false;
 
     if (fromPosition == toPosition)
@@ -319,17 +304,15 @@ bool PlaylistModel::moveRows(const QModelIndex &sourceParent, int sourceRow, int
     const int currentRowCount = m_songList.size();
     // Playlist editing supports moving one song at a time; grouped moves are
     // deliberately not part of the public model contract.
-    if (count != 1 || sourceRow < 0 || sourceRow >= currentRowCount
-        || destinationChild < 0 || destinationChild > currentRowCount)
+    if (count != 1 || sourceRow < 0 || sourceRow >= currentRowCount || destinationChild < 0
+        || destinationChild > currentRowCount)
         return false;
 
     // Qt disallows destinations inside or immediately adjacent to the source range.
     if (destinationChild >= sourceRow && destinationChild <= sourceRow + count)
         return false;
 
-    const int targetRow = destinationChild > sourceRow
-                              ? destinationChild - count
-                              : destinationChild;
+    const int targetRow = destinationChild > sourceRow ? destinationChild - count : destinationChild;
 
     QList<Song> updatedSongs = m_songList;
     updatedSongs.move(sourceRow, targetRow);
@@ -346,22 +329,22 @@ bool PlaylistModel::moveRows(const QModelIndex &sourceParent, int sourceRow, int
     if (!persistSongRange(updatedSongs, qMin(sourceRow, targetRow), qMax(sourceRow, targetRow)))
         return false;
 
-    if (!beginMoveRows(sourceParent, sourceRow, sourceRow + count - 1,
-                       destinationParent, destinationChild))
+    if (!beginMoveRows(sourceParent, sourceRow, sourceRow + count - 1, destinationParent, destinationChild))
     {
         // The prevalidated flat-list move should be accepted by Qt. Restore the
         // previous persisted state if Qt rejects the notification unexpectedly.
         QString rollbackError;
-        if (!m_storage.saveChanges(m_dir.absolutePath(), updatedSongs, m_songList,
-                                   qMin(sourceRow, targetRow), qMax(sourceRow, targetRow),
-                                   &rollbackError))
+        if (!m_storage.saveChanges(m_dir.absolutePath(), updatedSongs, m_songList, qMin(sourceRow, targetRow),
+                                   qMax(sourceRow, targetRow), &rollbackError))
         {
-            emit errorOccured(QObject::tr("Can't move song: the model rejected the move, and restoring the previous playlist state failed: %1. Check the SD card.")
-                                  .arg(rollbackError));
+            emit errorOccured(QObject::tr("Can't move song: the model rejected the move, and restoring the previous "
+                                          "playlist state failed: %1. Check the SD card.")
+                                      .arg(rollbackError));
         }
         else
         {
-            emit errorOccured(QObject::tr("Can't move song: the model rejected the move. The previous playlist state was restored."));
+            emit errorOccured(QObject::tr(
+                    "Can't move song: the model rejected the move. The previous playlist state was restored."));
         }
         return false;
     }
@@ -376,8 +359,8 @@ bool PlaylistModel::setLink(const QModelIndex &index, quint8 trackNum, QString p
     if (!ensureEditable())
         return false;
 
-    if (!index.isValid() || index.model() != this
-        || index.row() < 0 || index.row() >= m_songList.size() || trackNum > 1)
+    if (!index.isValid() || index.model() != this || index.row() < 0 || index.row() >= m_songList.size()
+        || trackNum > 1)
         return false;
 
     QList<Song> updatedSongs = m_songList;
@@ -390,22 +373,11 @@ bool PlaylistModel::setLink(const QModelIndex &index, quint8 trackNum, QString p
     QList<int> changedRoles;
     if (trackNum == 0)
     {
-        changedRoles = {
-            T1PathRole,
-            T1NameRole,
-            MidiExistRole,
-            FileMissingRole,
-            T1MissingRole
-        };
+        changedRoles = { T1PathRole, T1NameRole, MidiExistRole, FileMissingRole, T1MissingRole };
     }
     else
     {
-        changedRoles = {
-            T2PathRole,
-            T2NameRole,
-            FileMissingRole,
-            T2MissingRole
-        };
+        changedRoles = { T2PathRole, T2NameRole, FileMissingRole, T2MissingRole };
     }
 
     emit dataChanged(index, index, changedRoles);
@@ -417,8 +389,7 @@ bool PlaylistModel::setPlayNext(const QModelIndex &index, bool state)
     if (!ensureEditable())
         return false;
 
-    if (!index.isValid() || index.model() != this
-        || index.row() < 0 || index.row() >= m_songList.size())
+    if (!index.isValid() || index.model() != this || index.row() < 0 || index.row() >= m_songList.size())
         return false;
 
     QList<Song> updatedSongs = m_songList;
@@ -427,7 +398,7 @@ bool PlaylistModel::setPlayNext(const QModelIndex &index, bool state)
         return false;
 
     m_songList = updatedSongs;
-    emit dataChanged(index, index, {PlayNextRole});
+    emit dataChanged(index, index, { PlayNextRole });
     return true;
 }
 
@@ -446,7 +417,8 @@ bool PlaylistModel::ensureEditable()
     if (!m_corrupted)
         return true;
 
-    emit errorOccured(QObject::tr("Playlist editing is disabled because one or more .ego files could not be loaded. Fix the reported files before editing to avoid data loss."));
+    emit errorOccured(QObject::tr("Playlist editing is disabled because one or more .ego files could not be loaded. "
+                                  "Fix the reported files before editing to avoid data loss."));
     return false;
 }
 
@@ -458,8 +430,7 @@ bool PlaylistModel::persistSongRange(const QList<Song> &songList, int firstIndex
         return false;
 
     QString errorString;
-    if (!m_storage.saveChanges(m_dir.absolutePath(), m_songList, songList,
-                               firstIndex, lastIndex, &errorString))
+    if (!m_storage.saveChanges(m_dir.absolutePath(), m_songList, songList, firstIndex, lastIndex, &errorString))
     {
         emit errorOccured(errorString);
         return false;

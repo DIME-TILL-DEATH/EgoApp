@@ -17,8 +17,7 @@ class DecodeStream final : public QIODevice
 public:
     // PCM is stored as 44.1 kHz, stereo, signed 16-bit samples.
     // Keep at most one hour of decoded audio per stream (about 606 MiB).
-    static constexpr qint64 MaxPcmBytes =
-        44100LL * 2 * sizeof(qint16) * 60 * 60;
+    static constexpr qint64 MaxPcmBytes = 44100LL * 2 * sizeof(qint16) * 60 * 60;
 
     explicit DecodeStream(QObject *parent = nullptr);
     ~DecodeStream() override;
@@ -58,11 +57,11 @@ private:
     std::unique_ptr<QTemporaryFile> m_pcmFile;
     QPointer<QAudioDecoder> m_decoder;
     QAudioFormat m_format;
-    qint64 m_reportedDuration{0};
-    quint64 m_generation{0};
-    std::atomic_bool m_decodingFinished{true};
-    std::atomic_bool m_decoderFailed{false};
-    std::atomic_bool m_closing{false};
+    qint64 m_reportedDuration { 0 };
+    quint64 m_generation { 0 };
+    std::atomic_bool m_decodingFinished { true };
+    std::atomic_bool m_decoderFailed { false };
+    std::atomic_bool m_closing { false };
     mutable QMutex m_pcmMutex;
 };
 

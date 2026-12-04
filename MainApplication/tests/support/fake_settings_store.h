@@ -11,8 +11,7 @@ namespace TestSupport
 class FakeSettingsStore final : public UiCoreSettingsStore
 {
 public:
-    QVariant value(const QString &key,
-                   const QVariant &defaultValue = QVariant()) const override
+    QVariant value(const QString &key, const QVariant &defaultValue = QVariant()) const override
     {
         readKeys.append(key);
         return values.value(key, defaultValue);
@@ -41,8 +40,8 @@ public:
     QVariantMap values;
     mutable QStringList readKeys;
     QStringList writtenKeys;
-    int syncCalls{0};
-    bool syncResult{true};
+    int syncCalls { 0 };
+    bool syncResult { true };
     QStringList removedKeys;
     std::function<void()> syncCallback;
 };

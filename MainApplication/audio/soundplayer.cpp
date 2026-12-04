@@ -20,9 +20,9 @@ SoundPlayer::SoundPlayer(QObject *parent)
 }
 
 SoundPlayer::SoundPlayer(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
-    : QObject{parent}
-    , m_format{playbackFormat()}
-    , m_audioOutput{std::move(audioOutput)}
+    : QObject { parent }
+    , m_format { playbackFormat() }
+    , m_audioOutput { std::move(audioOutput) }
 {
     if (!m_audioOutput)
         m_audioOutput = std::make_unique<QAudioSinkOutput>(m_format);
@@ -30,27 +30,28 @@ SoundPlayer::SoundPlayer(std::unique_ptr<AudioOutput> audioOutput, QObject *pare
     m_streamTrack1.setFormat(m_format);
     m_streamTrack2.setFormat(m_format);
 
-    connect(&m_streamTrack1, &DecodeStream::durationChanged, this, [this](qint64 duration) {
-        m_track1Duration = duration;
-        emit track1DurationChanged(duration);
-        emit playbackDurationChanged(qMax(m_track1Duration, m_track2Duration));
-    });
-    connect(&m_streamTrack2, &DecodeStream::durationChanged, this, [this](qint64 duration) {
-        m_track2Duration = duration;
-        emit track2DurationChanged(duration);
-        emit playbackDurationChanged(qMax(m_track1Duration, m_track2Duration));
-    });
+    connect(&m_streamTrack1, &DecodeStream::durationChanged, this,
+            [this](qint64 duration)
+            {
+                m_track1Duration = duration;
+                emit track1DurationChanged(duration);
+                emit playbackDurationChanged(qMax(m_track1Duration, m_track2Duration));
+            });
+    connect(&m_streamTrack2, &DecodeStream::durationChanged, this,
+            [this](qint64 duration)
+            {
+                m_track2Duration = duration;
+                emit track2DurationChanged(duration);
+                emit playbackDurationChanged(qMax(m_track1Duration, m_track2Duration));
+            });
 
-    connect(&m_streamTrack1, &QIODevice::readyRead,
-            this, &SoundPlayer::handleTrackDataAvailable);
-    connect(&m_streamTrack2, &QIODevice::readyRead,
-            this, &SoundPlayer::handleTrackDataAvailable);
-    connect(&m_streamTrack1, &DecodeStream::decodingFinished,
-            this, &SoundPlayer::handleTrackFinished);
-    connect(&m_streamTrack2, &DecodeStream::decodingFinished,
-            this, &SoundPlayer::handleTrackFinished);
+    connect(&m_streamTrack1, &QIODevice::readyRead, this, &SoundPlayer::handleTrackDataAvailable);
+    connect(&m_streamTrack2, &QIODevice::readyRead, this, &SoundPlayer::handleTrackDataAvailable);
+    connect(&m_streamTrack1, &DecodeStream::decodingFinished, this, &SoundPlayer::handleTrackFinished);
+    connect(&m_streamTrack2, &DecodeStream::decodingFinished, this, &SoundPlayer::handleTrackFinished);
 
-    const auto handleDecodeError = [this](const QString &error) {
+    const auto handleDecodeError = [this](const QString &error)
+    {
         if (m_stopping || m_state == State::Idle)
             return;
 
@@ -62,10 +63,9 @@ SoundPlayer::SoundPlayer(std::unique_ptr<AudioOutput> audioOutput, QObject *pare
     connect(&m_streamTrack2, &DecodeStream::errorOccurred, this, handleDecodeError);
 
     m_outputAvailable = m_audioOutput->isAvailable();
-    m_audioOutput->setStateChangedHandler(
-        [this](QtAudio::State state) { handlePlayerStateChanged(state); });
-    m_audioOutput->setAvailabilityChangedHandler(
-        [this](bool available) { handleOutputAvailabilityChanged(available); });
+    m_audioOutput->setStateChangedHandler([this](QtAudio::State state) { handlePlayerStateChanged(state); });
+    m_audioOutput->setAvailabilityChangedHandler([this](bool available)
+                                                 { handleOutputAvailabilityChanged(available); });
     connect(&m_mixer, &AudioMixer::positionUpdated, this, &SoundPlayer::positionUpdated);
 }
 
@@ -108,8 +108,7 @@ bool SoundPlayer::play(State mode, const QString &track1Path, const QString &tra
         return false;
     }
 
-    m_mixer.setTracks(m_hasTrack1 ? &m_streamTrack1 : nullptr,
-                      m_hasTrack2 ? &m_streamTrack2 : nullptr);
+    m_mixer.setTracks(m_hasTrack1 ? &m_streamTrack1 : nullptr, m_hasTrack2 ? &m_streamTrack2 : nullptr);
     m_mixer.setTrackFinished(!m_hasTrack1 || m_streamTrack1.isDecodingFinished(),
                              !m_hasTrack2 || m_streamTrack2.isDecodingFinished());
     startOutputIfReady();
@@ -221,8 +220,8 @@ void SoundPlayer::setTracksVolume(State mode, float track1Volume, float track2Vo
     updateMixerSettings();
 }
 
-void SoundPlayer::setTracksEn(State mode, bool track1LeftEnabled, bool track1RightEnabled,
-                              bool track2LeftEnabled, bool track2RightEnabled)
+void SoundPlayer::setTracksEn(State mode, bool track1LeftEnabled, bool track1RightEnabled, bool track2LeftEnabled,
+                              bool track2RightEnabled)
 {
     if (mode == PlayEgo)
     {
@@ -268,16 +267,16 @@ void SoundPlayer::handlePlayerStateChanged(QtAudio::State state)
             break;
         }
         const QAudio::Error sinkError = m_audioOutput->error();
-        const QString error = sinkError == QAudio::OpenError
-                                  ? tr("Unable to open the audio output device.")
-                                  : tr("Audio output failed.");
+        const QString error = sinkError == QAudio::OpenError ? tr("Unable to open the audio output device.")
+                                                             : tr("Audio output failed.");
         stop();
         emit errorOccurred(error);
         break;
     }
 
     case QAudio::IdleState:
-        if (!m_outputAvailable) break;
+        if (!m_outputAvailable)
+            break;
         if (allTracksFinishedAndDrained())
             finishPlayback();
         else
@@ -288,13 +287,15 @@ void SoundPlayer::handlePlayerStateChanged(QtAudio::State state)
 
 void SoundPlayer::handleOutputAvailabilityChanged(bool available)
 {
-    if (m_state == State::Idle || m_outputAvailable == available) return;
+    if (m_state == State::Idle || m_outputAvailable == available)
+        return;
     if (!available)
     {
         m_recoveryPosition = m_mixer.position();
         m_outputAvailable = false;
         m_outputStarted = false;
-        if (m_audioOutput) m_audioOutput->stop();
+        if (m_audioOutput)
+            m_audioOutput->stop();
         emit playbackStateChanged();
         return;
     }
@@ -326,34 +327,31 @@ void SoundPlayer::handleTrackFinished()
         startOutputIfReady();
         return;
     }
-    if (!m_outputAvailable || m_paused) return;
+    if (!m_outputAvailable || m_paused)
+        return;
 
     if (!m_outputStarted
-        || (!m_paused && m_audioOutput
-            && m_audioOutput->state() != QAudio::ActiveState
+        || (!m_paused && m_audioOutput && m_audioOutput->state() != QAudio::ActiveState
             && m_audioOutput->state() != QAudio::SuspendedState))
         finishPlayback();
 }
 
 bool SoundPlayer::allTracksFinishedAndDrained() const
 {
-    const bool track1Done = !m_hasTrack1
-                            || (m_streamTrack1.isDecodingFinished()
-                                && m_streamTrack1.bytesAvailable() == 0);
-    const bool track2Done = !m_hasTrack2
-                            || (m_streamTrack2.isDecodingFinished()
-                                && m_streamTrack2.bytesAvailable() == 0);
+    const bool track1Done =
+            !m_hasTrack1 || (m_streamTrack1.isDecodingFinished() && m_streamTrack1.bytesAvailable() == 0);
+    const bool track2Done =
+            !m_hasTrack2 || (m_streamTrack2.isDecodingFinished() && m_streamTrack2.bytesAvailable() == 0);
     return track1Done && track2Done;
 }
 
 void SoundPlayer::startOutputIfReady()
 {
-    if (m_stopping || m_state == State::Idle || m_paused || !m_outputAvailable
-        || !m_audioOutput || m_mixer.bytesAvailable() == 0)
+    if (m_stopping || m_state == State::Idle || m_paused || !m_outputAvailable || !m_audioOutput
+        || m_mixer.bytesAvailable() == 0)
         return;
 
-    if (m_audioOutput->state() == QAudio::ActiveState
-        || m_audioOutput->state() == QAudio::SuspendedState)
+    if (m_audioOutput->state() == QAudio::ActiveState || m_audioOutput->state() == QAudio::SuspendedState)
         return;
 
     m_outputStarted = true;
@@ -391,10 +389,7 @@ void SoundPlayer::finishPlayback()
 void SoundPlayer::updateMixerSettings()
 {
     const bool egoMode = m_state == PlayEgo;
-    m_mixer.setTrack1Settings(egoMode ? egoT1Volume : sdVolume,
-                              egoMode ? egoT1LeftEnabled : sdLeftEnabled,
-                              egoMode ? egoT1RightEnabled : sdRightEnabled,
-                              egoMode ? egoT1Muted : sdMuted);
-    m_mixer.setTrack2Settings(egoT2Volume, egoT2LeftEnabled,
-                              egoT2RightEnabled, egoT2Muted);
+    m_mixer.setTrack1Settings(egoMode ? egoT1Volume : sdVolume, egoMode ? egoT1LeftEnabled : sdLeftEnabled,
+                              egoMode ? egoT1RightEnabled : sdRightEnabled, egoMode ? egoT1Muted : sdMuted);
+    m_mixer.setTrack2Settings(egoT2Volume, egoT2LeftEnabled, egoT2RightEnabled, egoT2Muted);
 }
