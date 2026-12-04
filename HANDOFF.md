@@ -26,4 +26,4 @@
 
 ## Starting new work
 
-Begin from the latest `dev`, read `AGENTS.md` and the relevant subsystem documentation, then agree on feature scope and acceptance criteria before implementation. Keep the roadmap limited to newly approved future work.
+The application onboarding concept is approved and scoped in `docs/ROADMAP.md`: an informational Spotlight tour built with Qt Quick/QML, useful with empty user content, with manual replay through Help. No implementation has started. Before coding, inspect the startup lifecycle and settings ownership, resolve unfinished-tour dismissal and changelog presentation/precedence, then prepare TDD coverage. Begin from the latest `dev`, read `AGENTS.md` and relevant subsystem documentation, and keep the roadmap limited to newly approved future work.
