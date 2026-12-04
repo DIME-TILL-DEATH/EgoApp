@@ -49,7 +49,6 @@ private:
     QAudioFormat m_format;
     QAudioDevice m_device;
     std::unique_ptr<QAudioSink> m_sink;
-    QIODevice *m_source{nullptr};
     bool m_available{false};
     StateChangedHandler m_stateChangedHandler;
     AvailabilityChangedHandler m_availabilityChangedHandler;

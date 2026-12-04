@@ -30,9 +30,9 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 **Localization artifact note:** the tracked `.ts` sources include the new Hotkeys translations, but the binary `.qm` catalogs have not been regenerated in this environment. Verify/update them with Qt `lrelease` if runtime language catalogs are expected to contain these strings; this is a known packaging/localization limitation, not a code-test failure.
 
-## Next stage
+## Active stage
 
-**Stage 7 — Audio-device change resilience.** Define and implement recovery for default output-device changes, disconnection, and no available output while preserving playback target identity and truthful UI state. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
+**Stage 7 — Audio-device change resilience.** PR [#39](https://github.com/DIME-TILL-DEATH/EgoApp/pull/39) is open from `audio-device-resilience`. The implementation observes output availability, recreates QAudioSink on default-output changes, and retains playback state during temporary device loss. Fake-output tests cover initial no-device waiting, disconnect/reconnect position recovery, and explicit pause persistence. CI run [47427521903](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47427521903) is in progress. Real-device validation remains pending; do not mark the stage complete until CI and the owner-side device-switch check are reviewed. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
 
 ## Stage 6 — measured results and current audit
 

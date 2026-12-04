@@ -878,6 +878,29 @@ private slots:
         player.stop();
     }
 
+    void soundPlayerKeepsExplicitPauseWhenOutputReturns()
+    {
+        auto wave = makeWaveFile(30000);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        fake->simulateAvailability(false);
+        SoundPlayer player(std::move(output));
+        QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
+        player.pauseResume();
+        QVERIFY(player.isPaused());
+
+        fake->simulateAvailability(true);
+        QTest::qWait(100);
+        QVERIFY(player.isPaused());
+        QCOMPARE(fake->startCount(), 0);
+
+        player.pauseResume();
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        QVERIFY(!player.isPaused());
+        player.stop();
+    }
+
 };
 QTEST_GUILESS_MAIN(AudioTests)
 #include "audio_tests.moc"

@@ -257,9 +257,10 @@ void SoundPlayer::handlePlayerStateChanged(QtAudio::State state)
 
     case QAudio::StoppedState:
     {
-        if (!m_audioOutput->isAvailable())
+        if (!m_outputAvailable || !m_audioOutput->isAvailable())
         {
-            handleOutputAvailabilityChanged(false);
+            if (m_outputAvailable)
+                handleOutputAvailabilityChanged(false);
             break;
         }
         const QAudio::Error sinkError = m_audioOutput->error();
