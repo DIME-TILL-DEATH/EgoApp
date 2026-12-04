@@ -17,8 +17,8 @@ struct PlaylistLoadResult
 class PlaylistStorage
 {
 public:
-    static PlaylistLoadResult loadSongs(const QString &directoryPath);
-    static bool saveChanges(const QString &directoryPath,
+    PlaylistLoadResult loadSongs(const QString &directoryPath) const;
+    bool saveChanges(const QString &directoryPath,
                             const QList<Song> &oldSongs,
                             const QList<Song> &newSongs,
                             int firstIndex, int lastIndex,
