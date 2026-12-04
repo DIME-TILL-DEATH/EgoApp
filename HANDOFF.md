@@ -4,9 +4,9 @@
 
 **Updated:** 2026-12-05  
 **Integration branch:** `dev`  
-**Working branch:** none (Stage 8 merged)  
+**Working branch:** `repository-code-style-alignment`  
 **Latest integration:** [`832d1d2`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/832d1d230636a2e206b055f8756feb397ec66ccd)  
-**Active work:** Stage 9 — repository-wide code-style alignment
+**Active work:** Stage 9 — repository-wide code-style alignment (CI validation pending)
 
 ## Completed stages
 
@@ -50,6 +50,19 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 **Localization artifact note:** the tracked English/Russian `.ts` sources are updated, but checked-in binary `.qm` catalogs were not regenerated in this environment. Runtime catalogs may therefore not yet include the new strings; regenerate them with the project's Qt `lrelease` tool when updating packaged catalogs. This limitation does not affect the passing code/test CI result.
 
+
+## Stage 9 — repository-wide code-style alignment
+
+**Source formatting applied; CI validation pending** on `repository-code-style-alignment`, based on `64ffc802`.
+
+- The existing `.clang-format` was preserved unchanged and applied with clang-format 18.1.8.
+- Added `.qmlformat.ini` for QML: four-space indentation, Unix newlines, 120-column wrapping, no import sorting.
+- `scripts/format_code.py` covers 63 tracked C/C++ source/header files and 14 QML files, including tests. The initial formatting commit changed 75 files (C/C++ and QML only).
+- CI has a dedicated formatting job using the same pinned formatter versions.
+- Generated outputs, deployment payloads, binary resources, and third-party/vendor trees are excluded from formatting only. They remain tracked; the formatting commit changed no binary/resource/vendor files.
+- Formatting changes are intended to be whitespace/layout-only; the existing Debug/Release and cross-platform CI matrix remains the behavioral regression gate.
+
+**Owner manual checklist:** none. Stage completion is pending a green formatting job and the existing cross-platform test/build matrix.
 
 ## Stage 6 — measured results and current audit
 

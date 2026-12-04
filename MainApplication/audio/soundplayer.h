@@ -27,8 +27,7 @@ public:
     Q_ENUM(State)
 
     explicit SoundPlayer(QObject *parent = nullptr);
-    explicit SoundPlayer(std::unique_ptr<AudioOutput> audioOutput,
-                         QObject *parent = nullptr);
+    explicit SoundPlayer(std::unique_ptr<AudioOutput> audioOutput, QObject *parent = nullptr);
     ~SoundPlayer() override;
 
     bool play(State mode, const QString &track1Path, const QString &track2Path = {});
@@ -40,8 +39,8 @@ public:
     State state() const;
 
     void setTracksVolume(State mode, float track1Volume, float track2Volume = 1.0f);
-    void setTracksEn(State mode, bool track1LeftEnabled, bool track1RightEnabled,
-                     bool track2LeftEnabled = false, bool track2RightEnabled = false);
+    void setTracksEn(State mode, bool track1LeftEnabled, bool track1RightEnabled, bool track2LeftEnabled = false,
+                     bool track2RightEnabled = false);
     void setMuted(bool track1Mute, bool track2Mute, bool sdMute);
 
 signals:
@@ -65,37 +64,37 @@ private:
     void finishPlayback();
     void updateMixerSettings();
 
-    State m_state{State::Idle};
+    State m_state { State::Idle };
     DecodeStream m_streamTrack1;
     DecodeStream m_streamTrack2;
     AudioMixer m_mixer;
     QAudioFormat m_format;
     std::unique_ptr<AudioOutput> m_audioOutput;
 
-    float egoT1Volume{1.0f};
-    float egoT2Volume{1.0f};
-    float sdVolume{1.0f};
+    float egoT1Volume { 1.0f };
+    float egoT2Volume { 1.0f };
+    float sdVolume { 1.0f };
 
-    bool egoT1Muted{false};
-    bool egoT2Muted{false};
-    bool sdMuted{false};
+    bool egoT1Muted { false };
+    bool egoT2Muted { false };
+    bool sdMuted { false };
 
-    bool egoT1LeftEnabled{true};
-    bool egoT1RightEnabled{true};
-    bool egoT2LeftEnabled{true};
-    bool egoT2RightEnabled{true};
-    bool sdLeftEnabled{true};
-    bool sdRightEnabled{true};
+    bool egoT1LeftEnabled { true };
+    bool egoT1RightEnabled { true };
+    bool egoT2LeftEnabled { true };
+    bool egoT2RightEnabled { true };
+    bool sdLeftEnabled { true };
+    bool sdRightEnabled { true };
 
-    bool m_hasTrack1{false};
-    bool m_hasTrack2{false};
-    bool m_stopping{false};
-    bool m_paused{false};
-    bool m_outputStarted{false};
-    bool m_outputAvailable{true};
-    qint64 m_recoveryPosition{0};
-    qint64 m_track1Duration{0};
-    qint64 m_track2Duration{0};
+    bool m_hasTrack1 { false };
+    bool m_hasTrack2 { false };
+    bool m_stopping { false };
+    bool m_paused { false };
+    bool m_outputStarted { false };
+    bool m_outputAvailable { true };
+    qint64 m_recoveryPosition { 0 };
+    qint64 m_track1Duration { 0 };
+    qint64 m_track2Duration { 0 };
 };
 
 #endif // SOUNDPLAYER_H

@@ -40,25 +40,19 @@ public:
     qint64 write(const char *data, qint64 size) override
     {
         ++m_state->writeCalls;
-        const qint64 bytesToWrite = m_state->writeCalls == m_state->failWriteCall
-            ? qMax<qint64>(0, size / 2)
-            : size;
+        const qint64 bytesToWrite = m_state->writeCalls == m_state->failWriteCall ? qMax<qint64>(0, size / 2) : size;
         if (bytesToWrite > 0)
         {
             const qint64 requiredSize = m_state->position + bytesToWrite;
             if (requiredSize > m_state->bytes.size())
                 m_state->bytes.resize(static_cast<qsizetype>(requiredSize));
-            std::memcpy(m_state->bytes.data() + m_state->position, data,
-                        static_cast<size_t>(bytesToWrite));
+            std::memcpy(m_state->bytes.data() + m_state->position, data, static_cast<size_t>(bytesToWrite));
             m_state->position += bytesToWrite;
         }
         return bytesToWrite;
     }
 
-    qint64 size() const override
-    {
-        return m_state->bytes.size();
-    }
+    qint64 size() const override { return m_state->bytes.size(); }
 
     bool seek(qint64 position) override
     {
@@ -68,10 +62,7 @@ public:
         return true;
     }
 
-    bool flush() override
-    {
-        return true;
-    }
+    bool flush() override { return true; }
 
     bool commit() override
     {
@@ -86,15 +77,9 @@ public:
         m_state->open = false;
     }
 
-    bool isOpen() const override
-    {
-        return m_state->open;
-    }
+    bool isOpen() const override { return m_state->open; }
 
-    QString errorString() const override
-    {
-        return QStringLiteral("injected WAV output failure");
-    }
+    QString errorString() const override { return QStringLiteral("injected WAV output failure"); }
 
 private:
     std::shared_ptr<FakeWavOutputState> m_state;
@@ -133,9 +118,7 @@ public:
         if (m_state->writeCalls == m_state->failWriteCall)
             return 0;
 
-        const qint64 bytesToWrite = m_state->writeCalls == m_state->partialWriteCall
-            ? qMax<qint64>(1, size / 2)
-            : size;
+        const qint64 bytesToWrite = m_state->writeCalls == m_state->partialWriteCall ? qMax<qint64>(1, size / 2) : size;
         m_state->bytes.append(data, static_cast<qsizetype>(bytesToWrite));
         return bytesToWrite;
     }
@@ -153,10 +136,7 @@ public:
         m_state->open = false;
     }
 
-    QString errorString() const override
-    {
-        return QStringLiteral("injected MIDI output failure");
-    }
+    QString errorString() const override { return QStringLiteral("injected MIDI output failure"); }
 
 private:
     std::shared_ptr<FakeMidiOutputState> m_state;
@@ -195,27 +175,17 @@ public:
         const qint64 bytesToRead = qMin(size, remaining);
         if (bytesToRead > 0)
         {
-            std::memcpy(data, m_state->bytes.constData() + m_state->position,
-                        static_cast<size_t>(bytesToRead));
+            std::memcpy(data, m_state->bytes.constData() + m_state->position, static_cast<size_t>(bytesToRead));
             m_state->position += bytesToRead;
         }
         return bytesToRead;
     }
 
-    bool atEnd() const override
-    {
-        return m_state->position >= m_state->bytes.size();
-    }
+    bool atEnd() const override { return m_state->position >= m_state->bytes.size(); }
 
-    bool hasError() const override
-    {
-        return m_state->readCalls == m_state->failReadCall;
-    }
+    bool hasError() const override { return m_state->readCalls == m_state->failReadCall; }
 
-    QString errorString() const override
-    {
-        return QStringLiteral("injected MIDI source read failure");
-    }
+    QString errorString() const override { return QStringLiteral("injected MIDI source read failure"); }
 
 private:
     std::shared_ptr<FakeMidiInputState> m_state;
@@ -251,9 +221,9 @@ private:
     static quint32 readLittleEndian32(const QByteArray &data, qsizetype offset)
     {
         return static_cast<quint32>(static_cast<quint8>(data.at(offset)))
-            | (static_cast<quint32>(static_cast<quint8>(data.at(offset + 1))) << 8)
-            | (static_cast<quint32>(static_cast<quint8>(data.at(offset + 2))) << 16)
-            | (static_cast<quint32>(static_cast<quint8>(data.at(offset + 3))) << 24);
+                | (static_cast<quint32>(static_cast<quint8>(data.at(offset + 1))) << 8)
+                | (static_cast<quint32>(static_cast<quint8>(data.at(offset + 2))) << 16)
+                | (static_cast<quint32>(static_cast<quint8>(data.at(offset + 3))) << 24);
     }
 
     static QByteArray makePcmWavFixture(qint64 sampleFrames = 4410)
@@ -301,8 +271,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
 
         const QString visibleVictimPath = QDir(songsPath).filePath("victim.wav");
-        QTRY_VERIFY_WITH_TIMEOUT(
-            proxyIndexForPath(model, visibleVictimPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, visibleVictimPath).isValid(), 5000);
         const QModelIndex victimIndex = proxyIndexForPath(model, visibleVictimPath);
 
         model.deleteObject(victimIndex);
@@ -344,8 +313,7 @@ private slots:
         QVERIFY(parentDirectory.isValid());
         QVERIFY(sourceDirectory.isValid());
 
-        const QString missingWorkspace =
-            QDir(parentDirectory.path()).filePath("missing-workspace");
+        const QString missingWorkspace = QDir(parentDirectory.path()).filePath("missing-workspace");
         const QString sourcePath = QDir(sourceDirectory.path()).filePath("track.mid");
         QFile source(sourcePath);
         QVERIFY(source.open(QIODevice::WriteOnly));
@@ -356,7 +324,7 @@ private slots:
         model.setWorkspace(QDir(missingWorkspace));
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
 
-        model.addContent({}, {QUrl::fromLocalFile(sourcePath)});
+        model.addContent({}, { QUrl::fromLocalFile(sourcePath) });
         QVERIFY2(!errors.isEmpty(), "Import into a missing workspace must be rejected");
 
         const int errorsAfterImport = errors.count();
@@ -445,7 +413,7 @@ private slots:
 
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
-        model.addContent({}, {QUrl::fromLocalFile(sourcePath)});
+        model.addContent({}, { QUrl::fromLocalFile(sourcePath) });
 
         QVERIFY(QFileInfo::exists(QDir(songsPath).filePath("track.mid")));
     }
@@ -475,8 +443,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, selectedPath).isValid(), 5000);
-        model.addContent(proxyIndexForPath(model, selectedPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, selectedPath), { QUrl::fromLocalFile(sourcePath) });
 
         QVERIFY(QFileInfo::exists(QDir(artistPath).filePath("track.mid")));
     }
@@ -608,8 +575,7 @@ private slots:
         model.deleteObject(proxyIndexForPath(model, filePath));
 
         QTRY_VERIFY_WITH_TIMEOUT(!QFileInfo::exists(filePath), 5000);
-        QVERIFY2(dataChanged.isEmpty(),
-                 "Removing a file must not emit dataChanged for the removed index");
+        QVERIFY2(dataChanged.isEmpty(), "Removing a file must not emit dataChanged for the removed index");
     }
 
     void deleteObjectRejectsSymlinkedDirectoryInsideSongs()
@@ -678,8 +644,7 @@ private slots:
         model.deleteObject(proxyIndexForPath(model, aliasedFile));
 
         QVERIFY(QFileInfo::exists(nestedFile));
-        QVERIFY2(!errors.isEmpty(),
-                 "A file reached through a symlinked parent directory must be rejected");
+        QVERIFY2(!errors.isEmpty(), "A file reached through a symlinked parent directory must be rejected");
 #endif
     }
 
@@ -713,12 +678,10 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, aliasedSubdirectory).isValid(), 5000);
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
 
-        model.addContent(proxyIndexForPath(model, aliasedSubdirectory),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, aliasedSubdirectory), { QUrl::fromLocalFile(sourcePath) });
 
         QVERIFY(!QFileInfo::exists(QDir(realSubdirectory).filePath("track.mid")));
-        QVERIFY2(!errors.isEmpty(),
-                 "Import must reject a destination reached through a symlinked parent directory");
+        QVERIFY2(!errors.isEmpty(), "Import must reject a destination reached through a symlinked parent directory");
 #endif
     }
 
@@ -747,8 +710,7 @@ private slots:
         model.addFolder(proxyIndexForPath(model, aliasedSubdirectory), QStringLiteral("Created"));
 
         QVERIFY(!QFileInfo(QDir(realSubdirectory).filePath("Created")).exists());
-        QVERIFY2(!errors.isEmpty(),
-                 "Folder creation must reject a parent reached through a symlinked directory");
+        QVERIFY2(!errors.isEmpty(), "Folder creation must reject a parent reached through a symlinked directory");
 #endif
     }
 
@@ -779,8 +741,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
 
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QFile preserved(destinationPath);
         QVERIFY(preserved.open(QIODevice::ReadOnly));
@@ -810,15 +771,13 @@ private slots:
         writerState->failWriteCall = 2;
 
         SdContentModel model;
-        model.setMidiOutputFileFactoryForTests([writerState](const QString &) {
-            return std::make_unique<FakeMidiOutputFile>(writerState);
-        });
+        model.setMidiOutputFileFactoryForTests([writerState](const QString &)
+                                               { return std::make_unique<FakeMidiOutputFile>(writerState); });
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QCOMPARE(writerState->writeCalls, 2);
         QVERIFY(writerState->cancelled);
@@ -854,18 +813,15 @@ private slots:
         const auto outputState = std::make_shared<FakeMidiOutputState>();
 
         SdContentModel model;
-        model.setMidiInputFileFactoryForTests([inputState](const QString &) {
-            return std::make_unique<FakeMidiInputFile>(inputState);
-        });
-        model.setMidiOutputFileFactoryForTests([outputState](const QString &) {
-            return std::make_unique<FakeMidiOutputFile>(outputState);
-        });
+        model.setMidiInputFileFactoryForTests([inputState](const QString &)
+                                              { return std::make_unique<FakeMidiInputFile>(inputState); });
+        model.setMidiOutputFileFactoryForTests([outputState](const QString &)
+                                               { return std::make_unique<FakeMidiOutputFile>(outputState); });
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QCOMPARE(inputState->readCalls, 2);
         QCOMPARE(inputState->position, qint64(64 * 1024));
@@ -874,8 +830,7 @@ private slots:
         QVERIFY(!outputState->committed);
         QCOMPARE(outputState->commitCalls, 0);
         QVERIFY(!errors.isEmpty());
-        QVERIFY(errors.first().first().toString().contains(
-            QStringLiteral("injected MIDI source read failure")));
+        QVERIFY(errors.first().first().toString().contains(QStringLiteral("injected MIDI source read failure")));
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("track.mid")));
 
         QFile preservedSource(sourcePath);
@@ -904,15 +859,13 @@ private slots:
         writerState->failCommit = true;
 
         SdContentModel model;
-        model.setMidiOutputFileFactoryForTests([writerState](const QString &) {
-            return std::make_unique<FakeMidiOutputFile>(writerState);
-        });
+        model.setMidiOutputFileFactoryForTests([writerState](const QString &)
+                                               { return std::make_unique<FakeMidiOutputFile>(writerState); });
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QCOMPARE(writerState->commitCalls, 1);
         QVERIFY(writerState->cancelled);
@@ -951,7 +904,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
 
-        model.addContent({}, {QUrl::fromLocalFile(sourcePath)});
+        model.addContent({}, { QUrl::fromLocalFile(sourcePath) });
 
         QVERIFY2(!QFileInfo::exists(QDir(outside.path()).filePath("track.mid")),
                  "Import must not write through a symlinked SONGS root");
@@ -982,8 +935,7 @@ private slots:
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_VERIFY_WITH_TIMEOUT(!errors.isEmpty(), 10000);
 
@@ -1012,9 +964,9 @@ private slots:
 
         const QByteArray previousFirst("previous first destination");
         const QByteArray previousSecond("previous second destination");
-        for (const auto &entry : {
-                 qMakePair(QStringLiteral("first.wav"), previousFirst),
-                 qMakePair(QStringLiteral("second.wav"), previousSecond)}) {
+        for (const auto &entry : { qMakePair(QStringLiteral("first.wav"), previousFirst),
+                                   qMakePair(QStringLiteral("second.wav"), previousSecond) })
+        {
             QFile destination(QDir(originalSongs).filePath(entry.first));
             QVERIFY(destination.open(QIODevice::WriteOnly));
             QCOMPARE(destination.write(entry.second), qint64(entry.second.size()));
@@ -1044,20 +996,18 @@ private slots:
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
 
         model.addContent(proxyIndexForPath(model, originalSongs),
-                         {QUrl::fromLocalFile(firstSourcePath),
-                          QUrl::fromLocalFile(secondSourcePath)});
+                         { QUrl::fromLocalFile(firstSourcePath), QUrl::fromLocalFile(secondSourcePath) });
         QCOMPARE(started.count(), 1);
 
         model.setWorkspace(QDir(nextWorkspace.path()));
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
-        QVERIFY2(!errors.isEmpty(),
-                 "Changing workspace during import must report that the active batch was cancelled");
+        QVERIFY2(!errors.isEmpty(), "Changing workspace during import must report that the active batch was cancelled");
         QCOMPARE(started.count(), 1);
 
-        for (const auto &entry : {
-                 qMakePair(QStringLiteral("first.wav"), previousFirst),
-                 qMakePair(QStringLiteral("second.wav"), previousSecond)}) {
+        for (const auto &entry : { qMakePair(QStringLiteral("first.wav"), previousFirst),
+                                   qMakePair(QStringLiteral("second.wav"), previousSecond) })
+        {
             QFile destination(QDir(originalSongs).filePath(entry.first));
             QVERIFY(destination.open(QIODevice::ReadOnly));
             QCOMPARE(destination.readAll(), entry.second);
@@ -1096,8 +1046,7 @@ private slots:
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(midiSourcePath),
-                          QUrl::fromLocalFile(wavSourcePath)});
+                         { QUrl::fromLocalFile(midiSourcePath), QUrl::fromLocalFile(wavSourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QVERIFY(!errors.isEmpty());
@@ -1140,16 +1089,14 @@ private slots:
         writerState->failWriteCall = 2;
 
         SdContentModel model;
-        model.setWavOutputFileFactoryForTests([writerState](const QString &) {
-            return std::make_unique<FakeWavOutputFile>(writerState);
-        });
+        model.setWavOutputFileFactoryForTests([writerState](const QString &)
+                                              { return std::make_unique<FakeWavOutputFile>(writerState); });
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QCOMPARE(writerState->writeCalls, 2);
@@ -1187,16 +1134,14 @@ private slots:
         writerState->failCommit = true;
 
         SdContentModel model;
-        model.setWavOutputFileFactoryForTests([writerState](const QString &) {
-            return std::make_unique<FakeWavOutputFile>(writerState);
-        });
+        model.setWavOutputFileFactoryForTests([writerState](const QString &)
+                                              { return std::make_unique<FakeWavOutputFile>(writerState); });
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QCOMPARE(writerState->commitCalls, 1);
@@ -1232,22 +1177,21 @@ private slots:
         int writerFactoryCalls = 0;
 
         SdContentModel model;
-        model.setWavOutputFileFactoryForTests([writerState, &writerFactoryCalls](const QString &) {
-            ++writerFactoryCalls;
-            return std::make_unique<FakeWavOutputFile>(writerState);
-        });
+        model.setWavOutputFileFactoryForTests(
+                [writerState, &writerFactoryCalls](const QString &)
+                {
+                    ++writerFactoryCalls;
+                    return std::make_unique<FakeWavOutputFile>(writerState);
+                });
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
-        QVERIFY2(errors.isEmpty(), qPrintable(errors.isEmpty()
-                    ? QString()
-                    : errors.first().first().toString()));
+        QVERIFY2(errors.isEmpty(), qPrintable(errors.isEmpty() ? QString() : errors.first().first().toString()));
 
         QCOMPARE(writerFactoryCalls, 1);
         QCOMPARE(writerState->openCalls, 1);
@@ -1281,13 +1225,10 @@ private slots:
 
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
-        model.addContent(proxyIndexForPath(model, songsPath),
-                         {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_VERIFY_WITH_TIMEOUT(!finished.isEmpty(), 10000);
-        QVERIFY2(errors.isEmpty(), qPrintable(errors.isEmpty()
-                    ? QString()
-                    : errors.first().first().toString()));
+        QVERIFY2(errors.isEmpty(), qPrintable(errors.isEmpty() ? QString() : errors.first().first().toString()));
 
         const QString destinationPath = QDir(songsPath).filePath("track.wav");
         QFile output(destinationPath);
@@ -1299,10 +1240,8 @@ private slots:
         QCOMPARE(outputBytes.mid(8, 4), QByteArray("WAVE"));
         QCOMPARE(outputBytes.mid(12, 4), QByteArray("fmt "));
         QCOMPARE(outputBytes.mid(36, 4), QByteArray("data"));
-        QCOMPARE(readLittleEndian32(outputBytes, 4),
-                 static_cast<quint32>(outputBytes.size() - 8));
-        QCOMPARE(readLittleEndian32(outputBytes, 40),
-                 static_cast<quint32>(outputBytes.size() - 44));
+        QCOMPARE(readLittleEndian32(outputBytes, 4), static_cast<quint32>(outputBytes.size() - 8));
+        QCOMPARE(readLittleEndian32(outputBytes, 40), static_cast<quint32>(outputBytes.size() - 44));
 
         QFile preservedSource(sourcePath);
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
@@ -1319,7 +1258,8 @@ private slots:
         const QString plusPath = QDir(songsPath).filePath("track+2.wav");
         const QString dottedPath = QDir(songsPath).filePath("track.3.wav");
         const QString otherPath = QDir(songsPath).filePath("other.wav");
-        for (const QString &path : {parenthesizedPath, plusPath, dottedPath, otherPath}) {
+        for (const QString &path : { parenthesizedPath, plusPath, dottedPath, otherPath })
+        {
             QFile file(path);
             QVERIFY(file.open(QIODevice::WriteOnly));
             QCOMPARE(file.write("audio"), qint64(5));
@@ -1327,7 +1267,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
-        for (const QString &path : {parenthesizedPath, plusPath, dottedPath, otherPath})
+        for (const QString &path : { parenthesizedPath, plusPath, dottedPath, otherPath })
             QTRY_VERIFY_WITH_TIMEOUT(model.index(path).isValid(), 5000);
         model.setFilterString("TRACK(");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, parenthesizedPath).isValid(), 5000);
@@ -1357,9 +1297,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, nonEmptyDirectory).isValid(), 5000);
-        model.setRemoveOperationForTests([](const QModelIndex &) {
-            return false;
-        });
+        model.setRemoveOperationForTests([](const QModelIndex &) { return false; });
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         model.deleteObject(proxyIndexForPath(model, nonEmptyDirectory));
         QCOMPARE(errors.count(), 1);
@@ -1391,7 +1329,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
         QSignalSpy errors(&model, &SdContentModel::errorOccured);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
-        model.addContent(proxyIndexForPath(model, songsPath), {QUrl::fromLocalFile(sourcePath)});
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QCOMPARE(errors.count(), 1);
         QVERIFY(errors.first().first().toString().contains(QStringLiteral("File already exists: track.wav")));
@@ -1402,7 +1340,6 @@ private slots:
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
         QCOMPARE(preservedSource.readAll(), sourceBytes);
     }
-
 };
 
 QTEST_GUILESS_MAIN(SdContentModelTests)

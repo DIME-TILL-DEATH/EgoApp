@@ -15,8 +15,7 @@ bool isPathInside(const QString &rootPath, const QString &targetPath)
     const QString rootPrefix = root.endsWith('/') ? root : root + '/';
 
 #ifdef Q_OS_WIN
-    return target.compare(root, Qt::CaseInsensitive) != 0
-           && target.startsWith(rootPrefix, Qt::CaseInsensitive);
+    return target.compare(root, Qt::CaseInsensitive) != 0 && target.startsWith(rootPrefix, Qt::CaseInsensitive);
 #else
     return target != root && target.startsWith(rootPrefix);
 #endif
@@ -45,16 +44,12 @@ QString canonicalPlaylistRoot(const QString &workspacePath)
     return root;
 }
 
-void loadDirectories(const QString &rootPath,
-                     const QString &directoryPath,
-                     const QString &relativeDirectoryPath,
-                     QList<PlaylistData> &result,
-                     const PlaylistStorage &storage)
+void loadDirectories(const QString &rootPath, const QString &directoryPath, const QString &relativeDirectoryPath,
+                     QList<PlaylistData> &result, const PlaylistStorage &storage)
 {
     const QDir directory(directoryPath);
     const QFileInfoList children =
-        directory.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-                                QDir::Name);
+            directory.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDir::Name);
 
     for (const QFileInfo &child : children)
     {
@@ -65,9 +60,8 @@ void loadDirectories(const QString &rootPath,
         if (canonicalPath.isEmpty() || !isPathInside(rootPath, canonicalPath))
             continue;
 
-        const QString relativePath = relativeDirectoryPath.isEmpty()
-                                         ? child.fileName()
-                                         : relativeDirectoryPath + '/' + child.fileName();
+        const QString relativePath =
+                relativeDirectoryPath.isEmpty() ? child.fileName() : relativeDirectoryPath + '/' + child.fileName();
 
         PlaylistData playlist;
         playlist.name = child.fileName();
@@ -85,11 +79,8 @@ void loadDirectories(const QString &rootPath,
 
 bool PlaylistRepository::isValidRelativePath(const QString &relativePath)
 {
-    if (relativePath.isEmpty()
-        || relativePath.startsWith('/')
-        || relativePath.startsWith('\\')
-        || relativePath.contains('\\')
-        || relativePath.contains(':'))
+    if (relativePath.isEmpty() || relativePath.startsWith('/') || relativePath.startsWith('\\')
+        || relativePath.contains('\\') || relativePath.contains(':'))
     {
         return false;
     }
@@ -97,8 +88,7 @@ bool PlaylistRepository::isValidRelativePath(const QString &relativePath)
     const QStringList components = relativePath.split('/', Qt::KeepEmptyParts);
     for (const QString &component : components)
     {
-        if (component.isEmpty() || component == "." || component == ".."
-            || component.startsWith('.'))
+        if (component.isEmpty() || component == "." || component == ".." || component.startsWith('.'))
         {
             return false;
         }
@@ -113,8 +103,7 @@ bool PlaylistRepository::isValidRelativePath(const QString &relativePath)
     return true;
 }
 
-QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath,
-                                                   QString *errorString) const
+QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath, QString *errorString) const
 {
     QList<PlaylistData> result;
     if (errorString)
@@ -124,12 +113,12 @@ QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath,
     if (workspace.isEmpty() || !QDir(workspace).isReadable())
     {
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The workspace directory is unavailable or unreadable.");
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The workspace directory is unavailable or unreadable.");
         return result;
     }
 
-    const QString rootCandidate =
-        QDir(workspace).filePath(QStringLiteral("PLAYLIST"));
+    const QString rootCandidate = QDir(workspace).filePath(QStringLiteral("PLAYLIST"));
     const QFileInfo rootInfo(rootCandidate);
 
     // A workspace without a PLAYLIST directory is a valid empty workspace.
@@ -139,7 +128,8 @@ QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath,
     if (rootInfo.isSymLink() || !rootInfo.isDir())
     {
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The PLAYLIST path is not a supported directory.");
+            *errorString =
+                    QCoreApplication::translate("PlaylistService", "The PLAYLIST path is not a supported directory.");
         return result;
     }
 
@@ -147,7 +137,8 @@ QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath,
     if (rootPath.isEmpty() || !QDir(rootPath).isReadable())
     {
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The PLAYLIST directory is unavailable or unreadable.");
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The PLAYLIST directory is unavailable or unreadable.");
         return result;
     }
 
@@ -159,14 +150,14 @@ QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath,
     {
         result.clear();
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The PLAYLIST directory became unavailable while loading.");
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The PLAYLIST directory became unavailable while loading.");
     }
 
     return result;
 }
 
-bool PlaylistRepository::loadPlaylist(const QString &workspacePath,
-                                      const QString &relativePath,
+bool PlaylistRepository::loadPlaylist(const QString &workspacePath, const QString &relativePath,
                                       PlaylistData *playlist) const
 {
     if (!playlist || !isValidRelativePath(relativePath))

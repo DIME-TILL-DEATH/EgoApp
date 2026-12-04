@@ -120,7 +120,7 @@ private slots:
         QVERIFY(switched.changed);
         QCOMPARE(playlists.workspacePath(), QDir(newWorkspace).absolutePath());
         QCOMPARE(sdModel.rootPath(), QDir(newWorkspace).absolutePath());
-        QCOMPARE(playlists.playlistPaths(), QStringList({QStringLiteral("Beta")}));
+        QCOMPARE(playlists.playlistPaths(), QStringList({ QStringLiteral("Beta") }));
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), newWorkspace);
     }
 };

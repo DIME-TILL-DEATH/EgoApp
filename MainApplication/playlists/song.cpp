@@ -1,10 +1,10 @@
 #include "song.h"
 
-Song::Song() {}
+Song::Song() { }
 
 void Song::setPath(quint16 trackNum, const QString &path)
 {
-    switch(trackNum)
+    switch (trackNum)
     {
     case 0:
     {
@@ -18,7 +18,8 @@ void Song::setPath(quint16 trackNum, const QString &path)
         break;
     }
 
-    default: return;
+    default:
+        return;
     }
 }
 
@@ -26,7 +27,8 @@ QByteArray Song::generateFileContent() const
 {
     QByteArray result;
 
-    if(playNext) result.append(">");
+    if (playNext)
+        result.append(">");
 
     result.append(t1Path.toUtf8());
     result.append("\n");

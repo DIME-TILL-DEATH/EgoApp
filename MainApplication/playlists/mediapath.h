@@ -10,9 +10,7 @@
 // the target SD-card root. The optional leading '/' is a workspace-root marker.
 namespace MediaPath
 {
-inline bool resolveWorkspacePath(const QString &workspacePath,
-                                 const QString &storedPath,
-                                 QString *resolvedPath)
+inline bool resolveWorkspacePath(const QString &workspacePath, const QString &storedPath, QString *resolvedPath)
 {
     if (!resolvedPath || workspacePath.isEmpty() || storedPath.isEmpty())
         return false;
@@ -22,8 +20,8 @@ inline bool resolveWorkspacePath(const QString &workspacePath,
         path.remove(0, 1);
 
     // Reject malformed separators and host-specific absolute/drive paths.
-    if (path.isEmpty() || path.startsWith('/') || path.startsWith('\\')
-        || path.contains('\\') || path.contains(':') || path.endsWith('/'))
+    if (path.isEmpty() || path.startsWith('/') || path.startsWith('\\') || path.contains('\\') || path.contains(':')
+        || path.endsWith('/'))
         return false;
 
     for (const QChar character : path)
@@ -35,8 +33,7 @@ inline bool resolveWorkspacePath(const QString &workspacePath,
     const QStringList components = path.split('/', Qt::KeepEmptyParts);
     for (const QString &component : components)
     {
-        if (component.isEmpty() || component == QStringLiteral(".")
-            || component == QStringLiteral(".."))
+        if (component.isEmpty() || component == QStringLiteral(".") || component == QStringLiteral(".."))
             return false;
     }
 

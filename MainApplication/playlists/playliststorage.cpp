@@ -18,22 +18,19 @@
 
 namespace
 {
-bool writeRecordAtomically(const QDir &directory, const QString &fileName,
-                           const QByteArray &content, QString *failure)
+bool writeRecordAtomically(const QDir &directory, const QString &fileName, const QByteArray &content, QString *failure)
 {
     QSaveFile file(directory.absoluteFilePath(fileName));
     if (!file.open(QIODevice::WriteOnly))
     {
-        *failure = QObject::tr("Can't open playlist file for writing: %1 (%2)")
-                       .arg(fileName, file.errorString());
+        *failure = QObject::tr("Can't open playlist file for writing: %1 (%2)").arg(fileName, file.errorString());
         return false;
     }
     if (file.write(content) != content.size() || !file.commit())
     {
         const QString reason = file.errorString();
         file.cancelWriting();
-        *failure = QObject::tr("Can't save playlist file: %1 (%2). Check the SD card.")
-                       .arg(fileName, reason);
+        *failure = QObject::tr("Can't save playlist file: %1 (%2). Check the SD card.").arg(fileName, reason);
         return false;
     }
     return true;
@@ -47,9 +44,8 @@ bool removeRecord(const QDir &directory, const QString &fileName, QString *failu
     return false;
 }
 
-bool backupAffectedFiles(const QDir &directory, const QSet<QString> &affectedFiles,
-                         QTemporaryDir &backupDirectory, QSet<QString> *backedUpFiles,
-                         QString *failure)
+bool backupAffectedFiles(const QDir &directory, const QSet<QString> &affectedFiles, QTemporaryDir &backupDirectory,
+                         QSet<QString> *backedUpFiles, QString *failure)
 {
     for (const QString &fileName : affectedFiles)
     {
@@ -58,8 +54,9 @@ bool backupAffectedFiles(const QDir &directory, const QSet<QString> &affectedFil
             continue;
         if (!QFile::copy(sourcePath, backupDirectory.filePath(fileName)))
         {
-            *failure = QObject::tr("Can't back up playlist file: %1. No playlist files were changed. Check the SD card.")
-                           .arg(fileName);
+            *failure =
+                    QObject::tr("Can't back up playlist file: %1. No playlist files were changed. Check the SD card.")
+                            .arg(fileName);
             return false;
         }
         backedUpFiles->insert(fileName);
@@ -67,32 +64,27 @@ bool backupAffectedFiles(const QDir &directory, const QSet<QString> &affectedFil
     return true;
 }
 
-bool applyPersistencePlan(const QDir &directory, const QStringList &filesToWrite,
-                          const QStringList &filesToRemove,
-                          const QHash<QString, QByteArray> &newContents,
-                          QString *failure)
+bool applyPersistencePlan(const QDir &directory, const QStringList &filesToWrite, const QStringList &filesToRemove,
+                          const QHash<QString, QByteArray> &newContents, QString *failure)
 {
     for (const QString &fileName : filesToWrite)
     {
         QSaveFile file(directory.absoluteFilePath(fileName));
         if (!file.open(QIODevice::WriteOnly))
         {
-            *failure = QObject::tr("Can't open playlist file for writing: %1 (%2)")
-                           .arg(fileName, file.errorString());
+            *failure = QObject::tr("Can't open playlist file for writing: %1 (%2)").arg(fileName, file.errorString());
             return false;
         }
         const QByteArray content = newContents.value(fileName);
         if (file.write(content) != content.size())
         {
-            *failure = QObject::tr("Can't write playlist file: %1 (%2)")
-                           .arg(fileName, file.errorString());
+            *failure = QObject::tr("Can't write playlist file: %1 (%2)").arg(fileName, file.errorString());
             file.cancelWriting();
             return false;
         }
         if (!file.commit())
         {
-            *failure = QObject::tr("Can't finalize playlist file: %1 (%2)")
-                           .arg(fileName, file.errorString());
+            *failure = QObject::tr("Can't finalize playlist file: %1 (%2)").arg(fileName, file.errorString());
             return false;
         }
     }
@@ -108,8 +100,7 @@ bool applyPersistencePlan(const QDir &directory, const QStringList &filesToWrite
 }
 
 QStringList restoreAffectedFiles(const QDir &directory, const QSet<QString> &affectedFiles,
-                                 const QSet<QString> &backedUpFiles,
-                                 const QTemporaryDir &backupDirectory)
+                                 const QSet<QString> &backedUpFiles, const QTemporaryDir &backupDirectory)
 {
     QStringList restorationErrors;
     for (const QString &fileName : affectedFiles)
@@ -130,8 +121,7 @@ QStringList restoreAffectedFiles(const QDir &directory, const QSet<QString> &aff
                 continue;
             }
             const QByteArray backupContent = backupFile.readAll();
-            if (backupFile.error() != QFile::NoError
-                || restoredFile.write(backupContent) != backupContent.size()
+            if (backupFile.error() != QFile::NoError || restoredFile.write(backupContent) != backupContent.size()
                 || !restoredFile.commit())
             {
                 restoredFile.cancelWriting();
@@ -171,8 +161,7 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
     // QDir does not expose a distinct enumeration error status. Verify the
     // directory both before and after listing; an empty readable directory is
     // valid, while a directory lost during enumeration is reported.
-    const QStringList egoFiles =
-        directory.entryList({"*.ego"}, QDir::Files | QDir::NoSymLinks, QDir::Name);
+    const QStringList egoFiles = directory.entryList({ "*.ego" }, QDir::Files | QDir::NoSymLinks, QDir::Name);
 
     QFileInfo directoryInfoAfterListing(directoryPath);
     directoryInfoAfterListing.refresh();
@@ -206,7 +195,7 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
 
         const quint16 number = static_cast<quint16>(parsedNumber);
         ++numberOccurrences[number];
-        validFiles.append({fileName, number});
+        validFiles.append({ fileName, number });
     }
 
     for (auto it = numberOccurrences.cbegin(); it != numberOccurrences.cend(); ++it)
@@ -222,13 +211,15 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
     }
 
     std::sort(validFiles.begin(), validFiles.end(),
-              [](const EgoFile &left, const EgoFile &right) {
+              [](const EgoFile &left, const EgoFile &right)
+              {
                   if (left.number != right.number)
                       return left.number < right.number;
                   return left.name < right.name;
               });
 
-    const auto decodeLine = [](QByteArray line, QString *decoded) {
+    const auto decodeLine = [](QByteArray line, QString *decoded)
+    {
         if (line.endsWith('\n'))
             line.chop(1);
         if (line.endsWith('\r'))
@@ -249,8 +240,7 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
         fileInfoBefore.refresh();
         if (!fileInfoBefore.exists() || !fileInfoBefore.isFile() || fileInfoBefore.isSymLink())
         {
-            result.errors.append(egoFile.name
-                                 + QObject::tr(": file became unavailable after directory listing"));
+            result.errors.append(egoFile.name + QObject::tr(": file became unavailable after directory listing"));
             continue;
         }
 
@@ -275,16 +265,13 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
         fileInfoAfter.refresh();
         if (!fileInfoAfter.exists() || !fileInfoAfter.isFile() || fileInfoAfter.isSymLink())
         {
-            result.errors.append(egoFile.name
-                                 + QObject::tr(": file disappeared or changed type while being read"));
+            result.errors.append(egoFile.name + QObject::tr(": file disappeared or changed type while being read"));
             continue;
         }
 
-        if (fileInfoAfter.size() != sizeBeforeRead
-            || fileInfoAfter.lastModified() != modifiedBeforeRead)
+        if (fileInfoAfter.size() != sizeBeforeRead || fileInfoAfter.lastModified() != modifiedBeforeRead)
         {
-            result.errors.append(egoFile.name
-                                 + QObject::tr(": file changed while being read"));
+            result.errors.append(egoFile.name + QObject::tr(": file changed while being read"));
             continue;
         }
 
@@ -355,10 +342,8 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
     return result;
 }
 
-bool PlaylistStorage::saveChanges(const QString &directoryPath,
-                                  const QList<Song> &oldSongs,
-                                  const QList<Song> &newSongs,
-                                  int firstIndex, int lastIndex,
+bool PlaylistStorage::saveChanges(const QString &directoryPath, const QList<Song> &oldSongs,
+                                  const QList<Song> &newSongs, int firstIndex, int lastIndex,
                                   QString *errorString) const
 {
     const QDir directory(directoryPath);
@@ -449,8 +434,7 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
 
     QSet<QString> backedUpFiles;
     QString failure;
-    if (!backupAffectedFiles(directory, affectedFiles, backupDirectory,
-                             &backedUpFiles, &failure))
+    if (!backupAffectedFiles(directory, affectedFiles, backupDirectory, &backedUpFiles, &failure))
     {
         if (errorString)
             *errorString = failure;
@@ -461,24 +445,27 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
         return true;
 
     const QStringList restorationErrors =
-        restoreAffectedFiles(directory, affectedFiles, backedUpFiles, backupDirectory);
+            restoreAffectedFiles(directory, affectedFiles, backedUpFiles, backupDirectory);
 
     if (errorString)
     {
         if (restorationErrors.isEmpty())
         {
-            *errorString = QObject::tr("Playlist update failed: %1. The previous playlist state was restored. Check the SD card, its connection, and available space.")
-                               .arg(failure);
+            *errorString = QObject::tr("Playlist update failed: %1. The previous playlist state was restored. Check "
+                                       "the SD card, its connection, and available space.")
+                                   .arg(failure);
         }
         else
         {
             // Preserve the only remaining copy of the old records if rollback
             // could not complete, and expose its location for manual recovery.
             backupDirectory.setAutoRemove(false);
-            *errorString = QObject::tr("Playlist update failed: %1. The previous state could not be fully restored: %2. Backup files were kept at: %3. Stop editing and check the SD card and its connection.")
-                               .arg(failure)
-                               .arg(restorationErrors.join(QStringLiteral("; ")))
-                               .arg(backupDirectory.path());
+            *errorString =
+                    QObject::tr("Playlist update failed: %1. The previous state could not be fully restored: %2. "
+                                "Backup files were kept at: %3. Stop editing and check the SD card and its connection.")
+                            .arg(failure)
+                            .arg(restorationErrors.join(QStringLiteral("; ")))
+                            .arg(backupDirectory.path());
         }
     }
     return false;

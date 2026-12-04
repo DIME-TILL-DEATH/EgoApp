@@ -5,8 +5,8 @@
 QAudioSinkOutput::QAudioSinkOutput(const QAudioFormat &format)
     : m_format(format)
 {
-    QObject::connect(&m_mediaDevices, &QMediaDevices::audioOutputsChanged,
-                     &m_mediaDevices, [this]() { refreshDevice(); });
+    QObject::connect(&m_mediaDevices, &QMediaDevices::audioOutputsChanged, &m_mediaDevices,
+                     [this]() { refreshDevice(); });
     refreshDevice();
 }
 
@@ -80,7 +80,8 @@ void QAudioSinkOutput::refreshDevice()
 
     m_sink = std::make_unique<QAudioSink>(m_device, m_format);
     QObject::connect(m_sink.get(), &QAudioSink::stateChanged, &m_mediaDevices,
-                     [this](QtAudio::State state) {
+                     [this](QtAudio::State state)
+                     {
                          if (m_stateChangedHandler)
                              m_stateChangedHandler(state);
                      });

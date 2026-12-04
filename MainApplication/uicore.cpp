@@ -8,59 +8,52 @@
 #include <memory>
 #include <utility>
 
-
 UiCore::UiCore(QObject *parent)
-    : QObject{parent}
+    : QObject { parent }
     , m_ownedSettingsStore(UiCoreDefaultAdapters::createSettingsStore())
     , m_ownedWorkspaceFileSystem(UiCoreDefaultAdapters::createWorkspaceFileSystem())
     , m_settingsStore(*m_ownedSettingsStore)
     , m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
 {
-    m_playlistTreeModel.setItemRoleNames({{Qt::DisplayRole, "display"},
-                                           {Qt::UserRole + 1, "playlistPath"},
-                                           {Qt::UserRole + 2, "playlistIndex"},
-                                           {Qt::UserRole + 3, "playlistName"}});
+    m_playlistTreeModel.setItemRoleNames({ { Qt::DisplayRole, "display" },
+                                           { Qt::UserRole + 1, "playlistPath" },
+                                           { Qt::UserRole + 2, "playlistIndex" },
+                                           { Qt::UserRole + 3, "playlistName" } });
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
-    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged,
-            this, [this] { m_playlistService.refreshMediaValidity(); });
-    m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
-        m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel);
+    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,
+            [this] { m_playlistService.refreshMediaValidity(); });
+    m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_workspaceFileSystem,
+                                                                    m_playlistService, m_sdContentModel);
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore);
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
 
-UiCore::UiCore(UiCoreSettingsStore &settingsStore,
-               UiCoreWorkspaceFileSystem &workspaceFileSystem,
-               QObject *parent)
-    : UiCore(settingsStore, workspaceFileSystem,
-             LocalizationService::TranslatorFactory{}, parent)
+UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem, QObject *parent)
+    : UiCore(settingsStore, workspaceFileSystem, LocalizationService::TranslatorFactory {}, parent)
 {
 }
 
-UiCore::UiCore(UiCoreSettingsStore &settingsStore,
-               UiCoreWorkspaceFileSystem &workspaceFileSystem,
-               LocalizationService::TranslatorFactory translatorFactory,
-               QObject *parent)
-    : QObject{parent}
+UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               LocalizationService::TranslatorFactory translatorFactory, QObject *parent)
+    : QObject { parent }
     , m_settingsStore(settingsStore)
     , m_workspaceFileSystem(workspaceFileSystem)
 {
-    m_playlistTreeModel.setItemRoleNames({{Qt::DisplayRole, "display"},
-                                           {Qt::UserRole + 1, "playlistPath"},
-                                           {Qt::UserRole + 2, "playlistIndex"},
-                                           {Qt::UserRole + 3, "playlistName"}});
+    m_playlistTreeModel.setItemRoleNames({ { Qt::DisplayRole, "display" },
+                                           { Qt::UserRole + 1, "playlistPath" },
+                                           { Qt::UserRole + 2, "playlistIndex" },
+                                           { Qt::UserRole + 3, "playlistName" } });
     connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
-    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged,
-            this, [this] { m_playlistService.refreshMediaValidity(); });
-    m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(
-        m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel);
-    m_localizationService = std::make_unique<LocalizationService>(
-        m_settingsStore, std::move(translatorFactory));
+    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,
+            [this] { m_playlistService.refreshMediaValidity(); });
+    m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_workspaceFileSystem,
+                                                                    m_playlistService, m_sdContentModel);
+    m_localizationService = std::make_unique<LocalizationService>(m_settingsStore, std::move(translatorFactory));
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
@@ -87,8 +80,7 @@ void UiCore::initialize()
 
 void UiCore::setWorkspace(QUrl workspaceFolderPath)
 {
-    const WorkspaceCoordinator::Result result =
-        m_workspaceCoordinator->setWorkspace(workspaceFolderPath);
+    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->setWorkspace(workspaceFolderPath);
     if (!result.success)
     {
         emit errorOccured(result.error);
@@ -185,7 +177,7 @@ void UiCore::rebuildPlaylistTree()
     }
 }
 
-PlaylistModel* UiCore::currentPlaylist() const
+PlaylistModel *UiCore::currentPlaylist() const
 {
     return m_currentPlaylist.data();
 }
@@ -198,11 +190,8 @@ int UiCore::currentPlaylistIndex() const
 void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 {
     const int playlistCount = m_playlistService.playlists().size();
-    const int nextIndex = playlistCount == 0
-                              ? -1
-                              : qBound(0, newCurrentPlaylistIndex, playlistCount - 1);
-    PlaylistModel *const nextPlaylist =
-        nextIndex < 0 ? nullptr : m_playlistService.playlistAt(nextIndex);
+    const int nextIndex = playlistCount == 0 ? -1 : qBound(0, newCurrentPlaylistIndex, playlistCount - 1);
+    PlaylistModel *const nextPlaylist = nextIndex < 0 ? nullptr : m_playlistService.playlistAt(nextIndex);
 
     if (m_currentPlaylistIndex == nextIndex && m_currentPlaylist.data() == nextPlaylist)
         return;
@@ -217,9 +206,8 @@ void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 bool UiCore::createPlaylist(const QString &parentPath, const QString &name)
 {
     const QString trimmedName = name.trimmed();
-    if (trimmedName.isEmpty() || trimmedName == "." || trimmedName == ".."
-        || trimmedName.startsWith('.') || trimmedName.contains('/')
-        || trimmedName.contains('\\'))
+    if (trimmedName.isEmpty() || trimmedName == "." || trimmedName == ".." || trimmedName.startsWith('.')
+        || trimmedName.contains('/') || trimmedName.contains('\\'))
     {
         emit errorOccured(tr("Enter a playlist name without a folder path."));
         return false;
@@ -260,8 +248,7 @@ void UiCore::checkPlaylist(const QString &playlistPath)
 
 void UiCore::setLanguage(QString languageCode)
 {
-    const LocalizationService::Result result =
-        m_localizationService->setLanguage(languageCode);
+    const LocalizationService::Result result = m_localizationService->setLanguage(languageCode);
     if (!result.success)
     {
         emit errorOccured(result.error);
@@ -290,7 +277,7 @@ QString UiCore::appLanguagePreference() const
 void UiCore::openManualExternally(QString fileName)
 {
     const auto result = m_externalToolLauncher->openManual(
-        fileName, m_settingsStore.value("application_language", "autoselect").toString());
+            fileName, m_settingsStore.value("application_language", "autoselect").toString());
     if (!result.success)
         emit errorOccured(result.error);
 }

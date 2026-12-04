@@ -32,7 +32,8 @@ void appendLittleEndian32(QByteArray &data, quint32 value)
 class QSaveFileWavOutputFile final : public WavOutputFile
 {
 public:
-    explicit QSaveFileWavOutputFile(const QString &filePath) : m_file(filePath)
+    explicit QSaveFileWavOutputFile(const QString &filePath)
+        : m_file(filePath)
     {
         m_file.setDirectWriteFallback(false);
     }
@@ -54,7 +55,8 @@ private:
 class QSaveFileMidiOutputFile final : public MidiOutputFile
 {
 public:
-    explicit QSaveFileMidiOutputFile(const QString &filePath) : m_file(filePath)
+    explicit QSaveFileMidiOutputFile(const QString &filePath)
+        : m_file(filePath)
     {
         m_file.setDirectWriteFallback(false);
     }
@@ -72,7 +74,10 @@ private:
 class QFileMidiInputFile final : public MidiInputFile
 {
 public:
-    explicit QFileMidiInputFile(const QString &filePath) : m_file(filePath) {}
+    explicit QFileMidiInputFile(const QString &filePath)
+        : m_file(filePath)
+    {
+    }
 
     bool open() override { return m_file.open(QIODevice::ReadOnly); }
     qint64 read(char *data, qint64 size) override { return m_file.read(data, size); }
@@ -100,8 +105,7 @@ void MediaImportService::setMidiInputFileFactory(MidiInputFileFactory factory)
     m_midiInputFileFactory = std::move(factory);
 }
 
-std::unique_ptr<WavOutputFile> MediaImportService::createWavOutputFile(
-    const QString &destinationPath) const
+std::unique_ptr<WavOutputFile> MediaImportService::createWavOutputFile(const QString &destinationPath) const
 {
     if (m_wavOutputFileFactory)
         return m_wavOutputFileFactory(destinationPath);
@@ -128,26 +132,25 @@ QByteArray MediaImportService::makePcmWavHeader(quint32 pcmDataSize) const
     return header;
 }
 
-QString MediaImportService::copyMidiFileAtomically(
-    const QString &sourcePath, const QString &destinationPath) const
+QString MediaImportService::copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath) const
 {
-    std::unique_ptr<MidiInputFile> source = m_midiInputFileFactory
-        ? m_midiInputFileFactory(sourcePath)
-        : std::make_unique<QFileMidiInputFile>(sourcePath);
+    std::unique_ptr<MidiInputFile> source = m_midiInputFileFactory ? m_midiInputFileFactory(sourcePath)
+                                                                   : std::make_unique<QFileMidiInputFile>(sourcePath);
     if (!source)
         return translated("MIDI input factory returned no reader");
     if (!source->open())
         return source->errorString();
 
     std::unique_ptr<MidiOutputFile> destination = m_midiOutputFileFactory
-        ? m_midiOutputFileFactory(destinationPath)
-        : std::make_unique<QSaveFileMidiOutputFile>(destinationPath);
+            ? m_midiOutputFileFactory(destinationPath)
+            : std::make_unique<QSaveFileMidiOutputFile>(destinationPath);
     if (!destination)
         return translated("MIDI output factory returned no writer");
     if (!destination->open())
         return destination->errorString();
 
-    const auto fail = [&destination](const QString &error) {
+    const auto fail = [&destination](const QString &error)
+    {
         destination->cancelWriting();
         return error;
     };
@@ -169,8 +172,7 @@ QString MediaImportService::copyMidiFileAtomically(
         qint64 bytesWritten = 0;
         while (bytesWritten < bytesRead)
         {
-            const qint64 written = destination->write(
-                buffer.constData() + bytesWritten, bytesRead - bytesWritten);
+            const qint64 written = destination->write(buffer.constData() + bytesWritten, bytesRead - bytesWritten);
             if (written <= 0)
                 return fail(destination->errorString());
             bytesWritten += written;
@@ -187,8 +189,7 @@ QString MediaImportService::copyMidiFileAtomically(
     return {};
 }
 
-QString MediaImportService::ensureSongsDirectory(
-    const QString &workspacePath, QString *songsPath)
+QString MediaImportService::ensureSongsDirectory(const QString &workspacePath, QString *songsPath)
 {
     if (workspacePath.isEmpty() || !QFileInfo(workspacePath).isDir())
         return translated("Workspace folder is not available");

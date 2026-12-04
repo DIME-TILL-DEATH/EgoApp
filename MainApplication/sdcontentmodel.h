@@ -15,10 +15,10 @@ class SdProxyModel : public QSortFilterProxyModel
 {
     Q_OBJECT
 public:
-    SdProxyModel(QObject* parent) : QSortFilterProxyModel{parent} {};
+    SdProxyModel(QObject *parent)
+        : QSortFilterProxyModel { parent } {};
 
 private:
-
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
 };
 
@@ -27,7 +27,7 @@ class SdContentModel : public QFileSystemModel
     Q_OBJECT
     QML_ELEMENT
 
-    Q_PROPERTY(SdProxyModel* sdProxyModel READ sdProxyModel CONSTANT)
+    Q_PROPERTY(SdProxyModel *sdProxyModel READ sdProxyModel CONSTANT)
     Q_PROPERTY(QModelIndex rootIndex READ rootIndex NOTIFY rootIndexChanged FINAL)
 
     Q_PROPERTY(bool canSetTrack READ canSetTrack WRITE setCanSetTrack NOTIFY canSetTrackChanged FINAL)
@@ -37,10 +37,10 @@ class SdContentModel : public QFileSystemModel
 public:
     explicit SdContentModel(QObject *parent = nullptr);
 
-    SdProxyModel* sdProxyModel() {return &m_sdProxyModel;};
+    SdProxyModel *sdProxyModel() { return &m_sdProxyModel; };
     QModelIndex rootIndex() const;
 
-    void setWorkspace(const QDir& workspaceDir);
+    void setWorkspace(const QDir &workspaceDir);
 
     Q_INVOKABLE void currentSelectionChanged(QModelIndex currentIndex);
 
@@ -104,9 +104,9 @@ private:
     MediaImportService m_mediaImportService;
     std::function<bool(const QModelIndex &)> m_removeOperationForTests;
 
-    SdProxyModel m_sdProxyModel{this};
+    SdProxyModel m_sdProxyModel { this };
 
-    QAudioDecoder decoder{this};
+    QAudioDecoder decoder { this };
 
     void startDecoding(quint64 batchGeneration);
     void abortCurrentDecode(const QString &errorMessage);
@@ -122,13 +122,12 @@ private:
     bool m_ignoreNextStoppedSignal = false;
     quint64 m_wavBatchGeneration = 0;
 
-    bool m_canSetTrack{false};
+    bool m_canSetTrack { false };
 
     void addWav(QString dstPath, QList<QUrl> filesPathList);
     bool isSafeSongsDirectory(const QString &directoryPath) const;
-    bool resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation,
-                                     QModelIndex *destinationIndex, QString *destinationPath,
-                                     QString *errorMessage);
+    bool resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation, QModelIndex *destinationIndex,
+                                     QString *destinationPath, QString *errorMessage);
     void addMidi(QString dstPath, QList<QUrl> filesPathList);
     QString copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath);
     QString m_workspacePath;

@@ -19,15 +19,14 @@ Resampler::Resampler()
     m_wavOutputFormat.maxFileSize = 0;
 }
 
-
 bool Resampler::convertFile(QString inputFilePath, QString outputFilePath)
 {
     QFileInfo inFileInfo(inputFilePath);
 
-    if(outputFilePath=="")
+    if (outputFilePath == "")
     {
         QString folderPath = inFileInfo.absoluteDir().path() + "/converted/";
-        if(!QDir(folderPath).exists())
+        if (!QDir(folderPath).exists())
         {
             QDir().mkpath(folderPath);
         }
@@ -43,14 +42,14 @@ bool Resampler::convertFile(QString inputFilePath, QString outputFilePath)
     outTempFile.append(inFileInfo.fileName() + "_ir_tmp.wav"); //"WavConvertor_tmp.wav");
     qDebug() << "temporally file:" << outTempFile;
 
-    static sox_format_t * in, * out; /* input and output files */
+    static sox_format_t *in, *out; /* input and output files */
     sox_signalinfo_t soxSignalInfo;
-    sox_effects_chain_t * soxChain;
-    sox_effect_t * soxEffect;
+    sox_effects_chain_t *soxChain;
+    sox_effect_t *soxEffect;
 
     sox_init();
     in = sox_open_read(inputFilePath.toLocal8Bit().constData(), nullptr, nullptr, nullptr);
-    if(in==nullptr)
+    if (in == nullptr)
     {
         sox_quit();
         qDebug() << "SOX cannot open input file:" << inputFilePath;
@@ -58,8 +57,8 @@ bool Resampler::convertFile(QString inputFilePath, QString outputFilePath)
     }
     soxSignalInfo = in->signal;
 
-    out = (sox_format_t *) malloc(sizeof (sox_format_t));
-    memcpy(out, in, sizeof (sox_format_t));
+    out = (sox_format_t *)malloc(sizeof(sox_format_t));
+    memcpy(out, in, sizeof(sox_format_t));
 
     out->encoding.encoding = SOX_ENCODING_SIGN2;
     out->encoding.bits_per_sample = m_wavOutputFormat.bitsPerSample;
@@ -67,11 +66,12 @@ bool Resampler::convertFile(QString inputFilePath, QString outputFilePath)
     out->signal.channels = m_wavOutputFormat.channels;
     out->signal.length = SOX_UNSPEC;
 
-    out = sox_open_write(outTempFile.toLocal8Bit().constData(), &out->signal, &out->encoding, nullptr, nullptr, nullptr);
+    out = sox_open_write(outTempFile.toLocal8Bit().constData(), &out->signal, &out->encoding, nullptr, nullptr,
+                         nullptr);
 
     soxChain = sox_create_effects_chain(&in->encoding, &out->encoding);
 
-    char* args[10];
+    char *args[10];
     int soxResult;
     soxEffect = sox_create_effect(sox_find_effect("input"));
     args[0] = (char *)in;
@@ -85,7 +85,7 @@ bool Resampler::convertFile(QString inputFilePath, QString outputFilePath)
         soxEffect = sox_create_effect(sox_find_effect("rate"));
         sox_effect_options(soxEffect, 0, nullptr);
         soxResult = sox_add_effect(soxChain, soxEffect, &soxSignalInfo, &out->signal);
-        qDebug()<< "SOX 'rate' result:" << enumResultSox.valueToKey(soxResult);
+        qDebug() << "SOX 'rate' result:" << enumResultSox.valueToKey(soxResult);
         free(soxEffect);
     }
 
@@ -94,7 +94,7 @@ bool Resampler::convertFile(QString inputFilePath, QString outputFilePath)
         soxEffect = sox_create_effect(sox_find_effect("channels"));
         sox_effect_options(soxEffect, 0, nullptr);
         soxResult = sox_add_effect(soxChain, soxEffect, &soxSignalInfo, &out->signal);
-        qDebug()<< "SOX 'channels' result:" << enumResultSox.valueToKey(soxResult);
+        qDebug() << "SOX 'channels' result:" << enumResultSox.valueToKey(soxResult);
         free(soxEffect);
     }
 
@@ -116,24 +116,25 @@ bool Resampler::convertFile(QString inputFilePath, QString outputFilePath)
     if (file.open(QIODevice::ReadWrite))
     {
         QByteArray fileData;
-        QByteArray headerData  = "data";
+        QByteArray headerData = "data";
 
         fileData = file.read(1024);
         int headerDataPos = fileData.indexOf(headerData);
-        if (headerDataPos>0)
+        if (headerDataPos > 0)
         {
             QByteArray header;
             QByteArray data;
             file.seek(headerDataPos + 4 + 4);
 
-            if(m_wavOutputFormat.maxFileSize > 44)
-                data = file.read(m_wavOutputFormat.maxFileSize-44);
+            if (m_wavOutputFormat.maxFileSize > 44)
+                data = file.read(m_wavOutputFormat.maxFileSize - 44);
             else
                 data = file.readAll();
 
             qDebug() << "Result data size:" << data.size() << "Max data size:" << m_wavOutputFormat.maxFileSize;
 
-            header = WavUtils::getHeader(m_wavOutputFormat.channels, m_wavOutputFormat.sampleRate, m_wavOutputFormat.bitsPerSample, data.size());
+            header = WavUtils::getHeader(m_wavOutputFormat.channels, m_wavOutputFormat.sampleRate,
+                                         m_wavOutputFormat.bitsPerSample, data.size());
 
             QFile sFile(outputFilePath);
             if (sFile.open(QIODevice::WriteOnly))

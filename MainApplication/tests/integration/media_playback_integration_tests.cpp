@@ -19,10 +19,7 @@
 class FakeAudioOutput final : public AudioOutput
 {
 public:
-    void setStateChangedHandler(StateChangedHandler handler) override
-    {
-        m_handler = std::move(handler);
-    }
+    void setStateChangedHandler(StateChangedHandler handler) override { m_handler = std::move(handler); }
 
     QtAudio::State state() const override { return m_state; }
     QAudio::Error error() const override { return QAudio::NoError; }
@@ -40,10 +37,7 @@ public:
 
     int startCount() const { return m_startCount; }
 
-    qint64 consume(qint64 bytes)
-    {
-        return m_source ? m_source->read(bytes).size() : 0;
-    }
+    qint64 consume(qint64 bytes) { return m_source ? m_source->read(bytes).size() : 0; }
 
 private:
     void setState(QtAudio::State state)
@@ -73,8 +67,7 @@ private:
         QCoreApplication::setOrganizationDomain(QStringLiteral("amtelectronics.com"));
         QCoreApplication::setApplicationName(QStringLiteral("EgoGig"));
         QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
-                           settingsDirectory.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
 
         QSettings settings;
         settings.clear();
@@ -99,8 +92,7 @@ private:
         stream.writeRawData("RIFF", 4);
         stream << quint32(36 + dataSize);
         stream.writeRawData("WAVEfmt ", 8);
-        stream << quint32(16) << quint16(1) << channels << sampleRate
-               << quint32(sampleRate * bytesPerFrame)
+        stream << quint32(16) << quint16(1) << channels << sampleRate << quint32(sampleRate * bytesPerFrame)
                << quint16(bytesPerFrame) << bitsPerSample;
         stream.writeRawData("data", 4);
         stream << dataSize;
@@ -108,17 +100,14 @@ private:
         if (stream.status() != QDataStream::Ok)
             return false;
 
-        return file.write(QByteArray(static_cast<qsizetype>(dataSize), '\0'))
-                   == static_cast<qint64>(dataSize)
-               && file.flush();
+        return file.write(QByteArray(static_cast<qsizetype>(dataSize), '\0')) == static_cast<qint64>(dataSize)
+                && file.flush();
     }
 
     static QModelIndex proxyIndexForPath(SdContentModel &model, const QString &path)
     {
         const QModelIndex sourceIndex = model.index(path);
-        return sourceIndex.isValid()
-            ? model.sdProxyModel()->mapFromSource(sourceIndex)
-            : QModelIndex{};
+        return sourceIndex.isValid() ? model.sdProxyModel()->mapFromSource(sourceIndex) : QModelIndex {};
     }
 
 private slots:
@@ -135,8 +124,7 @@ private slots:
         const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
         QVERIFY(QDir().mkpath(songsPath));
 
-        const QString sourcePath =
-            QDir(sourceDirectory.path()).filePath(QStringLiteral("imported.wav"));
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath(QStringLiteral("imported.wav"));
         QVERIFY(writePcmWave(sourcePath));
 
         SdContentModel mediaModel;
@@ -148,8 +136,7 @@ private slots:
         QVERIFY(importFinished.isValid());
         QVERIFY(importErrors.isValid());
 
-        mediaModel.addContent(proxyIndexForPath(mediaModel, songsPath),
-                              {QUrl::fromLocalFile(sourcePath)});
+        mediaModel.addContent(proxyIndexForPath(mediaModel, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(importFinished.count(), 1, 10000);
         QVERIFY2(importErrors.isEmpty(),
@@ -188,8 +175,7 @@ private slots:
 
         // Assign the imported, workspace-rooted media path to a real .ego
         // playlist record, then exercise the separate playlist playback path.
-        const QString playlistPath =
-            QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Integration"));
+        const QString playlistPath = QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Integration"));
         QVERIFY(QDir().mkpath(playlistPath));
 
         PlaylistModel playlist;
@@ -199,8 +185,7 @@ private slots:
         const QModelIndex songIndex = playlist.index(0, 0);
         QVERIFY(songIndex.isValid());
         QVERIFY(playlist.setLink(songIndex, 0, QStringLiteral("/SONGS/imported.wav")));
-        QCOMPARE(playlist.data(songIndex, PlaylistModel::T1PathRole).toString(),
-                 QStringLiteral("/SONGS/imported.wav"));
+        QCOMPARE(playlist.data(songIndex, PlaylistModel::T1PathRole).toString(), QStringLiteral("/SONGS/imported.wav"));
         QCOMPARE(playlist.data(songIndex, PlaylistModel::T1MissingRole).toBool(), false);
 
         QFile egoRecord(QDir(playlistPath).filePath(QStringLiteral("0.ego")));

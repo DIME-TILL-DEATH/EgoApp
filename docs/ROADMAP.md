@@ -145,6 +145,8 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 - Apply formatting in coherent batches without mixing behavioral changes.
 - Add CI formatter check to prevent drift.
 
+**Source formatting applied; CI validation pending:** `repository-code-style-alignment`. The existing `.clang-format` remains authoritative. The formatter covers tracked project C/C++ sources and QML, including tests. Generated outputs, deployment payloads, binary resources, and vendor/third-party trees are excluded from formatting only and remain tracked. CI pins clang-format 18.1.8 and Qt 6.7.3 qmlformat. Completion requires the formatter job and existing CI matrix to pass.
+
 **Owner manual checklist:** none.
 
 ### Later standalone candidates

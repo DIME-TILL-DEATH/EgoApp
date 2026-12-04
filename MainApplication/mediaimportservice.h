@@ -50,12 +50,9 @@ public:
     static constexpr quint32 wavHeaderOverhead = 36;
     static constexpr quint32 wavBlockAlign = 4;
 
-    using WavOutputFileFactory =
-        std::function<std::unique_ptr<WavOutputFile>(const QString &)>;
-    using MidiOutputFileFactory =
-        std::function<std::unique_ptr<MidiOutputFile>(const QString &)>;
-    using MidiInputFileFactory =
-        std::function<std::unique_ptr<MidiInputFile>(const QString &)>;
+    using WavOutputFileFactory = std::function<std::unique_ptr<WavOutputFile>(const QString &)>;
+    using MidiOutputFileFactory = std::function<std::unique_ptr<MidiOutputFile>(const QString &)>;
+    using MidiInputFileFactory = std::function<std::unique_ptr<MidiInputFile>(const QString &)>;
 
     void setWavOutputFileFactory(WavOutputFileFactory factory);
     void setMidiOutputFileFactory(MidiOutputFileFactory factory);
@@ -63,8 +60,7 @@ public:
 
     std::unique_ptr<WavOutputFile> createWavOutputFile(const QString &destinationPath) const;
     QByteArray makePcmWavHeader(quint32 pcmDataSize) const;
-    QString copyMidiFileAtomically(
-        const QString &sourcePath, const QString &destinationPath) const;
+    QString copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath) const;
 
     // Returns an empty string on success, otherwise a translated error.
     static QString ensureSongsDirectory(const QString &workspacePath, QString *songsPath);

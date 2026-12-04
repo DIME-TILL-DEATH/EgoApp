@@ -52,7 +52,7 @@ private slots:
         auto result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(result.success);
         QCOMPARE(platform.startedProgram, QStringLiteral("evince"));
-        QCOMPARE(platform.startedArguments, QStringList({QStringLiteral("/opt/EgoGIG/bin/../docs/Guide_ru.pdf")}));
+        QCOMPARE(platform.startedArguments, QStringList({ QStringLiteral("/opt/EgoGIG/bin/../docs/Guide_ru.pdf") }));
         QVERIFY(platform.removedLdLibraryPath);
         platform.startResult = false;
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));

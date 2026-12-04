@@ -13,8 +13,7 @@ class UiCoreQmlIntegrationTests final : public QObject
     Q_OBJECT
 
 private:
-    static bool configureSettings(QTemporaryDir &settingsDirectory,
-                                  const QString &workspacePath)
+    static bool configureSettings(QTemporaryDir &settingsDirectory, const QString &workspacePath)
     {
         if (!settingsDirectory.isValid())
             return false;
@@ -23,13 +22,11 @@ private:
         QCoreApplication::setOrganizationDomain(QStringLiteral("amtelectronics.com"));
         QCoreApplication::setApplicationName(QStringLiteral("EgoGig"));
         QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
-                           settingsDirectory.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
 
         QSettings settings;
         settings.clear();
-        settings.setValue(QStringLiteral("workspace_path"),
-                          QDir(workspacePath).absolutePath());
+        settings.setValue(QStringLiteral("workspace_path"), QDir(workspacePath).absolutePath());
         settings.setValue(QStringLiteral("application_language"), QStringLiteral("en"));
         settings.sync();
         return settings.status() == QSettings::NoError;
@@ -37,25 +34,20 @@ private:
 
     static bool createWorkspace(const QString &path, const QString &playlistName)
     {
-        return QDir().mkpath(
-            QDir(path).filePath(QStringLiteral("PLAYLIST/") + playlistName));
+        return QDir().mkpath(QDir(path).filePath(QStringLiteral("PLAYLIST/") + playlistName));
     }
 
 private slots:
     void qmlEngineLoadsUiCoreSingletonAndTracksWorkspaceChanges()
     {
         QTemporaryDir settingsDirectory;
-        QTemporaryDir workspacesDirectory(
-            QDir::home().filePath(QStringLiteral("uicore_qml_integration_tests-XXXXXX")));
+        QTemporaryDir workspacesDirectory(QDir::home().filePath(QStringLiteral("uicore_qml_integration_tests-XXXXXX")));
         QVERIFY(settingsDirectory.isValid());
         QVERIFY(workspacesDirectory.isValid());
 
-        const QString firstWorkspace =
-            QDir(workspacesDirectory.path()).filePath(QStringLiteral("first"));
-        const QString secondWorkspace =
-            QDir(workspacesDirectory.path()).filePath(QStringLiteral("second"));
-        const QString emptyWorkspace =
-            QDir(workspacesDirectory.path()).filePath(QStringLiteral("empty"));
+        const QString firstWorkspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("first"));
+        const QString secondWorkspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("second"));
+        const QString emptyWorkspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("empty"));
         QVERIFY(createWorkspace(firstWorkspace, QStringLiteral("Initial")));
         QVERIFY(createWorkspace(secondWorkspace, QStringLiteral("Next")));
         QVERIFY(QDir().mkpath(emptyWorkspace));
@@ -63,8 +55,7 @@ private slots:
 
         QQmlApplicationEngine engine;
         engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
-        engine.loadFromModule(QStringLiteral("EgoApp"),
-                              QStringLiteral("UiCoreHarness"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
 
         QCOMPARE(engine.rootObjects().size(), 1);
         QObject *const root = engine.rootObjects().constFirst();
@@ -83,21 +74,18 @@ private slots:
         QVERIFY(mediaModel);
         QCOMPARE(mediaModel, uiCore->property("sdContentModel").value<QObject *>());
 
-        QObject *const currentPlaylist =
-            root->property("currentPlaylist").value<QObject *>();
+        QObject *const currentPlaylist = root->property("currentPlaylist").value<QObject *>();
         QVERIFY(currentPlaylist);
 
         const QString secondPath = QDir(secondWorkspace).absolutePath();
-        QVERIFY(QMetaObject::invokeMethod(
-            uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(secondWorkspace))));
+        QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(secondWorkspace))));
 
         QCOMPARE(root->property("observedWorkspace").toString(), secondPath);
         QCOMPARE(root->property("availablePlaylistCount").toInt(), 1);
         QCOMPARE(root->property("workspaceChangeCount").toInt(), 2);
         QCOMPARE(root->property("errorCount").toInt(), 0);
         QVERIFY(root->property("currentPlaylist").value<QObject *>());
-        QObject *const secondPlaylist =
-            root->property("currentPlaylist").value<QObject *>();
+        QObject *const secondPlaylist = root->property("currentPlaylist").value<QObject *>();
         QVERIFY(secondPlaylist);
         QVERIFY(secondPlaylist != currentPlaylist);
 
@@ -107,8 +95,7 @@ private slots:
         QCOMPARE(secondPlaylistModel->rowCount(QModelIndex()), 1);
 
         const QString emptyPath = QDir(emptyWorkspace).absolutePath();
-        QVERIFY(QMetaObject::invokeMethod(
-            uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(emptyWorkspace))));
+        QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(emptyWorkspace))));
 
         QCOMPARE(root->property("observedWorkspace").toString(), emptyPath);
         QCOMPARE(root->property("availablePlaylistCount").toInt(), 0);
@@ -117,8 +104,7 @@ private slots:
         QVERIFY(root->property("currentPlaylist").value<QObject *>() == nullptr);
 
         QSettings persistedSettings;
-        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
-                 emptyPath);
+        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(), emptyPath);
     }
 };
 

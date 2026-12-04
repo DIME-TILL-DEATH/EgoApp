@@ -8,13 +8,13 @@
 #include <utility>
 
 SoundCore::SoundCore(QObject *parent)
-    : SoundCore(std::unique_ptr<AudioOutput>{}, parent)
+    : SoundCore(std::unique_ptr<AudioOutput> {}, parent)
 {
 }
 
 SoundCore::SoundCore(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
-    : QObject{parent},
-      m_soundPlayer(std::move(audioOutput))
+    : QObject { parent }
+    , m_soundPlayer(std::move(audioOutput))
 {
     m_track1Volume = m_settings.value("track1Volume", 1.0).toFloat();
     m_track2Volume = m_settings.value("track2Volume", 1.0).toFloat();
@@ -32,7 +32,8 @@ SoundCore::SoundCore(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
     m_sdTrackMuted = m_settings.value("sdTrackMuted", false).toBool();
 
     m_soundPlayer.setTracksVolume(SoundPlayer::PlayEgo, m_track1Volume, m_track2Volume);
-    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled, m_track2REnabled);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled,
+                              m_track2REnabled);
     m_soundPlayer.setTracksVolume(SoundPlayer::PlaySd, m_sdTrackVolume);
     m_soundPlayer.setTracksEn(SoundPlayer::PlaySd, m_sdTrackLEnabled, m_sdTrackREnabled);
 
@@ -40,10 +41,11 @@ SoundCore::SoundCore(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
 
     connect(&m_soundPlayer, &SoundPlayer::playbackDurationChanged, this, &SoundCore::trackDurationChanged);
     connect(&m_soundPlayer, &SoundPlayer::errorOccurred, this,
-            [this](const QString &errorString) {
-        clearPlaybackSelection();
-        emit errorOccured(errorString);
-    });
+            [this](const QString &errorString)
+            {
+                clearPlaybackSelection();
+                emit errorOccured(errorString);
+            });
     connect(&m_soundPlayer, &SoundPlayer::positionUpdated, this, &SoundCore::trackPositionChanged);
     connect(&m_soundPlayer, &SoundPlayer::playbackStateChanged, this, &SoundCore::playbackStateChanged);
     connect(&m_soundPlayer, &SoundPlayer::playingFinished, this, &SoundCore::playingFinished);
@@ -74,8 +76,7 @@ void SoundCore::playContent(const QModelIndex &contentIndex)
 
     const QString filePath = model->filePath(sourceIndex);
     const QFileInfo fileInfo(filePath);
-    if (!fileInfo.isFile()
-        || fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0)
+    if (!fileInfo.isFile() || fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0)
         return;
 
     const QString absolutePath = fileInfo.absoluteFilePath();
@@ -86,8 +87,7 @@ void SoundCore::playContent(const QModelIndex &contentIndex)
     emit qmlTrackPositionChanged();
     emit qmlTrackDurationChanged();
 
-    m_wavPlaying = QDir::fromNativeSeparators(
-        QDir(model->rootPath()).relativeFilePath(absolutePath));
+    m_wavPlaying = QDir::fromNativeSeparators(QDir(model->rootPath()).relativeFilePath(absolutePath));
     if (!m_wavPlaying.startsWith(QLatin1Char('/')))
         m_wavPlaying.prepend(QLatin1Char('/'));
 
@@ -95,7 +95,7 @@ void SoundCore::playContent(const QModelIndex &contentIndex)
     m_playingEgoTrack1Path.clear();
     m_playingEgoTrack2Path.clear();
     m_playingEgoModel.clear();
-    m_playingEgoIndex = QPersistentModelIndex{};
+    m_playingEgoIndex = QPersistentModelIndex {};
     m_playingSdModel = const_cast<SdContentModel *>(model);
     m_playingSdFilePath = absolutePath;
     emit playingStringChanged();
@@ -113,8 +113,8 @@ void SoundCore::playContent(const QModelIndex &contentIndex)
 void SoundCore::playEgo(const QModelIndex &contentIndex)
 {
     const auto *plsModel = qobject_cast<const PlaylistModel *>(contentIndex.model());
-    if (!plsModel || !contentIndex.isValid()
-        || contentIndex.row() < 0 || contentIndex.row() >= plsModel->rowCount(QModelIndex()))
+    if (!plsModel || !contentIndex.isValid() || contentIndex.row() < 0
+        || contentIndex.row() >= plsModel->rowCount(QModelIndex()))
     {
         emit errorOccured(QObject::tr("Can't play the selected playlist track."));
         return;
@@ -122,14 +122,13 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
 
     if (plsModel->isCorrupted())
     {
-        emit errorOccured(QObject::tr("Playback is disabled because the playlist contains invalid or unreadable .ego files."));
+        emit errorOccured(
+                QObject::tr("Playback is disabled because the playlist contains invalid or unreadable .ego files."));
         return;
     }
 
-    const QString t1StoredPath =
-        plsModel->data(contentIndex, PlaylistModel::T1PathRole).toString();
-    const QString t2StoredPath =
-        plsModel->data(contentIndex, PlaylistModel::T2PathRole).toString();
+    const QString t1StoredPath = plsModel->data(contentIndex, PlaylistModel::T1PathRole).toString();
+    const QString t2StoredPath = plsModel->data(contentIndex, PlaylistModel::T2PathRole).toString();
 
     const bool hasTrack1 = !t1StoredPath.isEmpty();
     const bool hasTrack2 = !t2StoredPath.isEmpty();
@@ -180,8 +179,7 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
 
     const QString t1Name = plsModel->data(contentIndex, PlaylistModel::T1NameRole).toString();
     const QString t2Name = plsModel->data(contentIndex, PlaylistModel::T2NameRole).toString();
-    m_egoSongPlaying = t1Name.isEmpty() ? t2Name
-                                        : (t2Name.isEmpty() ? t1Name : t1Name + "|" + t2Name);
+    m_egoSongPlaying = t1Name.isEmpty() ? t2Name : (t2Name.isEmpty() ? t1Name : t1Name + "|" + t2Name);
     m_playingEgoTrack1Path = t1StoredPath;
     m_playingEgoTrack2Path = t2StoredPath;
     m_playingEgoModel = const_cast<PlaylistModel *>(plsModel);
@@ -200,7 +198,6 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
         emit errorOccured(QObject::tr("Unable to open the selected audio track."));
         return;
     }
-
 }
 
 void SoundCore::PlayPause(SoundPlayer::State mode, const QModelIndex &contentIndex)
@@ -216,12 +213,9 @@ void SoundCore::PlayPause(SoundPlayer::State mode, const QModelIndex &contentInd
 
         const QString track1 = model->data(contentIndex, PlaylistModel::T1PathRole).toString();
         const QString track2 = model->data(contentIndex, PlaylistModel::T2PathRole).toString();
-        const bool sameSelection =
-            m_soundPlayer.state() == mode
-            && m_playingEgoModel == model
-            && m_playingEgoIndex == QPersistentModelIndex(contentIndex)
-            && m_playingEgoTrack1Path == track1
-            && m_playingEgoTrack2Path == track2;
+        const bool sameSelection = m_soundPlayer.state() == mode && m_playingEgoModel == model
+                && m_playingEgoIndex == QPersistentModelIndex(contentIndex) && m_playingEgoTrack1Path == track1
+                && m_playingEgoTrack2Path == track2;
 
         if (sameSelection)
             m_soundPlayer.pauseResume();
@@ -254,15 +248,12 @@ void SoundCore::PlayPause(SoundPlayer::State mode, const QModelIndex &contentInd
         }
 
         const QFileInfo fileInfo(model->filePath(sourceIndex));
-        if (!fileInfo.isFile()
-            || fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0)
+        if (!fileInfo.isFile() || fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0)
             return;
 
         const QString requestedPath = fileInfo.absoluteFilePath();
         const bool sameSelection =
-            m_soundPlayer.state() == mode
-            && m_playingSdModel == model
-            && m_playingSdFilePath == requestedPath;
+                m_soundPlayer.state() == mode && m_playingSdModel == model && m_playingSdFilePath == requestedPath;
 
         if (sameSelection)
             m_soundPlayer.pauseResume();
@@ -289,19 +280,19 @@ void SoundCore::trackDurationChanged(qint64 duration)
 {
     switch (m_soundPlayer.state())
     {
-        case SoundPlayer::PlayEgo:
-        {
-            m_egoTrackDuration = duration;
-            m_sdTrackDuration = 0;
-            break;
-        }
+    case SoundPlayer::PlayEgo:
+    {
+        m_egoTrackDuration = duration;
+        m_sdTrackDuration = 0;
+        break;
+    }
 
-        case SoundPlayer::PlaySd:
-        {
-            m_sdTrackDuration = duration;
-            m_egoTrackDuration = 0;
-            break;
-        }
+    case SoundPlayer::PlaySd:
+    {
+        m_sdTrackDuration = duration;
+        m_egoTrackDuration = 0;
+        break;
+    }
 
     default:
         break;
@@ -347,7 +338,7 @@ void SoundCore::clearPlaybackSelection()
     m_playingEgoTrack1Path.clear();
     m_playingEgoTrack2Path.clear();
     m_playingEgoModel.clear();
-    m_playingEgoIndex = QPersistentModelIndex{};
+    m_playingEgoIndex = QPersistentModelIndex {};
     m_playingSdModel.clear();
     m_playingSdFilePath.clear();
     emit playingStringChanged();
@@ -436,7 +427,8 @@ void SoundCore::setTrack1LEnabled(bool newTrack1LEnabled)
     emit tracksEnabledChanged();
 
     m_settings.setValue("track1LEnabled", m_track1LEnabled);
-    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled, m_track2REnabled);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled,
+                              m_track2REnabled);
 }
 
 bool SoundCore::track1REnabled() const
@@ -452,7 +444,8 @@ void SoundCore::setTrack1REnabled(bool newTrack1REnabled)
     emit tracksEnabledChanged();
 
     m_settings.setValue("track1REnabled", m_track1REnabled);
-    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled, m_track2REnabled);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled,
+                              m_track2REnabled);
 }
 
 bool SoundCore::track2LEnabled() const
@@ -468,7 +461,8 @@ void SoundCore::setTrack2LEnabled(bool newTrack2LEnabled)
     emit tracksEnabledChanged();
 
     m_settings.setValue("track2LEnabled", m_track2LEnabled);
-    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled, m_track2REnabled);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled,
+                              m_track2REnabled);
 }
 
 bool SoundCore::track2REnabled() const
@@ -484,7 +478,8 @@ void SoundCore::setTrack2REnabled(bool newTrack2REnabled)
     emit tracksEnabledChanged();
 
     m_settings.setValue("track2REnabled", m_track2REnabled);
-    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled, m_track2REnabled);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled,
+                              m_track2REnabled);
 }
 
 bool SoundCore::sdTrackLEnabled() const

@@ -10,10 +10,11 @@ Rectangle {
 
     function isWithin(item, ancestor) {
         while (item) {
-            if (item === ancestor) return true
-            item = item.parent
+            if (item === ancestor)
+                return true;
+            item = item.parent;
         }
-        return false
+        return false;
     }
 
     TextInput {
@@ -30,9 +31,17 @@ Rectangle {
         property int focusCount: 0
         property int lastDelta: 0
         property int toggleCount: 0
-        function focusNavigationList() { focusCount++; playlistList.forceActiveFocus() }
-        function moveSelection(delta) { lastDelta = delta; playlistList.moveSelection(delta) }
-        function togglePlayback() { toggleCount++ }
+        function focusNavigationList() {
+            focusCount++;
+            playlistList.forceActiveFocus();
+        }
+        function moveSelection(delta) {
+            lastDelta = delta;
+            playlistList.moveSelection(delta);
+        }
+        function togglePlayback() {
+            toggleCount++;
+        }
     }
     Item {
         id: audioTreeTarget
@@ -44,16 +53,24 @@ Rectangle {
         opacity: 0
         activeFocusOnTab: true
         Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
-            navigationControllerRef.activateAudioTree()
-            if (navigationControllerRef.handleKey(event.key)) event.accepted = true
+        Keys.onPressed: function (event) {
+            navigationControllerRef.activateAudioTree();
+            if (navigationControllerRef.handleKey(event.key))
+                event.accepted = true;
         }
         property int focusCount: 0
         property int lastDelta: 0
         property int toggleCount: 0
-        function focusNavigationList() { focusCount++; forceActiveFocus() }
-        function moveSelection(delta) { lastDelta = delta }
-        function togglePlayback() { toggleCount++ }
+        function focusNavigationList() {
+            focusCount++;
+            forceActiveFocus();
+        }
+        function moveSelection(delta) {
+            lastDelta = delta;
+        }
+        function togglePlayback() {
+            toggleCount++;
+        }
     }
     App.EditorNavigationController {
         id: navigationController
@@ -67,9 +84,10 @@ Rectangle {
         anchors.fill: parent
         model: ["First", "Second", "Third"]
         Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
-            navigationControllerRef.activatePlaylist()
-            if (navigationControllerRef.handleKey(event.key)) event.accepted = true
+        Keys.onPressed: function (event) {
+            navigationControllerRef.activatePlaylist();
+            if (navigationControllerRef.handleKey(event.key))
+                event.accepted = true;
         }
         delegate: Text {
             required property string modelData

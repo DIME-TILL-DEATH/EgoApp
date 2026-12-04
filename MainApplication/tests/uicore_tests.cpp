@@ -13,25 +13,22 @@
 #include <QUrl>
 #include <QtTest>
 
+using TestSupport::FakeLocalizationFactory;
 using TestSupport::FakeSettingsStore;
 using TestSupport::FakeWorkspaceFileSystem;
-using TestSupport::FakeLocalizationFactory;
 
 class UiCoreTests final : public QObject
 {
     Q_OBJECT
 
 private:
-    static bool prepareEnvironment(QTemporaryDir &settingsDirectory,
-                                   const QString &workspacePath)
+    static bool prepareEnvironment(QTemporaryDir &settingsDirectory, const QString &workspacePath)
     {
         if (!settingsDirectory.isValid())
             return false;
 
         QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat,
-                           QSettings::UserScope,
-                           settingsDirectory.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
 
         QSettings settings;
         settings.clear();
@@ -82,8 +79,7 @@ private slots:
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppInjectedWorkspace-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
 
-        const QString workspacePath =
-            temporaryRoot.path() + QStringLiteral("/ExistingWorkspace");
+        const QString workspacePath = temporaryRoot.path() + QStringLiteral("/ExistingWorkspace");
         QVERIFY(QDir().mkpath(workspacePath));
 
         FakeSettingsStore settings;
@@ -113,14 +109,12 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
 
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath =
-            temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
+        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
 
         UiCore core(settings, fileSystem);
         core.initialize();
 
-        QCOMPARE(fileSystem.createdPaths,
-                 QStringList({fileSystem.defaultPath}));
+        QCOMPARE(fileSystem.createdPaths, QStringList({ fileSystem.defaultPath }));
         QVERIFY(QDir(fileSystem.defaultPath).exists());
         QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
     }
@@ -235,21 +229,22 @@ private slots:
         QVERIFY(oldPlaylist);
 
         bool oldStateDuringPersistence = false;
-        settings.syncCallback = [&]() {
-            oldStateDuringPersistence =
-                core.workspacePath() == QDir(oldWorkspace).absolutePath()
-                && core.sdContentModel()->rootPath() == QDir(oldWorkspace).absolutePath()
-                && core.currentPlaylist() == oldPlaylist;
+        settings.syncCallback = [&]()
+        {
+            oldStateDuringPersistence = core.workspacePath() == QDir(oldWorkspace).absolutePath()
+                    && core.sdContentModel()->rootPath() == QDir(oldWorkspace).absolutePath()
+                    && core.currentPlaylist() == oldPlaylist;
         };
 
         bool consistentWhenPublished = false;
-        connect(&core, &UiCore::workspaceChanged, &core, [&]() {
-            consistentWhenPublished =
-                core.workspacePath() == QDir(newWorkspace).absolutePath()
-                && core.sdContentModel()->rootPath() == QDir(newWorkspace).absolutePath()
-                && core.currentPlaylist()
-                && core.currentPlaylist()->playlistPath() == QStringLiteral("Beta");
-        });
+        connect(&core, &UiCore::workspaceChanged, &core,
+                [&]()
+                {
+                    consistentWhenPublished = core.workspacePath() == QDir(newWorkspace).absolutePath()
+                            && core.sdContentModel()->rootPath() == QDir(newWorkspace).absolutePath()
+                            && core.currentPlaylist()
+                            && core.currentPlaylist()->playlistPath() == QStringLiteral("Beta");
+                });
 
         core.setWorkspace(QUrl::fromLocalFile(newWorkspace));
 
@@ -359,9 +354,8 @@ private slots:
         QVERIFY(core.currentPlaylist() == nullptr);
         QCOMPARE(core.sdContentModel(), sdModel);
         QCOMPARE(signalOrder,
-                 QStringList({QStringLiteral("currentPlaylistChanged"),
-                              QStringLiteral("currentPlaylistIndexChanged"),
-                              QStringLiteral("workspaceChanged")}));
+                 QStringList({ QStringLiteral("currentPlaylistChanged"), QStringLiteral("currentPlaylistIndexChanged"),
+                               QStringLiteral("workspaceChanged") }));
 
         core.initialize();
         QCOMPARE(workspaceChanges.count(), 1);
@@ -391,9 +385,8 @@ private slots:
 
         core.addPlaylist(QStringLiteral("Alpha"));
         QCOMPARE(signalOrder,
-                 QStringList({QStringLiteral("workspaceChanged"),
-                              QStringLiteral("currentPlaylistChanged"),
-                              QStringLiteral("currentPlaylistIndexChanged")}));
+                 QStringList({ QStringLiteral("workspaceChanged"), QStringLiteral("currentPlaylistChanged"),
+                               QStringLiteral("currentPlaylistIndexChanged") }));
         QCOMPARE(core.currentPlaylistIndex(), 0);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.sdContentModel(), sdModel);
@@ -401,9 +394,8 @@ private slots:
         signalOrder.clear();
         core.addPlaylist(QStringLiteral("Beta"));
         QCOMPARE(signalOrder,
-                 QStringList({QStringLiteral("workspaceChanged"),
-                              QStringLiteral("currentPlaylistChanged"),
-                              QStringLiteral("currentPlaylistIndexChanged")}));
+                 QStringList({ QStringLiteral("workspaceChanged"), QStringLiteral("currentPlaylistChanged"),
+                               QStringLiteral("currentPlaylistIndexChanged") }));
         QCOMPARE(core.currentPlaylistIndex(), 1);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Beta"));
@@ -413,15 +405,15 @@ private slots:
         core.setCurrentPlaylistIndex(-100);
         QCOMPARE(core.currentPlaylistIndex(), 0);
         QCOMPARE(signalOrder,
-                 QStringList({QStringLiteral("currentPlaylistChanged"),
-                              QStringLiteral("currentPlaylistIndexChanged")}));
+                 QStringList(
+                         { QStringLiteral("currentPlaylistChanged"), QStringLiteral("currentPlaylistIndexChanged") }));
 
         signalOrder.clear();
         core.setCurrentPlaylistIndex(100);
         QCOMPARE(core.currentPlaylistIndex(), 1);
         QCOMPARE(signalOrder,
-                 QStringList({QStringLiteral("currentPlaylistChanged"),
-                              QStringLiteral("currentPlaylistIndexChanged")}));
+                 QStringList(
+                         { QStringLiteral("currentPlaylistChanged"), QStringLiteral("currentPlaylistIndexChanged") }));
     }
 
     void setCurrentPlaylistIndexDoesNotEmitWhenSelectionIsUnchanged()
@@ -502,14 +494,13 @@ private slots:
 
         core.deletePlaylist(1);
 
-        QCOMPARE(core.avaliablePlaylists(), QStringList({QStringLiteral("Alpha")}));
+        QCOMPARE(core.avaliablePlaylists(), QStringList({ QStringLiteral("Alpha") }));
         QCOMPARE(core.currentPlaylistIndex(), 0);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Alpha"));
         QCOMPARE(signalOrder,
-                 QStringList({QStringLiteral("workspaceChanged"),
-                              QStringLiteral("currentPlaylistChanged"),
-                              QStringLiteral("currentPlaylistIndexChanged")}));
+                 QStringList({ QStringLiteral("workspaceChanged"), QStringLiteral("currentPlaylistChanged"),
+                               QStringLiteral("currentPlaylistIndexChanged") }));
     }
 
     void deletePlaylistFailurePreservesSelectionAndReportsError()
@@ -526,8 +517,7 @@ private slots:
         PlaylistModel *const selected = core.currentPlaylist();
         QVERIFY(selected);
 
-        const QString playlistDirectory =
-            QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Alpha"));
+        const QString playlistDirectory = QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Alpha"));
         QVERIFY(QDir(playlistDirectory).removeRecursively());
 
         QSignalSpy errors(&core, &UiCore::errorOccured);
@@ -561,7 +551,7 @@ private slots:
 
         QCOMPARE(results.count(), 1);
         QCOMPARE(results.takeFirst().at(0).toStringList(),
-                 QStringList({QStringLiteral("Playlist not found: Missing")}));
+                 QStringList({ QStringLiteral("Playlist not found: Missing") }));
     }
 
     void playlistReloadClearsBorrowedSelectionBeforePublishingWorkspaceChange()
@@ -579,9 +569,8 @@ private slots:
         QVERIFY(alpha);
 
         QList<bool> selectionWasCleared;
-        connect(&core, &UiCore::workspaceChanged, &core, [&]() {
-            selectionWasCleared.append(core.currentPlaylist() == nullptr);
-        });
+        connect(&core, &UiCore::workspaceChanged, &core,
+                [&]() { selectionWasCleared.append(core.currentPlaylist() == nullptr); });
 
         core.addPlaylist(QStringLiteral("Beta"));
         QVERIFY(alpha.isNull());
@@ -593,7 +582,7 @@ private slots:
         core.deletePlaylist(1);
         QVERIFY(beta.isNull());
         QVERIFY(core.currentPlaylist());
-        QCOMPARE(selectionWasCleared, QList<bool>({true, true}));
+        QCOMPARE(selectionWasCleared, QList<bool>({ true, true }));
     }
 
     void playlistManagerBuildsHierarchyAndCreatesNamesWithinSelectedFolder()
@@ -620,7 +609,8 @@ private slots:
         QCOMPARE(core.playlistTreeModel()->rowCount(), 2);
         QCOMPARE(core.playlistTreeModel()->roleNames().value(Qt::DisplayRole), QByteArray("display"));
         QModelIndex collections;
-        for (int row = 0; row < core.playlistTreeModel()->rowCount(); ++row) {
+        for (int row = 0; row < core.playlistTreeModel()->rowCount(); ++row)
+        {
             const QModelIndex candidate = core.playlistTreeModel()->index(row, 0);
             if (candidate.data(Qt::DisplayRole).toString() == QStringLiteral("Collections"))
                 collections = candidate;
@@ -632,13 +622,12 @@ private slots:
 
         core.setCurrentPlaylistIndex(core.avaliablePlaylists().indexOf(QStringLiteral("Collections/Rock")));
         QVERIFY(core.removePlaylist(QStringLiteral("Collections")));
-        const QStringList remainingPlaylists{QStringLiteral("Live"), QStringLiteral("Live/Rock")};
+        const QStringList remainingPlaylists { QStringLiteral("Live"), QStringLiteral("Live/Rock") };
         QCOMPARE(core.avaliablePlaylists(), remainingPlaylists);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Live"));
         QCOMPARE(core.playlistTreeModel()->rowCount(), 1);
     }
-
 };
 
 QTEST_MAIN(UiCoreTests)

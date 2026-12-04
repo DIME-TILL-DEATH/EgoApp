@@ -2,111 +2,110 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 
-
-MenuBar{
+MenuBar {
     id: mainMenu
 
-    Menu{
+    Menu {
         title: qsTr("File")
 
-        MenuSeparator{}
-        MenuItem{
+        MenuSeparator {}
+        MenuItem {
             text: qsTr("Quit")
-            onTriggered: {Qt.quit()}
+            onTriggered: {
+                Qt.quit();
+            }
         }
     }
 
-    Menu{
+    Menu {
         title: qsTr("Interface")
 
-        MenuItem{
+        MenuItem {
             text: qsTr("Show hotkeys")
 
             onTriggered: _hotKeysDialog.open()
         }
 
-        Menu{
+        Menu {
             id: languageMenu
             title: qsTr("Language")
 
-             ActionGroup{
-                 id: languageGroup
-             }
+            ActionGroup {
+                id: languageGroup
+            }
 
-             Action{
-                 id: menuSystem
+            Action {
+                id: menuSystem
 
-                 text: qsTr("System default")
-                 checkable: true
-                 checked: UiCore.appLanguagePreference === "autoselect"
-                 ActionGroup.group: languageGroup
+                text: qsTr("System default")
+                checkable: true
+                checked: UiCore.appLanguagePreference === "autoselect"
+                ActionGroup.group: languageGroup
 
-                 onTriggered: UiCore.setLanguage("autoselect");
-             }
+                onTriggered: UiCore.setLanguage("autoselect")
+            }
 
-             Action{
-                 id: menuEn
+            Action {
+                id: menuEn
 
-                 text: "English"
-                 checkable: true
-                 checked: UiCore.appLanguagePreference === "en"
-                 ActionGroup.group: languageGroup
+                text: "English"
+                checkable: true
+                checked: UiCore.appLanguagePreference === "en"
+                ActionGroup.group: languageGroup
 
-                 onTriggered: UiCore.setLanguage("en");
-             }
-             Action{
-                 id: menuRu
+                onTriggered: UiCore.setLanguage("en")
+            }
+            Action {
+                id: menuRu
 
-                 text: "Русский"
-                 checkable: true
-                 checked: UiCore.appLanguagePreference === "ru"
-                 ActionGroup.group: languageGroup
+                text: "Русский"
+                checkable: true
+                checked: UiCore.appLanguagePreference === "ru"
+                ActionGroup.group: languageGroup
 
-                 onTriggered: UiCore.setLanguage("ru");
-             }
+                onTriggered: UiCore.setLanguage("ru")
+            }
         }
     }
 
-    Menu{
+    Menu {
         title: qsTr("Tools")
 
-
-        MenuItem{
+        MenuItem {
             text: qsTr("Legacy WAV convertor")
 
-            onTriggered:
-            {
+            onTriggered: {
                 UiCore.runWavConvertor();
             }
         }
     }
 
-    Menu{
+    Menu {
         title: qsTr("Help")
 
-        MenuItem{
+        MenuItem {
             text: qsTr("AMT web site")
 
             onTriggered: {
-                if(Qt.locale().name === "ru_RU")
-                    Qt.openUrlExternally("http://www.amtelectronics.ru/")
+                if (Qt.locale().name === "ru_RU")
+                    Qt.openUrlExternally("http://www.amtelectronics.ru/");
                 else
-                    Qt.openUrlExternally("https://media.amtelectronics.com/")
+                    Qt.openUrlExternally("https://media.amtelectronics.com/");
             }
         }
 
-        MenuItem{
+        MenuItem {
             text: qsTr("EgoGig web page")
 
             onTriggered: {
-                if(Qt.locale().name === "ru_RU")
-                    Qt.openUrlExternally("https://media.amtelectronics.ru/amt-egogig-eg-4/")
+                if (Qt.locale().name === "ru_RU")
+                    Qt.openUrlExternally("https://media.amtelectronics.ru/amt-egogig-eg-4/");
                 else
-                    Qt.openUrlExternally("https://media.amtelectronics.com/amt-egogig-eg-4/")
+                    Qt.openUrlExternally("https://media.amtelectronics.com/amt-egogig-eg-4/");
             }
         }
 
-        MenuItem{
+        MenuItem {
             id: menuDeviceManual
 
             property string strManualBaseName: "EgoGIG_manual"
@@ -114,39 +113,29 @@ MenuBar{
             text: qsTr("Device manual")
 
             onTriggered: {
-                UiCore.openManualExternally(strManualBaseName)
+                UiCore.openManualExternally(strManualBaseName);
             }
         }
-        MenuSeparator{}
-        MenuItem{
+        MenuSeparator {}
+        MenuItem {
             text: qsTr("About...")
             onTriggered: aboutDialog.open()
         }
     }
 
-    MessageDialog{
+    MessageDialog {
         id: _hotKeysDialog
 
         title: qsTr("Hotkeys")
 
-        text: qsTr("Add song: ") + AppGlobals.addSongShortcut + "\n" +
-              qsTr("Delete song: ") + AppGlobals.deleteSongShortcut + "\n" +
-              qsTr("Set track1 link: ") + AppGlobals.setLink1Shortcut + "\n" +
-              qsTr("Set track2 link: ") + AppGlobals.setLink2Shortcut + "\n" +
-              qsTr("Toggle play next: ") + AppGlobals.togglePlayNextShortcut + "\n" +
-              qsTr("Tab: switch navigation context") + "\n" +
-              qsTr("Up/Down: navigate the active list") + "\n" +
-              qsTr("Space: play/pause selected item")
+        text: qsTr("Add song: ") + AppGlobals.addSongShortcut + "\n" + qsTr("Delete song: ") + AppGlobals.deleteSongShortcut + "\n" + qsTr("Set track1 link: ") + AppGlobals.setLink1Shortcut + "\n" + qsTr("Set track2 link: ") + AppGlobals.setLink2Shortcut + "\n" + qsTr("Toggle play next: ") + AppGlobals.togglePlayNextShortcut + "\n" + qsTr("Tab: switch navigation context") + "\n" + qsTr("Up/Down: navigate the active list") + "\n" + qsTr("Space: play/pause selected item")
     }
 
-    MessageDialog{
+    MessageDialog {
         id: aboutDialog
 
         title: qsTr("About...")
         text: qsTr("AMT EgoGIG")
-        informativeText: qsTr("Desktop application") + "\n" +
-              qsTr("Version: ") + Qt.application.version + "\n"
-              + qsTr("(c) 2025")
-
+        informativeText: qsTr("Desktop application") + "\n" + qsTr("Version: ") + Qt.application.version + "\n" + qsTr("(c) 2025")
     }
 }

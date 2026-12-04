@@ -1,19 +1,19 @@
 import QtQuick
 import QtQuick.Controls
 
-Window{
+Window {
     id: _resultWindow
 
     property alias textResult: _listResults.model
 
     title: qsTr("Playlist check / loading results")
 
-    Column{
+    Column {
         anchors.fill: parent
         anchors.margins: 10
 
         spacing: 5
-        Rectangle{
+        Rectangle {
 
             width: parent.width
             height: parent.height * 0.9
@@ -23,49 +23,46 @@ Window{
             border.width: 1
             border.color: palette.text
 
-            ListView{
+            ListView {
                 id: _listResults
 
                 anchors.fill: parent
                 anchors.margins: 10
 
-                ScrollBar.vertical: ScrollBar{
+                ScrollBar.vertical: ScrollBar {
                     policy: ScrollBar.AlwaysOn
                 }
 
-                delegate: Label{
+                delegate: Label {
                     width: _listResults.width - 20
                     text: modelData
                     wrapMode: Text.WordWrap
                 }
             }
-
         }
 
-        Button{
+        Button {
             text: qsTr("Ok")
 
             anchors.horizontalCenter: parent.horizontalCenter
 
             onClicked: {
-                _resultWindow.close()
+                _resultWindow.close();
             }
         }
     }
 
-    Connections{
+    Connections {
         target: UiCore
 
-        function onCheckingPlaylistsFinished(result)
-        {
-            _resultWindow.textResult = result
-            _resultWindow.show()
+        function onCheckingPlaylistsFinished(result) {
+            _resultWindow.textResult = result;
+            _resultWindow.show();
         }
 
-        function onPlaylistLoadIssuesFound(issues)
-        {
-            _resultWindow.textResult = issues
-            _resultWindow.show()
+        function onPlaylistLoadIssuesFound(issues) {
+            _resultWindow.textResult = issues;
+            _resultWindow.show();
         }
     }
 }

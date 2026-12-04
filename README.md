@@ -19,6 +19,17 @@ EgoApp is AMT's desktop application for **AMT EgoGig4** users. It helps create a
 
 Ubuntu 22.04 is the only Linux distribution baseline currently claimed by the project; do not infer support for other distributions. These are targets, not proof of runtime validation. See [PLATFORM_SUPPORT.md](docs/PLATFORM_SUPPORT.md).
 
+## Code formatting
+
+C++ source and headers follow [`.clang-format`](.clang-format). QML follows [`.qmlformat.ini`](.qmlformat.ini). Use the repository formatter script with clang-format 18.1.8 and Qt 6.7.3 `qmlformat`:
+
+```bash
+python scripts/format_code.py --write  # apply formatting
+python scripts/format_code.py --check  # verify formatting
+```
+
+The script covers tracked project C/C++ and QML sources, including tests. Generated outputs, deployment payloads, and third-party/vendor trees are excluded from formatting only; they remain tracked in Git and are not deleted or ignored.
+
 ## License
 
 GNU Lesser General Public License v3.0 (LGPL-3.0)

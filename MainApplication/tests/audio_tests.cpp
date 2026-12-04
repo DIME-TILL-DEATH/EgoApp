@@ -18,38 +18,57 @@
 #include <type_traits>
 #include <utility>
 
-
 class FakeAudioOutput final : public AudioOutput
 {
 public:
     void setStateChangedHandler(StateChangedHandler handler) override { m_handler = std::move(handler); }
-    void setAvailabilityChangedHandler(AvailabilityChangedHandler handler) override { m_availabilityHandler = std::move(handler); }
+    void setAvailabilityChangedHandler(AvailabilityChangedHandler handler) override
+    {
+        m_availabilityHandler = std::move(handler);
+    }
     bool isAvailable() const override { return m_available; }
     QtAudio::State state() const override { return m_state; }
     QAudio::Error error() const override { return m_error; }
-    void start(QIODevice *source) override { m_source = source; ++m_startCount; setState(QtAudio::ActiveState); }
-    void stop() override { m_source = nullptr; setState(QtAudio::IdleState); }
+    void start(QIODevice *source) override
+    {
+        m_source = source;
+        ++m_startCount;
+        setState(QtAudio::ActiveState);
+    }
+    void stop() override
+    {
+        m_source = nullptr;
+        setState(QtAudio::IdleState);
+    }
     void suspend() override { setState(QtAudio::SuspendedState); }
     void resume() override { setState(QtAudio::ActiveState); }
     int startCount() const { return m_startCount; }
-    QByteArray consumeAvailable() { return m_source ? m_source->readAll() : QByteArray{}; }
+    QByteArray consumeAvailable() { return m_source ? m_source->readAll() : QByteArray {}; }
     void setError(QAudio::Error error) { m_error = error; }
     void simulateState(QtAudio::State state) { setState(state); }
     void simulateAvailability(bool available)
     {
-        if (m_available == available) return;
+        if (m_available == available)
+            return;
         m_available = available;
-        if (m_availabilityHandler) m_availabilityHandler(available);
+        if (m_availabilityHandler)
+            m_availabilityHandler(available);
     }
+
 private:
-    void setState(QtAudio::State state) { m_state = state; if (m_handler) m_handler(state); }
+    void setState(QtAudio::State state)
+    {
+        m_state = state;
+        if (m_handler)
+            m_handler(state);
+    }
     StateChangedHandler m_handler;
     AvailabilityChangedHandler m_availabilityHandler;
-    QIODevice *m_source{nullptr};
-    QtAudio::State m_state{QtAudio::IdleState};
-    QAudio::Error m_error{QAudio::NoError};
-    bool m_available{true};
-    int m_startCount{0};
+    QIODevice *m_source { nullptr };
+    QtAudio::State m_state { QtAudio::IdleState };
+    QAudio::Error m_error { QAudio::NoError };
+    bool m_available { true };
+    int m_startCount { 0 };
 };
 
 class SeekFailingBuffer final : public QBuffer
@@ -69,6 +88,7 @@ class ShortReadBuffer final : public QBuffer
 public:
     using QBuffer::QBuffer;
     void shortReadOnce() { m_shortReadOnce = true; }
+
 protected:
     qint64 readData(char *data, qint64 maxSize) override
     {
@@ -79,8 +99,9 @@ protected:
         }
         return QBuffer::readData(data, maxSize);
     }
+
 private:
-    bool m_shortReadOnce{false};
+    bool m_shortReadOnce { false };
 };
 
 class AudioTests final : public QObject
@@ -110,8 +131,7 @@ private:
         constexpr quint16 channels = 2;
         constexpr quint16 bitsPerSample = 16;
         constexpr quint32 bytesPerFrame = channels * bitsPerSample / 8;
-        const quint32 dataSize = static_cast<quint32>(
-            quint64(sampleRate) * bytesPerFrame * quint64(durationMs) / 1000);
+        const quint32 dataSize = static_cast<quint32>(quint64(sampleRate) * bytesPerFrame * quint64(durationMs) / 1000);
         auto file = std::make_unique<QTemporaryFile>();
         if (!file->open())
             return {};
@@ -120,15 +140,14 @@ private:
         stream.writeRawData("RIFF", 4);
         stream << quint32(36 + dataSize);
         stream.writeRawData("WAVEfmt ", 8);
-        stream << quint32(16) << quint16(1) << channels << sampleRate
-               << quint32(sampleRate * bytesPerFrame)
+        stream << quint32(16) << quint16(1) << channels << sampleRate << quint32(sampleRate * bytesPerFrame)
                << quint16(bytesPerFrame) << bitsPerSample;
         stream.writeRawData("data", 4);
         stream << dataSize;
         if (stream.status() != QDataStream::Ok)
             return {};
-        if (file->write(QByteArray(static_cast<qsizetype>(dataSize), '\0'))
-                != static_cast<qint64>(dataSize) || !file->flush())
+        if (file->write(QByteArray(static_cast<qsizetype>(dataSize), '\0')) != static_cast<qint64>(dataSize)
+            || !file->flush())
             return {};
         return file;
     }
@@ -145,7 +164,7 @@ private slots:
     void waitsUntilBothActiveTracksHaveData()
     {
         QBuffer track1, track2;
-        track1.setData(pcm({100, 100, 100, 100}));
+        track1.setData(pcm({ 100, 100, 100, 100 }));
         track2.setData({});
         QVERIFY(track1.open(QIODevice::ReadOnly));
         QVERIFY(track2.open(QIODevice::ReadOnly));
@@ -153,10 +172,10 @@ private slots:
         mixer.setTracks(&track1, &track2);
         mixer.setTrackFinished(false, false);
         QCOMPARE(mixer.bytesAvailable(), qint64(0));
-        char output[8]{};
+        char output[8] {};
         QCOMPARE(mixer.read(output, sizeof(output)), qint64(0));
         track2.close();
-        track2.setData(pcm({200, 200, 200, 200}));
+        track2.setData(pcm({ 200, 200, 200, 200 }));
         QVERIFY(track2.open(QIODevice::ReadOnly));
         QCOMPARE(mixer.read(output, sizeof(output)), qint64(sizeof(output)));
         const QByteArray mixed(output, sizeof(output));
@@ -168,17 +187,17 @@ private slots:
     void drainsFinishedTrackThenContinuesWithSilence()
     {
         QBuffer shorter, longer;
-        shorter.setData(pcm({100, 100, 100, 100}));
-        longer.setData(pcm({200, 200, 200, 200, 200, 200, 200, 200}));
+        shorter.setData(pcm({ 100, 100, 100, 100 }));
+        longer.setData(pcm({ 200, 200, 200, 200, 200, 200, 200, 200 }));
         QVERIFY(shorter.open(QIODevice::ReadOnly));
         QVERIFY(longer.open(QIODevice::ReadOnly));
         AudioMixer mixer;
         mixer.setTracks(&shorter, &longer);
         mixer.setTrackFinished(true, false);
-        char first[8]{};
+        char first[8] {};
         QCOMPARE(mixer.read(first, sizeof(first)), qint64(sizeof(first)));
         QCOMPARE(sampleAt(QByteArray(first, sizeof(first)), 0), qint16(300));
-        char second[8]{};
+        char second[8] {};
         QCOMPARE(mixer.read(second, sizeof(second)), qint64(sizeof(second)));
         const QByteArray tail(second, sizeof(second));
         QCOMPARE(sampleAt(tail, 0), qint16(200));
@@ -189,12 +208,12 @@ private slots:
     void supportsTrackTwoOnly()
     {
         QBuffer track2;
-        track2.setData(pcm({-50, 50, -100, 100}));
+        track2.setData(pcm({ -50, 50, -100, 100 }));
         QVERIFY(track2.open(QIODevice::ReadOnly));
         AudioMixer mixer;
         mixer.setTracks(nullptr, &track2);
         mixer.setTrackFinished(true, false);
-        char output[8]{};
+        char output[8] {};
         QCOMPARE(mixer.read(output, sizeof(output)), qint64(sizeof(output)));
         const QByteArray result(output, sizeof(output));
         QCOMPARE(sampleAt(result, 0), qint16(-50));
@@ -205,8 +224,8 @@ private slots:
     void appliesVolumeMuteAndChannelRouting()
     {
         QBuffer first, second;
-        first.setData(pcm({1000, 1000, 1000, 1000}));
-        second.setData(pcm({2000, 2000, 2000, 2000}));
+        first.setData(pcm({ 1000, 1000, 1000, 1000 }));
+        second.setData(pcm({ 2000, 2000, 2000, 2000 }));
         QVERIFY(first.open(QIODevice::ReadOnly));
         QVERIFY(second.open(QIODevice::ReadOnly));
         AudioMixer mixer;
@@ -214,7 +233,7 @@ private slots:
         mixer.setTrackFinished(false, false);
         mixer.setTrack1Settings(0.5f, true, false, false);
         mixer.setTrack2Settings(1.0f, true, true, true);
-        char output[8]{};
+        char output[8] {};
         QCOMPARE(mixer.read(output, sizeof(output)), qint64(sizeof(output)));
         const QByteArray result(output, sizeof(output));
         QCOMPARE(sampleAt(result, 0), qint16(500));
@@ -265,7 +284,7 @@ private slots:
 
     void partialSecondTrackReadRollsBackBothCursors()
     {
-        const QByteArray samples = pcm({100, 100, 100, 100});
+        const QByteArray samples = pcm({ 100, 100, 100, 100 });
         QBuffer first;
         ShortReadBuffer second;
         first.setData(samples);
@@ -280,7 +299,7 @@ private slots:
         QVERIFY(positionSpy.isValid());
 
         second.shortReadOnce();
-        char output[8]{};
+        char output[8] {};
         QCOMPARE(mixer.read(output, sizeof(output)), qint64(0));
         QCOMPARE(first.pos(), qint64(0));
         QCOMPARE(second.pos(), qint64(0));
@@ -299,21 +318,19 @@ private slots:
 
     void mixerClampsInvalidTrackVolumes()
     {
-        const QList<QPair<float, qint16>> cases{
-            {2.0f, 1000},
-            {-1.0f, 0},
-            {std::numeric_limits<float>::quiet_NaN(), 0},
-            {std::numeric_limits<float>::infinity(), 0}
-        };
+        const QList<QPair<float, qint16>> cases { { 2.0f, 1000 },
+                                                  { -1.0f, 0 },
+                                                  { std::numeric_limits<float>::quiet_NaN(), 0 },
+                                                  { std::numeric_limits<float>::infinity(), 0 } };
         for (const auto &testCase : cases)
         {
             QBuffer track;
-            track.setData(pcm({1000, 1000}));
+            track.setData(pcm({ 1000, 1000 }));
             QVERIFY(track.open(QIODevice::ReadOnly | QIODevice::Unbuffered));
             AudioMixer mixer;
             mixer.setTracks(&track, nullptr);
             mixer.setTrack1Settings(testCase.first, true, true, false);
-            char output[4]{};
+            char output[4] {};
             QCOMPARE(mixer.read(output, sizeof(output)), qint64(sizeof(output)));
             QCOMPARE(sampleAt(QByteArray(output, sizeof(output)), 0), testCase.second);
             QCOMPARE(sampleAt(QByteArray(output, sizeof(output)), 1), testCase.second);
@@ -362,15 +379,15 @@ private slots:
     void clipsMixedSamplesToSigned16BitRange()
     {
         QBuffer first, second;
-        first.setData(pcm({30000, -30000, 30000, -30000}));
-        second.setData(pcm({30000, -30000, 30000, -30000}));
+        first.setData(pcm({ 30000, -30000, 30000, -30000 }));
+        second.setData(pcm({ 30000, -30000, 30000, -30000 }));
         QVERIFY(first.open(QIODevice::ReadOnly));
         QVERIFY(second.open(QIODevice::ReadOnly));
 
         AudioMixer mixer;
         mixer.setTracks(&first, &second);
         mixer.setTrackFinished(true, true);
-        char output[8]{};
+        char output[8] {};
         QCOMPARE(mixer.read(output, sizeof(output)), qint64(sizeof(output)));
         const QByteArray mixed(output, sizeof(output));
         QCOMPARE(sampleAt(mixed, 0), std::numeric_limits<qint16>::max());
@@ -382,25 +399,22 @@ private slots:
     void mixerNeverConsumesPartialStereoFrames()
     {
         QBuffer track;
-        track.setData(pcm({1234, -1234, 5678, -5678}));
+        track.setData(pcm({ 1234, -1234, 5678, -5678 }));
         QVERIFY(track.open(QIODevice::ReadOnly));
 
         AudioMixer mixer;
         mixer.setTracks(&track, nullptr);
         mixer.setTrackFinished(false, true);
-        char partialFrame[3]{};
+        char partialFrame[3] {};
         QCOMPARE(mixer.read(partialFrame, sizeof(partialFrame)), qint64(0));
         QCOMPARE(track.pos(), qint64(0));
 
-        char frame[4]{};
+        char frame[4] {};
         QCOMPARE(mixer.read(frame, sizeof(frame)), qint64(sizeof(frame)));
         QCOMPARE(track.pos(), qint64(sizeof(frame)));
     }
 
-    void pcmSpoolIsLimitedToOneHourPerTrack()
-    {
-        QCOMPARE(DecodeStream::MaxPcmBytes, qint64(635040000));
-    }
+    void pcmSpoolIsLimitedToOneHourPerTrack() { QCOMPARE(DecodeStream::MaxPcmBytes, qint64(635040000)); }
     void decodeStreamEnforcesPcmSpoolLimit()
     {
         const qint64 limit = DecodeStream::MaxPcmBytes;
@@ -411,8 +425,7 @@ private slots:
         QVERIFY(!DecodeStream::canAppendPcmBytes(limit + 1, 0));
         QVERIFY(!DecodeStream::canAppendPcmBytes(-1, 1));
         QVERIFY(!DecodeStream::canAppendPcmBytes(0, -1));
-        QVERIFY(!DecodeStream::canAppendPcmBytes(
-            std::numeric_limits<qint64>::max(), 1));
+        QVERIFY(!DecodeStream::canAppendPcmBytes(std::numeric_limits<qint64>::max(), 1));
     }
 
     void decodeStreamTracksDeferredDecoderAndSourceDestruction()
@@ -496,7 +509,7 @@ private slots:
         QVERIFY(decodedSize > 4);
         QCOMPARE(decoder.bytesAvailable(), decodedSize);
 
-        char frame[4]{};
+        char frame[4] {};
         QCOMPARE(decoder.read(frame, sizeof(frame)), qint64(sizeof(frame)));
         QCOMPARE(decoder.pos(), qint64(sizeof(frame)));
         QCOMPARE(decoder.bytesAvailable(), decodedSize - sizeof(frame));
@@ -523,7 +536,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(decoder.size() >= targetByte + 4, 10000);
         QCOMPARE(decoder.bytesAvailable(), decoder.size() - targetByte);
 
-        char frame[4]{};
+        char frame[4] {};
         QCOMPARE(decoder.read(frame, sizeof(frame)), qint64(sizeof(frame)));
         QCOMPARE(decoder.pos(), targetByte + sizeof(frame));
 
@@ -674,72 +687,98 @@ private slots:
 
     void soundPlayerStartsOutputAfterDecodedDataArrives()
     {
-        auto wave = makeWaveFile(250); QVERIFY(wave);
-        auto output = std::make_unique<FakeAudioOutput>(); auto *fake = output.get();
+        auto wave = makeWaveFile(250);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
         SoundPlayer player(std::move(output));
-        QSignalSpy errors(&player, &SoundPlayer::errorOccurred); QVERIFY(errors.isValid());
+        QSignalSpy errors(&player, &SoundPlayer::errorOccurred);
+        QVERIFY(errors.isValid());
         QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
         QCOMPARE(player.state(), SoundPlayer::PlaySd);
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
-        QCOMPARE(errors.count(), 0); player.stop();
+        QCOMPARE(errors.count(), 0);
+        player.stop();
     }
 
     void soundPlayerPauseBeforeDataPreventsOutputStart()
     {
-        auto wave = makeWaveFile(30000); QVERIFY(wave);
-        auto output = std::make_unique<FakeAudioOutput>(); auto *fake = output.get();
+        auto wave = makeWaveFile(30000);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
         SoundPlayer player(std::move(output));
-        QSignalSpy duration(&player, &SoundPlayer::track1DurationChanged); QVERIFY(duration.isValid());
+        QSignalSpy duration(&player, &SoundPlayer::track1DurationChanged);
+        QVERIFY(duration.isValid());
         QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
-        player.pauseResume(); QVERIFY(player.isPaused());
-        QTRY_VERIFY_WITH_TIMEOUT(
-            duration.count() > 0 && duration.last().at(0).toLongLong() > 0, 5000);
-        QTest::qWait(100); QCOMPARE(fake->startCount(), 0);
-        player.pauseResume(); QVERIFY(!player.isPaused());
-        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000); player.stop();
+        player.pauseResume();
+        QVERIFY(player.isPaused());
+        QTRY_VERIFY_WITH_TIMEOUT(duration.count() > 0 && duration.last().at(0).toLongLong() > 0, 5000);
+        QTest::qWait(100);
+        QCOMPARE(fake->startCount(), 0);
+        player.pauseResume();
+        QVERIFY(!player.isPaused());
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        player.stop();
     }
 
     void soundPlayerPauseAndResumeControlsOutput()
     {
-        auto wave = makeWaveFile(30000); QVERIFY(wave);
-        auto output = std::make_unique<FakeAudioOutput>(); auto *fake = output.get();
+        auto wave = makeWaveFile(30000);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
         SoundPlayer player(std::move(output));
         QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
-        player.pauseResume(); QVERIFY(player.isPaused());
+        player.pauseResume();
+        QVERIFY(player.isPaused());
         QCOMPARE(fake->state(), QtAudio::SuspendedState);
-        player.pauseResume(); QVERIFY(!player.isPaused());
-        QCOMPARE(fake->state(), QtAudio::ActiveState); player.stop();
+        player.pauseResume();
+        QVERIFY(!player.isPaused());
+        QCOMPARE(fake->state(), QtAudio::ActiveState);
+        player.stop();
     }
 
     void soundPlayerCanStopAndRestartWithAnotherSource()
     {
-        auto first = makeWaveFile(30000); auto second = makeWaveFile(250);
-        QVERIFY(first); QVERIFY(second);
-        auto output = std::make_unique<FakeAudioOutput>(); auto *fake = output.get();
+        auto first = makeWaveFile(30000);
+        auto second = makeWaveFile(250);
+        QVERIFY(first);
+        QVERIFY(second);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
         SoundPlayer player(std::move(output));
-        QSignalSpy errors(&player, &SoundPlayer::errorOccurred); QVERIFY(errors.isValid());
+        QSignalSpy errors(&player, &SoundPlayer::errorOccurred);
+        QVERIFY(errors.isValid());
         QVERIFY(player.play(SoundPlayer::PlaySd, first->fileName()));
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
-        player.stop(); QCOMPARE(player.state(), SoundPlayer::Idle);
+        player.stop();
+        QCOMPARE(player.state(), SoundPlayer::Idle);
         QVERIFY(player.play(SoundPlayer::PlayEgo, second->fileName()));
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() >= 2, 5000);
-        QCOMPARE(player.state(), SoundPlayer::PlayEgo); QCOMPARE(errors.count(), 0); player.stop();
+        QCOMPARE(player.state(), SoundPlayer::PlayEgo);
+        QCOMPARE(errors.count(), 0);
+        player.stop();
     }
 
     void soundPlayerOutputErrorStopsPlayback()
     {
-        auto wave = makeWaveFile(30000); QVERIFY(wave);
-        auto output = std::make_unique<FakeAudioOutput>(); auto *fake = output.get();
+        auto wave = makeWaveFile(30000);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
         SoundPlayer player(std::move(output));
-        QSignalSpy errors(&player, &SoundPlayer::errorOccurred); QVERIFY(errors.isValid());
+        QSignalSpy errors(&player, &SoundPlayer::errorOccurred);
+        QVERIFY(errors.isValid());
         QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
-        fake->setError(QAudio::OpenError); fake->simulateState(QtAudio::StoppedState);
-        QCOMPARE(player.state(), SoundPlayer::Idle); QCOMPARE(errors.count(), 1);
+        fake->setError(QAudio::OpenError);
+        fake->simulateState(QtAudio::StoppedState);
+        QCOMPARE(player.state(), SoundPlayer::Idle);
+        QCOMPARE(errors.count(), 1);
         QVERIFY(errors.first().first().toString().contains(QStringLiteral("Unable to open the audio output device.")));
     }
-
 
     void soundPlayerDecoderErrorStopsPlayback()
     {
@@ -760,8 +799,7 @@ private slots:
         QCOMPARE(player.state(), SoundPlayer::Idle);
         QCOMPARE(errors.count(), 1);
         QCOMPARE(finished.count(), 0);
-        QVERIFY(errors.first().first().toString().startsWith(
-            QStringLiteral("Audio decoding failed:")));
+        QVERIFY(errors.first().first().toString().startsWith(QStringLiteral("Audio decoding failed:")));
     }
 
     void soundPlayerResumesAfterPauseAndDrainsShortTrack()
@@ -785,10 +823,13 @@ private slots:
         player.pauseResume();
         QVERIFY(!player.isPaused());
         qint64 consumed = 0;
-        QTRY_VERIFY_WITH_TIMEOUT([&]() {
-            consumed += fake->consumeAvailable().size();
-            return consumed >= 17640;
-        }(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+                [&]()
+                {
+                    consumed += fake->consumeAvailable().size();
+                    return consumed >= 17640;
+                }(),
+                5000);
         fake->simulateState(QtAudio::IdleState);
         QTRY_COMPARE_WITH_TIMEOUT(player.state(), SoundPlayer::Idle, 5000);
         QCOMPARE(finished.count(), 1);
@@ -796,8 +837,10 @@ private slots:
 
     void soundPlayerFinishesAfterOutputBufferIsDrained()
     {
-        auto wave = makeWaveFile(100); QVERIFY(wave);
-        auto output = std::make_unique<FakeAudioOutput>(); auto *fake = output.get();
+        auto wave = makeWaveFile(100);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
         SoundPlayer player(std::move(output));
         QSignalSpy finished(&player, &SoundPlayer::playingFinished);
         QSignalSpy track1Durations(&player, &SoundPlayer::track1DurationChanged);
@@ -807,14 +850,19 @@ private slots:
         QVERIFY(track2Durations.isValid());
         QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
-        QTRY_VERIFY_WITH_TIMEOUT(
-            track1Durations.count() > 1 && track1Durations.last().at(0).toLongLong() > 0,
-            5000);
+        QTRY_VERIFY_WITH_TIMEOUT(track1Durations.count() > 1 && track1Durations.last().at(0).toLongLong() > 0, 5000);
         const int track1SignalsBeforeFinish = track1Durations.count();
         const int track2SignalsBeforeFinish = track2Durations.count();
         QByteArray consumed;
-        QTRY_VERIFY_WITH_TIMEOUT([&]() { consumed += fake->consumeAvailable(); return consumed.size() >= 44100 * 4 / 10; }(), 5000);
-        QTest::qWait(100); fake->simulateState(QtAudio::IdleState);
+        QTRY_VERIFY_WITH_TIMEOUT(
+                [&]()
+                {
+                    consumed += fake->consumeAvailable();
+                    return consumed.size() >= 44100 * 4 / 10;
+                }(),
+                5000);
+        QTest::qWait(100);
+        fake->simulateState(QtAudio::IdleState);
         QTRY_COMPARE_WITH_TIMEOUT(player.state(), SoundPlayer::Idle, 5000);
         QCOMPARE(finished.count(), 1);
         QCOMPARE(track1Durations.count(), track1SignalsBeforeFinish + 1);
@@ -925,7 +973,6 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(player.state(), SoundPlayer::Idle, 5000);
         QCOMPARE(finished.count(), 1);
     }
-
 };
 QTEST_GUILESS_MAIN(AudioTests)
 #include "audio_tests.moc"

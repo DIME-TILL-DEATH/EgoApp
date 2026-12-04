@@ -78,16 +78,15 @@ bool DecodeStream::open(OpenMode mode)
     m_decoder->setAudioFormat(m_format);
 
     connect(m_decoder, &QAudioDecoder::durationChanged, this,
-            [this, generation](qint64 duration) {
+            [this, generation](qint64 duration)
+            {
                 if (isCurrentSession(generation))
                     reportDuration(duration);
             });
-    connect(m_decoder, &QAudioDecoder::bufferReady, this,
-            [this, generation]() {
-                handleBufferReady(generation);
-            });
+    connect(m_decoder, &QAudioDecoder::bufferReady, this, [this, generation]() { handleBufferReady(generation); });
     connect(m_decoder, &QAudioDecoder::finished, this,
-            [this, generation]() {
+            [this, generation]()
+            {
                 if (!isCurrentSession(generation) || m_decoderFailed.load())
                     return;
 
@@ -96,9 +95,7 @@ bool DecodeStream::open(OpenMode mode)
                 emit readyRead();
             });
     connect(m_decoder, qOverload<QAudioDecoder::Error>(&QAudioDecoder::error), this,
-            [this, generation](QAudioDecoder::Error error) {
-                handleDecoderError(generation, error);
-            });
+            [this, generation](QAudioDecoder::Error error) { handleDecoderError(generation, error); });
 
     m_decoder->setSourceDevice(m_sourceFile);
     m_decoder->start();
@@ -138,14 +135,12 @@ void DecodeStream::close()
 
 bool DecodeStream::canAppendPcmBytes(qint64 currentSize, qint64 appendSize)
 {
-    return currentSize >= 0 && currentSize <= MaxPcmBytes
-           && appendSize >= 0 && appendSize <= MaxPcmBytes - currentSize;
+    return currentSize >= 0 && currentSize <= MaxPcmBytes && appendSize >= 0 && appendSize <= MaxPcmBytes - currentSize;
 }
 
 bool DecodeStream::isCurrentSession(quint64 generation) const
 {
-    return generation == m_generation && !m_closing.load()
-           && !m_decoderFailed.load() && m_decoder;
+    return generation == m_generation && !m_closing.load() && !m_decoderFailed.load() && m_decoder;
 }
 
 qint64 DecodeStream::readData(char *data, qint64 maxSize)
@@ -187,8 +182,7 @@ qint64 DecodeStream::pos() const
 bool DecodeStream::seek(qint64 position)
 {
     QMutexLocker locker(&m_pcmMutex);
-    if (!m_pcmFile || !m_pcmFile->isOpen() || position < 0
-        || !m_pcmFile->seek(position))
+    if (!m_pcmFile || !m_pcmFile->isOpen() || position < 0 || !m_pcmFile->seek(position))
         return false;
 
     return QIODevice::seek(position);
@@ -231,8 +225,7 @@ void DecodeStream::handleBufferReady(quint64 generation)
                 writeError = m_pcmFile->errorString();
             else
             {
-                const qint64 written = m_pcmFile->write(
-                    buffer.constData<char>(), buffer.byteCount());
+                const qint64 written = m_pcmFile->write(buffer.constData<char>(), buffer.byteCount());
                 const bool flushed = m_pcmFile->flush();
                 writeError = m_pcmFile->errorString();
                 const bool restored = m_pcmFile->seek(readPosition);
@@ -240,9 +233,8 @@ void DecodeStream::handleBufferReady(quint64 generation)
                 if (written == buffer.byteCount() && flushed && restored)
                     writeError.clear();
                 else if (writeError.isEmpty())
-                    writeError = restored
-                                     ? tr("Unable to store decoded audio data.")
-                                     : tr("Unable to restore the decoded audio read position.");
+                    writeError = restored ? tr("Unable to store decoded audio data.")
+                                          : tr("Unable to restore the decoded audio read position.");
             }
         }
     }
@@ -288,8 +280,7 @@ void DecodeStream::reportDuration(qint64 duration)
 
 void DecodeStream::handleDecoderError(quint64 generation, QAudioDecoder::Error error)
 {
-    if (!isCurrentSession(generation) || error == QAudioDecoder::NoError
-        || m_decoderFailed.exchange(true))
+    if (!isCurrentSession(generation) || error == QAudioDecoder::NoError || m_decoderFailed.exchange(true))
         return;
 
     m_decodingFinished.store(true);

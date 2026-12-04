@@ -2,7 +2,7 @@
 
 Resampler::Resampler() = default;
 
-void Resampler::setOutputFormat(const WavFormat& wavFormat)
+void Resampler::setOutputFormat(const WavFormat &wavFormat)
 {
     m_wavOutputFormat = wavFormat;
 }

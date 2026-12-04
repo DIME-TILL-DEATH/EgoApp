@@ -17,8 +17,7 @@ class WorkspaceApplicationIntegrationTests final : public QObject
     Q_OBJECT
 
 private:
-    static bool configureSettings(QTemporaryDir &settingsDirectory,
-                                  const QString &workspacePath)
+    static bool configureSettings(QTemporaryDir &settingsDirectory, const QString &workspacePath)
     {
         if (!settingsDirectory.isValid())
             return false;
@@ -28,14 +27,11 @@ private:
         QCoreApplication::setApplicationName(QStringLiteral("EgoGig"));
 
         QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat,
-                           QSettings::UserScope,
-                           settingsDirectory.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
 
         QSettings settings;
         settings.clear();
-        settings.setValue(QStringLiteral("workspace_path"),
-                          QDir(workspacePath).absolutePath());
+        settings.setValue(QStringLiteral("workspace_path"), QDir(workspacePath).absolutePath());
         settings.setValue(QStringLiteral("application_language"), QStringLiteral("en"));
         settings.sync();
         return settings.status() == QSettings::NoError;
@@ -43,18 +39,15 @@ private:
 
     static bool createWorkspace(const QString &path, const QString &playlistName)
     {
-        return QDir().mkpath(
-            QDir(path).filePath(QStringLiteral("PLAYLIST/") + playlistName));
+        return QDir().mkpath(QDir(path).filePath(QStringLiteral("PLAYLIST/") + playlistName));
     }
 
 private slots:
     void initializedWorkspaceSwitchKeepsPlaylistAndMediaModelsInSync()
     {
         QTemporaryDir settingsDirectory;
-        QTemporaryDir firstWorkspace(
-            QDir::homePath() + QStringLiteral("/EgoAppWorkspaceIntegrationFirst-XXXXXX"));
-        QTemporaryDir secondWorkspace(
-            QDir::homePath() + QStringLiteral("/EgoAppWorkspaceIntegrationSecond-XXXXXX"));
+        QTemporaryDir firstWorkspace(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceIntegrationFirst-XXXXXX"));
+        QTemporaryDir secondWorkspace(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceIntegrationSecond-XXXXXX"));
         QVERIFY(settingsDirectory.isValid());
         QVERIFY(firstWorkspace.isValid());
         QVERIFY(secondWorkspace.isValid());
@@ -73,10 +66,10 @@ private slots:
         const QString firstPath = QDir(firstWorkspace.path()).absolutePath();
         QCOMPARE(core.workspacePath(), firstPath);
         QCOMPARE(core.sdContentModel()->rootPath(), firstPath);
-        const QStringList firstPlaylists{QStringLiteral("First")};
+        const QStringList firstPlaylists { QStringLiteral("First") };
         QCOMPARE(core.avaliablePlaylists(), firstPlaylists);
         QVERIFY(core.currentPlaylist());
-        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex{}), 0);
+        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex {}), 0);
         QCOMPARE(workspaceChanges.count(), 1);
         QCOMPARE(errors.count(), 0);
 
@@ -88,33 +81,30 @@ private slots:
         const QString secondPath = QDir(secondWorkspace.path()).absolutePath();
         QCOMPARE(core.workspacePath(), secondPath);
         QCOMPARE(core.sdContentModel()->rootPath(), secondPath);
-        const QStringList secondPlaylists{QStringLiteral("Second")};
+        const QStringList secondPlaylists { QStringLiteral("Second") };
         QCOMPARE(core.avaliablePlaylists(), secondPlaylists);
         QVERIFY(core.currentPlaylist());
         QVERIFY(previousPlaylist.isNull());
-        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex{}), 0);
+        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex {}), 0);
         QCOMPARE(workspaceChanges.count(), 2);
         QCOMPARE(errors.count(), 0);
 
         QSettings persistedSettings;
-        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
-                 secondPath);
+        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(), secondPath);
     }
 
     void failedWorkspaceSwitchPreservesActivePlaylistAndMediaRoots()
     {
         QTemporaryDir settingsDirectory;
-        QTemporaryDir activeWorkspace(
-            QDir::homePath() + QStringLiteral("/EgoAppWorkspaceIntegrationActive-XXXXXX"));
-        QTemporaryDir rejectedWorkspace(
-            QDir::homePath() + QStringLiteral("/EgoAppWorkspaceIntegrationRejected-XXXXXX"));
+        QTemporaryDir activeWorkspace(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceIntegrationActive-XXXXXX"));
+        QTemporaryDir rejectedWorkspace(QDir::homePath()
+                                        + QStringLiteral("/EgoAppWorkspaceIntegrationRejected-XXXXXX"));
         QVERIFY(settingsDirectory.isValid());
         QVERIFY(activeWorkspace.isValid());
         QVERIFY(rejectedWorkspace.isValid());
         QVERIFY(createWorkspace(activeWorkspace.path(), QStringLiteral("Stable")));
 
-        QFile invalidPlaylistRoot(
-            QDir(rejectedWorkspace.path()).filePath(QStringLiteral("PLAYLIST")));
+        QFile invalidPlaylistRoot(QDir(rejectedWorkspace.path()).filePath(QStringLiteral("PLAYLIST")));
         QVERIFY(invalidPlaylistRoot.open(QIODevice::WriteOnly));
         QCOMPARE(invalidPlaylistRoot.write("not a directory"), qint64(15));
         QVERIFY(invalidPlaylistRoot.flush());
@@ -133,7 +123,7 @@ private slots:
         const QString activePath = QDir(activeWorkspace.path()).absolutePath();
         QCOMPARE(core.workspacePath(), activePath);
         QCOMPARE(core.sdContentModel()->rootPath(), activePath);
-        const QStringList stablePlaylists{QStringLiteral("Stable")};
+        const QStringList stablePlaylists { QStringLiteral("Stable") };
         QCOMPARE(core.avaliablePlaylists(), stablePlaylists);
         QVERIFY(core.currentPlaylist());
         QPointer<PlaylistModel> activePlaylist = core.currentPlaylist();
@@ -149,15 +139,13 @@ private slots:
         QCOMPARE(core.currentPlaylist(), activePlaylist.data());
 
         QSettings persistedSettings;
-        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
-                 activePath);
+        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(), activePath);
     }
 
     void initializationRecoversWhenSavedWorkspaceBecomesAvailable()
     {
         QTemporaryDir settingsDirectory;
-        QTemporaryDir unavailableWorkspace(
-            QDir::homePath() + QStringLiteral("/EgoAppWorkspaceRecovery-XXXXXX"));
+        QTemporaryDir unavailableWorkspace(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceRecovery-XXXXXX"));
         QVERIFY(settingsDirectory.isValid());
         QVERIFY(unavailableWorkspace.isValid());
 
@@ -191,20 +179,18 @@ private slots:
         QCOMPARE(workspaceChanges.count(), 1);
         QCOMPARE(core.workspacePath(), recoveredPath);
         QCOMPARE(core.sdContentModel()->rootPath(), recoveredPath);
-        const QStringList recoveredPlaylists{QStringLiteral("Recovered")};
+        const QStringList recoveredPlaylists { QStringLiteral("Recovered") };
         QCOMPARE(core.avaliablePlaylists(), recoveredPlaylists);
         QVERIFY(core.currentPlaylist());
-        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex{}), 0);
+        QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex {}), 0);
 
         QSettings persistedSettings;
-        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(),
-                 recoveredPath);
+        QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(), recoveredPath);
     }
     void deletingMediaFromLibraryImmediatelyRefreshesOpenPlaylist()
     {
         QTemporaryDir settingsDirectory;
-        QTemporaryDir workspace(
-            QDir::homePath() + QStringLiteral("/EgoAppMediaDeleteIntegration-XXXXXX"));
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppMediaDeleteIntegration-XXXXXX"));
         QVERIFY(settingsDirectory.isValid());
         QVERIFY(workspace.isValid());
         QVERIFY(createWorkspace(workspace.path(), QStringLiteral("Live")));
@@ -217,8 +203,7 @@ private slots:
         QCOMPARE(trackFile.write("audio"), qint64(5));
         trackFile.close();
 
-        const QString recordPath = QDir(workspace.path()).filePath(
-            QStringLiteral("PLAYLIST/Live/0.ego"));
+        const QString recordPath = QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Live/0.ego"));
         QFile recordFile(recordPath);
         QVERIFY(recordFile.open(QIODevice::WriteOnly));
         QCOMPARE(recordFile.write("/SONGS/Track.wav\n"), qint64(17));
@@ -230,7 +215,7 @@ private slots:
         core.initialize();
         PlaylistModel *const playlist = core.currentPlaylist();
         QVERIFY(playlist);
-        QCOMPARE(playlist->rowCount(QModelIndex{}), 1);
+        QCOMPARE(playlist->rowCount(QModelIndex {}), 1);
         const QModelIndex songIndex = playlist->index(0, 0);
         QVERIFY(!playlist->data(songIndex, PlaylistModel::T1MissingRole).toBool());
 
@@ -240,8 +225,7 @@ private slots:
         SdContentModel *const mediaModel = core.sdContentModel();
         QTRY_VERIFY_WITH_TIMEOUT(mediaModel->index(trackPath).isValid(), 5000);
         const QModelIndex sourceIndex = mediaModel->index(trackPath);
-        QTRY_VERIFY_WITH_TIMEOUT(
-            mediaModel->sdProxyModel()->mapFromSource(sourceIndex).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(mediaModel->sdProxyModel()->mapFromSource(sourceIndex).isValid(), 5000);
         const QModelIndex proxyIndex = mediaModel->sdProxyModel()->mapFromSource(sourceIndex);
 
         mediaModel->deleteObject(proxyIndex);
@@ -250,7 +234,6 @@ private slots:
         QCOMPARE(changedSpy.count(), 1);
         QVERIFY(playlist->data(songIndex, PlaylistModel::T1MissingRole).toBool());
     }
-
 };
 
 QTEST_MAIN(WorkspaceApplicationIntegrationTests)

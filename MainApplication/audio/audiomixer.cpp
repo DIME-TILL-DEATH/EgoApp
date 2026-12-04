@@ -38,7 +38,7 @@ void AudioMixer::setTrack1Settings(float volume, bool leftEnabled, bool rightEna
     QMutexLocker locker(&m_mutex);
 
     volume = std::isfinite(volume) ? qBound(0.0f, volume, 1.0f) : 0.0f;
-    m_track1Settings = {volume, leftEnabled, rightEnabled, muted};
+    m_track1Settings = { volume, leftEnabled, rightEnabled, muted };
 }
 
 void AudioMixer::setTrack2Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted)
@@ -46,14 +46,13 @@ void AudioMixer::setTrack2Settings(float volume, bool leftEnabled, bool rightEna
     QMutexLocker locker(&m_mutex);
 
     volume = std::isfinite(volume) ? qBound(0.0f, volume, 1.0f) : 0.0f;
-    m_track2Settings = {volume, leftEnabled, rightEnabled, muted};
+    m_track2Settings = { volume, leftEnabled, rightEnabled, muted };
 }
 
 bool AudioMixer::seekToPosition(qint64 milliseconds)
 {
     QMutexLocker locker(&m_mutex);
-    if (milliseconds < 0
-        || milliseconds > std::numeric_limits<qint64>::max() / SampleRate)
+    if (milliseconds < 0 || milliseconds > std::numeric_limits<qint64>::max() / SampleRate)
         return false;
 
     const qint64 targetFrame = milliseconds * SampleRate / 1000;
@@ -140,7 +139,8 @@ qint64 AudioMixer::readData(char *data, qint64 maxSize)
     const qint64 track1Position = m_track1 ? m_track1->pos() : 0;
     const qint64 track2Position = m_track2 ? m_track2->pos() : 0;
 
-    const auto rollbackReads = [this, track1Position, track2Position]() {
+    const auto rollbackReads = [this, track1Position, track2Position]()
+    {
         if (m_track1)
             m_track1->seek(track1Position);
         if (m_track2)
@@ -169,18 +169,15 @@ qint64 AudioMixer::readData(char *data, qint64 maxSize)
         std::memcpy(&s2, second.constData() + offset, sizeof(s2));
 
         const bool left = (i % 2) == 0;
-        const bool e1 = !m_track1Settings.muted
-                        && (left ? m_track1Settings.leftEnabled
-                                 : m_track1Settings.rightEnabled);
-        const bool e2 = !m_track2Settings.muted
-                        && (left ? m_track2Settings.leftEnabled
-                                 : m_track2Settings.rightEnabled);
-        const qint32 sum = (e1 ? qint32(s1 * m_track1Settings.volume) : 0)
-                           + (e2 ? qint32(s2 * m_track2Settings.volume) : 0);
-        const qint16 out = static_cast<qint16>(
-            qBound<qint32>(static_cast<qint32>(std::numeric_limits<qint16>::min()),
-                           sum,
-                           static_cast<qint32>(std::numeric_limits<qint16>::max())));
+        const bool e1 =
+                !m_track1Settings.muted && (left ? m_track1Settings.leftEnabled : m_track1Settings.rightEnabled);
+        const bool e2 =
+                !m_track2Settings.muted && (left ? m_track2Settings.leftEnabled : m_track2Settings.rightEnabled);
+        const qint32 sum =
+                (e1 ? qint32(s1 * m_track1Settings.volume) : 0) + (e2 ? qint32(s2 * m_track2Settings.volume) : 0);
+        const qint16 out =
+                static_cast<qint16>(qBound<qint32>(static_cast<qint32>(std::numeric_limits<qint16>::min()), sum,
+                                                   static_cast<qint32>(std::numeric_limits<qint16>::max())));
 
         std::memcpy(data + offset, &out, sizeof(out));
     }

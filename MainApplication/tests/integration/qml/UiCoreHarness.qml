@@ -17,11 +17,11 @@ Item {
         target: UiCore
 
         function onWorkspaceChanged() {
-            root.workspaceChangeCount += 1
+            root.workspaceChangeCount += 1;
         }
 
         function onErrorOccured() {
-            root.errorCount += 1
+            root.errorCount += 1;
         }
     }
 

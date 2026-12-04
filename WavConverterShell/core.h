@@ -21,7 +21,6 @@ public:
     Q_INVOKABLE bool setDestinationPath(QString newDestinationPath);
     Q_INVOKABLE void startConvert(QStringList fileList);
 
-
 signals:
     void sgResamplingFinished(QString fileName);
     void sgOperationFinished();
@@ -36,7 +35,7 @@ private:
     QFuture<void> m_conversionFuture;
 
     void convertFiles(QStringList inputFiles);
-    QString constructOutputPath(const QString& inputFilePath);
+    QString constructOutputPath(const QString &inputFilePath);
 };
 
 #endif // CORE_H

@@ -20,26 +20,24 @@ class UiCore : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    Q_PROPERTY(SdContentModel* sdContentModel READ sdContentModel CONSTANT)
-    Q_PROPERTY(QAbstractItemModel* playlistTreeModel READ playlistTreeModel CONSTANT)
-    Q_PROPERTY(PlaylistModel* currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL)
+    Q_PROPERTY(SdContentModel *sdContentModel READ sdContentModel CONSTANT)
+    Q_PROPERTY(QAbstractItemModel *playlistTreeModel READ playlistTreeModel CONSTANT)
+    Q_PROPERTY(PlaylistModel *currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL)
     Q_PROPERTY(QStringList avaliablePlaylists READ avaliablePlaylists NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL)
-    Q_PROPERTY(int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY currentPlaylistIndexChanged FINAL)
+    Q_PROPERTY(int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY
+                       currentPlaylistIndexChanged FINAL)
 
     Q_PROPERTY(QString appLanguageCode READ appLanguageCode NOTIFY translatorChanged)
     Q_PROPERTY(QString appLanguagePreference READ appLanguagePreference NOTIFY translatorChanged)
 public:
     explicit UiCore(QObject *parent = nullptr);
-    UiCore(UiCoreSettingsStore &settingsStore,
-           UiCoreWorkspaceFileSystem &workspaceFileSystem,
+    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            QObject *parent = nullptr);
-    UiCore(UiCoreSettingsStore &settingsStore,
-           UiCoreWorkspaceFileSystem &workspaceFileSystem,
-           LocalizationService::TranslatorFactory translatorFactory,
-           QObject *parent = nullptr);
+    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+           LocalizationService::TranslatorFactory translatorFactory, QObject *parent = nullptr);
 
-    SdContentModel* sdContentModel() {return &m_sdContentModel;};
+    SdContentModel *sdContentModel() { return &m_sdContentModel; };
 
     Q_INVOKABLE void initialize();
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
@@ -53,7 +51,7 @@ public:
     QString workspacePath() const;
     QStringList avaliablePlaylists() const;
     QAbstractItemModel *playlistTreeModel();
-    PlaylistModel* currentPlaylist() const;
+    PlaylistModel *currentPlaylist() const;
 
     int currentPlaylistIndex() const;
     void setCurrentPlaylistIndex(int newCurrentPlylistInex);
@@ -80,7 +78,7 @@ signals:
     void translatorChanged(QString langaugeCode);
 
 private:
-    SdContentModel m_sdContentModel{this};
+    SdContentModel m_sdContentModel { this };
     std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
     std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
     UiCoreSettingsStore &m_settingsStore;
@@ -95,8 +93,7 @@ private:
 
     QPointer<PlaylistModel> m_currentPlaylist;
 
-    int m_currentPlaylistIndex{0};
-
+    int m_currentPlaylistIndex { 0 };
 };
 
 #endif // UICORE_H

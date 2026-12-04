@@ -10,12 +10,12 @@ namespace TestSupport
 {
 struct FakeTranslatorState
 {
-    bool loadResult{true};
-    bool installResult{true};
-    bool installed{false};
-    int loadCalls{0};
-    int installCalls{0};
-    int removeCalls{0};
+    bool loadResult { true };
+    bool installResult { true };
+    bool installed { false };
+    int loadCalls { 0 };
+    int installCalls { 0 };
+    int removeCalls { 0 };
     QString languageCode;
 };
 
@@ -58,7 +58,8 @@ class FakeLocalizationFactory
 public:
     LocalizationService::TranslatorFactory factory()
     {
-        return [this] {
+        return [this]
+        {
             auto state = std::make_shared<FakeTranslatorState>();
             state->loadResult = nextLoadResult;
             state->installResult = nextInstallResult;
@@ -70,7 +71,7 @@ public:
     }
 
     QList<std::shared_ptr<FakeTranslatorState>> states;
-    bool nextLoadResult{true};
-    bool nextInstallResult{true};
+    bool nextLoadResult { true };
+    bool nextInstallResult { true };
 };
 } // namespace TestSupport

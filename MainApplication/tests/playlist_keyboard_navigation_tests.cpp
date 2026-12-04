@@ -71,8 +71,8 @@ private slots:
         auto view = createView(&list);
         QVERIFY(view);
 
-        auto *otherControl = qobject_cast<QQuickItem *>(
-            view->rootObject()->findChild<QObject *>(QStringLiteral("otherControl")));
+        auto *otherControl =
+                qobject_cast<QQuickItem *>(view->rootObject()->findChild<QObject *>(QStringLiteral("otherControl")));
         QVERIFY(otherControl);
         otherControl->forceActiveFocus();
         QTRY_VERIFY(view->activeFocusItem() == otherControl);
@@ -109,7 +109,9 @@ private slots:
         QObject *controller = view->rootObject()->findChild<QObject *>(QStringLiteral("navigationController"));
         QObject *playlist = view->rootObject()->findChild<QObject *>(QStringLiteral("playlistTarget"));
         QObject *tree = view->rootObject()->findChild<QObject *>(QStringLiteral("audioTreeTarget"));
-        QVERIFY(controller); QVERIFY(playlist); QVERIFY(tree);
+        QVERIFY(controller);
+        QVERIFY(playlist);
+        QVERIFY(tree);
         QCOMPARE(controller->property("activeContext").toInt(), 0);
         QTest::keyClick(view.get(), Qt::Key_Down);
         QCOMPARE(playlist->property("lastDelta").toInt(), 1);
@@ -139,7 +141,7 @@ private slots:
         QVERIFY(controller);
         QVariant handled;
         QVERIFY(QMetaObject::invokeMethod(controller, "handleKey", Q_RETURN_ARG(QVariant, handled),
-                                           Q_ARG(QVariant, QVariant(int(Qt::Key_A)))));
+                                          Q_ARG(QVariant, QVariant(int(Qt::Key_A)))));
         QVERIFY(!handled.toBool());
     }
 
