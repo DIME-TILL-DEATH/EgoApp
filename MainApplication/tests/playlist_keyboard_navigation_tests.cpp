@@ -76,6 +76,7 @@ private slots:
         QObject *list = nullptr;
         auto view = createView(&list);
         QVERIFY(view);
+        QTRY_VERIFY(view->activeFocusItem() == qobject_cast<QQuickItem *>(list));
         QObject *controller = view->rootObject()->findChild<QObject *>(QStringLiteral("navigationController"));
         QObject *playlist = view->rootObject()->findChild<QObject *>(QStringLiteral("playlistTarget"));
         QObject *tree = view->rootObject()->findChild<QObject *>(QStringLiteral("audioTreeTarget"));
