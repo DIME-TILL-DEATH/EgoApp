@@ -489,7 +489,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
             }
         }
         if (mode != WriterMode::ReopenPerChunk)
-            headerFinalizeMs = phaseTimer.elapsed();
+            headerFinalizeMs = elapsedMilliseconds(phaseTimer);
         if (!success && error->isEmpty())
             *error = mode == WriterMode::ProductionQSaveFile
                 ? productionFile->errorString() : qfile.errorString();
@@ -502,7 +502,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
             success = productionFile->flush();
         else
             success = qfile.flush();
-        flushMs = phaseTimer.elapsed();
+        flushMs = elapsedMilliseconds(phaseTimer);
         if (!success)
             *error = mode == WriterMode::ProductionQSaveFile
                 ? productionFile->errorString() : qfile.errorString();
@@ -512,7 +512,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
     {
         phaseTimer.start();
         success = productionFile->commit();
-        closeOrCommitMs = phaseTimer.elapsed();
+        closeOrCommitMs = elapsedMilliseconds(phaseTimer);
         if (!success)
             *error = productionFile->errorString();
     }
@@ -520,7 +520,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
     {
         phaseTimer.start();
         qfile.close();
-        closeOrCommitMs = phaseTimer.elapsed();
+        closeOrCommitMs = elapsedMilliseconds(phaseTimer);
         if (success && qfile.error() != QFileDevice::NoError)
         {
             success = false;
@@ -682,10 +682,10 @@ Measurement runScenario(const Scenario &scenario, int repeat,
                     phaseTimer.start();
                     if (!finalizeFile.flush())
                         error = finalizeFile.errorString();
-                    flushMs = phaseTimer.elapsed();
+                    flushMs = elapsedMilliseconds(phaseTimer);
                     phaseTimer.start();
                     finalizeFile.close();
-                    closeOrCommitMs = phaseTimer.elapsed();
+                    closeOrCommitMs = elapsedMilliseconds(phaseTimer);
                     success = error.isEmpty();
                 }
             }
@@ -706,28 +706,28 @@ Measurement runScenario(const Scenario &scenario, int repeat,
         {
             phaseTimer.start();
             success = writePayload(file, pattern, payloadBytes, scenario.chunkSize, &error);
-            payloadWriteMs = phaseTimer.elapsed();
+            payloadWriteMs = elapsedMilliseconds(phaseTimer);
 
             if (success)
             {
                 phaseTimer.start();
                 success = file.seek(0)
                     && writeAll(file, finalHeader.constData(), finalHeader.size(), &error);
-                finalizeMs = phaseTimer.elapsed();
+                finalizeMs = elapsedMilliseconds(phaseTimer);
             }
 
             if (success)
             {
                 phaseTimer.start();
                 success = file.flush();
-                flushMs = phaseTimer.elapsed();
+                flushMs = elapsedMilliseconds(phaseTimer);
                 if (!success)
                     error = file.errorString();
             }
 
             phaseTimer.start();
             file.close();
-            closeOrCommitMs = phaseTimer.elapsed();
+            closeOrCommitMs = elapsedMilliseconds(phaseTimer);
             if (success && file.error() != QFileDevice::NoError)
             {
                 success = false;
@@ -792,7 +792,7 @@ Measurement runScenario(const Scenario &scenario, int repeat,
                         break;
                     offset += count;
                 }
-                payloadWriteMs = phaseTimer.elapsed();
+                payloadWriteMs = elapsedMilliseconds(phaseTimer);
                 success = error.isEmpty();
             }
 
@@ -818,14 +818,14 @@ Measurement runScenario(const Scenario &scenario, int repeat,
                 }
                 if (!success && error.isEmpty())
                     error = file->errorString();
-                finalizeMs = phaseTimer.elapsed();
+                finalizeMs = elapsedMilliseconds(phaseTimer);
             }
 
             if (success)
             {
                 phaseTimer.start();
                 success = file->flush();
-                flushMs = phaseTimer.elapsed();
+                flushMs = elapsedMilliseconds(phaseTimer);
                 if (!success)
                     error = file->errorString();
             }
@@ -834,7 +834,7 @@ Measurement runScenario(const Scenario &scenario, int repeat,
             {
                 phaseTimer.start();
                 success = file->commit();
-                closeOrCommitMs = phaseTimer.elapsed();
+                closeOrCommitMs = elapsedMilliseconds(phaseTimer);
                 if (!success)
                     error = file->errorString();
             }
