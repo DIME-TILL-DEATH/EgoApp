@@ -19,9 +19,9 @@ class PlaylistStorage
 public:
     PlaylistLoadResult loadSongs(const QString &directoryPath) const;
     bool saveChanges(const QString &directoryPath,
-                            const QList<Song> &oldSongs,
-                            const QList<Song> &newSongs,
-                            int firstIndex, int lastIndex,
+                     const QList<Song> &oldSongs,
+                     const QList<Song> &newSongs,
+                     int firstIndex, int lastIndex,
                             QString *errorString = nullptr);
 };
 
