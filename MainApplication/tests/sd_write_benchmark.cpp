@@ -22,6 +22,7 @@
 #include <QTextStream>
 #include <QTimer>
 #include <QUrl>
+#include <QUuid>
 #include <QVariant>
 
 #ifdef EGOGIG_HAS_SOX
@@ -935,6 +936,23 @@ QJsonObject runSoxConversion(const QString &inputPath, const QString &runDirecto
         return {};
     }
 
+    // Resampler builds its temporary WAV name from the input basename in the
+    // global temp directory. Stage the source under a unique basename so this
+    // benchmark cannot collide with another process's legacy converter temp file.
+    QString stagedName = QStringLiteral("EgoAppSoxBench_%1")
+        .arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
+    if (!inputInfo.suffix().isEmpty())
+        stagedName += QLatin1Char('.') + inputInfo.suffix();
+    const QString stagedInputPath = QDir(QDir::tempPath()).filePath(stagedName);
+    QElapsedTimer stagingTimer;
+    stagingTimer.start();
+    if (!QFile::copy(inputPath, stagedInputPath))
+    {
+        *error = QStringLiteral("Could not stage source file for isolated SoX benchmark");
+        return {};
+    }
+    const qint64 stagingCopyMs = stagingTimer.elapsed();
+
     const QString outputPath = QDir(runDirectory).filePath(QStringLiteral("legacy_sox_output.wav"));
     Resampler resampler;
     const WavFormat format{2, 44100, 16, 0};
@@ -942,8 +960,9 @@ QJsonObject runSoxConversion(const QString &inputPath, const QString &runDirecto
 
     QElapsedTimer timer;
     timer.start();
-    const bool converted = resampler.convertFile(inputPath, outputPath);
+    const bool converted = resampler.convertFile(stagedInputPath, outputPath);
     const qint64 elapsedMs = timer.elapsed();
+    QFile::remove(stagedInputPath);
 
     QFile output(outputPath);
     if (!converted || !output.open(QIODevice::ReadOnly) || output.size() <= WavHeaderSize)
@@ -989,6 +1008,7 @@ QJsonObject runSoxConversion(const QString &inputPath, const QString &runDirecto
         {QStringLiteral("path"), QStringLiteral("Legacy Resampler: SoX temp WAV then destination write")},
         {QStringLiteral("input_file"), inputInfo.fileName()},
         {QStringLiteral("input_bytes"), inputInfo.size()},
+        {QStringLiteral("staging_copy_ms_not_included_in_conversion_timing"), stagingCopyMs},
         {QStringLiteral("output_bytes"), outputBytes},
         {QStringLiteral("elapsed_ms_including_conversion_and_destination_write"), elapsedMs},
         {QStringLiteral("output_sha256"), QString::fromLatin1(hash.result().toHex())},
