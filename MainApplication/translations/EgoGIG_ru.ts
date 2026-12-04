@@ -155,7 +155,9 @@
         <source>(c) 2025</source>
         <translation></translation>
     </message>
-<message><source>Tab: switch navigation context</source><translation>Tab: переключить контекст навигации</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: перемещение по активному списку</translation></message><message><source>Space: play/pause selected item</source><translation>Space: воспроизведение/пауза выбранного элемента</translation></message></context>
+<message><source>Tab: switch navigation context</source><translation>Tab: переключить контекст навигации</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: перемещение по активному списку</translation></message><message><source>Space: play/pause selected item</source><translation>Space: воспроизведение/пауза выбранного элемента</translation></message><message><source>Tab: switch navigation context</source><translation>Tab: переключить контекст навигации</translation></message>
+<message><source>Up/Down: navigate the active list</source><translation>Up/Down: перемещение по активному списку</translation></message>
+<message><source>Space: play/pause selected item</source><translation>Space: воспроизведение/пауза выбранного элемента</translation></message></context>
 <context>
     <name>PlayerPanel</name>
     <message>
