@@ -2,7 +2,22 @@
 
 ### Application onboarding and changelog
 
-Implement a lightweight application onboarding experience, preferably as an interactive step-by-step tour using native Qt/QML capabilities. Keep the implementation and architecture proportionate to the feature; avoid heavyweight dependencies and unnecessary abstractions.
+Implement a lightweight, informational application tour using native Qt Quick/QML capabilities. Prefer a Spotlight-style presentation: dim the application around the current target, highlight the relevant interface area, and show a concise explanatory card. Keep the implementation proportionate; do not add a third-party tour dependency or unnecessary abstractions.
+
+**Tour content and presentation:**
+- The tour is informational only. It must not require the user to perform actions, change application state, select a workspace, create playlists, or add media.
+- It must remain useful on a first launch when the workspace, playlists, and SD-card content are empty. Highlight persistent interface controls and panels, never individual playlist entries or files whose presence depends on user data.
+- Explain the workspace selector and its role.
+- Explain the playlist area as the place where songs in the selected playlist are displayed and managed.
+- Explain the SD-card area as the place where files and folders are displayed and managed, including adding WAV/MIDI files and folders.
+- Explain the audio controls and playback area, and point out the Help menu and available help resources.
+- Place a short explanatory heading/label above the highlighted playlist and SD-card areas where practical; use the tour card for the fuller description.
+- Use the same content and behavior whether the tour is started automatically or replayed manually. Do not create demo content or otherwise modify user data.
+
+**Qt/QML implementation direction:**
+- Build the Spotlight presentation from Qt Quick facilities available at the project's minimum Qt version (Qt 6.7): `Overlay.overlay`, `Popup`, ordinary `Rectangle` items for dimming/highlighting, coordinate mapping such as `mapToItem()`, and standard Qt Quick animations.
+- A four-rectangle dimming layer around a rectangular target is preferred for the initial implementation; avoid introducing shader/effect dependencies unless implementation evidence shows they are necessary.
+- Keep the tour presentation and step sequence in QML unless source inspection reveals a concrete need for C++ support. Recalculate target geometry when the window layout changes and keep the tour card within the window.
 
 **Onboarding behavior:**
 - Show the tour on the first application launch.
@@ -19,9 +34,9 @@ Implement a lightweight application onboarding experience, preferably as an inte
 - Update the stored version only after the changelog has been acknowledged, not merely when the application starts.
 - Handle missing version information (first installation), equal versions, and version downgrades explicitly. A first installation should use the onboarding flow rather than presenting an upgrade changelog.
 
-Before implementation, inspect the existing application settings and startup lifecycle. Define the onboarding steps, the meaning of dismissing an unfinished tour, the changelog content source and presentation, and the interaction between onboarding and version-update notifications.
+Before implementation, inspect the existing application settings and startup lifecycle. Define the meaning of dismissing an unfinished tour, the changelog content source and presentation, and the interaction between onboarding and version-update notifications.
 
-Use TDD for state transitions and startup decisions. Update relevant documentation alongside implementation.
+Use TDD for state transitions, startup decisions, and any geometry/visibility behavior that can be tested reliably. Update relevant documentation alongside implementation.
 
 ### Меню настройки MIDI
 
