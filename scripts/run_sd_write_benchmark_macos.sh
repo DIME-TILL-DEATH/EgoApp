@@ -52,11 +52,14 @@ echo "Building sd_write_benchmark..."
 cmake --build "$BUILD_DIR" --target sd_write_benchmark --config Release --parallel
 
 echo "Running the local smoke test before touching the SD card..."
-ctest --test-dir "$BUILD_DIR" -R "^sd_write_benchmark_smoke$" --output-on-failure
+ctest --test-dir "$BUILD_DIR" -C Release -R "^sd_write_benchmark_smoke$" --output-on-failure
 
 BENCHMARK="$BUILD_DIR/MainApplication/tests/sd_write_benchmark"
 if [[ ! -x "$BENCHMARK" ]]; then
-    echo "Benchmark executable not found: $BENCHMARK" >&2
+    BENCHMARK="$BUILD_DIR/MainApplication/tests/Release/sd_write_benchmark"
+fi
+if [[ ! -x "$BENCHMARK" ]]; then
+    echo "Benchmark executable not found in the build output." >&2
     exit 2
 fi
 
