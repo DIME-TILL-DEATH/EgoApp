@@ -457,7 +457,6 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
         return false;
     }
 
-
     if (applyPersistencePlan(directory, filesToWrite, filesToRemove, newContents, &failure))
         return true;
 
