@@ -22,7 +22,7 @@ If Qt is installed in a non-default location, set `QT_PREFIX`:
 QT_PREFIX="$HOME/Qt/6.7.3/macos" bash scripts/run_sd_write_benchmark_macos.sh
 ```
 
-The script builds only the `sd_write_benchmark` target in Release mode and then runs it. It does not build or launch the EgoApp UI.
+The script builds only the `sd_write_benchmark` target in Release mode, runs its small local smoke test, and then starts the SD-card measurements. It does not build or launch the EgoApp UI.
 
 To include a real audio import through the same Qt Multimedia decoder format used by `SdContentModel`, pass a source file stored on the Mac's internal drive:
 
@@ -98,7 +98,7 @@ When the build includes `converter-lib`, `--sox-input` runs the existing `Resamp
 - The utility requires an existing target directory; it never accesses a raw disk device.
 - It creates a new, uniquely named `EgoAppQtBenchmark_*` folder inside the selected directory.
 - It never formats, partitions, overwrites, or deletes pre-existing user files.
-- Successful synthetic and Qt-decoder test WAVs are removed after integrity verification. Use `--keep-files` to retain them.
+- Successful synthetic and Qt-decoder test WAVs are removed after integrity verification.
 - A failed output is retained for diagnosis.
 - The JSON report is written incrementally, so completed results survive an interrupted run.
 - Upload `EgoApp_Qt_Benchmark_Report.json` from the generated run folder.
