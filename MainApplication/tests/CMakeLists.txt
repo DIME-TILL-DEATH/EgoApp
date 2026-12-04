@@ -399,7 +399,7 @@
             Qt6::Core
             Qt6::Multimedia
     )
-    if(TARGET converter-lib)
+    if(APPLE AND TARGET converter-lib)
         target_include_directories(sd_write_benchmark PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
         )
