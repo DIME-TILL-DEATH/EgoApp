@@ -227,8 +227,7 @@ bool verifyWav(const QString &path, qint64 payloadBytes,
 
 
 QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirectory,
-                               WriterMode mode, int repeat, bool keepFiles,
-                               QString *error)
+                               WriterMode mode, int repeat, QString *error)
 {
     const QFileInfo inputInfo(inputPath);
     if (!inputInfo.isFile())
@@ -563,13 +562,13 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
         {QStringLiteral("error"), *error}
     };
 
-    if (success && !keepFiles)
+    if (success)
     {
         if (!QFile::remove(outputPath))
             result.insert(QStringLiteral("cleanup_warning"),
                           QStringLiteral("Could not remove test file: ") + outputPath);
     }
-    else if (!success)
+    else
     {
         result.insert(QStringLiteral("failed_file_kept"), outputPath);
     }
@@ -578,8 +577,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
 
 Measurement runScenario(const Scenario &scenario, int repeat,
                         const QString &runDirectory, qint64 payloadBytes,
-                        const QByteArray &pattern, const QByteArray &expectedHash,
-                        bool keepFiles)
+                        const QByteArray &pattern, const QByteArray &expectedHash)
 {
     Measurement measurement;
     const QString filePath = QDir(runDirectory).filePath(
@@ -871,13 +869,13 @@ Measurement runScenario(const Scenario &scenario, int repeat,
         {QStringLiteral("error"), error}
     };
 
-    if (success && !keepFiles)
+    if (success)
     {
         if (!QFile::remove(filePath))
             measurement.json.insert(QStringLiteral("cleanup_warning"),
                                     QStringLiteral("Could not remove test file: ") + filePath);
     }
-    else if (!success)
+    else
     {
         measurement.json.insert(QStringLiteral("failed_file_kept"), filePath);
     }
@@ -996,8 +994,6 @@ int run(int argc, char **argv)
     QCommandLineOption chunksOption(QStringLiteral("chunk-sizes"),
         QStringLiteral("Comma-separated chunk sizes in KiB (default: 16,64,256,1024)."),
         QStringLiteral("list"), QStringLiteral("16,64,256,1024"));
-    QCommandLineOption keepOption(QStringLiteral("keep-files"),
-        QStringLiteral("Keep generated WAV files for manual inspection."));
     QCommandLineOption audioInputOption(QStringLiteral("audio-input"),
         QStringLiteral("Optional source audio file for benchmarking the real Qt QAudioDecoder import path."),
         QStringLiteral("file"));
@@ -1008,7 +1004,6 @@ int run(int argc, char **argv)
     parser.addOption(sizeOption);
     parser.addOption(repeatsOption);
     parser.addOption(chunksOption);
-    parser.addOption(keepOption);
     parser.addOption(audioInputOption);
     parser.addOption(soxInputOption);
     parser.process(app);
@@ -1113,10 +1108,9 @@ int run(int argc, char **argv)
                  values.append(size);
              return values;
          }())},
-        {QStringLiteral("keep_files"), parser.isSet(keepOption)},
         {QStringLiteral("notes"), QJsonArray{
              QStringLiteral("Only a new unique EgoAppQtBenchmark_* directory is created inside --target-dir."),
-             QStringLiteral("Generated WAV files are removed after successful verification unless --keep-files is set."),
+             QStringLiteral("Successful generated WAV files are removed after verification; failed files are retained for diagnosis."),
              QStringLiteral("No raw device access, formatting, partition changes, or existing user files are used."),
              QStringLiteral("QSaveFile is created by MediaImportService::createWavOutputFile(), the production writer factory."),
              QStringLiteral("The production WAV sequence is placeholder header, streamed PCM writes, seek/header rewrite, flush, commit."),
@@ -1173,7 +1167,7 @@ int run(int argc, char **argv)
         {
             Measurement measurement = runScenario(
                 scenario, repeat, runDirectory, payloadBytes, pattern, expectedHash,
-                parser.isSet(keepOption));
+                );
             results.append(measurement.json);
             report.insert(QStringLiteral("results"), results);
             if (!saveReport(reportPath, report, &reportError))
@@ -1218,7 +1212,7 @@ int run(int argc, char **argv)
                 QString decoderError;
                 const QJsonObject result = runQtDecoderImport(
                     parser.value(audioInputOption), runDirectory, mode, repeat,
-                    parser.isSet(keepOption), &decoderError);
+                    &decoderError);
                 decoderResults.append(result);
                 report.insert(QStringLiteral("qt_decoder_results"), decoderResults);
                 if (!saveReport(reportPath, report, &reportError))
