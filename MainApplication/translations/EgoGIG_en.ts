@@ -210,9 +210,9 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="435"/>
-        <source>, now playing: </source>
-        <translation type="unfinished"></translation>
+        <location filename="../PlaylistEditor.qml"/>
+        <source>EGO player, now playing: %1</source>
+        <translation type="unfinished">EGO player, now playing: %1</translation>
     </message>
     <message>
         <location filename="../PlaylistEditor.qml" line="476"/>
@@ -459,9 +459,9 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../SdContentEditor.qml" line="183"/>
-        <source>, now playing: </source>
-        <translation type="unfinished"></translation>
+        <location filename="../SdContentEditor.qml"/>
+        <source>WAV player, now playing: %1</source>
+        <translation type="unfinished">WAV player, now playing: %1</translation>
     </message>
     <message>
         <location filename="../SdContentEditor.qml" line="222"/>
@@ -505,11 +505,12 @@
 
 <context>
     <name>UiCore</name>
-    <message><source> has no linked tracks</source><translation> has no linked tracks</translation></message>
-    <message><source> </source><translation> </translation></message>
-    <message><source> has an invalid workspace path: </source><translation> has an invalid workspace path: </translation></message>
-    <message><source> not found: </source><translation> not found: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> contains non latin symbols.</translation></message>
+    <message><source>Song %1 has no linked tracks</source><translation>Song %1 has no linked tracks</translation></message>
+    <message><source>Song %1 (%2) has an invalid workspace path: %3</source><translation>Song %1 (%2) has an invalid workspace path: %3</translation></message>
+    <message><source>Song %1 (%2) not found: %3</source><translation>Song %1 (%2) not found: %3</translation></message>
+    <message><source>Song %1 (%2) contains non-Latin characters.</source><translation>Song %1 (%2) contains non-Latin characters.</translation></message>
+    <message><source>track 1</source><translation>track 1</translation></message>
+    <message><source>track 2</source><translation>track 2</translation></message>
 </context>
 
 <context>
