@@ -321,6 +321,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
         {
             *error = QStringLiteral("Qt audio decoder produced an invalid/empty buffer");
             decoder.stop();
+            loop.quit();
             return;
         }
 
@@ -377,6 +378,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
                 ? QStringLiteral("Failed to write a decoded audio buffer")
                 : writerError;
             decoder.stop();
+            loop.quit();
             return;
         }
 
@@ -524,6 +526,8 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
 
     if (!success && productionFile)
         productionFile->cancelWriting();
+    if (!success && error->isEmpty())
+        *error = QStringLiteral("Qt decoder benchmark failed without a detailed error");
 
     const qint64 totalMs = totalTimer.elapsed();
     const QByteArray expectedHash = payloadHash.result().toHex();
