@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Working branch:** `audio-device-resilience`  
 **Branch baseline:** [`d500c7d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d500c7d178f0037dd4bf02b1d086aa9756a9f4f9)  
-**Active work:** Stage 7 — audio-device change resilience (implementation in review; automated CI pending)
+**Active work:** Stage 8 — playlist persistence and architecture follow-up
 
 ## Completed stages
 
@@ -32,7 +32,7 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 ## Active stage
 
-**Stage 7 — Audio-device change resilience.** PR [#39](https://github.com/DIME-TILL-DEATH/EgoApp/pull/39) is open from `audio-device-resilience`. The implementation observes output availability, recreates QAudioSink on default-output changes, and retains playback state during temporary device loss. Fake-output tests cover initial no-device waiting, disconnect/reconnect position recovery, explicit pause persistence, and completion after a drained track regains an output. CI run [47427931048](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47427931048) is in progress. Real-device validation remains pending; do not mark the stage complete until CI and the owner-side device-switch check are reviewed. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
+**Stage 7 — Audio-device change resilience: complete.** PR [#39](https://github.com/DIME-TILL-DEATH/EgoApp/pull/39) passed all six CI jobs in run [47428109256](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47428109256). The owner confirmed successful real-device checks for output switching/disconnection, playback-position recovery, and startup without available audio devices. The implementation observes output availability, recreates QAudioSink on default-output changes, and retains playback state during temporary device loss. Fake-output tests cover initial no-device waiting, disconnect/reconnect position recovery, explicit pause persistence, and completion after a drained track regains an output. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
 
 ## Stage 6 — measured results and current audit
 

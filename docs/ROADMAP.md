@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0–6 are complete (2026-12-04).**  **Next: Stage 7.**
+**Stages 0–7 are complete (2026-12-05).**  **Next: Stage 8.**
 
 ## Approved execution plan
 
@@ -121,6 +121,8 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 **Owner manual checklist:**
 - On a supported desktop, start playback and switch or disconnect the active output device; confirm the documented recovery/no-device behavior. This is the only required owner-side check for this stage.
+
+**Status:** Complete. All six CI jobs passed in [run 47428109256](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47428109256). The owner confirmed real-device validation: switching/disconnecting the active output recovers playback and position, and the application starts correctly with no available audio output.
 
 ### Stage 8 — Playlist persistence and architecture follow-up
 
