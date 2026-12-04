@@ -6,6 +6,7 @@ Rectangle {
     width: 240
     height: 180
     property alias playlistList: songList
+    property alias navigationControllerRef: navigationController
 
     function isWithin(item, ancestor) {
         while (item) {
@@ -22,9 +23,9 @@ Rectangle {
         var inPlaylist = isWithin(focused, playlistList)
         var inAudioTree = isWithin(focused, audioTreeTarget)
         if (!inPlaylist && !inAudioTree) return
-        if (inPlaylist) navigationController.activatePlaylist()
-        else navigationController.activateAudioTree()
-        if (navigationController.handleKey(event.key)) event.accepted = true
+        if (inPlaylist) navigationControllerRef.activatePlaylist()
+        else navigationControllerRef.activateAudioTree()
+        if (navigationControllerRef.handleKey(event.key)) event.accepted = true
     }
 
     TextInput {
@@ -62,6 +63,7 @@ Rectangle {
         function togglePlayback() { toggleCount++ }
     }
     App.EditorNavigationController {
+        id: navigationController
         objectName: "navigationController"
         playlistTarget: playlistTarget
         audioTreeTarget: audioTreeTarget

@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Working branch:** `stage-5-selection-aware-navigation`  
 **Branch baseline:** [`5ee42b1`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/5ee42b1c7f554dfcf59a6b4f18842d2ff0cbd7b0)  
-**Active work:** Stage 5 (implementation in progress; CI rerun pending)
+**Active work:** Stage 5 (implementation in progress; keyboard-navigation test harness fix pending CI)
 
 ## Completed stages
 
@@ -18,7 +18,9 @@
 
 ## Active stage
 
-Stage 5 — selection-aware playback and unified keyboard navigation. Shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch. CI run [47316293619](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47316293619) built the application successfully, but the keyboard-navigation test failed on all four test platforms. The failure was traced to unqualified `window` references in the playlist focus helper and test harness; these now use the Qt Quick `Window.window` attached property. CI rerun and manual interaction checks remain pending.
+Stage 5 — selection-aware playback and unified keyboard navigation. The shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch.
+
+CI run [47321350339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47321350339) for HEAD `0c27e40` built the application successfully, and all test targets except `playlist_keyboard_navigation_tests` passed. The failing test reports a QML `ReferenceError: navigationController is not defined` in the harness root key handler; consequently playlist navigation is not dispatched and the selection remains at -1. The controller had an `objectName` but no QML `id`; the next fix is to give it an id and expose/use it through a root alias, mirroring the playlist-list alias. This harness correction has not yet been validated by CI. Manual interaction checks also remain pending.
 
 ## Project constraints
 
@@ -28,4 +30,3 @@ Stage 5 — selection-aware playback and unified keyboard navigation. Shared nav
 - New behavior follows TDD; keep applicable documentation in sync.
 - Use short-lived topic branches from `dev` and PRs targeting `dev`; squash-merge only with explicit owner approval.
 - Windows x64 minimum: Windows 10 1809; ARM64 remains experimental. Linux baseline: Ubuntu 22.04.
-}
