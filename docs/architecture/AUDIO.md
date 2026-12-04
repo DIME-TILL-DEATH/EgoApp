@@ -21,6 +21,13 @@
 
 Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer state transitions, and SoundCore integration without physical audio output. Production QAudioSink behavior, real device output, codecs, and platform-specific playback still require runtime validation.
 
+## Selection-aware playback
+
+- SoundCore owns playback target identity. A playlist target is identified by its playlist model, persistent song index, and linked workspace paths; an SD audio target is identified by its source model and resolved absolute file path.
+- PlayPause toggles pause/resume only when the requested identity matches the active target. A different song or WAV file starts a new playback session.
+- Editors request playback when their selected row changes. Space is routed by the shared editor navigation controller to the active editor.
+- Folders and non-WAV files do not start SD playback. Tab switches playlist/audio-tree context; Up/Down and Space are routed only while focus belongs to one of these navigation views.
+
 ## Error presentation
 
 SoundCore playback errors are presented once by the application window. PlayerPanel instances are reusable playback controls and do not own error dialogs; this avoids duplicate dialogs when both editor panels are instantiated together.

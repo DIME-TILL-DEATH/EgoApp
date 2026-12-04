@@ -13,6 +13,31 @@ Rectangle {
         text: "Other control"
     }
 
+    QtObject {
+        id: playlistTarget
+        objectName: "playlistTarget"
+        property int focusCount: 0
+        property int lastDelta: 0
+        property int toggleCount: 0
+        function focusNavigationList() { focusCount++ }
+        function moveSelection(delta) { lastDelta = delta }
+        function togglePlayback() { toggleCount++ }
+    }
+    QtObject {
+        id: audioTreeTarget
+        objectName: "audioTreeTarget"
+        property int focusCount: 0
+        property int lastDelta: 0
+        property int toggleCount: 0
+        function focusNavigationList() { focusCount++ }
+        function moveSelection(delta) { lastDelta = delta }
+        function togglePlayback() { toggleCount++ }
+    }
+    App.EditorNavigationController {
+        objectName: "navigationController"
+        playlistTarget: playlistTarget
+        audioTreeTarget: audioTreeTarget
+    }
     App.PlaylistSongListView {
         objectName: "songList"
         anchors.fill: parent

@@ -7,7 +7,22 @@ import QtQuick.Dialogs as QmlDialogs
 
 Item{
     id: _root
-
+    property alias navigationFocusItem: _treeView
+    signal navigationRequested()
+    function focusNavigationList() { _treeView.forceActiveFocus(Qt.TabFocusReason) }
+    function moveSelection(delta) {
+        if (_treeView.rows <= 0) return
+        var row = _itemSelectionModel.currentIndex.valid ? _treeView.rowAtIndex(_itemSelectionModel.currentIndex) : -1
+        var nextRow = row < 0 ? (delta < 0 ? _treeView.rows - 1 : 0) : Math.max(0, Math.min(_treeView.rows - 1, row + delta))
+        var nextIndex = _treeView.index(nextRow, 0)
+        if (!nextIndex.valid) return
+        _itemSelectionModel.setCurrentIndex(nextIndex, ItemSelectionModel.ClearAndSelect)
+        _treeView.forceActiveFocus()
+    }
+    function togglePlayback() {
+        if (_itemSelectionModel.currentIndex.valid)
+            SoundCore.PlayPause(SoundPlayer.PlaySd, _itemSelectionModel.currentIndex)
+    }
     ColumnLayout{
         anchors.fill: parent
 
@@ -72,17 +87,24 @@ Item{
             selectionModel: ItemSelectionModel{
                 id: _itemSelectionModel
 
-                onCurrentChanged:{
+                onCurrentChanged: {
                     UiCore.sdContentModel.currentSelectionChanged(currentIndex)
+                    if (currentIndex.valid) SoundCore.PlayPause(SoundPlayer.PlaySd, currentIndex)
                 }
             }
+            onActiveFocusChanged: if (activeFocus) _root.navigationRequested()
 
             delegate: TreeViewDelegate{
                 id: _delegate
 
+                TapHandler {
+                    onTapped: {
+                        _treeView.forceActiveFocus()
+                        _root.navigationRequested()
+                    }
+                }
                 DropArea{
                     id: _dropArea
-
                     anchors.fill: parent
 
                     onDropped: (drop) => {
@@ -203,19 +225,6 @@ Item{
                 SoundCore.setPosition(SoundPlayer.PlaySd, duration * position)
             }
 
-            Shortcut{
-                id: _shortcutPlayWav
-
-                sequence: "space"
-
-                onActivated: {
-                    SoundCore.PlayPause(SoundPlayer.PlaySd, _itemSelectionModel.currentIndex);
-                }
-
-                Component.onCompleted: {
-                    AppGlobals.playWavShortcut = _shortcutPlayWav.nativeText
-                }
-            }
         }
     }
 

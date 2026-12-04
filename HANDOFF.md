@@ -4,8 +4,9 @@
 
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
-**Baseline:** [`007940d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/007940d329d638862b4b1539a8245165161538d8)  
-**Active work:** Stage 5 (not yet started)
+**Working branch:** `stage-5-selection-aware-navigation`  
+**Branch baseline:** [`5ee42b1`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/5ee42b1c7f554dfcf59a6b4f18842d2ff0cbd7b0)  
+**Active work:** Stage 5 (implementation in progress; validation pending)
 
 ## Completed stages
 
@@ -17,7 +18,7 @@
 
 ## Active stage
 
-Stage 5 — selection-aware playback and unified keyboard navigation. The Tab/context-switching behavior and corresponding Hotkeys help entries are planned work; they are not yet implemented.
+Stage 5 — selection-aware playback and unified keyboard navigation. Shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch. Build, Qt Test, and CI validation remain pending.
 
 ## Project constraints
 

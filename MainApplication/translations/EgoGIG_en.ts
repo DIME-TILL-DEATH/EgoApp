@@ -155,7 +155,7 @@
         <source>(c) 2025</source>
         <translation type="unfinished"></translation>
     </message>
-</context>
+<message><source>Tab: switch navigation context</source><translation>Tab: switch navigation context</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: navigate the active list</translation></message><message><source>Space: play/pause selected item</source><translation>Space: play/pause selected item</translation></message></context>
 <context>
     <name>PlayerPanel</name>
     <message>

@@ -71,6 +71,49 @@ private slots:
         QCOMPARE(list->property("currentIndex").toInt(), -1);
     }
 
+    void navigationControllerRoutesKeysToTheActiveContext()
+    {
+        QObject *list = nullptr;
+        auto view = createView(&list);
+        QVERIFY(view);
+        QObject *controller = view->rootObject()->findChild<QObject *>(QStringLiteral("navigationController"));
+        QObject *playlist = view->rootObject()->findChild<QObject *>(QStringLiteral("playlistTarget"));
+        QObject *tree = view->rootObject()->findChild<QObject *>(QStringLiteral("audioTreeTarget"));
+        QVERIFY(controller); QVERIFY(playlist); QVERIFY(tree);
+        QCOMPARE(controller->property("activeContext").toInt(), 0);
+        QVariant handled;
+        auto key = [&](int value) {
+            return QMetaObject::invokeMethod(controller, "handleKey", Q_RETURN_ARG(QVariant, handled),
+                                             Q_ARG(QVariant, QVariant(value))) && handled.toBool();
+        };
+        QVERIFY(key(Qt::Key_Down));
+        QCOMPARE(playlist->property("lastDelta").toInt(), 1);
+        QVERIFY(key(Qt::Key_Tab));
+        QCOMPARE(controller->property("activeContext").toInt(), 1);
+        QCOMPARE(tree->property("focusCount").toInt(), 1);
+        QVERIFY(key(Qt::Key_Up));
+        QCOMPARE(tree->property("lastDelta").toInt(), -1);
+        QVERIFY(key(Qt::Key_Space));
+        QCOMPARE(tree->property("toggleCount").toInt(), 1);
+        QCOMPARE(playlist->property("toggleCount").toInt(), 0);
+        QVERIFY(key(Qt::Key_Tab));
+        QCOMPARE(controller->property("activeContext").toInt(), 0);
+        QCOMPARE(playlist->property("focusCount").toInt(), 1);
+    }
+
+    void navigationControllerLeavesUnrelatedKeysUnhandled()
+    {
+        QObject *list = nullptr;
+        auto view = createView(&list);
+        QVERIFY(view);
+        QObject *controller = view->rootObject()->findChild<QObject *>(QStringLiteral("navigationController"));
+        QVERIFY(controller);
+        QVariant handled;
+        QVERIFY(QMetaObject::invokeMethod(controller, "handleKey", Q_RETURN_ARG(QVariant, handled),
+                                           Q_ARG(QVariant, QVariant(int(Qt::Key_A)))));
+        QVERIFY(!handled.toBool());
+    }
+
     void navigationStopsAtPlaylistBoundaries()
     {
         QObject *list = nullptr;

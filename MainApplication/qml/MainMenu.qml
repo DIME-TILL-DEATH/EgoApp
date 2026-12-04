@@ -134,8 +134,9 @@ MenuBar{
               qsTr("Set track1 link: ") + AppGlobals.setLink1Shortcut + "\n" +
               qsTr("Set track2 link: ") + AppGlobals.setLink2Shortcut + "\n" +
               qsTr("Toggle play next: ") + AppGlobals.togglePlayNextShortcut + "\n" +
-              qsTr("Play EGO song: ") + AppGlobals.playEgoShortcut + "\n" +
-              qsTr("Play WAV file: ") + AppGlobals.playWavShortcut
+              qsTr("Tab: switch navigation context") + "\n" +
+              qsTr("Up/Down: navigate the active list") + "\n" +
+              qsTr("Space: play/pause selected item")
     }
 
     MessageDialog{

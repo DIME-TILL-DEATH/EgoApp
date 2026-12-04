@@ -14,6 +14,14 @@ Rectangle {
     property bool hasSelectedSong: UiCore.currentPlaylist !== null
                                    && _listView.currentIndex >= 0
                                    && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
+    property alias navigationFocusItem: _listView
+    signal navigationRequested()
+    function focusNavigationList() { _listView.forceActiveFocus(Qt.TabFocusReason) }
+    function moveSelection(delta) { if (!_root.currentPlaylistCorrupted) _listView.moveSelection(delta) }
+    function togglePlayback() {
+        if (!_root.currentPlaylistCorrupted && _root.hasSelectedSong)
+            SoundCore.PlayPause(SoundPlayer.PlayEgo, UiCore.currentPlaylist.index(_listView.currentIndex, 0))
+    }
 
     function updatePlayNext(state) {
         var playlist = UiCore.currentPlaylist;
@@ -79,6 +87,11 @@ Rectangle {
                 boundsBehavior: Flickable.StopAtBounds
 
                 spacing: 2
+                onNavigationRequested: _root.navigationRequested()
+                onCurrentIndexChanged: {
+                    if (currentIndex >= 0 && UiCore.currentPlaylist !== null && !_root.currentPlaylistCorrupted)
+                        SoundCore.PlayPause(SoundPlayer.PlayEgo, UiCore.currentPlaylist.index(currentIndex, 0))
+                }
 
                 DropArea{
                     anchors.fill: parent
@@ -532,22 +545,6 @@ Rectangle {
                 SoundCore.setPosition(SoundPlayer.PlayEgo, duration * position)
             }
 
-            Shortcut{
-                id: _shortcutPlayEgo
-
-                sequence: "Ctrl+space"
-
-                onActivated: {
-                    if (_root.currentPlaylistCorrupted || UiCore.currentPlaylist === null)
-                        return;
-                    var indx = UiCore.currentPlaylist.index(_listView.currentIndex, 0);
-                    SoundCore.PlayPause(SoundPlayer.PlayEgo, indx);
-                }
-
-                Component.onCompleted: {
-                    AppGlobals.playEgoShortcut = _shortcutPlayEgo.nativeText
-                }
-            }
         }
     }
 
