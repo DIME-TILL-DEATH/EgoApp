@@ -241,34 +241,38 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath) const
                                 .arg(songNumber));
         }
 
+        const auto appendTrackError = [&](const QString &message) {
+            errors.append(QStringLiteral("\t") + message);
+        };
         const auto validateTrack = [&](const QString &storedPath, const QString &trackLabel) {
             if (storedPath.isEmpty())
                 return;
 
-            const auto appendTrackError = [&](const QString &sourceText,
-                                              const QString &detail = QString()) {
-                QString message = QCoreApplication::translate("UiCore", qPrintable(sourceText));
-                message = detail.isEmpty()
-                              ? message.arg(songNumber, trackLabel)
-                              : message.arg(songNumber, trackLabel, detail);
-                errors.append(QStringLiteral("\t") + message);
-            };
-
             QString resolvedPath;
             if (!MediaPath::resolveWorkspacePath(m_workspacePath, storedPath, &resolvedPath))
             {
-                appendTrackError(QStringLiteral("Song %1 %2 has an invalid workspace path: %3"),
-                                 storedPath);
+                appendTrackError(
+                    QCoreApplication::translate(
+                        "UiCore", "Song %1 %2 has an invalid workspace path: %3")
+                        .arg(songNumber, trackLabel, storedPath));
             }
             else
             {
                 const QFileInfo trackInfo(resolvedPath);
                 if (!trackInfo.exists() || !trackInfo.isFile())
-                    appendTrackError(QStringLiteral("Song %1 %2 not found: %3"), storedPath);
+                {
+                    appendTrackError(
+                        QCoreApplication::translate("UiCore", "Song %1 %2 not found: %3")
+                            .arg(songNumber, trackLabel, storedPath));
+                }
             }
 
             if (!englishRegex.match(storedPath).hasMatch())
-                appendTrackError(QStringLiteral("Song %1 %2 contains non latin symbols."));
+            {
+                appendTrackError(
+                    QCoreApplication::translate("UiCore", "Song %1 %2 contains non latin symbols.")
+                        .arg(songNumber, trackLabel));
+            }
         };
 
         validateTrack(song.t1Path, QCoreApplication::translate("UiCore", "track 1"));
