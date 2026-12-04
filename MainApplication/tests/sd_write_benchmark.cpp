@@ -225,6 +225,351 @@ bool verifyWav(const QString &path, qint64 payloadBytes,
     return true;
 }
 
+
+QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirectory,
+                               WriterMode mode, int repeat, bool keepFiles,
+                               QString *error)
+{
+    const QFileInfo inputInfo(inputPath);
+    if (!inputInfo.isFile())
+    {
+        *error = QStringLiteral("Qt decoder input file does not exist: ") + inputPath;
+        return {};
+    }
+
+    const QString modeName = mode == WriterMode::ReopenPerChunk
+        ? QStringLiteral("qtaudio_qfile_reopen_per_buffer")
+        : mode == WriterMode::QFileSingleOpen
+            ? QStringLiteral("qtaudio_qfile_single_open")
+            : QStringLiteral("qtaudio_production_qsavefile");
+    const QString outputPath = QDir(runDirectory).filePath(
+        QStringLiteral("%1_%2.wav").arg(modeName).arg(repeat));
+
+    MediaImportService service;
+    QFile qfile(outputPath);
+    std::unique_ptr<WavOutputFile> productionFile;
+    const QByteArray placeholder(WavHeaderSize, '\0');
+    QString writerError;
+
+    if (mode == WriterMode::ProductionQSaveFile)
+    {
+        productionFile = service.createWavOutputFile(outputPath);
+        if (!productionFile || !productionFile->open())
+        {
+            *error = productionFile ? productionFile->errorString()
+                                    : QStringLiteral("Production WAV output factory returned null");
+            return {};
+        }
+        qint64 offset = 0;
+        while (offset < placeholder.size())
+        {
+            const qint64 written = productionFile->write(
+                placeholder.constData() + offset, placeholder.size() - offset);
+            if (written <= 0)
+            {
+                *error = productionFile->errorString();
+                productionFile->cancelWriting();
+                return {};
+            }
+            offset += written;
+        }
+    }
+    else if (mode == WriterMode::QFileSingleOpen)
+    {
+        if (!qfile.open(QIODevice::WriteOnly | QIODevice::NewOnly)
+            || !writeAll(qfile, placeholder.constData(), placeholder.size(), &writerError))
+        {
+            *error = writerError.isEmpty() ? qfile.errorString() : writerError;
+            qfile.close();
+            return {};
+        }
+    }
+    else
+    {
+        QFile initialFile(outputPath);
+        if (!initialFile.open(QIODevice::WriteOnly | QIODevice::NewOnly)
+            || !writeAll(initialFile, placeholder.constData(), placeholder.size(), &writerError))
+        {
+            *error = writerError.isEmpty() ? initialFile.errorString() : writerError;
+            return {};
+        }
+        initialFile.close();
+    }
+
+    QAudioDecoder decoder;
+    QAudioFormat outputFormat;
+    outputFormat.setChannelConfig(QAudioFormat::ChannelConfigStereo);
+    outputFormat.setChannelCount(2);
+    outputFormat.setSampleFormat(QAudioFormat::Int16);
+    outputFormat.setSampleRate(44100);
+    decoder.setAudioFormat(outputFormat);
+
+    QEventLoop loop;
+    QTimer timeout;
+    timeout.setSingleShot(true);
+    bool timedOut = false;
+    qint64 decodedBytes = 0;
+    qint64 bufferCount = 0;
+    qint64 writerCallbackMs = 0;
+    QCryptographicHash payloadHash(QCryptographicHash::Sha256);
+    QElapsedTimer totalTimer;
+    totalTimer.start();
+
+    QObject::connect(&decoder, &QAudioDecoder::bufferReady, &loop, [&]() {
+        const QAudioBuffer audioBuffer = decoder.read();
+        if (!audioBuffer.isValid() || audioBuffer.byteCount() <= 0)
+        {
+            *error = QStringLiteral("Qt audio decoder produced an invalid/empty buffer");
+            decoder.stop();
+            return;
+        }
+
+        const qint64 bytes = audioBuffer.byteCount();
+        payloadHash.addData(audioBuffer.constData<char>(), audioBuffer.byteCount());
+
+        QElapsedTimer writeTimer;
+        writeTimer.start();
+        bool written = false;
+        if (mode == WriterMode::ReopenPerChunk)
+        {
+            QFile chunkFile(outputPath);
+            if (!chunkFile.open(QIODevice::WriteOnly | QIODevice::Append))
+            {
+                writerError = chunkFile.errorString();
+            }
+            else
+            {
+                written = writeAll(chunkFile, audioBuffer.constData<char>(), bytes, &writerError);
+                chunkFile.close();
+                if (written && chunkFile.error() != QFileDevice::NoError)
+                {
+                    writerError = chunkFile.errorString();
+                    written = false;
+                }
+            }
+        }
+        else if (mode == WriterMode::QFileSingleOpen)
+        {
+            written = writeAll(qfile, audioBuffer.constData<char>(), bytes, &writerError);
+        }
+        else
+        {
+            qint64 offset = 0;
+            written = true;
+            while (offset < bytes)
+            {
+                const qint64 count = productionFile->write(
+                    audioBuffer.constData<char>() + offset, bytes - offset);
+                if (count <= 0)
+                {
+                    writerError = productionFile->errorString();
+                    written = false;
+                    break;
+                }
+                offset += count;
+            }
+        }
+        writerCallbackMs += writeTimer.elapsed();
+
+        if (!written)
+        {
+            *error = writerError.isEmpty()
+                ? QStringLiteral("Failed to write a decoded audio buffer")
+                : writerError;
+            decoder.stop();
+            return;
+        }
+
+        decodedBytes += bytes;
+        ++bufferCount;
+    });
+
+    QObject::connect(&decoder, &QAudioDecoder::isDecodingChanged, &loop,
+                     [&](bool decoding) {
+        if (!decoding)
+        {
+            if (decoder.error() != QAudioDecoder::NoError && error->isEmpty())
+                *error = decoder.errorString();
+            loop.quit();
+        }
+    });
+    QObject::connect(&decoder, qOverload<QAudioDecoder::Error>(&QAudioDecoder::error),
+                     &loop, [&](QAudioDecoder::Error) {
+        if (error->isEmpty())
+            *error = decoder.errorString();
+        if (!decoder.isDecoding())
+            loop.quit();
+    });
+    QObject::connect(&timeout, &QTimer::timeout, &loop, [&]() {
+        timedOut = true;
+        *error = QStringLiteral("Qt audio decoding timed out after 10 minutes");
+        decoder.stop();
+        loop.quit();
+    });
+
+    decoder.setSource(QUrl::fromLocalFile(inputInfo.absoluteFilePath()));
+    timeout.start(10 * 60 * 1000);
+    decoder.start();
+    loop.exec();
+    timeout.stop();
+
+    if (timedOut && decoder.isDecoding())
+        decoder.stop();
+
+    qint64 headerFinalizeMs = 0;
+    qint64 flushMs = 0;
+    qint64 closeOrCommitMs = 0;
+    bool success = error->isEmpty();
+    if (success && (decodedBytes <= 0 || decodedBytes % 4 != 0
+                    || decodedBytes > static_cast<qint64>(std::numeric_limits<quint32>::max()) - 36))
+    {
+        *error = QStringLiteral("Decoded PCM size is empty, misaligned, or exceeds WAV RIFF limits");
+        success = false;
+    }
+
+    const QByteArray header = success
+        ? service.makePcmWavHeader(static_cast<quint32>(decodedBytes))
+        : QByteArray{};
+
+    QElapsedTimer phaseTimer;
+    if (success)
+    {
+        phaseTimer.start();
+        if (mode == WriterMode::ProductionQSaveFile)
+        {
+            success = productionFile->seek(0);
+            qint64 offset = 0;
+            while (success && offset < header.size())
+            {
+                const qint64 written = productionFile->write(
+                    header.constData() + offset, header.size() - offset);
+                if (written <= 0)
+                {
+                    *error = productionFile->errorString();
+                    success = false;
+                    break;
+                }
+                offset += written;
+            }
+        }
+        else if (mode == WriterMode::QFileSingleOpen)
+        {
+            success = qfile.seek(0)
+                && writeAll(qfile, header.constData(), header.size(), error);
+        }
+        else
+        {
+            QFile finalizeFile(outputPath);
+            success = finalizeFile.open(QIODevice::ReadWrite)
+                && finalizeFile.seek(0)
+                && writeAll(finalizeFile, header.constData(), header.size(), error);
+            if (success)
+            {
+                headerFinalizeMs = phaseTimer.elapsed();
+                phaseTimer.start();
+                success = finalizeFile.flush();
+                flushMs = phaseTimer.elapsed();
+                if (!success)
+                    *error = finalizeFile.errorString();
+                phaseTimer.start();
+                finalizeFile.close();
+                closeOrCommitMs = phaseTimer.elapsed();
+            }
+            else if (error->isEmpty())
+            {
+                *error = finalizeFile.errorString();
+            }
+        }
+        if (mode != WriterMode::ReopenPerChunk)
+            headerFinalizeMs = phaseTimer.elapsed();
+        if (!success && error->isEmpty())
+            *error = mode == WriterMode::ProductionQSaveFile
+                ? productionFile->errorString() : qfile.errorString();
+    }
+
+    if (success && mode != WriterMode::ReopenPerChunk)
+    {
+        phaseTimer.start();
+        if (mode == WriterMode::ProductionQSaveFile)
+            success = productionFile->flush();
+        else
+            success = qfile.flush();
+        flushMs = phaseTimer.elapsed();
+        if (!success)
+            *error = mode == WriterMode::ProductionQSaveFile
+                ? productionFile->errorString() : qfile.errorString();
+    }
+
+    if (success && mode == WriterMode::ProductionQSaveFile)
+    {
+        phaseTimer.start();
+        success = productionFile->commit();
+        closeOrCommitMs = phaseTimer.elapsed();
+        if (!success)
+            *error = productionFile->errorString();
+    }
+    else if (mode == WriterMode::QFileSingleOpen)
+    {
+        phaseTimer.start();
+        qfile.close();
+        closeOrCommitMs = phaseTimer.elapsed();
+        if (success && qfile.error() != QFileDevice::NoError)
+        {
+            success = false;
+            *error = qfile.errorString();
+        }
+    }
+
+    if (!success && productionFile)
+        productionFile->cancelWriting();
+
+    const qint64 totalMs = totalTimer.elapsed();
+    const QByteArray expectedHash = payloadHash.result().toHex();
+    qint64 readbackMs = 0;
+    if (success)
+        success = verifyWav(outputPath, decodedBytes, header, expectedHash,
+                            &readbackMs, error);
+
+    QJsonObject result{
+        {QStringLiteral("scenario"), modeName},
+        {QStringLiteral("writer"), mode == WriterMode::ReopenPerChunk
+             ? QStringLiteral("QFile open-append-close for every QAudioDecoder buffer")
+             : mode == WriterMode::QFileSingleOpen
+                 ? QStringLiteral("QFile single open, real QAudioDecoder buffers")
+                 : QStringLiteral("MediaImportService production QSaveFile, real QAudioDecoder buffers")},
+        {QStringLiteral("source_file"), inputInfo.fileName()},
+        {QStringLiteral("source_bytes"), inputInfo.size()},
+        {QStringLiteral("repeat"), repeat},
+        {QStringLiteral("decoded_pcm_bytes"), decodedBytes},
+        {QStringLiteral("audio_buffer_count"), bufferCount},
+        {QStringLiteral("average_audio_buffer_bytes"),
+             bufferCount > 0 ? decodedBytes / bufferCount : 0},
+        {QStringLiteral("decode_plus_output_total_ms"), totalMs},
+        {QStringLiteral("writer_callback_total_ms"), writerCallbackMs},
+        {QStringLiteral("header_finalize_ms"), headerFinalizeMs},
+        {QStringLiteral("flush_ms"), flushMs},
+        {QStringLiteral("close_or_commit_ms"), closeOrCommitMs},
+        {QStringLiteral("readback_verification_ms"), readbackMs},
+        {QStringLiteral("output_mib_per_second"),
+             totalMs > 0 ? (static_cast<double>(decodedBytes) / MiB)
+                               / (static_cast<double>(totalMs) / 1000.0) : 0.0},
+        {QStringLiteral("integrity_ok"), success},
+        {QStringLiteral("error"), *error}
+    };
+
+    if (success && !keepFiles)
+    {
+        if (!QFile::remove(outputPath))
+            result.insert(QStringLiteral("cleanup_warning"),
+                          QStringLiteral("Could not remove test file: ") + outputPath);
+    }
+    else if (!success)
+    {
+        result.insert(QStringLiteral("failed_file_kept"), outputPath);
+    }
+    return result;
+}
+
 Measurement runScenario(const Scenario &scenario, int repeat,
                         const QString &runDirectory, qint64 payloadBytes,
                         const QByteArray &pattern, const QByteArray &expectedHash,
