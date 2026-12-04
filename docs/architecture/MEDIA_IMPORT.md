@@ -28,7 +28,7 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 - For each decoded WAV destination, `SdContentModel` creates one output writer and opens it once before starting `QAudioDecoder`.
 - Every `bufferReady` callback writes its decoded PCM bytes through that same writer. Never reopen/close the destination for individual audio buffers; this defeats buffered I/O and was measured to be about 6.7× slower on the tested SD card.
 - Finalization rewrites the WAV header, flushes, and commits the same `QSaveFile` transaction. Measure the complete operation through commit rather than timing only individual `write()` calls, because filesystem writeback may be deferred until flush/commit.
-- `sdcontentmodel_tests` includes a regression test that asserts one writer factory call and one open per import while multiple writes are issued through that writer.
+- `sdcontentmodel_tests` includes `wavImportOpensOneWriterAndReusesItForAllDecoderBuffers()`, asserting one writer factory call, one open, multiple buffer writes, and one commit per successful import. The test passed in the six-platform CI matrix (run [47367930158](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367930158)).
 
 ### Owner-run SD benchmark findings (macOS ARM64)
 
