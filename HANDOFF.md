@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
-**Working branch:** none (Stage 5 merged into `dev`)  
+**Working branch:** `stage-6-qt-sd-write-benchmark`  
 **Branch baseline:** [`9df76f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9df76f064b52c71a5bbcf19c749795c670b8e6be)  
 **Active work:** Stage 6 — WAV conversion output throughput to SD card
 
@@ -30,9 +30,21 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 **Localization artifact note:** the tracked `.ts` sources include the new Hotkeys translations, but the binary `.qm` catalogs have not been regenerated in this environment. Verify/update them with Qt `lrelease` if runtime language catalogs are expected to contain these strings; this is a known packaging/localization limitation, not a code-test failure.
 
-## Next stage
+## Active work
 
-**Stage 6 — WAV conversion output throughput to SD card.** Investigate the output/write stage after conversion using a reproducible benchmark; separate decode, buffering, filesystem writes, flush, and close. Measure before changing buffer sizes or write patterns. Preserve bounded memory, responsiveness, source data, and transactional output guarantees. See [Stage 6](docs/ROADMAP.md#stage-6--wav-conversion-output-throughput-to-sd-card) for scope and the minimal owner-side SD-card benchmark check.
+**Stage 6 — WAV conversion output throughput to SD card.** The topic branch now contains a test-only Qt diagnostic executable, `sd_write_benchmark`, plus a macOS runner at `scripts/run_sd_write_benchmark_macos.sh`.
+
+- Synthetic PCM tests compare legacy `QFile` open/append/close per chunk, one long-lived `QFile`, and the actual production `MediaImportService::createWavOutputFile()` implementation backed by `QSaveFile`.
+- Chunk sizes are configurable; the default set is 16, 64, 256, and 1024 KiB. The report separates payload writes, WAV header finalization, `flush()`, and close/`commit()`.
+- Optional `--audio-input` runs the real `QAudioDecoder` at the production 44.1 kHz, stereo, Int16 output format through all three writer strategies.
+- Optional `--sox-input` measures the legacy `Resampler::convertFile()` temp-WAV-and-copy path when `converter-lib` is built.
+- Successful test WAVs are removed after size/header/SHA-256 verification; failed files are retained. The report is saved incrementally in a new unique folder on the selected volume. No raw device access or destructive operations are used.
+- Usage and interpretation: [Qt SD-card write benchmark](docs/SD_WRITE_BENCHMARK.md).
+
+**Validation status:** source and CMake changes are present on this branch. Automated build/CTest and owner-side macOS/SD-card measurements are pending; do not treat the benchmark as validated until CI and the owner run are complete.
+
+**Next action:** run CI for this branch, fix any build/test findings, then have the owner run the macOS helper against `/Volumes/SD_EGO` and upload `EgoApp_Qt_Benchmark_Report.json`.
+
 
 ## Project constraints
 
