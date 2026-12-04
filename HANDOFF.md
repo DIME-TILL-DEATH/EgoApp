@@ -41,7 +41,9 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 - Successful test WAVs are removed after size/header/SHA-256 verification; failed files are retained. The report is saved incrementally in a new unique folder on the selected volume. No raw device access or destructive operations are used.
 - Usage and interpretation: [Qt SD-card write benchmark](docs/SD_WRITE_BENCHMARK.md).
 
-**Validation status:** source and CMake changes are present on this branch. Automated build/CTest and owner-side macOS/SD-card measurements are pending; do not treat the benchmark as validated until CI and the owner run are complete.
+**Pull request:** [#36 — Add Qt SD-card write benchmark](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36).
+
+**Validation status:** source and CMake changes are present on this branch. CI run [47355612312](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47355612312) is in progress; owner-side macOS/SD-card measurements are pending. Do not treat the benchmark as validated until CI and the owner run are complete.
 
 **Next action:** run CI for this branch, fix any build/test findings, then have the owner run the macOS helper against `/Volumes/SD_EGO` and upload `EgoApp_Qt_Benchmark_Report.json`.
 
