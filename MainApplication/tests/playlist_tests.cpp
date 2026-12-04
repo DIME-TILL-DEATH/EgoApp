@@ -135,11 +135,11 @@ private slots:
 
     void modelUsesFileNumberAsPersistentRecordIdentity()
     {
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("2.ego"), "/SONGS/A.wav\\n"));
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("10.ego"), "/SONGS/B.wav\\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("2.ego"), "/SONGS/A.wav\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("10.ego"), "/SONGS/B.wav\n"));
 
         const PlaylistLoadResult loaded = m_storage.loadSongs(m_playlistDirectory);
-        QVERIFY2(loaded.errors.isEmpty(), qPrintable(loaded.errors.join("\\n")));
+        QVERIFY2(loaded.errors.isEmpty(), qPrintable(loaded.errors.join("\n")));
         QCOMPARE(loaded.songs.size(), 2);
         QCOMPARE(loaded.songs.at(0).fileNum, quint16(2));
         QCOMPARE(loaded.songs.at(1).fileNum, quint16(10));
@@ -150,10 +150,10 @@ private slots:
 
         QFile firstRecord(QDir(m_playlistDirectory).filePath("2.ego"));
         QVERIFY(firstRecord.open(QIODevice::ReadOnly));
-        QCOMPARE(firstRecord.readAll(), QByteArray("/SONGS/A-edited.wav\\n"));
+        QCOMPARE(firstRecord.readAll(), QByteArray("/SONGS/A-edited.wav\n"));
         QFile secondRecord(QDir(m_playlistDirectory).filePath("10.ego"));
         QVERIFY(secondRecord.open(QIODevice::ReadOnly));
-        QCOMPARE(secondRecord.readAll(), QByteArray("/SONGS/B.wav\\n"));
+        QCOMPARE(secondRecord.readAll(), QByteArray("/SONGS/B.wav\n"));
         QVERIFY(!QFileInfo::exists(QDir(m_playlistDirectory).filePath("0.ego")));
     }
 
@@ -408,14 +408,14 @@ private slots:
 
     void serviceUsesCompleteMessagesForInvalidTrackPaths()
     {
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"), "../outside.wav\\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"), "../outside.wav\n"));
         PlaylistService service;
         QVERIFY(service.setWorkspacePath(m_workspacePath));
 
         const QStringList errors = service.checkPlaylist("Test");
-        QVERIFY2(errors.join("\\n").contains(
-                     "Song 0 track 1 has an invalid workspace path: ../outside.wav"),
-                 qPrintable(errors.join("\\n")));
+        QVERIFY2(errors.join("\n").contains(
+                     "Song 0 (track 1) has an invalid workspace path: ../outside.wav"),
+                 qPrintable(errors.join("\n")));
     }
 
     void serviceNotifiesPlaylistWhenExternalMediaIsDeletedAndRestored()
