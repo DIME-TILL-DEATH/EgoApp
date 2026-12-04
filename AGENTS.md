@@ -11,6 +11,7 @@ Before working, read `docs/AI_CONTEXT.md`. For architecture work, read `docs/ARC
 Never trade data integrity for convenience or speed.
 
 ## Platform constraints
+- CMake: 3.25 or newer for every supported Qt configuration.
 - macOS: Qt 6.7, minimum macOS 11.
 - Windows: Qt 6.11/6.12, minimum Windows 10 1809.
 - Linux: Qt 6.11/6.12, minimum OS Ubuntu 22.04.
