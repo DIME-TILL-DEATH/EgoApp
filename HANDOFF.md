@@ -45,7 +45,9 @@ The owner ran the Qt SD benchmark on macOS ARM64 with Qt 6.7.3 and a FAT (MS-DOS
 - A 256 MiB synthetic run measured 16.9–17.7 MiB/s for one-open QFile and QSaveFile. Most elapsed time was at close/commit, demonstrating deferred filesystem writeback.
 - Legacy SoX conversion plus destination write took 2.85 s for the 43 MiB input/output. No performance-driven SoX change is planned.
 
-The benchmark did not force `fsync`; no power-loss durability claim is made. Full results and interpretation are in [docs/SD_WRITE_BENCHMARK.md](docs/SD_WRITE_BENCHMARK.md) and [the media import contract](docs/architecture/MEDIA_IMPORT.md).
+The benchmark did not force `fsync`; no power-loss durability claim is made.
+
+The measurements cover one owner-supplied SD card and one real decoder source file (plus a 256 MiB synthetic workload); they do not constitute a cross-card or broad source-format comparison. Full results and interpretation are in [docs/SD_WRITE_BENCHMARK.md](docs/SD_WRITE_BENCHMARK.md) and [the media import contract](docs/architecture/MEDIA_IMPORT.md).
 
 ### Audit result
 
@@ -56,7 +58,7 @@ The benchmark did not force `fsync`; no power-loss durability claim is made. Ful
 - Repository search found no remaining per-buffer open/close pattern in the main Qt import path. `DecodeStream` writes a temporary playback spool and is unrelated to SD import. The SoX converter is a separate legacy utility.
 - No production writer changes are justified. A regression test was added to assert one writer factory invocation, one open, multiple writes, and one commit for a successful decoded WAV import. Existing tests cover output integrity, partial writes, cancellation, and commit failure.
 
-**Current validation:** source audit and test/documentation changes prepared; automated CI for this branch is pending. Benchmark utility PR [#36](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36) remains separate and must be integrated before Stage 6 is marked complete.
+**Current validation:** source audit and test/documentation changes are in PR [#37](https://github.com/DIME-TILL-DEATH/EgoApp/pull/37). Benchmark utility PR [#36](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36) has a passing CI run [47356762385](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47356762385); owner-side benchmark is complete. CI for the latest PR #37 commit is pending (push run [47367779434](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367779434)). PR #36 remains open and must be integrated before Stage 6 is marked complete.
 
 ## Project constraints
 
