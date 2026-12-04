@@ -14,6 +14,7 @@ Keep each fact in one primary document. Other documents should link to it rather
 | [architecture/AUDIO.md](architecture/AUDIO.md) | Playback components, decoder/mixer/output lifecycle |
 | [PLATFORM_SUPPORT.md](PLATFORM_SUPPORT.md) | OS/Qt targets, CI matrix, packaging and support evidence |
 | [ROADMAP.md](ROADMAP.md) | Approved next workstream and unscheduled product candidates |
+| [SD_WRITE_BENCHMARK.md](SD_WRITE_BENCHMARK.md) | Build, run, safety, and interpretation of the Qt SD-card benchmark |
 
 ## Ownership rule
 
