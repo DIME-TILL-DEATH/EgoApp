@@ -1016,14 +1016,14 @@ int run(int argc, char **argv)
     }
 
     if (parser.isSet(audioInputOption)
-        && !QFileInfo::isFile(parser.value(audioInputOption)))
+        && !QFileInfo(parser.value(audioInputOption)).isFile())
     {
         QTextStream(stderr) << "ERROR: audio input file does not exist: "
                             << parser.value(audioInputOption) << "\n";
         return 2;
     }
     if (parser.isSet(soxInputOption)
-        && !QFileInfo::isFile(parser.value(soxInputOption)))
+        && !QFileInfo(parser.value(soxInputOption)).isFile())
     {
         QTextStream(stderr) << "ERROR: SoX input file does not exist: "
                             << parser.value(soxInputOption) << "\n";
