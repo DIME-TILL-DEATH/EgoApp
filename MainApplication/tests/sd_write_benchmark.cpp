@@ -57,6 +57,11 @@ struct Measurement
     QString error;
 };
 
+double elapsedMilliseconds(const QElapsedTimer &timer)
+{
+    return static_cast<double>(timer.nsecsElapsed()) / 1000000.0;
+}
+
 QByteArray makePattern()
 {
     QByteArray pattern(static_cast<qsizetype>(PatternSize), Qt::Uninitialized);
@@ -165,7 +170,7 @@ bool writePayload(QIODevice &device, const QByteArray &pattern,
 
 bool verifyWav(const QString &path, qint64 payloadBytes,
                const QByteArray &expectedHeader, const QByteArray &expectedHash,
-               qint64 *readSecondsMs, QString *error)
+               double *readSecondsMs, QString *error)
 {
     QElapsedTimer timer;
     timer.start();
@@ -221,7 +226,7 @@ bool verifyWav(const QString &path, qint64 payloadBytes,
     }
 
     if (readSecondsMs)
-        *readSecondsMs = timer.elapsed();
+        *readSecondsMs = elapsedMilliseconds(timer);
     return true;
 }
 
@@ -309,7 +314,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
     bool timedOut = false;
     qint64 decodedBytes = 0;
     qint64 bufferCount = 0;
-    qint64 writerCallbackMs = 0;
+    double writerCallbackMs = 0.0;
     QCryptographicHash payloadHash(QCryptographicHash::Sha256);
     QElapsedTimer totalTimer;
     totalTimer.start();
@@ -369,7 +374,7 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
                 offset += count;
             }
         }
-        writerCallbackMs += writeTimer.elapsed();
+        writerCallbackMs += elapsedMilliseconds(writeTimer);
 
         if (!written)
         {
@@ -419,9 +424,9 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
     if (timedOut && error->isEmpty())
         *error = QStringLiteral("Qt audio decoding timed out");
 
-    qint64 headerFinalizeMs = 0;
-    qint64 flushMs = 0;
-    qint64 closeOrCommitMs = 0;
+    double headerFinalizeMs = 0.0;
+    double flushMs = 0.0;
+    double closeOrCommitMs = 0.0;
     bool success = error->isEmpty();
     if (success && (decodedBytes <= 0 || decodedBytes % 4 != 0
                     || decodedBytes > static_cast<qint64>(std::numeric_limits<quint32>::max()) - 36))
@@ -468,15 +473,15 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
                 && writeAll(finalizeFile, header.constData(), header.size(), error);
             if (success)
             {
-                headerFinalizeMs = phaseTimer.elapsed();
+                headerFinalizeMs = elapsedMilliseconds(phaseTimer);
                 phaseTimer.start();
                 success = finalizeFile.flush();
-                flushMs = phaseTimer.elapsed();
+                flushMs = elapsedMilliseconds(phaseTimer);
                 if (!success)
                     *error = finalizeFile.errorString();
                 phaseTimer.start();
                 finalizeFile.close();
-                closeOrCommitMs = phaseTimer.elapsed();
+                closeOrCommitMs = elapsedMilliseconds(phaseTimer);
             }
             else if (error->isEmpty())
             {
@@ -528,9 +533,9 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
     if (!success && error->isEmpty())
         *error = QStringLiteral("Qt decoder benchmark failed without a detailed error");
 
-    const qint64 totalMs = totalTimer.elapsed();
+    const double totalMs = elapsedMilliseconds(totalTimer);
     const QByteArray expectedHash = payloadHash.result().toHex();
-    qint64 readbackMs = 0;
+    double readbackMs = 0.0;
     if (success)
         success = verifyWav(outputPath, decodedBytes, header, expectedHash,
                             &readbackMs, error);
@@ -589,10 +594,10 @@ Measurement runScenario(const Scenario &scenario, int repeat,
     totalTimer.start();
     QElapsedTimer phaseTimer;
 
-    qint64 payloadWriteMs = 0;
-    qint64 finalizeMs = 0;
-    qint64 flushMs = 0;
-    qint64 closeOrCommitMs = 0;
+    double payloadWriteMs = 0.0;
+    double finalizeMs = 0.0;
+    double flushMs = 0.0;
+    double closeOrCommitMs = 0.0;
     QString error;
     bool success = false;
 
@@ -658,7 +663,7 @@ Measurement runScenario(const Scenario &scenario, int repeat,
                 }
                 offset += count;
             }
-            payloadWriteMs = phaseTimer.elapsed();
+            payloadWriteMs = elapsedMilliseconds(phaseTimer);
 
             if (error.isEmpty())
             {
@@ -673,7 +678,7 @@ Measurement runScenario(const Scenario &scenario, int repeat,
                 }
                 else
                 {
-                    finalizeMs = phaseTimer.elapsed();
+                    finalizeMs = elapsedMilliseconds(phaseTimer);
                     phaseTimer.start();
                     if (!finalizeFile.flush())
                         error = finalizeFile.errorString();
@@ -838,8 +843,8 @@ Measurement runScenario(const Scenario &scenario, int repeat,
         }
     }
 
-    const qint64 totalMs = totalTimer.elapsed();
-    qint64 readbackMs = 0;
+    const double totalMs = elapsedMilliseconds(totalTimer);
+    double readbackMs = 0.0;
     if (success)
         success = verifyWav(filePath, payloadBytes, finalHeader, expectedHash,
                             &readbackMs, &error);
