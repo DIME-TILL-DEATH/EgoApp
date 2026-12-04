@@ -20,7 +20,9 @@
 
 Stage 5 — selection-aware playback and unified keyboard navigation. The shared navigation controller, selection-triggered playback, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch.
 
-CI run [47321350339](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47321350339) for HEAD `0c27e40` built the application successfully, and all test targets except `playlist_keyboard_navigation_tests` passed. The failing test reports a QML `ReferenceError: navigationController is not defined` in the harness root key handler; consequently playlist navigation is not dispatched and the selection remains at -1. The controller-routing test still failed: the root Rectangle's Keys handler did not receive arrow keys because the focused ListView handles them first. The same placement would make the production GridLayout router unreliable. Key routing is now attached directly to the focused navigation items (playlist ListView and SD TreeView), with both editors receiving the shared controller from Main.qml. The harness mirrors this focus-local routing. CI is pending; manual interaction checks remain pending. Manual interaction checks also remain pending.
+The latest fix (`7af0e0a`) makes the keyboard-navigation UI test assert that focus returns within the playlist view rather than requiring the ListView itself to be the exact active focus item. This accommodates Qt Quick focus ownership by child items while still verifying that Tab returns focus to the playlist context.
+
+CI for HEAD `7af0e0a` is running (push run [47331961107](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47331961107), PR run [47331971714](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47331971714)). The preceding run for `122135a` built the application and all Release packaging checks passed, but the Qt Test suite failed only at the final exact-focus assertion in `playlist_keyboard_navigation_tests`; all other 12 test targets passed. The updated focus assertion is awaiting cross-platform CI confirmation. Owner manual interaction checks remain pending.
 
 ## Project constraints
 
