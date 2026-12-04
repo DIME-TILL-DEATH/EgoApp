@@ -869,12 +869,14 @@ private slots:
         QVERIFY(player.isPaused());
         QCOMPARE(player.state(), SoundPlayer::PlaySd);
         QCOMPARE(positions.last().at(0).toLongLong(), qint64(12000));
+        player.setPlayPosition(18000);
+        QCOMPARE(positions.last().at(0).toLongLong(), qint64(18000));
         const int startsBeforeReconnect = fake->startCount();
         fake->simulateAvailability(true);
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > startsBeforeReconnect, 5000);
         QVERIFY(!player.isPaused());
         QCOMPARE(player.state(), SoundPlayer::PlaySd);
-        QCOMPARE(positions.last().at(0).toLongLong(), qint64(12000));
+        QCOMPARE(positions.last().at(0).toLongLong(), qint64(18000));
         player.stop();
     }
 

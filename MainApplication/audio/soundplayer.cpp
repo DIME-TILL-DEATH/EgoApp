@@ -194,7 +194,11 @@ void SoundPlayer::setPlayPosition(qint64 msPosition)
         return;
 
     if (m_mixer.seekToPosition(msPosition))
+    {
+        if (!m_outputAvailable)
+            m_recoveryPosition = m_mixer.position();
         startOutputIfReady();
+    }
 }
 
 SoundPlayer::State SoundPlayer::state() const
