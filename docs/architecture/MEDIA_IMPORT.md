@@ -2,7 +2,7 @@
 
 ## Responsibility boundary
 
-SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, workspace-rooted path validation, folder operations, deletion, and import orchestration. Keep filesystem safety and import transaction logic in C++, not QML.
+SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, workspace-rooted path validation, folder operations, decoder lifecycle, and QML-facing import notifications. MediaImportService owns shared SONGS directory preparation, streaming MIDI copies, and safe WAV/MIDI output transactions. Keep filesystem safety and import transaction logic in C++, not QML.
 
 `m_workspacePath` is authoritative for safety checks. Do not trust `QFileSystemModel::rootPath()` or a stale model index as proof that a path belongs to the active workspace.
 
@@ -15,8 +15,9 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 
 ## Import transaction behavior
 
-- MIDI copying and asynchronous WAV/MP3 preparation are orchestrated by SdContentModel.
-- Write outputs through same-directory `QSaveFile` transactions. Do not truncate an existing destination before the replacement is ready.
+- SdContentModel resolves the selected destination and owns the asynchronous QAudioDecoder batch state, cancellation, progress, and QML-facing notifications.
+- MediaImportService centralizes creation/validation of the workspace SONGS directory, bounded-memory MIDI copying, WAV header generation, and same-directory QSaveFile writers for WAV and MIDI.
+- Write outputs through same-directory `QSaveFile` transactions with direct-write fallback disabled. Do not truncate an existing destination before the replacement is ready.
 - On source-read, decoder, output-write, flush, or commit failure, cancel temporary output and preserve the source and previous destination.
 - Process independent batch items sequentially. Previously committed items remain committed if a later item fails; report partial success explicitly.
 - Workspace changes cancel the active WAV item and discard pending items.
