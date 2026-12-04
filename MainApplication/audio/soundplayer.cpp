@@ -131,6 +131,12 @@ void SoundPlayer::pauseResume()
         return;
     }
 
+    if (!m_outputAvailable)
+    {
+        emit playbackStateChanged();
+        return;
+    }
+
     if (m_audioOutput->state() == QAudio::SuspendedState)
     {
         m_audioOutput->resume();

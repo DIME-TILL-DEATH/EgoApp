@@ -3,6 +3,7 @@
 
 #include <QAudio>
 #include <QAudioFormat>
+#include <QAudioDevice>
 #include <QAudioSink>
 #include <QMediaDevices>
 #include <QIODevice>
