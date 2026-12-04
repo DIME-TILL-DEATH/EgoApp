@@ -1129,7 +1129,7 @@ private slots:
 
         const QString destinationPath = QDir(songsPath).filePath("track.wav");
 
-        const QByteArray sourceBytes = makePcmWavFixture();
+        const QByteArray sourceBytes = makePcmWavFixture(44100 * 5);
         const QString sourcePath = QDir(sourceDirectory.path()).filePath("track.wav");
         QFile source(sourcePath);
         QVERIFY(source.open(QIODevice::WriteOnly));
@@ -1251,8 +1251,8 @@ private slots:
 
         QCOMPARE(writerFactoryCalls, 1);
         QCOMPARE(writerState->openCalls, 1);
-        QVERIFY2(writerState->writeCalls >= 3,
-                 "The same open writer must receive the initial header, decoded buffers, and final header");
+        QVERIFY2(writerState->writeCalls >= 4,
+                 "The same open writer must receive multiple decoded buffers between the initial and final headers");
         QCOMPARE(writerState->commitCalls, 1);
         QVERIFY(writerState->committed);
         QVERIFY(!writerState->cancelled);
