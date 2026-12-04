@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
-**Working branch:** `stage-5-selection-aware-navigation` (ready to squash-merge into `dev`)  
-**Branch baseline:** [`5ee42b1`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/5ee42b1c7f554dfcf59a6b4f18842d2ff0cbd7b0)  
+**Working branch:** none (Stage 5 merged into `dev`)  
+**Branch baseline:** [`9df76f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9df76f064b52c71a5bbcf19c749795c670b8e6be)  
 **Active work:** Stage 6 — WAV conversion output throughput to SD card
 
 ## Completed stages
@@ -18,7 +18,7 @@
 
 ## Completed stage
 
-**Stage 5 — selection-aware playback and unified keyboard navigation:** implementation and owner validation complete; PR [#35](https://github.com/DIME-TILL-DEATH/EgoApp/pull/35) is ready for squash merge into `dev`.
+**Stage 5 — selection-aware playback and unified keyboard navigation:** implementation and owner validation complete; PR [#35](https://github.com/DIME-TILL-DEATH/EgoApp/pull/35) was squash-merged into `dev` at [`9df76f0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9df76f064b52c71a5bbcf19c749795c670b8e6be).
 
 - `SoundCore` retains playback target identity; selecting a playlist song or WAV changes selection only and never starts/toggles playback.
 - Playback is initiated or paused only by an explicit user command (Space in the active navigation context or PlayerPanel controls). Switching target through an explicit command starts the new target.
@@ -26,7 +26,7 @@
 - The active delegate has a distinct focus outline, separate from the selected-row highlight.
 - Hotkeys help and English/Russian translation sources were updated. Qt Quick regression coverage includes navigation routing and the no-autoplay-on-selection contract.
 
-The owner confirmed that tests pass and the interface behavior is correct, including the selection/playback separation and focus indication. CI run [47341796895](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47341796895) was still in progress at the last status check (Ubuntu test job had passed; Windows x64, Windows ARM64, and macOS jobs were still running). Do not treat this run as fully green until every required job has completed successfully.
+The owner confirmed that tests pass and the interface behavior is correct, including the selection/playback separation and focus indication. CI for the final pre-merge documentation commit [47342890125](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47342890125) was still in progress at merge time; Ubuntu, Windows x64, Windows ARM64, and macOS jobs had not all reported terminal results. Continue monitoring the run and record its final result before using it as cross-platform evidence.
 
 **Localization artifact note:** the tracked `.ts` sources include the new Hotkeys translations, but the binary `.qm` catalogs have not been regenerated in this environment. Verify/update them with Qt `lrelease` if runtime language catalogs are expected to contain these strings; this is a known packaging/localization limitation, not a code-test failure.
 
