@@ -44,7 +44,6 @@ void PlaylistModel::setWorkspacePath(const QString &workspacePath)
 void PlaylistModel::setCorrupted(bool corrupted)
 {
     m_corrupted = corrupted;
-    m_persistenceEnabled = !corrupted;
 }
 
 bool PlaylistModel::resolveMediaPath(const QString &storedPath, QString *resolvedPath) const
@@ -444,7 +443,7 @@ void PlaylistModel::setDir(const QDir &newDir)
 
 bool PlaylistModel::ensureEditable()
 {
-    if (m_persistenceEnabled)
+    if (!m_corrupted)
         return true;
 
     emit errorOccured(QObject::tr("Playlist editing is disabled because one or more .ego files could not be loaded. Fix the reported files before editing to avoid data loss."));
