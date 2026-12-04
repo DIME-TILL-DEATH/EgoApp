@@ -4,7 +4,7 @@ This file defines the owner-approved work sequence and retains later candidates.
 
 ## Active next workstream
 
-**Stages 0–4 are complete (2026-12-04).**  **Next: Stage 5.**
+**Stages 0–5 are complete (2026-12-04).**  **Next: Stage 6.**
 
 ## Approved execution plan
 
@@ -73,18 +73,20 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 ### Stage 5 — Selection-aware playback and unified keyboard navigation
 
 - Model playback target identity and explicit states/events/transitions in the audio/controller layer.
-- A newly selected WAV/song becomes the new target and starts; repeated Space presses with unchanged selection toggle that target between playing and paused.
+- Selecting a WAV/song changes the selected playback target only; selection by mouse or keyboard must never start or toggle playback. Playback starts/pauses only after an explicit user command (Space in the active navigation context or PlayerPanel controls). A different target starts only when the user explicitly requests playback.
 - Introduce one explicit navigation-context state machine with two contexts: playlist and audio-file tree. Keep context transitions and keyboard routing in one place rather than duplicating conditional logic across QML controls.
 - Both mouse selection/clicks and the Tab key must request the same context transition. Tab switches between the playlist and audio-file tree contexts; it must not merely follow the default tab order through unrelated controls.
 - Route Up/Down to the list belonging to the active context only. In the playlist context, preserve the established behavior: Down from no selection selects the first song, Up selects the last, and navigation stops at the first/last row without wrapping. In the audio context, Up/Down move the current selection through the visible rows of the audio-file tree, respecting its expanded/collapsed hierarchy.
-- Keep selection and focus feedback synchronized when the context changes; clicking either list must make its context active. Define initial context and behavior when a text input or another control owns keyboard input.
+- Keep selection and focus feedback synchronized when the context changes; clicking either list must make its context active. Distinguish the selected row from keyboard focus with a separate focus outline. Define initial context and behavior when a text input or another control owns keyboard input.
 - Expose playback/navigation state to QML without moving playback ownership into QML. Test state transitions from both mouse and keyboard inputs, key routing in both contexts, empty selections, boundaries, and focus ownership.
 - Update the user-facing Hotkeys dialog to describe Tab context switching and Up/Down navigation in both contexts; keep translations in sync.
 
 **Owner manual checklist:**
-- Play a WAV and a playlist song, pause/resume each with Space, then change selection and confirm the new item starts rather than toggling the previous item.
+- Confirm selecting WAV/song rows by mouse and keyboard does not start playback; explicitly start/pause with Space and PlayerPanel controls.
 - Switch navigation context with both mouse and Tab; verify Up/Down operate on the active list and that clicking either list selects the same context as Tab.
-- Confirm Space and navigation keys remain available to text inputs and other controls when those controls own keyboard input.
+- Confirm the focus outline follows the active delegate and Space/navigation keys remain available to text inputs and other controls when those controls own keyboard input.
+
+**Status:** Complete. The owner confirmed the interface behavior and test results. Selection is independent from playback; explicit user commands control playback. The active navigation delegate has a separate focus outline.
 
 ### Stage 6 — WAV conversion output throughput to SD card
 

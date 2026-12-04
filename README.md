@@ -7,6 +7,7 @@ EgoApp is AMT's desktop application for **AMT EgoGig4** users. It helps create a
 - Work with SD cards and local folders.
 - Prepare audio(format conversion).
 - Preview audio.
+- Navigate playlist and audio-file lists with a shared keyboard context; selection is separate from explicit playback commands.
 
 ## Target platforms
 

@@ -4,9 +4,9 @@
 
 **Updated:** 2026-12-04  
 **Integration branch:** `dev`  
-**Working branch:** `stage-5-selection-aware-navigation`  
+**Working branch:** `stage-5-selection-aware-navigation` (ready to squash-merge into `dev`)  
 **Branch baseline:** [`5ee42b1`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/5ee42b1c7f554dfcf59a6b4f18842d2ff0cbd7b0)  
-**Active work:** Stage 5 follow-up (selection must not trigger playback; focused delegate outline)
+**Active work:** Stage 6 — WAV conversion output throughput to SD card
 
 ## Completed stages
 
@@ -16,13 +16,23 @@
 - **Stage 3 — Playlist editor keyboard navigation:** complete; PR [#33](https://github.com/DIME-TILL-DEATH/EgoApp/pull/33) squash-merged into `dev` at [`40381cf`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/40381cfda972ccdbf070344999ee2d9107442648). CI run [47210434581](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47210434581) passed all six jobs, including Qt Quick tests on Ubuntu, macOS, Windows x64, and Windows ARM64. The owner confirmed the required manual keyboard/focus checks.
 - **Stage 4 — MediaImportService extraction:** complete; PR [#34](https://github.com/DIME-TILL-DEATH/EgoApp/pull/34) squash-merged into `dev` at [`aff4ba2`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/aff4ba22c3e3e0e6af79e9043588859c5adea4d5). CI run [47219345843](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47219345843) passed the Linux, macOS, Windows x64, and Windows ARM64 build/test jobs. The owner confirmed a representative import to removable media and verified the files are visible in the device workflow.
 
-## Active stage
+## Completed stage
 
-Stage 5 — selection-aware playback and unified keyboard navigation. The shared navigation controller, explicit playback commands, Tab/Up/Down/Space routing, Hotkeys updates, and controller regression tests are implemented on the working branch. Selection-triggered playback was identified during owner validation as incorrect and is being removed; focus indication is being clarified with a separate delegate outline.
+**Stage 5 — selection-aware playback and unified keyboard navigation:** implementation and owner validation complete; PR [#35](https://github.com/DIME-TILL-DEATH/EgoApp/pull/35) is ready for squash merge into `dev`.
 
-CI for HEAD `930b19a` (PR run [47332334283](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47332334283)) has passed the Ubuntu 22.04 / Qt 6.12.1 suite (all 13 test targets; playlist keyboard navigation 7/7), Windows Server 2022 / Qt 6.12.1 tests, Ubuntu Release build/package checks, and Windows Server 2022 Release/installer smoke checks. Windows ARM64 / Qt 6.12.1 Debug build and tests have passed; its Release installer build is still running. macOS 15 / Qt 6.7.3 test-target compilation is still running.
+- `SoundCore` retains playback target identity; selecting a playlist song or WAV changes selection only and never starts/toggles playback.
+- Playback is initiated or paused only by an explicit user command (Space in the active navigation context or PlayerPanel controls). Switching target through an explicit command starts the new target.
+- `EditorNavigationController` centralizes playlist/audio-tree context switching and routes Up/Down/Space to the active editor. Tab and clicking a list switch context; tree navigation follows visible flattened rows.
+- The active delegate has a distinct focus outline, separate from the selected-row highlight.
+- Hotkeys help and English/Russian translation sources were updated. Qt Quick regression coverage includes navigation routing and the no-autoplay-on-selection contract.
 
-The English and Russian `.ts` catalogs contain the new Hotkeys strings, but the tracked `.qm` runtime catalogs are unchanged from `dev` and must be regenerated with `lrelease` before merge. Owner validation found that selection must not start playback; this follow-up removes that behavior and adds a distinct focus outline. Re-run CI and verify mouse/keyboard selection without playback, explicit Space/PlayerPanel playback, Tab/mouse context switching, and focus ownership in text inputs/other controls.
+The owner confirmed that tests pass and the interface behavior is correct, including the selection/playback separation and focus indication. CI run [47341796895](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47341796895) was still in progress at the last status check (Ubuntu test job had passed; Windows x64, Windows ARM64, and macOS jobs were still running). Do not treat this run as fully green until every required job has completed successfully.
+
+**Localization artifact note:** the tracked `.ts` sources include the new Hotkeys translations, but the binary `.qm` catalogs have not been regenerated in this environment. Verify/update them with Qt `lrelease` if runtime language catalogs are expected to contain these strings; this is a known packaging/localization limitation, not a code-test failure.
+
+## Next stage
+
+**Stage 6 — WAV conversion output throughput to SD card.** Investigate the output/write stage after conversion using a reproducible benchmark; separate decode, buffering, filesystem writes, flush, and close. Measure before changing buffer sizes or write patterns. Preserve bounded memory, responsiveness, source data, and transactional output guarantees. See [Stage 6](docs/ROADMAP.md#stage-6--wav-conversion-output-throughput-to-sd-card) for scope and the minimal owner-side SD-card benchmark check.
 
 ## Project constraints
 
