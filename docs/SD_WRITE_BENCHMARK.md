@@ -38,7 +38,7 @@ The optional legacy SoX converter can also be measured by passing a third argume
 bash scripts/run_sd_write_benchmark_macos.sh /Volumes/SD_EGO "/path/to/source-audio-file" "/path/to/source-audio-file"
 ```
 
-The SoX run is a legacy-path reference, not the primary EgoApp import path.
+The SoX run is a legacy-path reference, not the primary EgoApp import path. The current legacy converter reads the temporary WAV data into a QByteArray before writing the destination, so use a moderate representative source file and expect memory use to scale with the converted output size.
 
 ## Manual build and run
 
@@ -105,4 +105,4 @@ When the build includes `converter-lib`, `--sox-input` runs the existing `Resamp
 
 Default run duration depends on the SD card. The default synthetic workload is 256 MiB per scenario and two repeats. Do not remove the card until the program exits.
 
-Readback speed is recorded only as part of integrity verification and is not treated as SD read throughput: macOS may satisfy the read from its filesystem cache. Qt `flush()` and `QSaveFile::commit()` are measured as the production code uses them; the benchmark does not add an extra `fsync()` that the production import path does not currently call.
+Readback speed is recorded only as part of integrity verification and is not treated as SD read throughput: macOS may satisfy the read from its filesystem cache. The small JSON report is updated between scenarios; report writes are outside the timed intervals. Qt `flush()` and `QSaveFile::commit()` are measured as the production code uses them; the benchmark does not add an extra `fsync()` that the production import path does not currently call.
