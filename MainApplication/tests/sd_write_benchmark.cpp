@@ -1015,6 +1015,28 @@ int run(int argc, char **argv)
         return 2;
     }
 
+    if (parser.isSet(audioInputOption)
+        && !QFileInfo::isFile(parser.value(audioInputOption)))
+    {
+        QTextStream(stderr) << "ERROR: audio input file does not exist: "
+                            << parser.value(audioInputOption) << "\n";
+        return 2;
+    }
+    if (parser.isSet(soxInputOption)
+        && !QFileInfo::isFile(parser.value(soxInputOption)))
+    {
+        QTextStream(stderr) << "ERROR: SoX input file does not exist: "
+                            << parser.value(soxInputOption) << "\n";
+        return 2;
+    }
+#ifndef EGOGIG_HAS_SOX
+    if (parser.isSet(soxInputOption))
+    {
+        QTextStream(stderr) << "ERROR: this build does not include converter-lib / SoX support\n";
+        return 2;
+    }
+#endif
+
     bool sizeOk = false;
     bool repeatsOk = false;
     const qint64 sizeMiB = parser.value(sizeOption).toLongLong(&sizeOk);
@@ -1166,8 +1188,7 @@ int run(int argc, char **argv)
         for (int repeat = 1; repeat <= repeats; ++repeat)
         {
             Measurement measurement = runScenario(
-                scenario, repeat, runDirectory, payloadBytes, pattern, expectedHash,
-                );
+                scenario, repeat, runDirectory, payloadBytes, pattern, expectedHash);
             results.append(measurement.json);
             report.insert(QStringLiteral("results"), results);
             if (!saveReport(reportPath, report, &reportError))
