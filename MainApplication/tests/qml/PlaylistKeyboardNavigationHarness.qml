@@ -5,6 +5,25 @@ Rectangle {
     width: 240
     height: 180
 
+    function isWithin(item, ancestor) {
+        while (item) {
+            if (item === ancestor) return true
+            item = item.parent
+        }
+        return false
+    }
+
+    Keys.priority: Keys.BeforeItem
+    Keys.onPressed: function(event) {
+        var focused = window.activeFocusItem
+        var inPlaylist = isWithin(focused, songList)
+        var inAudioTree = isWithin(focused, audioTreeTarget)
+        if (!inPlaylist && !inAudioTree) return
+        if (inPlaylist) navigationController.activatePlaylist()
+        else navigationController.activateAudioTree()
+        if (navigationController.handleKey(event.key)) event.accepted = true
+    }
+
     TextInput {
         objectName: "otherControl"
         anchors.bottom: parent.bottom
@@ -19,17 +38,23 @@ Rectangle {
         property int focusCount: 0
         property int lastDelta: 0
         property int toggleCount: 0
-        function focusNavigationList() { focusCount++ }
-        function moveSelection(delta) { lastDelta = delta }
+        function focusNavigationList() { focusCount++; songList.forceActiveFocus() }
+        function moveSelection(delta) { lastDelta = delta; songList.moveSelection(delta) }
         function togglePlayback() { toggleCount++ }
     }
-    QtObject {
+    Item {
         id: audioTreeTarget
         objectName: "audioTreeTarget"
+        width: 20
+        height: 20
+        anchors.top: parent.top
+        anchors.right: parent.right
+        opacity: 0
+        activeFocusOnTab: true
         property int focusCount: 0
         property int lastDelta: 0
         property int toggleCount: 0
-        function focusNavigationList() { focusCount++ }
+        function focusNavigationList() { focusCount++; forceActiveFocus() }
         function moveSelection(delta) { lastDelta = delta }
         function togglePlayback() { toggleCount++ }
     }

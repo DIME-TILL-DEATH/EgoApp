@@ -81,24 +81,22 @@ private slots:
         QObject *tree = view->rootObject()->findChild<QObject *>(QStringLiteral("audioTreeTarget"));
         QVERIFY(controller); QVERIFY(playlist); QVERIFY(tree);
         QCOMPARE(controller->property("activeContext").toInt(), 0);
-        QVariant handled;
-        auto key = [&](int value) {
-            return QMetaObject::invokeMethod(controller, "handleKey", Q_RETURN_ARG(QVariant, handled),
-                                             Q_ARG(QVariant, QVariant(value))) && handled.toBool();
-        };
-        QVERIFY(key(Qt::Key_Down));
+        QTest::keyClick(view.get(), Qt::Key_Down);
         QCOMPARE(playlist->property("lastDelta").toInt(), 1);
-        QVERIFY(key(Qt::Key_Tab));
+        QCOMPARE(list->property("currentIndex").toInt(), 0);
+        QTest::keyClick(view.get(), Qt::Key_Tab);
         QCOMPARE(controller->property("activeContext").toInt(), 1);
         QCOMPARE(tree->property("focusCount").toInt(), 1);
-        QVERIFY(key(Qt::Key_Up));
+        QTRY_VERIFY(view->activeFocusItem() == qobject_cast<QQuickItem *>(tree));
+        QTest::keyClick(view.get(), Qt::Key_Up);
         QCOMPARE(tree->property("lastDelta").toInt(), -1);
-        QVERIFY(key(Qt::Key_Space));
+        QTest::keyClick(view.get(), Qt::Key_Space);
         QCOMPARE(tree->property("toggleCount").toInt(), 1);
         QCOMPARE(playlist->property("toggleCount").toInt(), 0);
-        QVERIFY(key(Qt::Key_Tab));
+        QTest::keyClick(view.get(), Qt::Key_Tab);
         QCOMPARE(controller->property("activeContext").toInt(), 0);
         QCOMPARE(playlist->property("focusCount").toInt(), 1);
+        QTRY_VERIFY(view->activeFocusItem() == qobject_cast<QQuickItem *>(list));
     }
 
     void navigationControllerLeavesUnrelatedKeysUnhandled()
