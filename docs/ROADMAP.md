@@ -100,6 +100,14 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 **Owner manual checklist:**
 - If representative target SD media is available, import a few audio files and run the documented write benchmark on that card; report the card/device and measurements. Do not substitute playback/read-speed tests for this investigation.
 
+**Stage 6 findings and implementation status (2026-12-04):**
+
+- The owner-run SD benchmark confirmed that the former per-buffer open/append/close pattern was the bottleneck (17.9 s / 2.4 MiB/s) and that the current one-open production `QSaveFile` path reaches 2.67 s / 16.1 MiB/s on the tested 43 MiB file.
+- The 256 MiB synthetic test measured 16.9–17.7 MiB/s for both one-open QFile and QSaveFile. No block-size tuning or asynchronous writer is justified by these results.
+- The audit of current `dev` found no remaining per-buffer open/close writer in the main Qt import path. `DecodeStream` writes to a playback spool, not the SD import destination; the separate SoX converter is legacy and showed no speed issue in the measured case.
+- A regression test now guards one writer instance and one open per decoded WAV import. Existing tests already cover WAV output integrity, partial writes, cancellation, and commit failure.
+- Keep the existing QSaveFile implementation. Stage 6 can be considered complete after the regression test and documentation change pass CI and the benchmark PR is integrated. The benchmark does not include forced fsync.
+
 ### Stage 7 — Audio-device change resilience
 
 - Define behavior for default output-device changes, device disconnection, and no available output.
