@@ -43,7 +43,7 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 **Pull request:** [#36 — Add Qt SD-card write benchmark](https://github.com/DIME-TILL-DEATH/EgoApp/pull/36).
 
-**Validation status:** source and CMake changes are present on this branch. CI run [47355612312](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47355612312) is in progress; owner-side macOS/SD-card measurements are pending. Do not treat the benchmark as validated until CI and the owner run are complete.
+**Validation status:** source and CMake changes are present on this branch. Automated build/CTest for the current branch head and owner-side macOS/SD-card measurements are pending. Do not treat the benchmark as validated until CI and the owner run are complete.
 
 **Next action:** run CI for this branch, fix any build/test findings, then have the owner run the macOS helper against `/Volumes/SD_EGO` and upload `EgoApp_Qt_Benchmark_Report.json`.
 
