@@ -219,7 +219,9 @@ Item{
         }
 
         PlayerPanel{
-            label: qsTr("WAV player") + ((SoundCore.wavPlaying !== "") ? qsTr(", now playing: ") +  SoundCore.wavPlaying : "")
+            label: SoundCore.wavPlaying !== ""
+                       ? qsTr("WAV player, now playing: %1").arg(SoundCore.wavPlaying)
+                       : qsTr("WAV player")
 
             Layout.preferredWidth: parent.width
             Layout.preferredHeight: parent.height/8

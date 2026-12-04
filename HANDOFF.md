@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-05  
 **Integration branch:** `dev`  
-**Working branch:** `audio-device-resilience`  
-**Branch baseline:** [`d500c7d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d500c7d178f0037dd4bf02b1d086aa9756a9f4f9)  
+**Working branch:** `playlist-persistence-architecture`  
+**Branch baseline:** [`eaa2feb`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eaa2feb2d87cd90d36207a64f300cf0dc2e8256a)  
 **Active work:** Stage 8 — playlist persistence and architecture follow-up
 
 ## Completed stages
@@ -30,9 +30,22 @@ The owner confirmed that tests pass and the interface behavior is correct, inclu
 
 **Localization artifact note:** the tracked `.ts` sources include the new Hotkeys translations, but the binary `.qm` catalogs have not been regenerated in this environment. Verify/update them with Qt `lrelease` if runtime language catalogs are expected to contain these strings; this is a known packaging/localization limitation, not a code-test failure.
 
-## Active stage
+## Completed stage
 
 **Stage 7 — Audio-device change resilience: complete.** PR [#39](https://github.com/DIME-TILL-DEATH/EgoApp/pull/39) passed all six CI jobs in run [47428109256](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47428109256). The owner confirmed successful real-device checks for output switching/disconnection, playback-position recovery, and startup without available audio devices. The implementation observes output availability, recreates QAudioSink on default-output changes, and retains playback state during temporary device loss. Fake-output tests cover initial no-device waiting, disconnect/reconnect position recovery, explicit pause persistence, and completion after a drained track regains an output. See [Stage 7](docs/ROADMAP.md#stage-7--audio-device-change-resilience).
+
+## Active stage
+
+**Stage 8 — Playlist persistence and architecture follow-up: implementation prepared in PR [#40](https://github.com/DIME-TILL-DEATH/EgoApp/pull/40); CI is running.**
+
+- `PlaylistStorage` is now an instance-owned collaborator of `PlaylistRepository` and `PlaylistModel`; its operations are instance methods.
+- `Song::fileNum` is documented and regression-tested as the persisted numbered `.ego` record identity, not a row index. Sparse numbering is retained when editing an existing record.
+- `PlaylistModel::m_corrupted` is the single source of truth for read-only persistence state.
+- Multi-file storage operations are split into named write, remove, backup, apply, and restore steps; existing transactional rollback behavior is retained.
+- Playlist validation and player labels now use complete translated phrases with placeholders. English/Russian TS sources are updated; checked-in binary QM catalogs have not been regenerated, so runtime catalogs may not yet include these new strings.
+- Regression coverage includes editing the first song in a playlist loaded from `2.ego` and `10.ego`, verifying only `2.ego` changes, plus complete validation-message formatting.
+- `UiCore` remains the QML facade/composition root. Its settings and workspace filesystem adapters remain injectable; no additional service/facade layer was justified.
+- No owner-side manual validation is expected. Next action: record final CI results, then request approval before squash-merging PR #40.
 
 ## Stage 6 — measured results and current audit
 

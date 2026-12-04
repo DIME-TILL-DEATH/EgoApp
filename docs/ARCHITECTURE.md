@@ -40,7 +40,7 @@ The diagram is conceptual, not a complete call graph.
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.
 - QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.
-- UiCore is the application facade and composition root. Keep internal services and filesystem policy in C++; do not expose internal services just to remove short UiCore delegations.
+- UiCore is the application facade and composition root. It owns the QML-facing models and coordinates `WorkspaceCoordinator`, `PlaylistService`, localization, and external-tool workflows; keep internal services and filesystem policy in C++ rather than exposing them to QML merely to remove short delegations. Settings and workspace filesystem adapters remain injectable for deterministic tests.
 - The primary audio path uses Qt Multimedia. SoX-based conversion remains an isolated legacy path.
 
 ## Responsibility map

@@ -5,7 +5,7 @@
 #include <QString>
 #include <QStringList>
 
-#include "song.h"
+#include "playliststorage.h"
 
 struct PlaylistData
 {
@@ -28,6 +28,7 @@ public:
     bool remove(const QString &workspacePath, const QString &relativePath) const;
 
 private:
+    PlaylistStorage m_storage;
     static bool isValidRelativePath(const QString &relativePath);
 };
 

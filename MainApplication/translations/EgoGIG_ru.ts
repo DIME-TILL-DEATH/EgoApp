@@ -210,9 +210,9 @@
         <translation>Проигрыватель EGO</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="435"/>
-        <source>, now playing: </source>
-        <translation>, сейчас играет: </translation>
+        <location filename="../PlaylistEditor.qml"/>
+        <source>EGO player, now playing: %1</source>
+        <translation>Проигрыватель EGO, сейчас играет: %1</translation>
     </message>
     <message>
         <location filename="../PlaylistEditor.qml" line="476"/>
@@ -459,9 +459,9 @@
         <translation>Проигрыватель WAV</translation>
     </message>
     <message>
-        <location filename="../SdContentEditor.qml" line="183"/>
-        <source>, now playing: </source>
-        <translation>, сейчас играет: </translation>
+        <location filename="../SdContentEditor.qml"/>
+        <source>WAV player, now playing: %1</source>
+        <translation>Проигрыватель WAV, сейчас играет: %1</translation>
     </message>
     <message>
         <location filename="../SdContentEditor.qml" line="222"/>
@@ -505,11 +505,12 @@
 
 <context>
     <name>UiCore</name>
-    <message><source> has no linked tracks</source><translation> не назначена ни одна дорожка</translation></message>
-    <message><source> </source><translation> </translation></message>
-    <message><source> has an invalid workspace path: </source><translation> содержит некорректный путь в рабочей папке: </translation></message>
-    <message><source> not found: </source><translation> не найден: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> содержит символы не из латиницы.</translation></message>
+    <message><source>Song %1 has no linked tracks</source><translation>Песня %1 не содержит назначенных дорожек.</translation></message>
+    <message><source>Song %1 (%2) has an invalid workspace path: %3</source><translation>Песня %1 (%2): некорректный путь в рабочей папке: %3</translation></message>
+    <message><source>Song %1 (%2) not found: %3</source><translation>Песня %1 (%2): файл не найден: %3</translation></message>
+    <message><source>Song %1 (%2) contains non-Latin characters.</source><translation>Песня %1 (%2): путь содержит нелатинские символы.</translation></message>
+    <message><source>track 1</source><translation>дорожка 1</translation></message>
+    <message><source>track 2</source><translation>дорожка 2</translation></message>
 </context>
 
 <context>

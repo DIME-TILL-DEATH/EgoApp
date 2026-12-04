@@ -16,7 +16,138 @@
 
 #include <algorithm>
 
-PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath)
+namespace
+{
+bool writeRecordAtomically(const QDir &directory, const QString &fileName,
+                           const QByteArray &content, QString *failure)
+{
+    QSaveFile file(directory.absoluteFilePath(fileName));
+    if (!file.open(QIODevice::WriteOnly))
+    {
+        *failure = QObject::tr("Can't open playlist file for writing: %1 (%2)")
+                       .arg(fileName, file.errorString());
+        return false;
+    }
+    if (file.write(content) != content.size() || !file.commit())
+    {
+        const QString reason = file.errorString();
+        file.cancelWriting();
+        *failure = QObject::tr("Can't save playlist file: %1 (%2). Check the SD card.")
+                       .arg(fileName, reason);
+        return false;
+    }
+    return true;
+}
+
+bool removeRecord(const QDir &directory, const QString &fileName, QString *failure)
+{
+    if (QFile::remove(directory.absoluteFilePath(fileName)))
+        return true;
+    *failure = QObject::tr("Can't remove playlist file: %1. Check the SD card.").arg(fileName);
+    return false;
+}
+
+bool backupAffectedFiles(const QDir &directory, const QSet<QString> &affectedFiles,
+                         QTemporaryDir &backupDirectory, QSet<QString> *backedUpFiles,
+                         QString *failure)
+{
+    for (const QString &fileName : affectedFiles)
+    {
+        const QString sourcePath = directory.absoluteFilePath(fileName);
+        if (!QFileInfo::exists(sourcePath))
+            continue;
+        if (!QFile::copy(sourcePath, backupDirectory.filePath(fileName)))
+        {
+            *failure = QObject::tr("Can't back up playlist file: %1. No playlist files were changed. Check the SD card.")
+                           .arg(fileName);
+            return false;
+        }
+        backedUpFiles->insert(fileName);
+    }
+    return true;
+}
+
+bool applyPersistencePlan(const QDir &directory, const QStringList &filesToWrite,
+                          const QStringList &filesToRemove,
+                          const QHash<QString, QByteArray> &newContents,
+                          QString *failure)
+{
+    for (const QString &fileName : filesToWrite)
+    {
+        QSaveFile file(directory.absoluteFilePath(fileName));
+        if (!file.open(QIODevice::WriteOnly))
+        {
+            *failure = QObject::tr("Can't open playlist file for writing: %1 (%2)")
+                           .arg(fileName, file.errorString());
+            return false;
+        }
+        const QByteArray content = newContents.value(fileName);
+        if (file.write(content) != content.size())
+        {
+            *failure = QObject::tr("Can't write playlist file: %1 (%2)")
+                           .arg(fileName, file.errorString());
+            file.cancelWriting();
+            return false;
+        }
+        if (!file.commit())
+        {
+            *failure = QObject::tr("Can't finalize playlist file: %1 (%2)")
+                           .arg(fileName, file.errorString());
+            return false;
+        }
+    }
+    for (const QString &fileName : filesToRemove)
+    {
+        if (!QFile::remove(directory.absoluteFilePath(fileName)))
+        {
+            *failure = QObject::tr("Can't remove obsolete playlist file: %1").arg(fileName);
+            return false;
+        }
+    }
+    return true;
+}
+
+QStringList restoreAffectedFiles(const QDir &directory, const QSet<QString> &affectedFiles,
+                                 const QSet<QString> &backedUpFiles,
+                                 const QTemporaryDir &backupDirectory)
+{
+    QStringList restorationErrors;
+    for (const QString &fileName : affectedFiles)
+    {
+        const QString destinationPath = directory.absoluteFilePath(fileName);
+        if (backedUpFiles.contains(fileName))
+        {
+            QFile backupFile(backupDirectory.filePath(fileName));
+            if (!backupFile.open(QIODevice::ReadOnly))
+            {
+                restorationErrors.append(QObject::tr("%1: can't read backup").arg(fileName));
+                continue;
+            }
+            QSaveFile restoredFile(destinationPath);
+            if (!restoredFile.open(QIODevice::WriteOnly))
+            {
+                restorationErrors.append(QObject::tr("%1: can't open for restoration").arg(fileName));
+                continue;
+            }
+            const QByteArray backupContent = backupFile.readAll();
+            if (backupFile.error() != QFile::NoError
+                || restoredFile.write(backupContent) != backupContent.size()
+                || !restoredFile.commit())
+            {
+                restoredFile.cancelWriting();
+                restorationErrors.append(QObject::tr("%1: restoration failed").arg(fileName));
+            }
+        }
+        else if (QFileInfo::exists(destinationPath) && !QFile::remove(destinationPath))
+        {
+            restorationErrors.append(QObject::tr("%1: can't remove newly created file").arg(fileName));
+        }
+    }
+    return restorationErrors;
+}
+}
+
+PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) const
 {
     PlaylistLoadResult result;
     const QDir directory(directoryPath);
@@ -228,7 +359,7 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
                                   const QList<Song> &oldSongs,
                                   const QList<Song> &newSongs,
                                   int firstIndex, int lastIndex,
-                                  QString *errorString)
+                                  QString *errorString) const
 {
     const QDir directory(directoryPath);
     if (!directory.exists())
@@ -283,44 +414,26 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
     if (affectedFiles.isEmpty())
         return true;
 
-    // A one-record replacement is already protected by QSaveFile. Avoid
-    // creating a backup directory for this common operation.
+    // Fast paths avoid a backup directory when one atomic operation is sufficient.
     if (affectedFiles.size() == 1 && filesToWrite.size() == 1 && filesToRemove.isEmpty())
     {
         const QString fileName = filesToWrite.first();
-        const QString filePath = directory.absoluteFilePath(fileName);
-        QSaveFile file(filePath);
-        if (!file.open(QIODevice::WriteOnly))
-        {
-            if (errorString)
-                *errorString = QObject::tr("Can't open playlist file for writing: %1 (%2)")
-                                   .arg(fileName, file.errorString());
-            return false;
-        }
-
-        const QByteArray content = newContents.value(fileName);
-        if (file.write(content) != content.size() || !file.commit())
-        {
-            const QString reason = file.errorString();
-            file.cancelWriting();
-            if (errorString)
-                *errorString = QObject::tr("Can't save playlist file: %1 (%2). Check the SD card.")
-                                   .arg(fileName, reason);
-            return false;
-        }
-        return true;
-    }
-
-    // Removing a single obsolete file is itself the only operation. If it
-    // fails, the original file remains available and no rollback is needed.
-    if (affectedFiles.size() == 1 && filesToWrite.isEmpty() && filesToRemove.size() == 1)
-    {
-        const QString filePath = directory.absoluteFilePath(filesToRemove.first());
-        if (QFile::remove(filePath))
+        QString failure;
+        if (writeRecordAtomically(directory, fileName, newContents.value(fileName), &failure))
             return true;
         if (errorString)
-            *errorString = QObject::tr("Can't remove playlist file: %1. Check the SD card.")
-                               .arg(filesToRemove.first());
+            *errorString = failure;
+        return false;
+    }
+
+    // Removing one obsolete file needs no backup: failure leaves it untouched.
+    if (affectedFiles.size() == 1 && filesToWrite.isEmpty() && filesToRemove.size() == 1)
+    {
+        QString failure;
+        if (removeRecord(directory, filesToRemove.first(), &failure))
+            return true;
+        if (errorString)
+            *errorString = failure;
         return false;
     }
 
@@ -335,102 +448,20 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath,
     }
 
     QSet<QString> backedUpFiles;
-    for (const QString &fileName : affectedFiles)
-    {
-        const QString sourcePath = directory.absoluteFilePath(fileName);
-        if (!QFileInfo::exists(sourcePath))
-            continue;
-
-        const QString backupPath = backupDirectory.filePath(fileName);
-        if (!QFile::copy(sourcePath, backupPath))
-        {
-            if (errorString)
-                *errorString = QObject::tr("Can't back up playlist file: %1. No playlist files were changed. Check the SD card.")
-                                   .arg(fileName);
-            return false;
-        }
-        backedUpFiles.insert(fileName);
-    }
-
     QString failure;
-    for (const QString &fileName : filesToWrite)
+    if (!backupAffectedFiles(directory, affectedFiles, backupDirectory,
+                             &backedUpFiles, &failure))
     {
-        const QString filePath = directory.absoluteFilePath(fileName);
-        QSaveFile file(filePath);
-        if (!file.open(QIODevice::WriteOnly))
-        {
-            failure = QObject::tr("Can't open playlist file for writing: %1 (%2)")
-                          .arg(fileName, file.errorString());
-            break;
-        }
-
-        const QByteArray content = newContents.value(fileName);
-        if (file.write(content) != content.size())
-        {
-            failure = QObject::tr("Can't write playlist file: %1 (%2)")
-                          .arg(fileName, file.errorString());
-            file.cancelWriting();
-            break;
-        }
-
-        if (!file.commit())
-        {
-            failure = QObject::tr("Can't finalize playlist file: %1 (%2)")
-                          .arg(fileName, file.errorString());
-            break;
-        }
+        if (errorString)
+            *errorString = failure;
+        return false;
     }
 
-    if (failure.isEmpty())
-    {
-        for (const QString &fileName : filesToRemove)
-        {
-            const QString filePath = directory.absoluteFilePath(fileName);
-            if (!QFile::remove(filePath))
-            {
-                failure = QObject::tr("Can't remove obsolete playlist file: %1").arg(fileName);
-                break;
-            }
-        }
-    }
-
-    if (failure.isEmpty())
+    if (applyPersistencePlan(directory, filesToWrite, filesToRemove, newContents, &failure))
         return true;
 
-    QStringList restorationErrors;
-    for (const QString &fileName : affectedFiles)
-    {
-        const QString destinationPath = directory.absoluteFilePath(fileName);
-        if (backedUpFiles.contains(fileName))
-        {
-            QFile backupFile(backupDirectory.filePath(fileName));
-            if (!backupFile.open(QIODevice::ReadOnly))
-            {
-                restorationErrors.append(QObject::tr("%1: can't read backup").arg(fileName));
-                continue;
-            }
-
-            QSaveFile restoredFile(destinationPath);
-            if (!restoredFile.open(QIODevice::WriteOnly))
-            {
-                restorationErrors.append(QObject::tr("%1: can't open for restoration").arg(fileName));
-                continue;
-            }
-
-            const QByteArray backupContent = backupFile.readAll();
-            if (backupFile.error() != QFile::NoError
-                || restoredFile.write(backupContent) != backupContent.size()
-                || !restoredFile.commit())
-            {
-                restoredFile.cancelWriting();
-                restorationErrors.append(QObject::tr("%1: restoration failed").arg(fileName));
-            }
-        }
-        else if (QFileInfo::exists(destinationPath) && !QFile::remove(destinationPath))
-        {
-            restorationErrors.append(QObject::tr("%1: can't remove newly created file").arg(fileName));
-        }
-    }
+    const QStringList restorationErrors =
+        restoreAffectedFiles(directory, affectedFiles, backedUpFiles, backupDirectory);
 
     if (errorString)
     {

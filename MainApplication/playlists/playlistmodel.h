@@ -79,7 +79,6 @@ private:
     QList<Song> m_songList;
     QDir m_dir;
     PlaylistStorage m_storage;
-    bool m_persistenceEnabled{true};
     bool m_corrupted{false};
 
     bool isTrackMissing(const QString &path) const;

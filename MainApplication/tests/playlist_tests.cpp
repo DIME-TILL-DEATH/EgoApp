@@ -24,6 +24,7 @@ private:
     std::unique_ptr<QTemporaryDir> m_temporaryDirectory;
     QString m_workspacePath;
     QString m_playlistDirectory;
+    PlaylistStorage m_storage;
 
     bool writeFile(const QString &path, const QByteArray &contents)
     {
@@ -47,7 +48,7 @@ private:
         if (songs.isEmpty())
             return true;
         QString error;
-        return PlaylistStorage::saveChanges(m_playlistDirectory, {}, songs,
+        return m_storage.saveChanges(m_playlistDirectory, {}, songs,
                                              0, songs.size() - 1, &error);
     }
 
@@ -84,7 +85,7 @@ private slots:
         QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("2.ego"),
                           "/SONGS/Two.wav\n"));
 
-        const PlaylistLoadResult result = PlaylistStorage::loadSongs(m_playlistDirectory);
+        const PlaylistLoadResult result = m_storage.loadSongs(m_playlistDirectory);
         QVERIFY2(result.errors.isEmpty(), qPrintable(result.errors.join("\n")));
         QCOMPARE(result.songs.size(), 2);
         QCOMPARE(result.songs.at(0).fileNum, quint16(2));
@@ -109,7 +110,7 @@ private slots:
         QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("04.ego"), "/SONGS/FourAlias.wav\n"));
         QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("5.ego"), QByteArray()));
 
-        const PlaylistLoadResult result = PlaylistStorage::loadSongs(m_playlistDirectory);
+        const PlaylistLoadResult result = m_storage.loadSongs(m_playlistDirectory);
         QCOMPARE(result.songs.size(), 1);
         QCOMPARE(result.songs.first().fileNum, quint16(0));
         QVERIFY(result.errors.size() >= 8);
@@ -117,7 +118,7 @@ private slots:
 
     void storageAcceptsAnEmptyPlaylistDirectory()
     {
-        const PlaylistLoadResult result = PlaylistStorage::loadSongs(m_playlistDirectory);
+        const PlaylistLoadResult result = m_storage.loadSongs(m_playlistDirectory);
         QVERIFY(result.songs.isEmpty());
         QVERIFY(result.errors.isEmpty());
     }
@@ -130,6 +131,30 @@ private slots:
         const QModelIndex index = model.index(0, 0);
         QVERIFY(index.isValid());
         QVERIFY(!model.data(index, Qt::UserRole + 1000).isValid());
+    }
+
+    void modelUsesFileNumberAsPersistentRecordIdentity()
+    {
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("2.ego"), "/SONGS/A.wav\n"));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("10.ego"), "/SONGS/B.wav\n"));
+
+        const PlaylistLoadResult loaded = m_storage.loadSongs(m_playlistDirectory);
+        QVERIFY2(loaded.errors.isEmpty(), qPrintable(loaded.errors.join("\n")));
+        QCOMPARE(loaded.songs.size(), 2);
+        QCOMPARE(loaded.songs.at(0).fileNum, quint16(2));
+        QCOMPARE(loaded.songs.at(1).fileNum, quint16(10));
+
+        PlaylistModel model(loaded.songs);
+        model.setDir(QDir(m_playlistDirectory));
+        QVERIFY(model.setLink(model.index(0, 0), 0, "/SONGS/A-edited.wav"));
+
+        QFile firstRecord(QDir(m_playlistDirectory).filePath("2.ego"));
+        QVERIFY(firstRecord.open(QIODevice::ReadOnly));
+        QCOMPARE(firstRecord.readAll(), QByteArray("/SONGS/A-edited.wav\n"));
+        QFile secondRecord(QDir(m_playlistDirectory).filePath("10.ego"));
+        QVERIFY(secondRecord.open(QIODevice::ReadOnly));
+        QCOMPARE(secondRecord.readAll(), QByteArray("/SONGS/B.wav\n"));
+        QVERIFY(!QFileInfo::exists(QDir(m_playlistDirectory).filePath("0.ego")));
     }
 
     void modelInsertAndRemoveRenumberTheAffectedSuffix()
@@ -189,7 +214,7 @@ private slots:
         QCOMPARE(model.data(model.index(0, 0), PlaylistModel::FileNumRole).toUInt(), 0u);
         QCOMPARE(model.data(model.index(1, 0), PlaylistModel::FileNumRole).toUInt(), 1u);
         QCOMPARE(model.data(model.index(2, 0), PlaylistModel::FileNumRole).toUInt(), 2u);
-        QCOMPARE(PlaylistStorage::loadSongs(m_playlistDirectory).songs.at(2).t1Path,
+        QCOMPARE(m_storage.loadSongs(m_playlistDirectory).songs.at(2).t1Path,
                  QString("C"));
     }
 
@@ -308,7 +333,7 @@ private slots:
         QCOMPARE(nextRoles, QList<int>{PlaylistModel::PlayNextRole});
         QCOMPARE(QFileInfo(file0).lastModified(), untouchedFile0Time);
 
-        const PlaylistLoadResult reloaded = PlaylistStorage::loadSongs(m_playlistDirectory);
+        const PlaylistLoadResult reloaded = m_storage.loadSongs(m_playlistDirectory);
         QVERIFY(reloaded.errors.isEmpty());
         QCOMPARE(reloaded.songs.at(0).t1Path, QString("/SONGS/A1.wav"));
         QCOMPARE(reloaded.songs.at(0).t2Path, QString("/SONGS/A2.wav"));
@@ -379,6 +404,18 @@ private slots:
         QCOMPARE(QFileInfo(resolved).absoluteFilePath(),
                  QFileInfo(QDir(m_workspacePath).filePath("SONGS/OnlySecond.wav")).absoluteFilePath());
         QVERIFY(!model.resolveMediaPath("../outside.wav", &resolved));
+    }
+
+    void serviceUsesCompleteMessagesForInvalidTrackPaths()
+    {
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"), "../outside.wav\n"));
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+
+        const QStringList errors = service.checkPlaylist("Test");
+        QVERIFY2(errors.join("\n").contains(
+                     "Song 0 (track 1) has an invalid workspace path: ../outside.wav"),
+                 qPrintable(errors.join("\n")));
     }
 
     void serviceNotifiesPlaylistWhenExternalMediaIsDeletedAndRestored()
