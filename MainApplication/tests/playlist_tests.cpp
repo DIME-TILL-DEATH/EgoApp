@@ -406,6 +406,18 @@ private slots:
         QVERIFY(!model.resolveMediaPath("../outside.wav", &resolved));
     }
 
+    void serviceUsesCompleteMessagesForInvalidTrackPaths()
+    {
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("0.ego"), "../outside.wav\\n"));
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+
+        const QStringList errors = service.checkPlaylist("Test");
+        QVERIFY2(errors.join("\\n").contains(
+                     "Song 0 track 1 has an invalid workspace path: ../outside.wav"),
+                 qPrintable(errors.join("\\n")));
+    }
+
     void serviceNotifiesPlaylistWhenExternalMediaIsDeletedAndRestored()
     {
         const QString songsRoot = QDir(m_workspacePath).filePath("SONGS");
