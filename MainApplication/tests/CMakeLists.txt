@@ -397,6 +397,7 @@
     target_link_libraries(sd_write_benchmark
         PRIVATE
             Qt6::Core
+            Qt6::Multimedia
     )
     if(TARGET converter-lib)
         target_link_libraries(sd_write_benchmark PRIVATE converter-lib)
