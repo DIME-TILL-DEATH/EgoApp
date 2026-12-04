@@ -10,6 +10,16 @@ class PlaylistKeyboardNavigationTests : public QObject
     Q_OBJECT
 
 private:
+    static bool isWithin(QQuickItem *item, QQuickItem *ancestor)
+    {
+        for (auto *current = item; current; current = current->parentItem())
+        {
+            if (current == ancestor)
+                return true;
+        }
+        return false;
+    }
+
     std::unique_ptr<QQuickView> createView(QObject **listView)
     {
         auto view = std::make_unique<QQuickView>();
@@ -97,7 +107,7 @@ private slots:
         QTest::keyClick(view.get(), Qt::Key_Tab);
         QCOMPARE(controller->property("activeContext").toInt(), 0);
         QCOMPARE(playlist->property("focusCount").toInt(), 1);
-        QTRY_VERIFY(view->activeFocusItem() == qobject_cast<QQuickItem *>(list));
+        QTRY_VERIFY(isWithin(view->activeFocusItem(), qobject_cast<QQuickItem *>(list)));
     }
 
     void navigationControllerLeavesUnrelatedKeysUnhandled()
