@@ -397,8 +397,8 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
                      &loop, [&](QAudioDecoder::Error) {
         if (error->isEmpty())
             *error = decoder.errorString();
-        if (!decoder.isDecoding())
-            loop.quit();
+        decoder.stop();
+        loop.quit();
     });
     QObject::connect(&timeout, &QTimer::timeout, &loop, [&]() {
         timedOut = true;
@@ -413,8 +413,10 @@ QJsonObject runQtDecoderImport(const QString &inputPath, const QString &runDirec
     loop.exec();
     timeout.stop();
 
-    if (timedOut && decoder.isDecoding())
+    if (decoder.isDecoding())
         decoder.stop();
+    if (timedOut && error->isEmpty())
+        *error = QStringLiteral("Qt audio decoding timed out");
 
     qint64 headerFinalizeMs = 0;
     qint64 flushMs = 0;
@@ -992,6 +994,9 @@ int run(int argc, char **argv)
         QStringLiteral("list"), QStringLiteral("16,64,256,1024"));
     QCommandLineOption keepOption(QStringLiteral("keep-files"),
         QStringLiteral("Keep generated WAV files for manual inspection."));
+    QCommandLineOption audioInputOption(QStringLiteral("audio-input"),
+        QStringLiteral("Optional source audio file for benchmarking the real Qt QAudioDecoder import path."),
+        QStringLiteral("file"));
     QCommandLineOption soxInputOption(QStringLiteral("sox-input"),
         QStringLiteral("Optional source audio file for the legacy SoX converter measurement."),
         QStringLiteral("file"));
@@ -1000,6 +1005,7 @@ int run(int argc, char **argv)
     parser.addOption(repeatsOption);
     parser.addOption(chunksOption);
     parser.addOption(keepOption);
+    parser.addOption(audioInputOption);
     parser.addOption(soxInputOption);
     parser.process(app);
 
@@ -1113,7 +1119,8 @@ int run(int argc, char **argv)
              QStringLiteral("QFile uses Qt's default buffering; the legacy case opens/appends/closes once per chunk."),
              QStringLiteral("Readback is for integrity verification only; macOS cache makes its speed unsuitable as an SD read benchmark."),
              QStringLiteral("Qt flush/commit timings are reported separately; this does not add an fsync that production code does not perform."),
-             QStringLiteral("Synthetic PCM payload isolates output-file behavior from audio decoding.")
+             QStringLiteral("Synthetic PCM payload isolates output-file behavior from audio decoding."),
+             QStringLiteral("Optional --audio-input runs the production QAudioDecoder output format (stereo Int16 44100 Hz) through QFile-per-buffer, QFile-single-open, and the production QSaveFile writer.")
          }},
         {QStringLiteral("results"), QJsonArray{}},
         {QStringLiteral("completed"), false}
@@ -1186,6 +1193,51 @@ int run(int argc, char **argv)
             out << "  run " << repeat << "/" << repeats << ": "
                 << QString::number(speed, 'f', 2) << " MiB/s; integrity OK\n";
             out.flush();
+        }
+    }
+
+
+    if (parser.isSet(audioInputOption))
+    {
+        const QList<WriterMode> decoderModes{
+            WriterMode::ReopenPerChunk,
+            WriterMode::QFileSingleOpen,
+            WriterMode::ProductionQSaveFile
+        };
+        QJsonArray decoderResults;
+        int decoderScenario = 0;
+        for (WriterMode mode : decoderModes)
+        {
+            ++decoderScenario;
+            for (int repeat = 1; repeat <= repeats; ++repeat)
+            {
+                QString decoderError;
+                const QJsonObject result = runQtDecoderImport(
+                    parser.value(audioInputOption), runDirectory, mode, repeat,
+                    parser.isSet(keepOption), &decoderError);
+                decoderResults.append(result);
+                report.insert(QStringLiteral("qt_decoder_results"), decoderResults);
+                if (!saveReport(reportPath, report, &reportError))
+                {
+                    QTextStream(stderr) << "ERROR: cannot update report: " << reportError << "\n";
+                    return 2;
+                }
+                if (!decoderError.isEmpty())
+                {
+                    report.insert(QStringLiteral("qt_decoder_failure"), decoderError);
+                    saveReport(reportPath, report, nullptr);
+                    QTextStream(stderr) << "Qt decoder benchmark failed: " << decoderError << "\n";
+                    return 1;
+                }
+
+                out << "[Qt decoder " << decoderScenario << "/3] "
+                    << result.value(QStringLiteral("writer")).toString()
+                    << " — " << QString::number(
+                        result.value(QStringLiteral("output_mib_per_second")).toDouble(), 'f', 2)
+                    << " MiB/s; " << result.value(QStringLiteral("audio_buffer_count")).toInt()
+                    << " buffers; integrity OK\n";
+                out.flush();
+            }
         }
     }
 
