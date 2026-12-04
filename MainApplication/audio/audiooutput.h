@@ -4,18 +4,21 @@
 #include <QAudio>
 #include <QAudioFormat>
 #include <QAudioSink>
+#include <QMediaDevices>
 #include <QIODevice>
 
 #include <functional>
+#include <memory>
 
 class AudioOutput
 {
 public:
     using StateChangedHandler = std::function<void(QtAudio::State)>;
-
+    using AvailabilityChangedHandler = std::function<void(bool)>;
     virtual ~AudioOutput() = default;
-
     virtual void setStateChangedHandler(StateChangedHandler handler) = 0;
+    virtual void setAvailabilityChangedHandler(AvailabilityChangedHandler handler) { Q_UNUSED(handler); }
+    virtual bool isAvailable() const { return true; }
     virtual QtAudio::State state() const = 0;
     virtual QAudio::Error error() const = 0;
     virtual void start(QIODevice *source) = 0;
@@ -30,6 +33,8 @@ public:
     explicit QAudioSinkOutput(const QAudioFormat &format);
 
     void setStateChangedHandler(StateChangedHandler handler) override;
+    void setAvailabilityChangedHandler(AvailabilityChangedHandler handler) override;
+    bool isAvailable() const override;
     QtAudio::State state() const override;
     QAudio::Error error() const override;
     void start(QIODevice *source) override;
@@ -38,8 +43,15 @@ public:
     void resume() override;
 
 private:
-    QAudioSink m_sink;
+    void refreshDevice();
+    QMediaDevices m_mediaDevices;
+    QAudioFormat m_format;
+    QAudioDevice m_device;
+    std::unique_ptr<QAudioSink> m_sink;
+    QIODevice *m_source{nullptr};
+    bool m_available{false};
     StateChangedHandler m_stateChangedHandler;
+    AvailabilityChangedHandler m_availabilityChangedHandler;
 };
 
 #endif // AUDIOOUTPUT_H

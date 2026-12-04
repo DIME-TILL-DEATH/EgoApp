@@ -112,9 +112,11 @@ Manual checks must be minimal. Do not ask the owner to repeat behavior adequatel
 
 ### Stage 7 — Audio-device change resilience
 
-- Define behavior for default output-device changes, device disconnection, and no available output.
-- Implement safe output recreation/recovery while preserving target identity and a truthful UI state.
-- Verify `QAudioSink`/output lifecycle and failure cleanup.
+- Observe Qt's audio-output device list and react to default-device changes, active-device disconnection, and an empty output list.
+- Recreate QAudioSink for the new default output; do not construct or start a sink when no output is available.
+- Preserve the active playback target, decoder streams, and mixer position during temporary output loss. Expose the waiting state as paused, then resume automatically when an output returns unless the user explicitly paused playback.
+- Keep genuine sink failures and decoder failures terminal and distinct from temporary device unavailability.
+- Verify QAudioSink/output ownership and cleanup across repeated changes and shutdown.
 - Add fake-output automated tests and document the boundary between simulated and real-device coverage.
 
 **Owner manual checklist:**

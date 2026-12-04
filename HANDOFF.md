@@ -2,11 +2,11 @@
 
 > Краткий checkpoint текущей работы. Долговременные правила — в `AGENTS.md`, архитектурные контракты — в `docs/`.
 
-**Updated:** 2026-12-04  
+**Updated:** 2026-12-05  
 **Integration branch:** `dev`  
-**Working branch:** `remove-sd-benchmark-utility` (cleanup PR in progress)  
-**Branch baseline:** [`8214061`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/82140610c1ef34ab16a87cdf2f1823b17857991c)  
-**Active work:** Stage 7 — audio-device change resilience
+**Working branch:** `audio-device-resilience`  
+**Branch baseline:** [`d500c7d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d500c7d178f0037dd4bf02b1d086aa9756a9f4f9)  
+**Active work:** Stage 7 — audio-device change resilience (implementation in review; automated CI pending)
 
 ## Completed stages
 

@@ -23,6 +23,8 @@ class FakeAudioOutput final : public AudioOutput
 {
 public:
     void setStateChangedHandler(StateChangedHandler handler) override { m_handler = std::move(handler); }
+    void setAvailabilityChangedHandler(AvailabilityChangedHandler handler) override { m_availabilityHandler = std::move(handler); }
+    bool isAvailable() const override { return m_available; }
     QtAudio::State state() const override { return m_state; }
     QAudio::Error error() const override { return m_error; }
     void start(QIODevice *source) override { m_source = source; ++m_startCount; setState(QtAudio::ActiveState); }
@@ -33,12 +35,20 @@ public:
     QByteArray consumeAvailable() { return m_source ? m_source->readAll() : QByteArray{}; }
     void setError(QAudio::Error error) { m_error = error; }
     void simulateState(QtAudio::State state) { setState(state); }
+    void simulateAvailability(bool available)
+    {
+        if (m_available == available) return;
+        m_available = available;
+        if (m_availabilityHandler) m_availabilityHandler(available);
+    }
 private:
     void setState(QtAudio::State state) { m_state = state; if (m_handler) m_handler(state); }
     StateChangedHandler m_handler;
+    AvailabilityChangedHandler m_availabilityHandler;
     QIODevice *m_source{nullptr};
     QtAudio::State m_state{QtAudio::IdleState};
     QAudio::Error m_error{QAudio::NoError};
+    bool m_available{true};
     int m_startCount{0};
 };
 
@@ -811,6 +821,61 @@ private slots:
         QCOMPARE(track2Durations.count(), track2SignalsBeforeFinish + 1);
         QCOMPARE(track1Durations.last().at(0).toLongLong(), qint64(0));
         QCOMPARE(track2Durations.last().at(0).toLongLong(), qint64(0));
+    }
+
+    void soundPlayerWaitsForOutputAndResumesAfterDeviceAppears()
+    {
+        auto wave = makeWaveFile(30000);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        fake->simulateAvailability(false);
+        SoundPlayer player(std::move(output));
+        QSignalSpy positions(&player, &SoundPlayer::positionUpdated);
+        QSignalSpy finished(&player, &SoundPlayer::playingFinished);
+        QVERIFY(positions.isValid());
+        QVERIFY(finished.isValid());
+        QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
+        QCOMPARE(player.state(), SoundPlayer::PlaySd);
+        QVERIFY(player.isPaused());
+        QCOMPARE(fake->startCount(), 0);
+        player.setPlayPosition(10000);
+        QCOMPARE(positions.last().at(0).toLongLong(), qint64(10000));
+        QTest::qWait(100);
+        QCOMPARE(player.state(), SoundPlayer::PlaySd);
+        QCOMPARE(finished.count(), 0);
+        QCOMPARE(fake->startCount(), 0);
+        fake->simulateAvailability(true);
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        QVERIFY(!player.isPaused());
+        QCOMPARE(player.state(), SoundPlayer::PlaySd);
+        player.stop();
+    }
+
+    void soundPlayerPreservesPositionAcrossOutputDisconnectionAndReconnect()
+    {
+        auto wave = makeWaveFile(30000);
+        QVERIFY(wave);
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundPlayer player(std::move(output));
+        QSignalSpy positions(&player, &SoundPlayer::positionUpdated);
+        QVERIFY(positions.isValid());
+        QVERIFY(player.play(SoundPlayer::PlaySd, wave->fileName()));
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        player.setPlayPosition(12000);
+        QCOMPARE(positions.last().at(0).toLongLong(), qint64(12000));
+        fake->simulateAvailability(false);
+        QVERIFY(player.isPaused());
+        QCOMPARE(player.state(), SoundPlayer::PlaySd);
+        QCOMPARE(positions.last().at(0).toLongLong(), qint64(12000));
+        const int startsBeforeReconnect = fake->startCount();
+        fake->simulateAvailability(true);
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > startsBeforeReconnect, 5000);
+        QVERIFY(!player.isPaused());
+        QCOMPARE(player.state(), SoundPlayer::PlaySd);
+        QCOMPARE(positions.last().at(0).toLongLong(), qint64(12000));
+        player.stop();
     }
 
 };
