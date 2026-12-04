@@ -42,20 +42,6 @@ ApplicationWindow {
         id: _contentLayout
         anchors.fill: parent
         anchors.margins: 5
-        function isWithin(item, ancestor) {
-            while (item) { if (item === ancestor) return true; item = item.parent }
-            return false
-        }
-        Keys.priority: Keys.BeforeItem
-        Keys.onPressed: function(event) {
-            var focused = _mainWindow.activeFocusItem
-            var inPlaylist = isWithin(focused, _playlistEditor.navigationFocusItem)
-            var inTree = isWithin(focused, _sdContentEditor.navigationFocusItem)
-            if (!inPlaylist && !inTree) return
-            if (inPlaylist) _navigationController.activatePlaylist()
-            else _navigationController.activateAudioTree()
-            if (_navigationController.handleKey(event.key)) event.accepted = true
-        }
         columns: 5
 
         Label{
@@ -184,6 +170,8 @@ ApplicationWindow {
         playlistTarget: _playlistEditor
         audioTreeTarget: _sdContentEditor
     }
+    Binding { target: _playlistEditor; property: "navigationController"; value: _navigationController }
+    Binding { target: _sdContentEditor; property: "navigationController"; value: _navigationController }
     Connections {
         target: _playlistEditor
         function onNavigationRequested() { _navigationController.activatePlaylist() }

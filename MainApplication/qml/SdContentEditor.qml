@@ -8,6 +8,7 @@ import QtQuick.Dialogs as QmlDialogs
 Item{
     id: _root
     property alias navigationFocusItem: _treeView
+    property var navigationController: null
     signal navigationRequested()
     function focusNavigationList() { _treeView.forceActiveFocus(Qt.TabFocusReason) }
     function moveSelection(delta) {
@@ -93,6 +94,12 @@ Item{
                 }
             }
             onActiveFocusChanged: if (activeFocus) _root.navigationRequested()
+            Keys.priority: Keys.BeforeItem
+            Keys.onPressed: function(event) {
+                if (!_root.navigationController) return
+                _root.navigationController.activateAudioTree()
+                if (_root.navigationController.handleKey(event.key)) event.accepted = true
+            }
 
             delegate: TreeViewDelegate{
                 id: _delegate

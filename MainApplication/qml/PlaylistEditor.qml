@@ -15,6 +15,7 @@ Rectangle {
                                    && _listView.currentIndex >= 0
                                    && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
     property alias navigationFocusItem: _listView
+    property var navigationController: null
     signal navigationRequested()
     function focusNavigationList() { _listView.forceActiveFocus(Qt.TabFocusReason) }
     function moveSelection(delta) { if (!_root.currentPlaylistCorrupted) _listView.moveSelection(delta) }
@@ -88,6 +89,12 @@ Rectangle {
 
                 spacing: 2
                 onNavigationRequested: _root.navigationRequested()
+                Keys.priority: Keys.BeforeItem
+                Keys.onPressed: function(event) {
+                    if (!_root.navigationController) return
+                    _root.navigationController.activatePlaylist()
+                    if (_root.navigationController.handleKey(event.key)) event.accepted = true
+                }
                 onCurrentIndexChanged: {
                     var selectedSong = currentItem
                     if (currentIndex >= 0 && selectedSong && UiCore.currentPlaylist !== null

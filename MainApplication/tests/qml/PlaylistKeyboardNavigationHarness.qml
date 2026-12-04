@@ -16,18 +16,6 @@ Rectangle {
         return false
     }
 
-    Keys.priority: Keys.BeforeItem
-    Keys.onPressed: function(event) {
-        var hostWindow = Window.window
-        var focused = hostWindow ? hostWindow.activeFocusItem : null
-        var inPlaylist = isWithin(focused, playlistList)
-        var inAudioTree = isWithin(focused, audioTreeTarget)
-        if (!inPlaylist && !inAudioTree) return
-        if (inPlaylist) navigationControllerRef.activatePlaylist()
-        else navigationControllerRef.activateAudioTree()
-        if (navigationControllerRef.handleKey(event.key)) event.accepted = true
-    }
-
     TextInput {
         objectName: "otherControl"
         anchors.bottom: parent.bottom
@@ -55,6 +43,11 @@ Rectangle {
         anchors.right: parent.right
         opacity: 0
         activeFocusOnTab: true
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) {
+            navigationControllerRef.activateAudioTree()
+            if (navigationControllerRef.handleKey(event.key)) event.accepted = true
+        }
         property int focusCount: 0
         property int lastDelta: 0
         property int toggleCount: 0
@@ -73,6 +66,11 @@ Rectangle {
         objectName: "songList"
         anchors.fill: parent
         model: ["First", "Second", "Third"]
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) {
+            navigationControllerRef.activatePlaylist()
+            if (navigationControllerRef.handleKey(event.key)) event.accepted = true
+        }
         delegate: Text {
             required property string modelData
             text: modelData
