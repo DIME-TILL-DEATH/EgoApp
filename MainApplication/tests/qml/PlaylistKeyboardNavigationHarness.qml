@@ -67,7 +67,8 @@ Rectangle {
         audioTreeTarget: audioTreeTarget
     }
     App.PlaylistSongListView {
-        objectName: "playlistList"
+        id: songList
+        objectName: "songList"
         anchors.fill: parent
         model: ["First", "Second", "Third"]
         delegate: Text {
