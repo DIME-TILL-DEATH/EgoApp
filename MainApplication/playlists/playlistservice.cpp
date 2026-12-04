@@ -253,7 +253,7 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath) const
             {
                 appendTrackError(
                     QCoreApplication::translate(
-                        "UiCore", "Song %1 %2 has an invalid workspace path: %3")
+                        "UiCore", "Song %1 (%2) has an invalid workspace path: %3")
                         .arg(songNumber, trackLabel, storedPath));
             }
             else
@@ -262,7 +262,7 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath) const
                 if (!trackInfo.exists() || !trackInfo.isFile())
                 {
                     appendTrackError(
-                        QCoreApplication::translate("UiCore", "Song %1 %2 not found: %3")
+                        QCoreApplication::translate("UiCore", "Song %1 (%2) not found: %3")
                             .arg(songNumber, trackLabel, storedPath));
                 }
             }
@@ -270,7 +270,7 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath) const
             if (!englishRegex.match(storedPath).hasMatch())
             {
                 appendTrackError(
-                    QCoreApplication::translate("UiCore", "Song %1 %2 contains non latin symbols.")
+                    QCoreApplication::translate("UiCore", "Song %1 (%2) contains non-Latin characters.")
                         .arg(songNumber, trackLabel));
             }
         };
