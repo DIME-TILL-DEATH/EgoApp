@@ -393,3 +393,22 @@
             WavHeader
     )
     add_test(NAME wavheader_tests COMMAND wavheader_tests)
+
+    if(TARGET converter-lib)
+        add_executable(converter_resampler_tests
+            converter_resampler_tests.cpp
+        )
+        target_include_directories(converter_resampler_tests
+            PRIVATE
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavHeader
+        )
+        target_link_libraries(converter_resampler_tests
+            PRIVATE
+                Qt6::Core
+                Qt6::Test
+                converter-lib
+                WavHeader
+        )
+        add_test(NAME converter_resampler_tests COMMAND converter_resampler_tests)
+    endif()
