@@ -46,8 +46,12 @@ qt_add_lrelease(
     TS_FILES translations/WavConverter_ru.ts
     QM_FILES_OUTPUT_VARIABLE WAVCONVERTER_TRANSLATION_QM_FILES
 )
+set_source_files_properties(${WAVCONVERTER_TRANSLATION_QM_FILES}
+    PROPERTIES QT_RESOURCE_ALIAS "WavConverter_ru.qm"
+)
 qt_add_resources(${WAVCONVERTER_TARGET} "wavconverter_translations"
     PREFIX "/i18n"
+    BASE "${CMAKE_CURRENT_BINARY_DIR}"
     FILES ${WAVCONVERTER_TRANSLATION_QM_FILES}
 )
 

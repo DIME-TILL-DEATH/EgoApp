@@ -170,11 +170,20 @@ void Core::startConvert(const QStringList &fileList)
     if (fileList.isEmpty())
     {
         emit errorOccurred(tr("Select at least one source audio file."));
+        emit operationFinished(0, 0, false);
         return;
     }
     if (m_destinationDir.path().isEmpty() || !m_destinationDir.exists())
     {
         emit errorOccurred(tr("The destination directory is not available."));
+        emit operationFinished(0, static_cast<int>(fileList.size()), false);
+        return;
+    }
+    const QString validationError = Resampler::validateFormat(m_outputWavFormat);
+    if (!validationError.isEmpty())
+    {
+        emit errorOccurred(validationError);
+        emit operationFinished(0, static_cast<int>(fileList.size()), false);
         return;
     }
     if (m_isRunning.exchange(true))

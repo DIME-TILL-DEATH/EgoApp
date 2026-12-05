@@ -162,7 +162,8 @@ struct DataChunk
 
 bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
 {
-    if (static_cast<quint64>(file.size()) > static_cast<quint64>(std::numeric_limits<quint32>::max()) + 8U)
+    const qint64 fileSize = file.size();
+    if (static_cast<quint64>(fileSize) > static_cast<quint64>(std::numeric_limits<quint32>::max()) + 8U)
     {
         *error = translated("WAV file exceeds the RIFF size limit");
         return false;
@@ -183,7 +184,19 @@ bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
         return false;
     }
 
-    while (!file.atEnd())
+    const quint64 riffEnd = static_cast<quint64>(readLittleEndian32(riffHeader + 4)) + 8U;
+    if (riffEnd < sizeof(riffHeader))
+    {
+        *error = translated("SoX produced an invalid WAV file");
+        return false;
+    }
+    if (riffEnd > static_cast<quint64>(fileSize))
+    {
+        *error = translated("The WAV file contains a truncated RIFF chunk");
+        return false;
+    }
+
+    while (static_cast<quint64>(file.pos()) < riffEnd)
     {
         char chunkHeader[8];
         if (file.read(chunkHeader, sizeof(chunkHeader)) != sizeof(chunkHeader))
@@ -193,22 +206,28 @@ bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
         }
 
         const quint32 chunkSize = readLittleEndian32(chunkHeader + 4);
-        const qint64 chunkOffset = file.pos();
-        if (chunkSize > static_cast<quint64>(file.size() - chunkOffset))
+        const quint64 chunkOffset = static_cast<quint64>(file.pos());
+        if (chunkOffset > riffEnd || chunkSize > riffEnd - chunkOffset)
         {
             *error = translated("The WAV file contains a truncated chunk");
             return false;
         }
 
+        const quint64 nextChunk = chunkOffset + chunkSize + (chunkSize & 1U);
+        if (nextChunk > riffEnd)
+        {
+            *error = translated("The WAV file contains an invalid chunk size");
+            return false;
+        }
+
         if (QByteArray(chunkHeader, 4) == QByteArrayLiteral("data"))
         {
-            dataChunk->offset = chunkOffset;
+            dataChunk->offset = static_cast<qint64>(chunkOffset);
             dataChunk->size = chunkSize;
             return true;
         }
 
-        const qint64 nextChunk = chunkOffset + chunkSize + (chunkSize & 1U);
-        if (nextChunk > file.size() || !file.seek(nextChunk))
+        if (!file.seek(static_cast<qint64>(nextChunk)))
         {
             *error = translated("The WAV file contains an invalid chunk size");
             return false;
@@ -217,6 +236,12 @@ bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
 
     *error = translated("The WAV file does not contain an audio data chunk");
     return false;
+}
+
+char *soxFormatArgument(sox_format_t *format)
+{
+    // SoX exposes its built-in input/output handles through argv[0] as char*.
+    return static_cast<char *>(static_cast<void *>(format));
 }
 
 bool addEffect(sox_effects_chain_t *chain, const char *name, int argc, char *const argv[], sox_signalinfo_t *signal,
@@ -249,6 +274,8 @@ bool addEffect(sox_effects_chain_t *chain, const char *name, int argc, char *con
         return false;
     }
 
+    // SoX copies the effect into the chain; the chain owns its private state.
+    std::free(effect.release());
     return true;
 }
 }
@@ -387,6 +414,11 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         sox_encodinginfo_t outputEncoding = input->encoding;
         outputEncoding.encoding = SOX_ENCODING_SIGN2;
         outputEncoding.bits_per_sample = static_cast<unsigned>(m_wavOutputFormat.bitsPerSample);
+        outputEncoding.compression = 0;
+        outputEncoding.reverse_bytes = sox_option_default;
+        outputEncoding.reverse_nibbles = sox_option_default;
+        outputEncoding.reverse_bits = sox_option_default;
+        outputEncoding.opposite_endian = sox_false;
 
         SoxFormatPtr output(sox_open_write(soxOutputPath.toLocal8Bit().constData(), &outputSignal, &outputEncoding,
                                            "wav", nullptr, nullptr));
@@ -398,7 +430,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
             return failure(translated("SoX could not create an effects chain"));
 
         sox_signalinfo_t flowSignal = input->signal;
-        char *inputArguments[] = { static_cast<char *>(static_cast<void *>(input.get())) };
+        char *inputArguments[] = { soxFormatArgument(input.get()) };
         if (!addEffect(chain.get(), "input", 1, inputArguments, &flowSignal, &outputSignal, &soxError))
             return failure(soxError);
 
@@ -414,7 +446,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
                 return failure(soxError);
         }
 
-        char *outputArguments[] = { static_cast<char *>(static_cast<void *>(output.get())) };
+        char *outputArguments[] = { soxFormatArgument(output.get()) };
         if (!addEffect(chain.get(), "output", 1, outputArguments, &flowSignal, &outputSignal, &soxError))
             return failure(soxError);
 
@@ -500,6 +532,8 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
                 return destination.errorString();
         }
 
+        if (cancelRequested && cancelRequested->load())
+            return translated("Conversion was cancelled");
         return {};
     };
 
@@ -517,6 +551,11 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
             if (cancelRequested && cancelRequested->load())
                 return cancelled();
             return failure(writeError);
+        }
+        if (cancelRequested && cancelRequested->load())
+        {
+            destination.cancelWriting();
+            return cancelled();
         }
 
         if (!destination.commit())
@@ -537,10 +576,14 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
                 return cancelled();
             return failure(writeError);
         }
+        if (cancelRequested && cancelRequested->load())
+            return cancelled();
 
         if (!destination.flush())
             return failure(destination.errorString());
         destination.close();
+        if (cancelRequested && cancelRequested->load())
+            return cancelled();
         const QFileInfo currentDestinationInfo(destinationPath);
         if (currentDestinationInfo.exists() || currentDestinationInfo.isSymLink())
             return failure(translated("File already exists"));

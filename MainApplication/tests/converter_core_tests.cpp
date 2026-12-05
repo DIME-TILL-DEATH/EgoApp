@@ -22,6 +22,20 @@ class ConverterCoreTests final : public QObject
     Q_OBJECT
 
 private slots:
+    void emptyStartEmitsCompletionOnce()
+    {
+        resetStubResampler();
+        Core core;
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
+        QSignalSpy errorSpy(&core, &Core::errorOccurred);
+        core.startConvert({});
+        QCOMPARE(finishedSpy.count(), 1);
+        QCOMPARE(finishedSpy.at(0).at(0).toInt(), 0);
+        QCOMPARE(finishedSpy.at(0).at(1).toInt(), 0);
+        QCOMPARE(finishedSpy.at(0).at(2).toBool(), false);
+        QCOMPARE(errorSpy.count(), 1);
+    }
+
     void conversionRunsAndSignalsCompletion()
     {
         resetStubResampler();

@@ -8,16 +8,28 @@ ApplicationWindow {
     id: _main
 
     visible: true
-    width: 760
-    height: 560
-    minimumWidth: 620
-    minimumHeight: 460
+    width: _main._windowWidth
+    height: _main._windowHeight
+    minimumWidth: _main._minimumWindowWidth
+    minimumHeight: _main._minimumWindowHeight
     title: qsTr("WAV Converter")
 
     property bool _converting: false
     property int _convertedCount: 0
     property int _failedCount: 0
     property var _fileErrors: []
+
+    readonly property int _windowWidth: 760
+    readonly property int _windowHeight: 560
+    readonly property int _minimumWindowWidth: 620
+    readonly property int _minimumWindowHeight: 460
+    readonly property int _layoutMargin: 16
+    readonly property int _layoutSpacing: 10
+    readonly property int _listInset: 8
+    readonly property int _listSpacing: 4
+    readonly property int _gridSpacing: 8
+    readonly property int _controlRadius: 4
+    readonly property int _sourceListMinimumHeight: 120
 
     function addSourceFile(localPath) {
         if (localPath.length === 0)
@@ -47,8 +59,8 @@ ApplicationWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 10
+        anchors.margins: _main._layoutMargin
+        spacing: _main._layoutSpacing
 
         RowLayout {
             Layout.fillWidth: true
@@ -73,18 +85,18 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 120
+            Layout.minimumHeight: _main._sourceListMinimumHeight
             color: palette.alternateBase
             border.color: palette.mid
-            radius: 4
+            radius: _main._controlRadius
 
             ListView {
                 id: _sourceList
                 anchors.fill: parent
-                anchors.margins: 8
+                anchors.margins: _main._listInset
                 clip: true
                 model: _sourceModel
-                spacing: 4
+                spacing: _main._listSpacing
 
                 delegate: Label {
                     required property string fileName
@@ -129,8 +141,8 @@ ApplicationWindow {
         GridLayout {
             Layout.fillWidth: true
             columns: 4
-            columnSpacing: 8
-            rowSpacing: 8
+            columnSpacing: _main._gridSpacing
+            rowSpacing: _main._gridSpacing
 
             Label {
                 text: qsTr("Prefix")

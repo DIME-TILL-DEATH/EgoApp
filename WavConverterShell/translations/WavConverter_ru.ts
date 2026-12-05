@@ -48,6 +48,7 @@
     <message><source>SoX produced an invalid WAV file</source><translation>SoX создал некорректный WAV-файл</translation></message>
     <message><source>The WAV file contains an incomplete chunk header</source><translation>WAV-файл содержит неполный заголовок блока</translation></message>
     <message><source>The WAV file contains a truncated chunk</source><translation>WAV-файл содержит усечённый блок</translation></message>
+    <message><source>The WAV file contains a truncated RIFF chunk</source><translation>WAV-файл содержит усечённый блок RIFF</translation></message>
     <message><source>The WAV file contains an invalid chunk size</source><translation>WAV-файл содержит недопустимый размер блока</translation></message>
     <message><source>The WAV file does not contain an audio data chunk</source><translation>WAV-файл не содержит аудиоданных</translation></message>
     <message><source>The source audio file contains no samples</source><translation>Исходный аудиофайл не содержит семплов</translation></message>
