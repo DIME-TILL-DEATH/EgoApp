@@ -1,4 +1,5 @@
     find_package(Qt6 REQUIRED COMPONENTS Test Widgets Concurrent)
+    link_libraries(WavHeader)
 
     # Tests that exercise the production translator need the bundled catalogs,
     # but must generate their own resource sources instead of reusing the
@@ -359,10 +360,6 @@
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
 
-    add_executable(wavheader_tests wavheader_tests.cpp)
-    target_link_libraries(wavheader_tests PRIVATE Qt6::Core Qt6::Test WavHeader)
-    add_test(NAME wavheader_tests COMMAND wavheader_tests)
-
     # Exercise Core's asynchronous converter lifecycle without linking the
     # legacy SoX implementation; the test resampler is a deterministic stub.
     add_executable(converter_core_tests
@@ -387,17 +384,75 @@
     add_test(NAME converter_core_tests COMMAND converter_core_tests)
 
 
-
-    # These test executables compile MediaImportService directly rather than
-    # linking the application target, so link the shared WAV header primitive.
-    foreach(_wav_header_test_target IN ITEMS
-        soundcore_tests
-        sdcontentmodel_tests
-        workspacecoordinator_tests
-        uicore_tests
-        workspace_application_integration_tests
-        uicore_qml_integration_tests
-        media_playback_integration_tests
+    add_executable(wavheader_tests
+        wavheader_tests.cpp
     )
-        target_link_libraries(${_wav_header_test_target} PRIVATE WavHeader)
-    endforeach()
+    target_link_libraries(wavheader_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+            WavHeader
+    )
+    add_test(NAME wavheader_tests COMMAND wavheader_tests)
+
+    if(TARGET converter-lib)
+        add_executable(converter_resampler_tests
+            converter_resampler_tests.cpp
+        )
+        target_include_directories(converter_resampler_tests
+            PRIVATE
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavHeader
+        )
+        target_link_libraries(converter_resampler_tests
+            PRIVATE
+                Qt6::Core
+                Qt6::Test
+                converter-lib
+                WavHeader
+        )
+        add_test(NAME converter_resampler_tests COMMAND converter_resampler_tests)
+        set_tests_properties(converter_resampler_tests PROPERTIES TIMEOUT 120)
+        add_custom_command(TARGET converter_resampler_tests POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_FILE:converter-lib>"
+                "$<TARGET_FILE_DIR:converter_resampler_tests>"
+            COMMENT "Staging the converter runtime DLL beside its integration test"
+            VERBATIM
+        )
+    endif()
+
+    if(TARGET converter-lib)
+        find_package(Qt6 REQUIRED COMPONENTS Quick Qml QuickControls2)
+        add_executable(converter_qml_integration_tests
+            converter_qml_integration_tests.cpp
+            converter_resampler_stub.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell/core.cpp
+        )
+        target_include_directories(converter_qml_integration_tests
+            PRIVATE
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
+        )
+        target_compile_definitions(converter_qml_integration_tests
+            PRIVATE WAVCONVERTERLIB_LIBRARY
+        )
+        target_link_libraries(converter_qml_integration_tests
+            PRIVATE
+                Qt6::Core
+                Qt6::Concurrent
+                Qt6::Test
+                Qt6::Quick
+                Qt6::Qml
+                Qt6::QuickControls2
+        )
+        qt_add_resources(converter_qml_integration_tests "converter_qml"
+            PREFIX "/"
+            BASE ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell
+            FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell/main.qml
+        )
+        add_test(NAME converter_qml_integration_tests COMMAND converter_qml_integration_tests)
+        set_tests_properties(converter_qml_integration_tests PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
+        )
+    endif()

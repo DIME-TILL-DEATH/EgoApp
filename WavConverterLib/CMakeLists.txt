@@ -1,31 +1,40 @@
 find_package(Qt6 REQUIRED COMPONENTS Core)
 
 if(IOS)
-    qt_add_library(converter-lib STATIC
-        resampler.cpp resampler.h
-    )
-else()
-    qt_add_library(converter-lib SHARED
-        resampler.cpp resampler.h
-    )
+    message(FATAL_ERROR "The legacy SoX converter has no iOS SoX binary in sox_lib; disable the converter on iOS.")
 endif()
 
-if(ANDROID)
-    target_link_libraries(converter-lib PUBLIC
-        Qt6::Core
-        WavHeader
+if(NOT ANDROID AND NOT WIN32 AND NOT APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "No SoX library is configured for platform '${CMAKE_SYSTEM_NAME}'.")
+endif()
 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.android/${CMAKE_ANDROID_ARCH_ABI}/libsox.so
-    )
+qt_add_library(converter-lib SHARED
+    resampler.cpp resampler.h
+    wavutils.cpp wavutils.h
+    wavconverterlib_global.h
+)
+
+if(ANDROID)
+    set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.android/${CMAKE_ANDROID_ARCH_ABI}/libsox.so")
+    if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
+        message(FATAL_ERROR "Missing SoX library for Android ABI '${CMAKE_ANDROID_ARCH_ABI}': ${_EGOGIG_SOX_LIBRARY}")
+    endif()
+    target_link_libraries(converter-lib PUBLIC Qt6::Core "${_EGOGIG_SOX_LIBRARY}")
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_link_libraries(converter-lib PUBLIC
-        Qt6::Core
-        WavHeader
+    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _EGOGIG_LINUX_PROCESSOR)
+    if(NOT _EGOGIG_LINUX_PROCESSOR MATCHES "^(x86_64|amd64|x64)$")
+        message(FATAL_ERROR
+            "The bundled Linux SoX library is x86_64 only (detected '${CMAKE_SYSTEM_PROCESSOR}'). "
+            "Build or provide a matching SoX library before enabling the legacy WAV converter.")
+    endif()
 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so
-    )
+    set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so")
+    if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
+        message(FATAL_ERROR "Missing Linux SoX library: ${_EGOGIG_SOX_LIBRARY}")
+    endif()
+    target_link_libraries(converter-lib PUBLIC Qt6::Core "${_EGOGIG_SOX_LIBRARY}")
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_SOURCE_DIR}/deploy_linux")
@@ -83,7 +92,6 @@ if(WIN32)
 
     target_link_libraries(converter-lib PUBLIC
         Qt6::Core
-        WavHeader
         "${_EGOGIG_SOX_LIBRARY_DIRECTORY}/libsox.lib"
         "${_EGOGIG_SOX_LIBRARY_DIRECTORY}/liblpc10.lib"
         "${_EGOGIG_SOX_LIBRARY_DIRECTORY}/libgsm.lib"
@@ -101,6 +109,33 @@ if(WIN32)
 endif()
 
 if(APPLE)
+    set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.mac/libsox.a")
+    if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
+        message(FATAL_ERROR "Missing macOS SoX static library: ${_EGOGIG_SOX_LIBRARY}")
+    endif()
+
+    find_program(LIPO_EXECUTABLE lipo REQUIRED)
+    if(CMAKE_OSX_ARCHITECTURES)
+        set(_EGOGIG_REQUIRED_MACOS_ARCHITECTURES "${CMAKE_OSX_ARCHITECTURES}")
+    else()
+        set(_EGOGIG_REQUIRED_MACOS_ARCHITECTURES "${CMAKE_SYSTEM_PROCESSOR}")
+    endif()
+    if(NOT _EGOGIG_REQUIRED_MACOS_ARCHITECTURES)
+        message(FATAL_ERROR "Cannot determine the macOS architecture required by the SoX archive.")
+    endif()
+    foreach(_EGOGIG_REQUIRED_MACOS_ARCH IN LISTS _EGOGIG_REQUIRED_MACOS_ARCHITECTURES)
+        execute_process(
+            COMMAND "${LIPO_EXECUTABLE}" "${_EGOGIG_SOX_LIBRARY}" -verify_arch "${_EGOGIG_REQUIRED_MACOS_ARCH}"
+            RESULT_VARIABLE _EGOGIG_SOX_ARCH_RESULT
+            ERROR_VARIABLE _EGOGIG_SOX_ARCH_ERROR
+        )
+        if(NOT _EGOGIG_SOX_ARCH_RESULT EQUAL 0)
+            message(FATAL_ERROR
+                "The bundled macOS SoX archive does not contain the required architecture "
+                "'${_EGOGIG_REQUIRED_MACOS_ARCH}': ${_EGOGIG_SOX_ARCH_ERROR}")
+        endif()
+    endforeach()
+
     # libsox.a собрана с обработчиком CoreAudio, ему нужны системные фреймворки
     find_library(COREAUDIO_FRAMEWORK CoreAudio REQUIRED)
     find_library(AUDIOTOOLBOX_FRAMEWORK AudioToolbox REQUIRED)
@@ -108,17 +143,16 @@ if(APPLE)
 
     target_link_libraries(converter-lib PUBLIC
         Qt6::Core
-        WavHeader
 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.mac/libsox.a
+        ${_EGOGIG_SOX_LIBRARY}
         ${COREAUDIO_FRAMEWORK}
         ${AUDIOTOOLBOX_FRAMEWORK}
         ${COREFOUNDATION_FRAMEWORK}
     )
 endif()
 
+target_link_libraries(converter-lib PUBLIC WavHeader)
+
 target_include_directories(converter-lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/include/
 )
-
-target_link_libraries(converter-lib PUBLIC WavHeader)
