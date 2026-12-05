@@ -261,8 +261,8 @@ bool addEffect(sox_effects_chain_t *chain, const char *name, int argc, char *con
         return false;
     }
 
-    const int consumed = sox_effect_options(effect.get(), argc, argv);
-    if (consumed != argc)
+    const int optionsResult = sox_effect_options(effect.get(), argc, argv);
+    if (optionsResult != SOX_SUCCESS)
     {
         *error = translated("SoX rejected options for the '%1' effect").arg(QString::fromLatin1(name));
         return false;
