@@ -485,7 +485,11 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
     if (m_wavOutputFormat.maxFileSize > 0)
     {
         const quint64 maxDataSize = static_cast<quint64>(m_wavOutputFormat.maxFileSize - 44);
-        const quint64 alignedLimit = maxDataSize - (maxDataSize % static_cast<quint64>(blockAlign));
+        quint64 alignedLimit = maxDataSize - (maxDataSize % static_cast<quint64>(blockAlign));
+        // The RIFF pad byte is part of the final file size. Reserve room for
+        // it as well, without splitting an audio frame.
+        if (alignedLimit & 1U)
+            alignedLimit -= static_cast<quint64>(blockAlign);
         outputDataSize = std::min(outputDataSize, alignedLimit);
     }
     if (outputDataSize == 0)

@@ -96,6 +96,32 @@ private slots:
         QCOMPARE(littleEndian32(header, 40) % 4, quint32(0));
     }
 
+    void maximumFileSizeIncludesOddDataPadding()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString input = directory.filePath(QStringLiteral("odd-limited.wav"));
+        const QString output = directory.filePath(QStringLiteral("odd-limited-output.wav"));
+        QVERIFY(writeInputWav(input, 44100, 1, 16, 8192));
+
+        WavFormat format;
+        format.channels = 1;
+        format.bitsPerSample = 24;
+        format.maxFileSize = 101;
+        Resampler resampler;
+        resampler.setOutputFormat(format);
+        const ResampleResult result = resampler.convertFile(input, output);
+        QVERIFY2(result.ok, qPrintable(result.error));
+
+        QFile file(output);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray header = file.read(44);
+        const quint32 dataSize = littleEndian32(header, 40);
+        QCOMPARE(dataSize % 3, quint32(0));
+        QCOMPARE(dataSize % 2, quint32(0));
+        QVERIFY(file.size() <= format.maxFileSize);
+    }
+
     void preservesOddDataPaddingInTheFinalWav()
     {
         QTemporaryDir directory;
