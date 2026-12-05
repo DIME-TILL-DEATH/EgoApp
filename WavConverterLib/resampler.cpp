@@ -213,8 +213,7 @@ bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
 }
 
 bool addEffect(sox_effects_chain_t *chain, const char *name, int argc, char *const argv[],
-               sox_signalinfo_t *signal, const sox_signalinfo_t *outputSignal,
-               QString *error)
+               sox_signalinfo_t *signal, const sox_signalinfo_t *outputSignal, QString *error)
 {
     const sox_effect_handler_t *handler = sox_find_effect(name);
     if (!handler)
@@ -261,7 +260,7 @@ const WavFormat &Resampler::wavOutputFormat() const
 
 QString Resampler::validateFormat(const WavFormat &format)
 {
-    static const int supportedRates[] = { 22050, 32000, 44100, 48000, 88200, 96000 };
+    static const int supportedRates[] = { 44100, 48000 };
     if (std::find(std::begin(supportedRates), std::end(supportedRates), format.sampleRate) == std::end(supportedRates))
         return translated("Unsupported sample rate");
     if (format.bitsPerSample != 16 && format.bitsPerSample != 24)
