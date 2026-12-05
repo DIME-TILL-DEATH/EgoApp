@@ -510,7 +510,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         if (!intermediate.seek(dataChunk.offset))
             return translated("Cannot seek to the WAV audio data");
 
-        QByteArray buffer(64 * 1024, '\\0');
+        QByteArray buffer(64 * 1024, '\0');
         quint64 remaining = outputDataSize;
         while (remaining > 0)
         {

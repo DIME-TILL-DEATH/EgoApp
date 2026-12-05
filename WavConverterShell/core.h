@@ -6,7 +6,6 @@
 #include <QDir>
 #include <QUrl>
 #include <QSet>
-#include <QSet>
 
 #include <atomic>
 
