@@ -135,12 +135,18 @@ private slots:
 
         QSignalSpy convertedSpy(&core, &Core::fileConverted);
         QSignalSpy failedSpy(&core, &Core::fileFailed);
+        QSignalSpy progressSpy(&core, &Core::progressChanged);
         QSignalSpy finishedSpy(&core, &Core::operationFinished);
         core.startConvert({ QStringLiteral("good.wav"), QStringLiteral("bad.wav") });
 
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
         QCOMPARE(convertedSpy.count(), 1);
         QCOMPARE(failedSpy.count(), 1);
+        QCOMPARE(progressSpy.count(), 2);
+        QCOMPARE(progressSpy.at(0).at(0).toInt(), 1);
+        QCOMPARE(progressSpy.at(0).at(1).toInt(), 2);
+        QCOMPARE(progressSpy.at(1).at(0).toInt(), 2);
+        QCOMPARE(progressSpy.at(1).at(1).toInt(), 2);
         QCOMPARE(finishedSpy.at(0).at(0).toInt(), 1);
         QCOMPARE(finishedSpy.at(0).at(1).toInt(), 1);
     }
