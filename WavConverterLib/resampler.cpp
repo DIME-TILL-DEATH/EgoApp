@@ -461,7 +461,11 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
             static_cast<quint16>(m_wavOutputFormat.channels), static_cast<quint32>(m_wavOutputFormat.sampleRate),
             static_cast<quint16>(m_wavOutputFormat.bitsPerSample), outputDataSize, &headerError);
     if (header.isEmpty())
-        return failure(headerError);
+    {
+        if (headerError.contains(QStringLiteral("RIFF size limit")))
+            return failure(translated("The converted WAV file exceeds the RIFF size limit"));
+        return failure(translated("Cannot construct a valid WAV header"));
+    }
 
     const auto writeFinalData = [&](QIODevice &destination) -> QString
     {
@@ -534,6 +538,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
 
         if (!destination.flush())
             return failure(destination.errorString());
+        destination.close();
         const QFileInfo currentDestinationInfo(destinationPath);
         if (currentDestinationInfo.exists() || currentDestinationInfo.isSymLink())
             return failure(translated("File already exists"));

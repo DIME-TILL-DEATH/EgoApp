@@ -24,7 +24,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Qml Quick QuickControls2 Concurrent LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent LinguistTools)
 
 qt6_add_resources(RCC_FILES
     "qml.qrc"

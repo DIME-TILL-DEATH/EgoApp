@@ -15,7 +15,6 @@ ApplicationWindow {
     title: qsTr("WAV Converter")
 
     property bool _converting: false
-    property int _fileCount: 0
     property int _convertedCount: 0
     property int _failedCount: 0
     property var _fileErrors: []
@@ -225,7 +224,6 @@ ApplicationWindow {
                     const files = [];
                     for (let index = 0; index < _sourceModel.count; ++index)
                         files.push(_sourceModel.get(index).fileName);
-                    _main._fileCount = files.length;
                     _main._convertedCount = 0;
                     _main._failedCount = 0;
                     _main._fileErrors = [];

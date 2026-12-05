@@ -61,6 +61,8 @@
     <message><source>SoX could not add the '%1' effect</source><translation>SoX не удалось добавить эффект «%1»</translation></message>
     <message><source>Cannot create the final temporary WAV file</source><translation>Не удалось создать временный выходной WAV-файл</translation></message>
     <message><source>WAV file exceeds the RIFF size limit</source><translation>Размер WAV-файла превышает ограничение RIFF</translation></message>
+    <message><source>The converted WAV file exceeds the RIFF size limit</source><translation>Размер преобразованного WAV-файла превышает ограничение RIFF</translation></message>
+    <message><source>Cannot construct a valid WAV header</source><translation>Не удалось сформировать корректный WAV-заголовок</translation></message>
 </context>
 <context>
     <name>main</name>

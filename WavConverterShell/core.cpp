@@ -198,8 +198,10 @@ void Core::convertFiles(QStringList inputFiles, ConversionSettings settings)
     QSet<QString> reservedPaths;
     int convertedCount = 0;
     int failedCount = 0;
+    const int totalCount = static_cast<int>(inputFiles.size());
     int completedCount = 0;
     bool wasCancelled = false;
+    bool abortedUnexpectedly = false;
 
     try
     {
@@ -240,22 +242,26 @@ void Core::convertFiles(QStringList inputFiles, ConversionSettings settings)
             }
 
             ++completedCount;
-            emit progressChanged(completedCount, inputFiles.size());
+            emit progressChanged(completedCount, totalCount);
         }
     }
     catch (const std::exception &exception)
     {
-        ++failedCount;
+        abortedUnexpectedly = true;
         emit errorOccurred(tr("Unexpected conversion error: %1").arg(QString::fromLocal8Bit(exception.what())));
     }
     catch (...)
     {
-        ++failedCount;
+        abortedUnexpectedly = true;
         emit errorOccurred(tr("Unexpected conversion error."));
     }
 
+    const bool cancelled = wasCancelled || m_cancelRequested.load();
+    if (cancelled || abortedUnexpectedly)
+        failedCount += totalCount - completedCount;
+
     m_isRunning.store(false);
-    emit operationFinished(convertedCount, failedCount, wasCancelled || m_cancelRequested.load());
+    emit operationFinished(convertedCount, failedCount, cancelled);
 }
 
 QString Core::constructOutputPath(const QString &inputFilePath, const ConversionSettings &settings,

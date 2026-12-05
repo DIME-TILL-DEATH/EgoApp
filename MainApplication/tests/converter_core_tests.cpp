@@ -105,7 +105,7 @@ private slots:
 
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
         QCOMPARE(finishedSpy.at(0).at(0).toInt(), 0);
-        QCOMPARE(finishedSpy.at(0).at(1).toInt(), 0);
+        QCOMPARE(finishedSpy.at(0).at(1).toInt(), 2);
         QCOMPARE(finishedSpy.at(0).at(2).toBool(), true);
         QCOMPARE(stubResamplerCallCount(), 1);
     }
