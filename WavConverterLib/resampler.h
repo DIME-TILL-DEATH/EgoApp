@@ -25,7 +25,6 @@ struct ResampleResult
     operator bool() const { return ok; }
 };
 
-
 class WAVCONVERTERLIB_EXPORT Resampler final
 {
 public:
