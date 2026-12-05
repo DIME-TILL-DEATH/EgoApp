@@ -2,6 +2,7 @@
 
 #include <QFileInfo>
 #include <QStandardPaths>
+#include <QSettings>
 #include <QCoreApplication>
 
 #include <exception>
@@ -45,6 +46,27 @@ bool sameDirectory(const QString &left, const QString &right)
     return normalizedPath(left) == normalizedPath(right);
 #endif
 }
+}
+
+void Core::migrateLegacySettings()
+{
+    QSettings currentSettings;
+    QSettings legacySettings(QStringLiteral("AMT"), QStringLiteral("IR convertor"));
+    const QStringList keys = { QStringLiteral("x"), QStringLiteral("y"), QStringLiteral("width"),
+                               QStringLiteral("height"), QStringLiteral("fileFolder"), QStringLiteral("destFolder"),
+                               QStringLiteral("filePrefix"), QStringLiteral("fileSuffix"), QStringLiteral("maxFileSize"),
+                               QStringLiteral("sampleRate"), QStringLiteral("chanels"), QStringLiteral("bitRate") };
+
+    currentSettings.beginGroup(QStringLiteral("General"));
+    legacySettings.beginGroup(QStringLiteral("General"));
+    for (const QString &key : keys)
+    {
+        if (!currentSettings.contains(key) && legacySettings.contains(key))
+            currentSettings.setValue(key, legacySettings.value(key));
+    }
+    legacySettings.endGroup();
+    currentSettings.endGroup();
+    currentSettings.sync();
 }
 
 Core::Core(QObject *parent)

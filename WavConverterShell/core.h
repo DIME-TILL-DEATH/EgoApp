@@ -17,6 +17,8 @@ class Core final : public QObject
     Q_OBJECT
 public:
     explicit Core(QObject *parent = nullptr);
+
+    static void migrateLegacySettings();
     ~Core() override;
 
     Q_INVOKABLE bool setOutputFormat(int sampleRate, int bits, int channels, qint64 maxFileSize);

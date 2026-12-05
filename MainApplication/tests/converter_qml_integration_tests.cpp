@@ -29,15 +29,27 @@ private slots:
 
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, home.path());
-        QSettings settings;
-        settings.beginGroup(QStringLiteral("General"));
-        settings.setValue(QStringLiteral("destFolder"), QUrl::fromLocalFile(destination.path()));
-        settings.setValue(QStringLiteral("fileFolder"), QUrl::fromLocalFile(home.path()));
-        settings.setValue(QStringLiteral("filePrefix"), QStringLiteral("legacy_"));
-        settings.setValue(QStringLiteral("fileSuffix"), QStringLiteral("_legacy"));
-        settings.setValue(QStringLiteral("maxFileSize"), QStringLiteral("12345"));
-        settings.endGroup();
-        settings.sync();
+        QSettings currentSettings;
+        currentSettings.beginGroup(QStringLiteral("General"));
+        currentSettings.setValue(QStringLiteral("filePrefix"), QStringLiteral("current_"));
+        currentSettings.endGroup();
+        currentSettings.sync();
+        QSettings legacySettings(QStringLiteral("AMT"), QStringLiteral("IR convertor"));
+        legacySettings.beginGroup(QStringLiteral("General"));
+        legacySettings.setValue(QStringLiteral("destFolder"), QUrl::fromLocalFile(destination.path()));
+        legacySettings.setValue(QStringLiteral("fileFolder"), QUrl::fromLocalFile(home.path()));
+        legacySettings.setValue(QStringLiteral("filePrefix"), QStringLiteral("legacy_"));
+        legacySettings.setValue(QStringLiteral("fileSuffix"), QStringLiteral("_legacy"));
+        legacySettings.setValue(QStringLiteral("maxFileSize"), QStringLiteral("12345"));
+        legacySettings.endGroup();
+        legacySettings.sync();
+
+        Core::migrateLegacySettings();
+        QSettings migratedSettings;
+        migratedSettings.beginGroup(QStringLiteral("General"));
+        QCOMPARE(migratedSettings.value(QStringLiteral("filePrefix")).toString(), QStringLiteral("current_"));
+        QCOMPARE(migratedSettings.value(QStringLiteral("fileSuffix")).toString(), QStringLiteral("_legacy"));
+        migratedSettings.endGroup();
 
         Core core;
         QQmlApplicationEngine engine;
@@ -73,7 +85,7 @@ private slots:
 
         const QStringList outputs = stubResamplerOutputs();
         QCOMPARE(outputs.size(), 1);
-        QCOMPARE(QFileInfo(outputs.first()).fileName(), QStringLiteral("legacy_source_legacy.wav"));
+        QCOMPARE(QFileInfo(outputs.first()).fileName(), QStringLiteral("current_source_legacy.wav"));
     }
 };
 

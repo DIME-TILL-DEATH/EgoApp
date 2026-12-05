@@ -13,6 +13,7 @@ int main(int argc, char *argv[])
 
     app.setOrganizationName("AMT");
     app.setApplicationName("WavConverter");
+    Core::migrateLegacySettings();
 
     QTranslator translator;
     if (QLocale::system().name().startsWith(QStringLiteral("ru"))
