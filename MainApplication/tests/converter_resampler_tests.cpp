@@ -22,6 +22,12 @@ bool writeInputWav(const QString &path, quint32 sampleRate = 22050, quint16 chan
     return file.write(samples) == samples.size();
 }
 
+quint16 littleEndian16(const QByteArray &data, int offset)
+{
+    return static_cast<quint16>(static_cast<quint8>(data.at(offset)))
+            | (static_cast<quint16>(static_cast<quint8>(data.at(offset + 1))) << 8);
+}
+
 quint32 littleEndian32(const QByteArray &data, int offset)
 {
     return static_cast<quint32>(static_cast<quint8>(data.at(offset)))
@@ -54,12 +60,8 @@ private slots:
         QCOMPARE(header.mid(0, 4), QByteArrayLiteral("RIFF"));
         QCOMPARE(header.mid(8, 4), QByteArrayLiteral("WAVE"));
         QCOMPARE(littleEndian32(header, 24), quint32(44100));
-        QCOMPARE(static_cast<quint16>(static_cast<quint8>(header.at(22))
-                                     | (static_cast<quint16>(static_cast<quint8>(header.at(23))) << 8)),
-                 quint16(2));
-        QCOMPARE(static_cast<quint16>(static_cast<quint8>(header.at(34))
-                                     | (static_cast<quint16>(static_cast<quint8>(header.at(35))) << 8)),
-                 quint16(16));
+        QCOMPARE(littleEndian16(header, 22), quint16(2));
+        QCOMPARE(littleEndian16(header, 34), quint16(16));
         QVERIFY(littleEndian32(header, 40) > 0);
         QCOMPARE(littleEndian32(header, 40) % 4, quint32(0));
     }

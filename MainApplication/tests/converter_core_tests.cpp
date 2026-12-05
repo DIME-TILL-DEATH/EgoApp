@@ -22,13 +22,9 @@ class ConverterCoreTests final : public QObject
     Q_OBJECT
 
 private slots:
-    void init()
-    {
-        resetStubResampler();
-    }
-
     void conversionRunsAndSignalsCompletion()
     {
+        resetStubResampler();
         QTemporaryDir destination;
         QVERIFY(destination.isValid());
         Core core;
@@ -50,6 +46,7 @@ private slots:
 
     void settingsAreSnapshottedAndSettersAreRejectedWhileRunning()
     {
+        resetStubResampler();
         QTemporaryDir destination;
         QVERIFY(destination.isValid());
         Core core;
@@ -74,6 +71,7 @@ private slots:
 
     void doubleStartIsRejectedAndCompletionIsEmittedOnce()
     {
+        resetStubResampler();
         QTemporaryDir destination;
         QVERIFY(destination.isValid());
         Core core;
@@ -92,6 +90,7 @@ private slots:
 
     void cancellationStopsCurrentFileAndFinishesOnce()
     {
+        resetStubResampler();
         QTemporaryDir destination;
         QVERIFY(destination.isValid());
         Core core;
@@ -112,6 +111,7 @@ private slots:
 
     void reportsAccurateSuccessAndFailureCounts()
     {
+        resetStubResampler();
         QTemporaryDir destination;
         QVERIFY(destination.isValid());
         Core core;
@@ -132,14 +132,16 @@ private slots:
 
     void usesCompleteBaseNameAndUniqueNamesForDuplicateInputs()
     {
+        resetStubResampler();
         QTemporaryDir destination;
         QVERIFY(destination.isValid());
         Core core;
         QVERIFY(core.setDestinationPath(destination.path()));
 
         QSignalSpy finishedSpy(&core, &Core::operationFinished);
-        core.startConvert({ QStringLiteral("/source/one/no-extension"),
-                            QStringLiteral("/source/two/no-extension") });
+        const QStringList inputs = { QStringLiteral("/source/one/no-extension"),
+                                     QStringLiteral("/source/two/no-extension") };
+        core.startConvert(inputs);
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
 
         const QStringList outputs = stubResamplerOutputs();
@@ -149,6 +151,7 @@ private slots:
 
     void refusesSameSourceAndDestinationFolderWithoutAffixes()
     {
+        resetStubResampler();
         QTemporaryDir destination;
         QVERIFY(destination.isValid());
         Core core;
@@ -164,6 +167,7 @@ private slots:
 
     void rejectsUnsafePrefixAndSuffix()
     {
+        resetStubResampler();
         Core core;
         QVERIFY(!core.setPrefixSuffix(QStringLiteral("../"), QString()));
         QVERIFY(core.setPrefixSuffix(QStringLiteral("safe_"), QStringLiteral("_copy")));

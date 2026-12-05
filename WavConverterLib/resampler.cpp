@@ -213,7 +213,8 @@ bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
 }
 
 bool addEffect(sox_effects_chain_t *chain, const char *name, int argc, char *const argv[],
-               sox_signalinfo_t *signal, const sox_signalinfo_t *outputSignal, QString *error)
+               sox_signalinfo_t *signal, const sox_signalinfo_t *outputSignal,
+               QString *error)
 {
     const sox_effect_handler_t *handler = sox_find_effect(name);
     if (!handler)
@@ -321,7 +322,8 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
     QTemporaryFile stagedInput;
     if (!isLocal8BitRepresentable(inputFilePath))
     {
-        stagedInput.setFileTemplate(QDir(temporaryDirectory).filePath(QStringLiteral(".wavconverter-input-XXXXXX.wav")));
+        stagedInput.setFileTemplate(
+                QDir(temporaryDirectory).filePath(QStringLiteral(".wavconverter-input-XXXXXX.wav")));
         stagedInput.setAutoRemove(true);
         if (!stagedInput.open())
             return failure(translated("Cannot create a temporary copy of the source file"));
@@ -442,10 +444,9 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         return failure(translated("The maximum file size is too small for one audio frame"));
 
     QString headerError;
-    const QByteArray header = WavHeader::makePcmHeader(static_cast<quint16>(m_wavOutputFormat.channels),
-                                                       static_cast<quint32>(m_wavOutputFormat.sampleRate),
-                                                       static_cast<quint16>(m_wavOutputFormat.bitsPerSample),
-                                                       outputDataSize, &headerError);
+    const QByteArray header = WavHeader::makePcmHeader(
+            static_cast<quint16>(m_wavOutputFormat.channels), static_cast<quint32>(m_wavOutputFormat.sampleRate),
+            static_cast<quint16>(m_wavOutputFormat.bitsPerSample), outputDataSize, &headerError);
     if (header.isEmpty())
         return failure(headerError);
 

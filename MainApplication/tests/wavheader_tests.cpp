@@ -31,9 +31,8 @@ private slots:
     void rejectsRiffSizeOverflow()
     {
         QString error;
-        const QByteArray header = WavHeader::makePcmHeader(2, 44100, 16,
-                                                           static_cast<quint64>(std::numeric_limits<quint32>::max()),
-                                                           &error);
+        const quint64 tooLarge = std::numeric_limits<quint32>::max();
+        const QByteArray header = WavHeader::makePcmHeader(2, 44100, 16, tooLarge, &error);
         QVERIFY(header.isEmpty());
         QVERIFY(!error.isEmpty());
     }

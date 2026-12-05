@@ -79,8 +79,7 @@ private slots:
         platform.existingFiles.insert(QStringLiteral("/Applications/EgoGIG.app/Contents/MacOS/wavconverter"));
         result = launcher.runWavConverter();
         QVERIFY(result.success);
-        QCOMPARE(platform.startedProgram,
-                 QStringLiteral("/Applications/EgoGIG.app/Contents/MacOS/wavconverter"));
+        QCOMPARE(platform.startedProgram, QStringLiteral("/Applications/EgoGIG.app/Contents/MacOS/wavconverter"));
         platform.currentPlatform = ExternalToolPlatform::Platform::Linux;
         platform.appDir = QStringLiteral("/opt/EgoGIG/bin");
         platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/WavConverter"));

@@ -160,10 +160,10 @@ void Core::startConvert(const QStringList &fileList)
     m_conversionFuture.waitForFinished();
     m_cancelRequested.store(false);
 
-    const ConversionSettings settings { m_destinationDir.absolutePath(), m_prefix, m_suffix, m_outputWavFormat,
-                                         m_overwriteExisting };
-    m_conversionFuture = QtConcurrent::run([this, fileList, settings]()
-    {
+    const ConversionSettings settings {
+        m_destinationDir.absolutePath(), m_prefix, m_suffix, m_outputWavFormat, m_overwriteExisting
+    };
+    m_conversionFuture = QtConcurrent::run([this, fileList, settings]() {
         convertFiles(fileList, settings);
     });
 }

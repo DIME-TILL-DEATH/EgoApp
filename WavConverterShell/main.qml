@@ -193,34 +193,32 @@ ApplicationWindow {
                 text: qsTr("Start conversion")
                 enabled: !_main._converting && _sourceModel.count > 0
                 onClicked: {
-                    const maxSize = Number(_maxFileSizeField.text)
+                    const maxSize = Number(_maxFileSizeField.text);
                     if (!Number.isSafeInteger(maxSize) || maxSize < 0) {
-                        _errorDialog.text = qsTr("Maximum file size must be a non-negative integer.")
-                        _errorDialog.open()
-                        return
+                        _errorDialog.text = qsTr("Maximum file size must be a non-negative integer.");
+                        _errorDialog.open();
+                        return;
                     }
-
                     if (!_core.setDestinationPath(_destinationField.text))
-                        return
+                        return;
                     if (!_core.setOutputFormat(44100, 16, 2, maxSize))
-                        return
+                        return;
                     if (!_core.setPrefixSuffix(_prefixField.text, _suffixField.text))
-                        return
+                        return;
                     if (!_core.setOverwriteExisting(_overwriteCheck.checked))
-                        return
+                        return;
 
-                    const files = []
+                    const files = [];
                     for (let index = 0; index < _sourceModel.count; ++index)
-                        files.push(_sourceModel.get(index).fileName)
-
-                    _main._fileCount = files.length
-                    _main._convertedCount = 0
-                    _main._failedCount = 0
-                    _main._fileErrors = []
-                    _progressBar.value = 0
-                    _progressBar.to = files.length
-                    _main._converting = true
-                    _core.startConvert(files)
+                        files.push(_sourceModel.get(index).fileName);
+                    _main._fileCount = files.length;
+                    _main._convertedCount = 0;
+                    _main._failedCount = 0;
+                    _main._fileErrors = [];
+                    _progressBar.value = 0;
+                    _progressBar.to = files.length;
+                    _main._converting = true;
+                    _core.startConvert(files);
                 }
             }
 
@@ -242,9 +240,9 @@ ApplicationWindow {
     }
 
     Component.onCompleted: {
-        const savedDestination = _core.localFilePath(_destinationDialog.currentFolder)
+        const savedDestination = _core.localFilePath(_destinationDialog.currentFolder);
         if (savedDestination.length > 0)
-            _destinationField.text = savedDestination
+            _destinationField.text = savedDestination;
     }
 
     FileDialog {
@@ -255,19 +253,20 @@ ApplicationWindow {
 
         onAccepted: {
             for (const url of selectedFiles) {
-                const localPath = _core.localFilePath(url)
+                const localPath = _core.localFilePath(url);
                 if (localPath.length === 0)
-                    continue
-
-                let alreadyAdded = false
+                    continue;
+                let alreadyAdded = false;
                 for (let index = 0; index < _sourceModel.count; ++index) {
                     if (_sourceModel.get(index).fileName === localPath) {
-                        alreadyAdded = true
-                        break
+                        alreadyAdded = true;
+                        break;
                     }
                 }
                 if (!alreadyAdded)
-                    _sourceModel.append({ fileName: localPath })
+                    _sourceModel.append({
+                        fileName: localPath
+                    });
             }
         }
     }
@@ -278,9 +277,9 @@ ApplicationWindow {
         currentFolder: _core.defaultDestinationUrl()
 
         onAccepted: {
-            const localPath = _core.localFilePath(selectedFolder)
+            const localPath = _core.localFilePath(selectedFolder);
             if (localPath.length > 0)
-                _destinationField.text = localPath
+                _destinationField.text = localPath;
         }
     }
 
@@ -288,12 +287,10 @@ ApplicationWindow {
         id: _resultDialog
         title: qsTr("Conversion results")
         text: {
-            let summary = qsTr("Converted files: %1\nNot converted files: %2")
-                    .arg(_main._convertedCount)
-                    .arg(_main._failedCount)
+            let summary = qsTr("Converted files: %1\nNot converted files: %2").arg(_main._convertedCount).arg(_main._failedCount);
             if (_main._fileErrors.length > 0)
-                summary += "\n\n" + qsTr("Errors:") + "\n" + _main._fileErrors.join("\n")
-            return summary
+                summary += "\n\n" + qsTr("Errors:") + "\n" + _main._fileErrors.join("\n");
+            return summary;
         }
     }
 
@@ -313,33 +310,33 @@ ApplicationWindow {
         function onFileConverted(fileName) {
             for (let index = _sourceModel.count - 1; index >= 0; --index) {
                 if (_sourceModel.get(index).fileName === fileName)
-                    _sourceModel.remove(index)
+                    _sourceModel.remove(index);
             }
-            ++_main._convertedCount
+            ++_main._convertedCount;
         }
 
         function onFileFailed(fileName, error) {
-            ++_main._failedCount
-            _main._fileErrors = _main._fileErrors.concat([qsTr("%1: %2").arg(fileName).arg(error)])
+            ++_main._failedCount;
+            _main._fileErrors = _main._fileErrors.concat([qsTr("%1: %2").arg(fileName).arg(error)]);
         }
 
         function onProgressChanged(completed, total) {
-            _progressBar.to = total
-            _progressBar.value = completed
+            _progressBar.to = total;
+            _progressBar.value = completed;
         }
 
         function onOperationFinished(convertedCount, failedCount, wasCancelled) {
-            _main._convertedCount = convertedCount
-            _main._failedCount = failedCount
-            _main._converting = false
+            _main._convertedCount = convertedCount;
+            _main._failedCount = failedCount;
+            _main._converting = false;
             if (wasCancelled)
-                _main._fileErrors = [qsTr("Conversion cancelled.")].concat(_main._fileErrors)
-            _resultDialog.open()
+                _main._fileErrors = [qsTr("Conversion cancelled.")].concat(_main._fileErrors);
+            _resultDialog.open();
         }
 
         function onErrorOccurred(description) {
-            _errorDialog.text = description
-            _errorDialog.open()
+            _errorDialog.text = description;
+            _errorDialog.open();
         }
     }
 }
