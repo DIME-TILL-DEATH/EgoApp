@@ -1,6 +1,8 @@
 #include <cstdlib>
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -8,16 +10,32 @@
 
 #include "core.h"
 
+void resetStubResampler();
+void setStubResamplerDelay(int milliseconds);
+void setStubResamplerFailurePath(const QString &path);
+int stubResamplerCallCount();
+QStringList stubResamplerOutputs();
+WavFormat stubResamplerFormat();
+
 class ConverterCoreTests final : public QObject
 {
     Q_OBJECT
 
 private slots:
+    void init()
+    {
+        resetStubResampler();
+    }
+
     void conversionRunsAndSignalsCompletion()
     {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
         Core core;
-        QSignalSpy fileSpy(&core, &Core::sgResamplingFinished);
-        QSignalSpy finishedSpy(&core, &Core::sgOperationFinished);
+        QVERIFY(core.setDestinationPath(destination.path()));
+
+        QSignalSpy fileSpy(&core, &Core::fileConverted);
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
         QVERIFY(fileSpy.isValid());
         QVERIFY(finishedSpy.isValid());
 
@@ -25,6 +43,130 @@ private slots:
 
         QTRY_COMPARE_WITH_TIMEOUT(fileSpy.count(), 1, 5000);
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+        QCOMPARE(finishedSpy.at(0).at(0).toInt(), 1);
+        QCOMPARE(finishedSpy.at(0).at(1).toInt(), 0);
+        QCOMPARE(finishedSpy.at(0).at(2).toBool(), false);
+    }
+
+    void settingsAreSnapshottedAndSettersAreRejectedWhileRunning()
+    {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
+        Core core;
+        QVERIFY(core.setDestinationPath(destination.path()));
+        QVERIFY(core.setOutputFormat(44100, 16, 2, 30000));
+        setStubResamplerDelay(200);
+
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
+        core.startConvert({ QStringLiteral("snapshot.wav") });
+        QTRY_VERIFY_WITH_TIMEOUT(stubResamplerCallCount() > 0, 1000);
+
+        QVERIFY(!core.setOutputFormat(48000, 24, 1, 50000));
+        QVERIFY(!core.setPrefixSuffix(QStringLiteral("new"), QStringLiteral("name")));
+        QVERIFY(!core.setDestinationPath(QDir::tempPath()));
+        QCOMPARE(stubResamplerFormat().sampleRate, 44100);
+        QCOMPARE(stubResamplerFormat().bitsPerSample, 16);
+        QCOMPARE(stubResamplerFormat().channels, 2);
+        QCOMPARE(stubResamplerFormat().maxFileSize, qint64(30000));
+
+        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+    }
+
+    void doubleStartIsRejectedAndCompletionIsEmittedOnce()
+    {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
+        Core core;
+        QVERIFY(core.setDestinationPath(destination.path()));
+        setStubResamplerDelay(100);
+
+        QSignalSpy errorSpy(&core, &Core::errorOccurred);
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
+        core.startConvert({ QStringLiteral("first.wav") });
+        core.startConvert({ QStringLiteral("second.wav") });
+
+        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+        QCOMPARE(errorSpy.count(), 1);
+        QCOMPARE(finishedSpy.count(), 1);
+    }
+
+    void cancellationStopsCurrentFileAndFinishesOnce()
+    {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
+        Core core;
+        QVERIFY(core.setDestinationPath(destination.path()));
+        setStubResamplerDelay(500);
+
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
+        core.startConvert({ QStringLiteral("first.wav"), QStringLiteral("second.wav") });
+        QTRY_VERIFY_WITH_TIMEOUT(stubResamplerCallCount() > 0, 1000);
+        core.cancel();
+
+        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+        QCOMPARE(finishedSpy.at(0).at(0).toInt(), 0);
+        QCOMPARE(finishedSpy.at(0).at(1).toInt(), 0);
+        QCOMPARE(finishedSpy.at(0).at(2).toBool(), true);
+        QCOMPARE(stubResamplerCallCount(), 1);
+    }
+
+    void reportsAccurateSuccessAndFailureCounts()
+    {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
+        Core core;
+        QVERIFY(core.setDestinationPath(destination.path()));
+        setStubResamplerFailurePath(QStringLiteral("bad"));
+
+        QSignalSpy convertedSpy(&core, &Core::fileConverted);
+        QSignalSpy failedSpy(&core, &Core::fileFailed);
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
+        core.startConvert({ QStringLiteral("good.wav"), QStringLiteral("bad.wav") });
+
+        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+        QCOMPARE(convertedSpy.count(), 1);
+        QCOMPARE(failedSpy.count(), 1);
+        QCOMPARE(finishedSpy.at(0).at(0).toInt(), 1);
+        QCOMPARE(finishedSpy.at(0).at(1).toInt(), 1);
+    }
+
+    void usesCompleteBaseNameAndUniqueNamesForDuplicateInputs()
+    {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
+        Core core;
+        QVERIFY(core.setDestinationPath(destination.path()));
+
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
+        core.startConvert({ QStringLiteral("/source/one/no-extension"),
+                            QStringLiteral("/source/two/no-extension") });
+        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+
+        const QStringList outputs = stubResamplerOutputs();
+        QCOMPARE(QFileInfo(outputs.at(0)).fileName(), QStringLiteral("no-extension.wav"));
+        QCOMPARE(QFileInfo(outputs.at(1)).fileName(), QStringLiteral("no-extension_1.wav"));
+    }
+
+    void refusesSameSourceAndDestinationFolderWithoutAffixes()
+    {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
+        Core core;
+        QVERIFY(core.setDestinationPath(destination.path()));
+        QSignalSpy failedSpy(&core, &Core::fileFailed);
+        QSignalSpy finishedSpy(&core, &Core::operationFinished);
+
+        core.startConvert({ QDir(destination.path()).filePath(QStringLiteral("song.wav")) });
+        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+        QCOMPARE(failedSpy.count(), 1);
+        QCOMPARE(stubResamplerCallCount(), 0);
+    }
+
+    void rejectsUnsafePrefixAndSuffix()
+    {
+        Core core;
+        QVERIFY(!core.setPrefixSuffix(QStringLiteral("../"), QString()));
+        QVERIFY(core.setPrefixSuffix(QStringLiteral("safe_"), QStringLiteral("_copy")));
     }
 };
 

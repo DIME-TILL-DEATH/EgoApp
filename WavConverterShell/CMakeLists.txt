@@ -24,7 +24,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent LinguistTools)
 
 qt6_add_resources(RCC_FILES
     "qml.qrc"
@@ -40,6 +40,11 @@ qt_add_executable(${WAVCONVERTER_TARGET} WIN32
 
 target_include_directories(${WAVCONVERTER_TARGET} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterLib/"
+)
+
+qt_add_translations(${WAVCONVERTER_TARGET}
+    TS_FILES translations/WavConverter_ru.ts
+    RESOURCE_PREFIX "/i18n"
 )
 
 target_link_libraries(${WAVCONVERTER_TARGET} PRIVATE

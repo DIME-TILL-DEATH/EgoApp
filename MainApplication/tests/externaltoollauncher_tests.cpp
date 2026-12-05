@@ -75,15 +75,18 @@ private slots:
         QCOMPARE(platform.startedProgram, QStringLiteral("/opt/EgoGIG/bin/WavConverter.exe"));
         QCOMPARE(platform.startedWorkingDirectory, platform.appDir);
         platform.currentPlatform = ExternalToolPlatform::Platform::MacOS;
-        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/wavconverter"));
+        platform.appDir = QStringLiteral("/Applications/EgoGIG.app/Contents/MacOS");
+        platform.existingFiles.insert(QStringLiteral("/Applications/EgoGIG.app/Contents/MacOS/wavconverter"));
         result = launcher.runWavConverter();
         QVERIFY(result.success);
-        QCOMPARE(platform.startedProgram, QStringLiteral("/opt/EgoGIG/bin/wavconverter"));
+        QCOMPARE(platform.startedProgram,
+                 QStringLiteral("/Applications/EgoGIG.app/Contents/MacOS/wavconverter"));
         platform.currentPlatform = ExternalToolPlatform::Platform::Linux;
-        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/IrConverter"));
+        platform.appDir = QStringLiteral("/opt/EgoGIG/bin");
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/WavConverter"));
         result = launcher.runWavConverter();
         QVERIFY(result.success);
-        QCOMPARE(platform.startedProgram, QStringLiteral("/opt/EgoGIG/bin/IrConverter"));
+        QCOMPARE(platform.startedProgram, QStringLiteral("/opt/EgoGIG/bin/WavConverter"));
         QVERIFY(platform.removedLdLibraryPath);
         platform.currentPlatform = ExternalToolPlatform::Platform::Android;
         result = launcher.runWavConverter();
@@ -114,7 +117,7 @@ private slots:
     {
         FakeExternalToolPlatform platform;
         platform.currentPlatform = ExternalToolPlatform::Platform::Linux;
-        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/IrConverter"));
+        platform.existingFiles.insert(QStringLiteral("/opt/EgoGIG/bin/WavConverter"));
         platform.startResult = false;
         ExternalToolLauncher launcher(platform);
         const auto result = launcher.runWavConverter();

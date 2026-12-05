@@ -1,6 +1,10 @@
 find_package(Qt6 REQUIRED COMPONENTS Core)
 
 if(IOS)
+    message(FATAL_ERROR "The legacy SoX converter has no iOS SoX binary in sox_lib; disable the converter on iOS.")
+endif()
+
+if(IOS)
     qt_add_library(converter-lib STATIC
         resampler.cpp resampler.h
         wavutils.cpp wavutils.h
@@ -13,19 +17,19 @@ else()
 endif()
 
 if(ANDROID)
-    target_link_libraries(converter-lib PUBLIC
-        Qt6::Core
-
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.android/${CMAKE_ANDROID_ARCH_ABI}/libsox.so
-    )
+    set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.android/${CMAKE_ANDROID_ARCH_ABI}/libsox.so")
+    if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
+        message(FATAL_ERROR "Missing SoX library for Android ABI '${CMAKE_ANDROID_ARCH_ABI}': ${_EGOGIG_SOX_LIBRARY}")
+    endif()
+    target_link_libraries(converter-lib PUBLIC Qt6::Core "${_EGOGIG_SOX_LIBRARY}")
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_link_libraries(converter-lib PUBLIC
-        Qt6::Core
-
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so
-    )
+    set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so")
+    if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
+        message(FATAL_ERROR "Missing Linux SoX library: ${_EGOGIG_SOX_LIBRARY}")
+    endif()
+    target_link_libraries(converter-lib PUBLIC Qt6::Core "${_EGOGIG_SOX_LIBRARY}")
 
     if(EGOGIG_ENABLE_RELEASE_PACKAGING AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CONFIGURATION_TYPES))
         set(DEPLOY_PATH "${CMAKE_SOURCE_DIR}/deploy_linux")
@@ -100,6 +104,10 @@ if(WIN32)
 endif()
 
 if(APPLE)
+    set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.mac/libsox.a")
+    if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
+        message(FATAL_ERROR "Missing macOS SoX static library: ${_EGOGIG_SOX_LIBRARY}")
+    endif()
     # libsox.a собрана с обработчиком CoreAudio, ему нужны системные фреймворки
     find_library(COREAUDIO_FRAMEWORK CoreAudio REQUIRED)
     find_library(AUDIOTOOLBOX_FRAMEWORK AudioToolbox REQUIRED)
@@ -108,7 +116,7 @@ if(APPLE)
     target_link_libraries(converter-lib PUBLIC
         Qt6::Core
 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.mac/libsox.a
+        ${_EGOGIG_SOX_LIBRARY}
         ${COREAUDIO_FRAMEWORK}
         ${AUDIOTOOLBOX_FRAMEWORK}
         ${COREFOUNDATION_FRAMEWORK}

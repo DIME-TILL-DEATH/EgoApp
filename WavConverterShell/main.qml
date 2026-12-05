@@ -1,444 +1,345 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQml.Models 2.11
+import QtQuick
+import QtQuick.Controls
 import QtQuick.Dialogs
-import Qt.labs.platform 1.0 as Labs
+import QtQuick.Layouts
 import QtCore
 
 ApplicationWindow {
-    id: main
-    property bool lightVer: true
-
-    property int fileCount: 0
-    property int fileOkCount: 0
-
-    property bool wait: false
-
-    property bool afterConvert: false
+    id: _main
 
     visible: true
-    width: 720
-    height: 480
-    title: qsTr("IR converter")
+    width: 760
+    height: 560
+    minimumWidth: 620
+    minimumHeight: 460
+    title: qsTr("WAV Converter")
+
+    property bool _converting: false
+    property int _fileCount: 0
+    property int _convertedCount: 0
+    property int _failedCount: 0
+    property var _fileErrors: []
 
     Settings {
         category: "General"
-        property alias x: main.x
-        property alias y: main.y
-        property alias width: main.width
-        property alias height: main.height
-        property alias fileFolder: fileDialog.currentFolder
-        property alias destFolder: folderDialog.currentFolder
-        property alias filePrefix: tfPrefix.text
-        property alias fileSuffix: tfSuffix.text
-        property alias maxFileSize: tfMaxFileSize.text
-        property alias sampleRate: cbSampleRate.currentIndex
-        property alias chanels: cbChanels.currentIndex
-        property alias bitRate: cbBitRate.currentIndex
+        property alias x: _main.x
+        property alias y: _main.y
+        property alias width: _main.width
+        property alias height: _main.height
+        property alias fileFolder: _sourceDialog.currentFolder
+        property alias destFolder: _destinationDialog.currentFolder
+        property alias filePrefix: _prefixField.text
+        property alias fileSuffix: _suffixField.text
+        property alias maxFileSize: _maxFileSizeField.text
+        property alias overwriteExisting: _overwriteCheck.checked
     }
 
-    Column {
-        id: sourceColumn
-        height: parent.height
-        width: parent.width * 0.95
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 2
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 16
+        spacing: 10
 
-        Item {
-            id: sourceButtonItem
-            height: parent.height / 10 * 1
-            width: parent.width
+        RowLayout {
+            Layout.fillWidth: true
+
+            Label {
+                text: qsTr("Source audio files")
+                font.bold: true
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
             Button {
-                id: btSource
-                anchors.centerIn: parent
-                height: parent.height / 2
-                width: parent.width / 2
-                onClicked: {
-                    fileDialog.visible = true;
-                    if (afterConvert) {
-                        afterConvert = false;
-                        sourceModel.clear();
-                    }
-                }
-                text: "Select source IR files"
-                background: Rectangle {
-                    id: recSource
-                    implicitWidth: 90
-                    implicitHeight: 30
-                    opacity: enabled ? 1 : 0.3
-                    border.color: btSource.down ? "#FA8072" : "#696969"
-                    border.width: 2
-                    radius: 4
-                }
+                id: _selectSourceButton
+                text: qsTr("Add files…")
+                enabled: !_main._converting
+                onClicked: _sourceDialog.open()
             }
         }
 
         Rectangle {
-            id: sourceItem
-            height: parent.height / 10 * 6
-            width: parent.width
-            color: "lightgray"
-            radius: 5
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: 120
+            color: palette.alternateBase
+            border.color: palette.mid
+            radius: 4
 
             ListView {
-                id: sourceList
+                id: _sourceList
                 anchors.fill: parent
-                flickableDirection: Flickable.AutoFlickIfNeeded
+                anchors.margins: 8
                 clip: true
-                contentWidth: width * 2
-                model: sourceModel
-                ScrollBar.vertical: ScrollBar {
-                    active: true
+                model: _sourceModel
+                spacing: 4
+
+                delegate: Label {
+                    required property string fileName
+                    width: _sourceList.width
+                    text: fileName
+                    elide: Text.ElideMiddle
                 }
-                ScrollBar.horizontal: ScrollBar {
-                    active: true
-                }
-                highlight: Rectangle {
-                    color: "lightsteelblue"
-                    radius: 3
-                }
-                Component {
-                    id: sourceDelegate
-                    Text {
-                        text: fileName
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: {
-                                sourceList.currentIndex = index;
-                            }
-                        }
-                    }
-                }
-                delegate: sourceDelegate
+
+                ScrollBar.vertical: ScrollBar {}
+            }
+
+            Label {
+                anchors.centerIn: parent
+                visible: _sourceModel.count === 0
+                text: qsTr("No source files selected")
+                color: palette.placeholderText
             }
         }
 
-        Rectangle {
-            id: destItem
-            height: parent.height / 10 * 1
-            width: parent.width
-            color: "lightgray"
-            radius: 5
+        RowLayout {
+            Layout.fillWidth: true
 
-            Row {
-                anchors.fill: parent
-                Item {
-                    width: parent.width / 20 * 1
-                    height: parent.height
-                }
-                Item {
-                    width: parent.width / 20 * 13
-                    height: parent.height
-                    TextEdit {
-                        id: destFolder
-                        width: parent.width
-                        anchors.verticalCenter: parent.verticalCenter
-                        clip: true
-                    }
-                }
-                Item {
-                    width: parent.width / 20 * 1
-                    height: parent.height
-                }
-                Button {
-                    id: btDest
-                    height: parent.height / 2
-                    width: parent.width / 20 * 4
-                    anchors.verticalCenter: parent.verticalCenter
-                    onClicked: folderDialog.visible = true
-                    text: "Select destination folder"
-                    background: Rectangle {
-                        id: recDest
-                        implicitWidth: 90
-                        implicitHeight: 30
-                        opacity: enabled ? 1 : 0.3
-                        border.color: btDest.down ? "#FA8072" : "#696969"
-                        border.width: 2
-                        radius: 4
-                    }
-                }
-                Item {
-                    width: parent.width / 20 * 1
-                    height: parent.height
-                }
+            Label {
+                text: qsTr("Destination folder")
+            }
+
+            TextField {
+                id: _destinationField
+                Layout.fillWidth: true
+                text: _core.defaultDestinationPath()
+                readOnly: true
+            }
+
+            Button {
+                text: qsTr("Choose…")
+                enabled: !_main._converting
+                onClicked: _destinationDialog.open()
             }
         }
 
-        Rectangle {
-            id: paramItem
-            height: parent.height / 10 * 1
-            width: parent.width
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 4
+            columnSpacing: 8
+            rowSpacing: 8
 
-            color: "lightgray"
-            radius: 5
-            Row {
-                anchors.fill: parent
-                spacing: 5
-                leftPadding: 5
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Prefix:")
-                }
-                TextField {
-                    id: tfPrefix
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width / 15 //60
-                    text: "_"
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Suffix:")
-                }
-                TextField {
-                    id: tfSuffix
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width / 15//60
-                    text: "_"
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Max files size:")
-                    visible: !lightVer
-                }
-                TextField {
-                    id: tfMaxFileSize
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width / 12 //80
-                    text: "30000"
-                    visible: !lightVer
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Sample rate:")
-                    visible: !lightVer
-                }
-                ComboBox {
-                    id: cbSampleRate
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width / 8 //100
-                    currentIndex: 1
-                    visible: !lightVer
-                    model: ListModel {
-                        ListElement {
-                            Text: "44100"
-                        }
-                        ListElement {
-                            Text: "48000"
-                        }
-                    }
-                }
+            Label {
+                text: qsTr("Prefix")
+            }
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Channels:")
-                    visible: !lightVer
-                }
-                ComboBox {
-                    id: cbChanels
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width / 12 //60
-                    currentIndex: 0
-                    visible: !lightVer
-                    model: ListModel {
-                        ListElement {
-                            Text: "1"
-                        }
-                        ListElement {
-                            Text: "2"
-                        }
-                    }
-                }
+            TextField {
+                id: _prefixField
+                Layout.fillWidth: true
+                text: "_"
+                enabled: !_main._converting
+            }
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Bits:")
-                    visible: !lightVer
+            Label {
+                text: qsTr("Suffix")
+            }
+
+            TextField {
+                id: _suffixField
+                Layout.fillWidth: true
+                text: "_"
+                enabled: !_main._converting
+            }
+
+            Label {
+                text: qsTr("Maximum file size (bytes)")
+            }
+
+            TextField {
+                id: _maxFileSizeField
+                Layout.fillWidth: true
+                text: "30000"
+                enabled: !_main._converting
+                validator: RegularExpressionValidator {
+                    regularExpression: /^[0-9]+$/
                 }
-                ComboBox {
-                    id: cbBitRate
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width / 10 //70
-                    currentIndex: 1
-                    visible: !lightVer
-                    model: ListModel {
-                        ListElement {
-                            Text: "16"
-                        }
-                        ListElement {
-                            Text: "24"
-                        }
-                        ListElement {
-                            Text: "32"
-                        }
-                    }
-                }
+            }
+
+            Label {
+                Layout.columnSpan: 2
+                Layout.fillWidth: true
+                text: qsTr("0 = unlimited")
+                color: palette.placeholderText
+                horizontalAlignment: Text.AlignRight
             }
         }
 
-        Button {
-            id: btConvert
+        RowLayout {
+            Layout.fillWidth: true
 
-            height: parent.height / 10 * 1 * 0.75
-            width: parent.width
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "Start conversion "
-            enabled: sourceModel.count > 0
-
-            background: Rectangle {
-                id: recConvert
-                implicitWidth: 90
-                implicitHeight: 30
-                opacity: enabled ? 1 : 0.3
-                border.color: btConvert.down ? "#FA8072" : "#696969"
-                border.width: 2
-                radius: 4
+            Label {
+                text: qsTr("Output format: 44.1 kHz, 16-bit, stereo")
+                color: palette.placeholderText
             }
-            onClicked: {
-                var destPath;
-                var filesCount = sourceModel.rowCount();
-                var fileList = [];
-                fileList.length = filesCount;
-                for (var i = 0; i < filesCount; i++) {
-                    fileList[i] = sourceModel.get(i).fileName;
-                }
-                fileOkCount = prBar.value = 0;
-                fileCount = prBar.to = filesCount;
-                if (_core.setDestinationPath(destFolder.text)) {
-                    _core.setOutputFormat(44100, 16, 2, 0);
-                    _core.setPrefixSuffix(tfPrefix.text, tfSuffix.text);
-                    _core.startConvert(fileList);
-                    main.wait = true;
-                }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            CheckBox {
+                id: _overwriteCheck
+                text: qsTr("Overwrite existing files")
+                enabled: !_main._converting
             }
         }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            Button {
+                id: _startButton
+                Layout.fillWidth: true
+                text: qsTr("Start conversion")
+                enabled: !_main._converting && _sourceModel.count > 0
+                onClicked: {
+                    const maxSize = Number(_maxFileSizeField.text)
+                    if (!Number.isSafeInteger(maxSize) || maxSize < 0) {
+                        _errorDialog.text = qsTr("Maximum file size must be a non-negative integer.")
+                        _errorDialog.open()
+                        return
+                    }
+
+                    if (!_core.setDestinationPath(_destinationField.text))
+                        return
+                    if (!_core.setOutputFormat(44100, 16, 2, maxSize))
+                        return
+                    if (!_core.setPrefixSuffix(_prefixField.text, _suffixField.text))
+                        return
+                    if (!_core.setOverwriteExisting(_overwriteCheck.checked))
+                        return
+
+                    const files = []
+                    for (let index = 0; index < _sourceModel.count; ++index)
+                        files.push(_sourceModel.get(index).fileName)
+
+                    _main._fileCount = files.length
+                    _main._convertedCount = 0
+                    _main._failedCount = 0
+                    _main._fileErrors = []
+                    _progressBar.value = 0
+                    _progressBar.to = files.length
+                    _main._converting = true
+                    _core.startConvert(files)
+                }
+            }
+
+            Button {
+                text: qsTr("Cancel")
+                enabled: _main._converting
+                onClicked: _core.cancel()
+            }
+        }
+
+        ProgressBar {
+            id: _progressBar
+            Layout.fillWidth: true
+            from: 0
+            to: 1
+            value: 0
+            visible: _main._converting
+        }
+    }
+
+    Component.onCompleted: {
+        const savedDestination = _core.localFilePath(_destinationDialog.currentFolder)
+        if (savedDestination.length > 0)
+            _destinationField.text = savedDestination
     }
 
     FileDialog {
-        id: fileDialog
-
-        visible: false
-        title: "Choose a file"
+        id: _sourceDialog
+        title: qsTr("Select source audio files")
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["WAV files (*.wav)", "All files (*.*)"]
+        nameFilters: [qsTr("WAV files (*.wav)"), qsTr("All files (*.*)")]
 
         onAccepted: {
-            for (var i = 0; i < currentFiles.length; ++i) {
-                var filePresent = false;
-                var cleanPath = currentFiles[i].toString();
-                cleanPath = (Qt.platform.os === "windows") ? decodeURIComponent(cleanPath.replace(/^(file:\/{3})|(qrc:\/{2})|(http:\/{2})/, "")) : decodeURIComponent(cleanPath.replace(/^(file:\/{2})|(qrc:\/{2})|(http:\/{2})/, ""));
-                for (var j = 0; j < sourceModel.rowCount(); j++) {
-                    if (cleanPath === sourceModel.get(j).fileName) {
-                        filePresent = true;
+            for (const url of selectedFiles) {
+                const localPath = _core.localFilePath(url)
+                if (localPath.length === 0)
+                    continue
+
+                let alreadyAdded = false
+                for (let index = 0; index < _sourceModel.count; ++index) {
+                    if (_sourceModel.get(index).fileName === localPath) {
+                        alreadyAdded = true
+                        break
                     }
                 }
-                if (filePresent === false) {
-                    sourceModel.append({
-                        "fileName": cleanPath
-                    });
-                }
+                if (!alreadyAdded)
+                    _sourceModel.append({ fileName: localPath })
             }
         }
     }
 
     FolderDialog {
-        id: folderDialog
-        visible: false
-        title: "Choose a dest folder"
-
-        currentFolder: Labs.StandardPaths.writableLocation(Labs.StandardPaths.DocumentsLocation) + "/AMT/EgoGIG/convertedWAV"
+        id: _destinationDialog
+        title: qsTr("Choose destination folder")
+        currentFolder: _core.defaultDestinationUrl()
 
         onAccepted: {
-            var cleanPath = currentFolder.toString();
-            cleanPath = (Qt.platform.os === "windows") ? decodeURIComponent(cleanPath.replace(/^(file:\/{3})|(qrc:\/{2})|(http:\/{2})/, "")) : decodeURIComponent(cleanPath.replace(/^(file:\/{2})|(qrc:\/{2})|(http:\/{2})/, ""));
-            destFolder.text = cleanPath;
+            const localPath = _core.localFilePath(selectedFolder)
+            if (localPath.length > 0)
+                _destinationField.text = localPath
         }
     }
 
-    Component.onCompleted: {
-        var cleanPath = folderDialog.currentFolder.toString();
-        cleanPath = (Qt.platform.os === "windows") ? decodeURIComponent(cleanPath.replace(/^(file:\/{3})|(qrc:\/{2})|(http:\/{2})/, "")) : decodeURIComponent(cleanPath.replace(/^(file:\/{2})|(qrc:\/{2})|(http:\/{2})/, ""));
-        destFolder.text = cleanPath;
+    MessageDialog {
+        id: _resultDialog
+        title: qsTr("Conversion results")
+        text: {
+            let summary = qsTr("Converted files: %1\nNot converted files: %2")
+                    .arg(_main._convertedCount)
+                    .arg(_main._failedCount)
+            if (_main._fileErrors.length > 0)
+                summary += "\n\n" + qsTr("Errors:") + "\n" + _main._fileErrors.join("\n")
+            return summary
+        }
     }
 
     MessageDialog {
-        id: resultDialog
-        title: "DONE!!!"
-
-        text: "Converted files: " + fileOkCount + "\n" + ((fileCount - fileOkCount) ? "Not converted files: " + (fileCount - fileOkCount) : "")
-    }
-
-    MessageDialog {
-        id: errorMsg
-
+        id: _errorDialog
         title: qsTr("Error")
-    }
-
-    Item {
-        id: rWait
-
-        anchors.fill: parent
-        visible: main.wait
-
-        Rectangle {
-            anchors.fill: parent
-            opacity: 0.5
-
-            color: "grey"
-        }
-
-        ProgressBar {
-            id: prBar
-            height: parent.height / 10 * 1
-            width: parent.width * 0.5
-
-            visible: rWait.visible
-
-            anchors.centerIn: parent
-            value: 0
-        }
-
-        //        BusyIndicator
-        //        {
-        //            id : bI
-        //            visible: rWait.visible
-
-        //            width:  parent.width/10
-        //            height: width
-        //            anchors.centerIn: parent
-        //        }
-
-        MouseArea {
-            id: mWait
-            anchors.fill: parent
-        }
+        buttons: MessageDialog.Ok
     }
 
     ListModel {
-        id: sourceModel
+        id: _sourceModel
     }
 
     Connections {
         target: _core
 
-        function onSgResamplingFinished(fileName) {
-            for (var i = 0; i < sourceModel.rowCount(); i++) {
-                if (fileName === sourceModel.get(i).fileName) {
-                    sourceModel.remove(i);
-                    fileOkCount++;
-                    prBar.value++;
-                }
+        function onFileConverted(fileName) {
+            for (let index = _sourceModel.count - 1; index >= 0; --index) {
+                if (_sourceModel.get(index).fileName === fileName)
+                    _sourceModel.remove(index)
             }
+            ++_main._convertedCount
         }
 
-        function onSgOperationFinished() {
-            resultDialog.open();
-            main.wait = false;
-            afterConvert = true;
+        function onFileFailed(fileName, error) {
+            ++_main._failedCount
+            _main._fileErrors = _main._fileErrors.concat([qsTr("%1: %2").arg(fileName).arg(error)])
         }
 
-        function onSgError(description) {
-            errorMsg.text = description;
-            errorMsg.open();
+        function onProgressChanged(completed, total) {
+            _progressBar.to = total
+            _progressBar.value = completed
+        }
+
+        function onOperationFinished(convertedCount, failedCount, wasCancelled) {
+            _main._convertedCount = convertedCount
+            _main._failedCount = failedCount
+            _main._converting = false
+            if (wasCancelled)
+                _main._fileErrors = [qsTr("Conversion cancelled.")].concat(_main._fileErrors)
+            _resultDialog.open()
+        }
+
+        function onErrorOccurred(description) {
+            _errorDialog.text = description
+            _errorDialog.open()
         }
     }
 }

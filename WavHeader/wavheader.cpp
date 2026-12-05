@@ -4,6 +4,11 @@
 
 namespace
 {
+constexpr char riffChunkId[4] = { 'R', 'I', 'F', 'F' };
+constexpr char waveFormatId[4] = { 'W', 'A', 'V', 'E' };
+constexpr char formatChunkId[4] = { 'f', 'm', 't', ' ' };
+constexpr char dataChunkId[4] = { 'd', 'a', 't', 'a' };
+
 void appendLittleEndian16(QByteArray &data, quint16 value)
 {
     data.append(static_cast<char>(value & 0xff));
@@ -50,10 +55,10 @@ QByteArray WavHeader::makePcmHeader(quint16 channels, quint32 sampleRate, quint1
 
     QByteArray header;
     header.reserve(44);
-    header.append("RIFF", 4);
+    header.append(riffChunkId, sizeof(riffChunkId));
     appendLittleEndian32(header, static_cast<quint32>(riffSize));
-    header.append("WAVE", 4);
-    header.append("fmt ", 4);
+    header.append(waveFormatId, sizeof(waveFormatId));
+    header.append(formatChunkId, sizeof(formatChunkId));
     appendLittleEndian32(header, 16);
     appendLittleEndian16(header, 1);
     appendLittleEndian16(header, channels);
@@ -61,7 +66,7 @@ QByteArray WavHeader::makePcmHeader(quint16 channels, quint32 sampleRate, quint1
     appendLittleEndian32(header, static_cast<quint32>(byteRate));
     appendLittleEndian16(header, static_cast<quint16>(blockAlign));
     appendLittleEndian16(header, bitsPerSample);
-    header.append("data", 4);
+    header.append(dataChunkId, sizeof(dataChunkId));
     appendLittleEndian32(header, static_cast<quint32>(dataSize));
 
     if (error)

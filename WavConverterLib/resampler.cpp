@@ -328,7 +328,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         QFile source(inputFilePath);
         if (!source.open(QIODevice::ReadOnly))
             return failure(translated("Cannot read the source audio file"));
-        QByteArray buffer(64 * 1024, Qt::Uninitialized);
+        QByteArray buffer(64 * 1024, '\0');
         while (true)
         {
             if (cancelRequested && cancelRequested->load())
@@ -381,7 +381,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
             return failure(translated("SoX could not create an effects chain"));
 
         sox_signalinfo_t flowSignal = input->signal;
-        char *inputArguments[] = { reinterpret_cast<char *>(input.get()) };
+        char *inputArguments[] = { static_cast<char *>(static_cast<void *>(input.get())) };
         if (!addEffect(chain.get(), "input", 1, inputArguments, &flowSignal, &outputSignal, &soxError))
             return failure(soxError);
 
@@ -397,7 +397,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
                 return failure(soxError);
         }
 
-        char *outputArguments[] = { reinterpret_cast<char *>(output.get()) };
+        char *outputArguments[] = { static_cast<char *>(static_cast<void *>(output.get())) };
         if (!addEffect(chain.get(), "output", 1, outputArguments, &flowSignal, &outputSignal, &soxError))
             return failure(soxError);
 
@@ -466,7 +466,7 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         return failure(translated("Cannot seek to the WAV audio data"));
     }
 
-    QByteArray buffer(64 * 1024, Qt::Uninitialized);
+    QByteArray buffer(64 * 1024, '\0');
     quint64 remaining = outputDataSize;
     while (remaining > 0)
     {

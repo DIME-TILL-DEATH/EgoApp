@@ -1,4 +1,5 @@
     find_package(Qt6 REQUIRED COMPONENTS Test Widgets Concurrent)
+    link_libraries(WavHeader)
 
     # Tests that exercise the production translator need the bundled catalogs,
     # but must generate their own resource sources instead of reusing the

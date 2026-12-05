@@ -33,7 +33,8 @@ The diagram is conceptual, not a complete call graph.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
 - `MainApplication/tests/` — isolated Qt Test targets and shared test support.
-- `WavConverterLib/` and `WavConverterShell/` — legacy SoX-based converter path.
+- `WavHeader/` — SoX-independent static PCM WAV-header writer shared by the main application and legacy converter.
+- `WavConverterLib/` and `WavConverterShell/` — isolated legacy SoX-based converter path.
 
 ## Runtime and QML boundary
 
@@ -42,6 +43,7 @@ The diagram is conceptual, not a complete call graph.
 - QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.
 - UiCore is the application facade and composition root. It owns the QML-facing models and coordinates `WorkspaceCoordinator`, `PlaylistService`, localization, and external-tool workflows; keep internal services and filesystem policy in C++ rather than exposing them to QML merely to remove short delegations. Settings and workspace filesystem adapters remain injectable for deterministic tests.
 - The primary audio path uses Qt Multimedia. SoX-based conversion remains an isolated legacy path.
+- Both `MediaImportService` and the legacy converter use `WavHeader`; WAV header serialization does not depend on SoX.
 
 ## Responsibility map
 
@@ -55,6 +57,7 @@ The diagram is conceptual, not a complete call graph.
 | PlaylistModel | One playlist's song state and Qt Model/View contract |
 | SdContentModel | Workspace media browser, selection, decoder lifecycle, QML-facing import state |
 | MediaImportService | Safe WAV/MIDI output transactions and shared SONGS directory preparation |
+| WavHeader | Shared, SoX-independent PCM WAV header serialization |
 | SoundCore | QML playback facade, playback-target identity, and source/model validation |
 | EditorNavigationController | Active playlist/audio-tree context, Tab switching, and routing Up/Down/Space to the focused editor |
 | SoundPlayer | Decoder, mixer, and audio-output lifecycle |
