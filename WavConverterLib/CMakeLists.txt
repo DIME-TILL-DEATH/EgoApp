@@ -7,7 +7,6 @@ if(IOS)
 else()
     qt_add_library(converter-lib SHARED
         resampler.cpp resampler.h
-        wavutils.cpp wavutils.h
     )
 endif()
 
@@ -121,3 +120,5 @@ endif()
 target_include_directories(converter-lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/include/
 )
+
+target_link_libraries(converter-lib PUBLIC WavHeader)

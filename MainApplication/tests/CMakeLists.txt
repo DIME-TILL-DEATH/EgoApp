@@ -386,3 +386,18 @@
     )
     add_test(NAME converter_core_tests COMMAND converter_core_tests)
 
+
+
+    # These test executables compile MediaImportService directly rather than
+    # linking the application target, so link the shared WAV header primitive.
+    foreach(_wav_header_test_target IN ITEMS
+        soundcore_tests
+        sdcontentmodel_tests
+        workspacecoordinator_tests
+        uicore_tests
+        workspace_application_integration_tests
+        uicore_qml_integration_tests
+        media_playback_integration_tests
+    )
+        target_link_libraries(${_wav_header_test_target} PRIVATE WavHeader)
+    endforeach()
