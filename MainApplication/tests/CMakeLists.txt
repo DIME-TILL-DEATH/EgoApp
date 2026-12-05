@@ -412,6 +412,7 @@
                 WavHeader
         )
         add_test(NAME converter_resampler_tests COMMAND converter_resampler_tests)
+        set_tests_properties(converter_resampler_tests PROPERTIES TIMEOUT 120)
         add_custom_command(TARGET converter_resampler_tests POST_BUILD
             COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "$<TARGET_FILE:converter-lib>"

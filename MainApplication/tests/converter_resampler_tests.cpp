@@ -4,6 +4,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <cstdio>
+
 #include "resampler.h"
 #include "wavheader.h"
 
@@ -44,12 +46,19 @@ class ConverterResamplerTests final : public QObject
 private slots:
     void initTestCase()
     {
-        if (!Resampler::isAvailable())
+        std::fprintf(stderr, "converter resampler: before SoX initialization\\n");
+        std::fflush(stderr);
+        const bool available = Resampler::isAvailable();
+        std::fprintf(stderr, "converter resampler: after SoX initialization (%d)\\n", available);
+        std::fflush(stderr);
+        if (!available)
             QSKIP("The SoX runtime library is not available in this environment");
     }
 
     void convertsMono22050ToStereo44100()
     {
+        std::fprintf(stderr, "converter resampler: mono conversion test\\n");
+        std::fflush(stderr);
         QTemporaryDir directory;
         QVERIFY(directory.isValid());
         const QString input = directory.filePath(QStringLiteral("mono.wav"));
@@ -57,7 +66,11 @@ private slots:
         QVERIFY(writeInputWav(input));
 
         Resampler resampler;
+        std::fprintf(stderr, "converter resampler: before mono convertFile\\n");
+        std::fflush(stderr);
         const ResampleResult result = resampler.convertFile(input, output);
+        std::fprintf(stderr, "converter resampler: after mono convertFile (%d)\\n", result.ok);
+        std::fflush(stderr);
         QVERIFY2(result.ok, qPrintable(result.error));
 
         QFile file(output);
