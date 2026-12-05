@@ -42,9 +42,13 @@ target_include_directories(${WAVCONVERTER_TARGET} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../WavConverterLib/"
 )
 
-qt_add_translations(${WAVCONVERTER_TARGET}
+qt_add_lrelease(
     TS_FILES translations/WavConverter_ru.ts
-    RESOURCE_PREFIX "/i18n"
+    QM_FILES_OUTPUT_VARIABLE WAVCONVERTER_TRANSLATION_QM_FILES
+)
+qt_add_resources(${WAVCONVERTER_TARGET} "wavconverter_translations"
+    PREFIX "/i18n"
+    FILES ${WAVCONVERTER_TRANSLATION_QM_FILES}
 )
 
 target_link_libraries(${WAVCONVERTER_TARGET} PRIVATE

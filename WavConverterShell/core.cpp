@@ -54,10 +54,12 @@ void Core::migrateLegacySettings()
     const QString legacyApplicationName =
             QString::fromLatin1(QByteArray::fromHex(QByteArrayLiteral("495220636f6e766572746f72")));
     QSettings legacySettings(QStringLiteral("AMT"), legacyApplicationName);
-    const QStringList keys = { QStringLiteral("x"), QStringLiteral("y"), QStringLiteral("width"),
-                               QStringLiteral("height"), QStringLiteral("fileFolder"), QStringLiteral("destFolder"),
-                               QStringLiteral("filePrefix"), QStringLiteral("fileSuffix"), QStringLiteral("maxFileSize"),
-                               QStringLiteral("sampleRate"), QStringLiteral("chanels"), QStringLiteral("bitRate") };
+    const QStringList keys = { QStringLiteral("x"),           QStringLiteral("y"),
+                               QStringLiteral("width"),       QStringLiteral("height"),
+                               QStringLiteral("fileFolder"),  QStringLiteral("destFolder"),
+                               QStringLiteral("filePrefix"),  QStringLiteral("fileSuffix"),
+                               QStringLiteral("maxFileSize"), QStringLiteral("sampleRate"),
+                               QStringLiteral("chanels"),     QStringLiteral("bitRate") };
 
     currentSettings.beginGroup(QStringLiteral("General"));
     legacySettings.beginGroup(QStringLiteral("General"));
