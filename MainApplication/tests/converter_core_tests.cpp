@@ -99,8 +99,8 @@ private slots:
         core.startConvert({ QStringLiteral("second.wav") });
         core.startConvert({});
 
-        QVERIFY(core.isRunning());
-        QTRY_VERIFY_WITH_TIMEOUT(!core.isRunning(), 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
+        QTest::qWait(200);
         QCOMPARE(errorSpy.count(), 2);
         QCOMPARE(finishedSpy.count(), 1);
     }

@@ -176,7 +176,8 @@ void Core::startConvert(const QStringList &fileList)
         return;
     }
 
-    const auto failToStart = [this, &fileList](const QString &error) {
+    const auto failToStart = [this, &fileList](const QString &error)
+    {
         m_isRunning.store(false);
         emit errorOccurred(error);
         emit operationFinished(0, static_cast<int>(fileList.size()), false);
