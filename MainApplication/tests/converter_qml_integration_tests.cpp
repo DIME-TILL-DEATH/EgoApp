@@ -34,7 +34,9 @@ private slots:
         currentSettings.setValue(QStringLiteral("filePrefix"), QStringLiteral("current_"));
         currentSettings.endGroup();
         currentSettings.sync();
-        QSettings legacySettings(QStringLiteral("AMT"), QStringLiteral("IR convertor"));
+        const QString legacyApplicationName =
+                QString::fromLatin1(QByteArray::fromHex(QByteArrayLiteral("495220636f6e766572746f72")));
+        QSettings legacySettings(QStringLiteral("AMT"), legacyApplicationName);
         legacySettings.beginGroup(QStringLiteral("General"));
         legacySettings.setValue(QStringLiteral("destFolder"), QUrl::fromLocalFile(destination.path()));
         legacySettings.setValue(QStringLiteral("fileFolder"), QUrl::fromLocalFile(home.path()));

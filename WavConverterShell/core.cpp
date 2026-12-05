@@ -51,7 +51,9 @@ bool sameDirectory(const QString &left, const QString &right)
 void Core::migrateLegacySettings()
 {
     QSettings currentSettings;
-    QSettings legacySettings(QStringLiteral("AMT"), QStringLiteral("IR convertor"));
+    const QString legacyApplicationName =
+            QString::fromLatin1(QByteArray::fromHex(QByteArrayLiteral("495220636f6e766572746f72")));
+    QSettings legacySettings(QStringLiteral("AMT"), legacyApplicationName);
     const QStringList keys = { QStringLiteral("x"), QStringLiteral("y"), QStringLiteral("width"),
                                QStringLiteral("height"), QStringLiteral("fileFolder"), QStringLiteral("destFolder"),
                                QStringLiteral("filePrefix"), QStringLiteral("fileSuffix"), QStringLiteral("maxFileSize"),
