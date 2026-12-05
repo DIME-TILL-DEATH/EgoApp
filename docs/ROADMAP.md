@@ -38,6 +38,41 @@ Before implementation, inspect the existing application settings and startup lif
 
 Use TDD for state transitions, startup decisions, and any geometry/visibility behavior that can be tested reliably. Update relevant documentation alongside implementation.
 
+### Legacy SoX WAV converter hardening (approved)
+
+Bring the isolated legacy `WavConverterLib` / `WavConverterShell` utility to a safe, deterministic, testable state. This work must not refactor the primary Qt audio path (`UiCore`, `SdContentModel`, or related application architecture); touch application code only for the explicitly listed WAV-header reuse and external-tool launcher integration.
+
+**Execution sequence (TDD; keep each stage as a coherent change):**
+
+1. **WAV primitives and SoX resampler safety**
+   - Extract a SoX-independent `WavHeader` library and make both converter and `MediaImportService` use it without changing the application's existing 44-byte PCM header output.
+   - Replace QObject-based WAV utilities with small stateless helpers; parse RIFF chunks correctly, stream payloads, validate alignment/size/overflow, and write atomically.
+   - Make SoX initialization process-wide and serialized; use RAII for every SoX resource, check every SoX return value, return structured errors, validate format parameters, and safely handle paths not representable in the local 8-bit encoding.
+   - Prevent source overwrite and implicit destination overwrite; use unique/temporary files and clean up on every failure.
+   - Add golden/header unit tests and conditional SoX integration tests (skip only when the matching library is unavailable).
+
+2. **Converter Core lifecycle and batch semantics**
+   - Snapshot configuration at start; reject mutations while running; retain the double-start guard.
+   - Add cancellation, progress, per-file success/failure results, accurate counters, and exactly-once completion signaling.
+   - Generate safe `.wav` output names from complete base names; validate prefix/suffix, prevent collisions and source overwrite, and keep the supported output format fixed at 44.1 kHz / 16-bit / stereo.
+   - Expand deterministic stub-resampler tests for settings snapshots, cancellation, failures, naming, collisions, and settings migration.
+
+3. **QML, localization, and application integration**
+   - Pass actual supported UI settings to Core, explain the max-size field in bytes, add explicit overwrite control, disable mutable controls while running, expose cancel/progress, and list file-level errors.
+   - Replace URL parsing in QML with a C++ `QUrl::toLocalFile` helper; localize user-facing strings and add Russian translations.
+   - Rename converter identifiers consistently, fix the Linux executable name, verify macOS bundle layout, and cover launcher behavior with a fake platform test.
+   - Add a QML integration test proving the UI contract reaches Core.
+
+4. **Build, licensing, documentation, and verification**
+   - Fail early with actionable CMake diagnostics when a platform's SoX binary is missing; do not fabricate or modify third-party binaries.
+   - Record SoX/codecs versions, build configuration, and applicable license texts in `THIRD_PARTY_LICENSES.md`; leave unknown build provenance explicitly unresolved.
+   - Update affected architecture/platform/AI documentation and `HANDOFF.md` in the same coherent changes.
+   - Run formatter checks and all available CI tests; report platform/runtime checks that cannot be performed in the available CI matrix.
+
+**Acceptance constraints:** preserve user data; no SoX calls outside the serialization guard; no unchecked SoX API results; no successful result before committed output; no stale temp files; no implicit overwrite; no `qDebug` or IR/Convertor legacy naming in converter code; and no unrelated refactoring of the main application.
+
+Remove this execution plan from the active roadmap when the approved work is complete; retain evidence and historical details in `HANDOFF.md` / Git history.
+
 ### Меню настройки MIDI
 
 Изучить, какие настройки MIDI доступны в устройстве, и разработать отдельное окно, позволяющее их настроить. В окне должно быть предупреждение, начиная с какой версии прошивки доступны эти настройки.
