@@ -97,9 +97,11 @@ private slots:
         QSignalSpy finishedSpy(&core, &Core::operationFinished);
         core.startConvert({ QStringLiteral("first.wav") });
         core.startConvert({ QStringLiteral("second.wav") });
+        core.startConvert({});
 
-        QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
-        QCOMPARE(errorSpy.count(), 1);
+        QVERIFY(core.isRunning());
+        QTRY_VERIFY_WITH_TIMEOUT(!core.isRunning(), 5000);
+        QCOMPARE(errorSpy.count(), 2);
         QCOMPARE(finishedSpy.count(), 1);
     }
 

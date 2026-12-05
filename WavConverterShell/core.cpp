@@ -170,41 +170,56 @@ bool Core::setOverwriteExisting(bool overwrite)
 
 void Core::startConvert(const QStringList &fileList)
 {
-    if (fileList.isEmpty())
-    {
-        emit errorOccurred(tr("Select at least one source audio file."));
-        emit operationFinished(0, 0, false);
-        return;
-    }
-    if (m_destinationDir.path().isEmpty() || !m_destinationDir.exists())
-    {
-        emit errorOccurred(tr("The destination directory is not available."));
-        emit operationFinished(0, static_cast<int>(fileList.size()), false);
-        return;
-    }
-    const QString validationError = Resampler::validateFormat(m_outputWavFormat);
-    if (!validationError.isEmpty())
-    {
-        emit errorOccurred(validationError);
-        emit operationFinished(0, static_cast<int>(fileList.size()), false);
-        return;
-    }
     if (m_isRunning.exchange(true))
     {
         emit errorOccurred(tr("A conversion is already in progress."));
         return;
     }
 
-    m_conversionFuture.waitForFinished();
-    m_cancelRequested.store(false);
+    const auto failToStart = [this, &fileList](const QString &error) {
+        m_isRunning.store(false);
+        emit errorOccurred(error);
+        emit operationFinished(0, static_cast<int>(fileList.size()), false);
+    };
 
-    ConversionSettings settings;
-    settings.destinationPath = m_destinationDir.absolutePath();
-    settings.prefix = m_prefix;
-    settings.suffix = m_suffix;
-    settings.outputFormat = m_outputWavFormat;
-    settings.overwriteExisting = m_overwriteExisting;
-    m_conversionFuture = QtConcurrent::run(&Core::convertFiles, this, fileList, settings);
+    if (fileList.isEmpty())
+    {
+        failToStart(tr("Select at least one source audio file."));
+        return;
+    }
+    if (m_destinationDir.path().isEmpty() || !m_destinationDir.exists())
+    {
+        failToStart(tr("The destination directory is not available."));
+        return;
+    }
+    const QString validationError = Resampler::validateFormat(m_outputWavFormat);
+    if (!validationError.isEmpty())
+    {
+        failToStart(validationError);
+        return;
+    }
+
+    try
+    {
+        m_conversionFuture.waitForFinished();
+        m_cancelRequested.store(false);
+
+        ConversionSettings settings;
+        settings.destinationPath = m_destinationDir.absolutePath();
+        settings.prefix = m_prefix;
+        settings.suffix = m_suffix;
+        settings.outputFormat = m_outputWavFormat;
+        settings.overwriteExisting = m_overwriteExisting;
+        m_conversionFuture = QtConcurrent::run(&Core::convertFiles, this, fileList, settings);
+    }
+    catch (const std::exception &exception)
+    {
+        failToStart(tr("Could not start conversion: %1").arg(QString::fromLocal8Bit(exception.what())));
+    }
+    catch (...)
+    {
+        failToStart(tr("Could not start conversion."));
+    }
 }
 
 void Core::cancel()
