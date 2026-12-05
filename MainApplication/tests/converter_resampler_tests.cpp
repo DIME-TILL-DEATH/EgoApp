@@ -120,7 +120,7 @@ private slots:
         QCOMPARE(littleEndian32(header, 4), quint32(46));
         QCOMPARE(file.size(), qint64(54));
         QVERIFY(file.seek(53));
-        QCOMPARE(file.read(1), QByteArray(1, '\\0'));
+        QCOMPARE(file.read(1), QByteArray(1, '\0'));
     }
 
     void convertsSameNamedInputsFromDifferentFoldersWithoutTemporaryCollision()

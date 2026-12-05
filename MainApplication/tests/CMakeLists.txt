@@ -412,6 +412,13 @@
                 WavHeader
         )
         add_test(NAME converter_resampler_tests COMMAND converter_resampler_tests)
+        add_custom_command(TARGET converter_resampler_tests POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_FILE:converter-lib>"
+                "$<TARGET_FILE_DIR:converter_resampler_tests>"
+            COMMENT "Staging the converter runtime DLL beside its integration test"
+            VERBATIM
+        )
     endif()
 
     if(TARGET converter-lib)

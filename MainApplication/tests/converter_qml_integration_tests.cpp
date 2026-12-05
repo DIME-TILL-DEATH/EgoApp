@@ -78,7 +78,7 @@ private slots:
 
         QSignalSpy finishedSpy(&core, &Core::operationFinished);
         QVERIFY(finishedSpy.isValid());
-        QVERIFY(QMetaObject::invokeMethod(startButton, "click"));
+        QVERIFY(QMetaObject::invokeMethod(startButton, "clicked"));
 
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
         const WavFormat format = stubResamplerFormat();
