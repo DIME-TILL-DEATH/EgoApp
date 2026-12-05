@@ -115,6 +115,8 @@ if(APPLE)
     )
 endif()
 
+target_link_libraries(converter-lib PUBLIC WavHeader)
+
 target_include_directories(converter-lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/include/
 )

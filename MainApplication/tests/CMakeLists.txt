@@ -382,3 +382,14 @@
     )
     add_test(NAME converter_core_tests COMMAND converter_core_tests)
 
+
+    add_executable(wavheader_tests
+        wavheader_tests.cpp
+    )
+    target_link_libraries(wavheader_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+            WavHeader
+    )
+    add_test(NAME wavheader_tests COMMAND wavheader_tests)
