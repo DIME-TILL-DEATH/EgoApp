@@ -117,11 +117,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$RUNNER_OS" == "macOS" ]]; then
-            BUILD_CONVERTER=ON
-          else
-            BUILD_CONVERTER=OFF
-          fi
+          BUILD_CONVERTER=ON
           cmake -S . -B build-tests \
             -DBUILD_TESTING=ON \
             -DCMAKE_BUILD_TYPE=Debug \

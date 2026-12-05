@@ -335,8 +335,10 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
     QTemporaryFile stagedInput;
     if (!isLocal8BitRepresentable(inputFilePath))
     {
-        stagedInput.setFileTemplate(
-                QDir(temporaryDirectory).filePath(QStringLiteral(".wavconverter-input-XXXXXX.wav")));
+        QString stagedInputTemplate = QStringLiteral(".wavconverter-input-XXXXXX");
+        if (!inputInfo.suffix().isEmpty())
+            stagedInputTemplate += QStringLiteral(".") + inputInfo.suffix();
+        stagedInput.setFileTemplate(QDir(temporaryDirectory).filePath(stagedInputTemplate));
         stagedInput.setAutoRemove(true);
         if (!stagedInput.open())
             return failure(translated("Cannot create a temporary copy of the source file"));
