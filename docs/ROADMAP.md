@@ -122,7 +122,7 @@ Bring the isolated legacy WAV converter to a safe, deterministic, testable state
 
 **Acceptance criteria:** no unsafe SoX object copying or unguarded SoX calls; no source overwrite; no success before durable output completion; no leaked temporary files; actual UI settings reach Core; accurate per-file results; no legacy IR/Convertor identifiers or converter qDebug calls; formatter and feasible CI checks pass. Do not invent unavailable platform binaries or claim untested platform support.
 
-**Known investigation notes:** the current tree contains a macOS libsox.a, so verify its architecture/link compatibility rather than assuming it is absent. The macOS deployment currently places wavconverter inside EgoGIG.app/Contents/MacOS; launcher changes must follow the actual bundle layout. The Linux launcher currently refers to the obsolete IrConverter name.
+**Known investigation notes:** the tracked Linux libsox.so is ELF x86_64 only and CMake rejects other Linux architectures; the tracked macOS libsox.a is a universal x86_64/arm64 archive. The macOS deployment currently places wavconverter inside EgoGIG.app/Contents/MacOS; launcher changes must follow the actual bundle layout. The Linux launcher previously referred to the obsolete IrConverter name and is corrected on this branch.
 
 ### Remaining review candidates not covered by the approved stages
 
