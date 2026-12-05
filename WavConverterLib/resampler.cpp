@@ -219,8 +219,8 @@ bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
     return false;
 }
 
-bool addEffect(sox_effects_chain_t *chain, const char *name, int argc, char *const argv[],
-               sox_signalinfo_t *signal, const sox_signalinfo_t *outputSignal, QString *error)
+bool addEffect(sox_effects_chain_t *chain, const char *name, int argc, char *const argv[], sox_signalinfo_t *signal,
+               const sox_signalinfo_t *outputSignal, QString *error)
 {
     const sox_effect_handler_t *handler = sox_find_effect(name);
     if (!handler)
