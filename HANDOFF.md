@@ -11,9 +11,11 @@
 
 - The approved execution plan is recorded in `docs/ROADMAP.md`; do not refactor the primary Qt audio path.
 - Implemented on the topic branch so far: shared SoX-independent `WavHeader` library and golden/overflow tests; `MediaImportService` now uses the shared writer; a first pass of RAII/serialized SoX calls, RIFF chunk parsing, streamed output, path staging, size alignment, and atomic output; deterministic Core lifecycle, naming, cancellation, progress, and per-file result contracts; QML controls and Russian catalog; Linux launcher naming and platform tests; early SoX library checks; third-party license inventory.
-- The topic branch currently contains remote Git commits only. No local or CI verification has yet been recorded for this workstream. Treat the implementation as in progress, not complete.
-- Immediate next action: open a draft PR to trigger the existing CI matrix, inspect compiler/test/formatter failures, and iterate. Then finish missing Core/QML integration tests, SoX integration edge cases, license provenance, and update this handoff with actual CI evidence.
-- Known open checks: verify all SoX binaries' exact source/configuration and optional codec set; validate Windows Unicode paths and all platform runtime behavior; confirm the generated Windows ARM64 SoX artifacts in CI; run `scripts/format_code.py --check`.
+- Draft PR [#43](https://github.com/DIME-TILL-DEATH/EgoApp/pull/43) is open from this branch. The first completed CI run on `a361599` passed repository formatting, all 16 Ubuntu Qt Test targets (including the SoX integration suite), and Linux/Windows x64 Release builds.
+- The first macOS run exposed two test-only issues (the expected odd-data pad byte literal and invocation of a nonexistent QML `click()` method); both were corrected on `7d25e6c`. The first Windows x64 test run exposed a missing `WavConverterLib.dll` beside the resampler integration test; CMake now stages the runtime DLL next to that executable.
+- The first Windows ARM64 run built SoX 14.4.2 and the converter, but the SoX integration test timed out after 25 minutes without diagnostic output. The current branch adds a 120-second test timeout and explicit initialization/first-conversion markers to isolate the hang. Treat ARM64 runtime as unverified until this is resolved.
+- Current CI run for `7d25e6c` is in progress. Do not mark the PR ready until macOS, Windows x64, and Windows ARM64 test results are understood.
+- Open checks: identify and resolve the Windows ARM64 SoX integration timeout; verify all tracked SoX binaries' exact source/configuration and optional codec set; validate Windows Unicode paths and platform runtime behavior. The formatter and Linux/Windows x64 Release checks have already passed on the preceding commit.
 
 ## Current baseline
 

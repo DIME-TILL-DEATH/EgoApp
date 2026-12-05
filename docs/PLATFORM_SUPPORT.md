@@ -13,7 +13,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 |---|---:|---|---|
 | macOS | 6.7.3 | macOS 11 | Build/tests in CI; minimum-OS runtime and release-signing validation are owner-side |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native Debug/tests and Release installer compilation pass in CI; runtime support is not claimed |
+| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native dependency/build checks run in CI, but the SoX integration runtime test is currently under investigation; runtime support is not claimed |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
 
 ## Windows
@@ -53,7 +53,7 @@ The source of truth is `.github/workflows/ci.yml`.
 
 - A dedicated Ubuntu 22.04 job verifies repository formatting with clang-format 18.1.8 and Qt 6.7.3 `qmlformat`; the source scope and exclusions are defined by `scripts/format_code.py`.
 
-- The Debug test matrix runs thirteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
-- The native Windows 11 ARM64 job builds dependencies, runs Debug/CTest, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
+- The Debug test matrix runs sixteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
+- The native Windows 11 ARM64 job builds dependencies, runs Debug/CTest, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. The SoX resampler integration test currently has an unresolved timeout on that runner; see `HANDOFF.md`.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
 - macOS signing/package generation remains owner-local.
