@@ -6,6 +6,8 @@
 
 #include <atomic>
 
+#include "wavconverterlib_global.h"
+
 struct WavFormat
 {
     int channels = 2;
@@ -23,11 +25,6 @@ struct ResampleResult
     operator bool() const { return ok; }
 };
 
-#if defined(WAVCONVERTERLIB_LIBRARY)
-#define WAVCONVERTERLIB_EXPORT Q_DECL_EXPORT
-#else
-#define WAVCONVERTERLIB_EXPORT Q_DECL_IMPORT
-#endif
 
 class WAVCONVERTERLIB_EXPORT Resampler final
 {
