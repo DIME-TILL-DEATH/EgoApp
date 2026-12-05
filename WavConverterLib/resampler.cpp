@@ -354,9 +354,10 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
     if (!soxOutput.open())
         return failure(translated("Cannot create a temporary WAV file"));
     const QString soxOutputPath = soxOutput.fileName();
+    // Keep the exclusively-created temporary path reserved while SoX opens it.
+    // SoX truncates the existing file; unlinking it here would create a race
+    // in which another process could replace the path before SoX opens it.
     soxOutput.close();
-    if (!QFile::remove(soxOutputPath))
-        return failure(translated("Cannot prepare the temporary WAV file"));
 
     QString soxInputPath = inputFilePath;
     QTemporaryFile stagedInput;
