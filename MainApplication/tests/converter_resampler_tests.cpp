@@ -149,9 +149,9 @@ private slots:
 
         QVERIFY(QFileInfo(firstOutput).size() > 44);
         QVERIFY(QFileInfo(secondOutput).size() > 44);
-        const QStringList temporaryFiles =
-                QDir(outputFolder).entryList({ QStringLiteral(".wavconverter-*") },
-                                             QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot);
+        const QStringList temporaryFiles = QDir(outputFolder)
+                                                   .entryList({ QStringLiteral(".wavconverter-*") },
+                                                              QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot);
         QVERIFY(temporaryFiles.isEmpty());
     }
 
