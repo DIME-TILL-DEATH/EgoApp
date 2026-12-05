@@ -96,6 +96,65 @@ private slots:
         QCOMPARE(littleEndian32(header, 40) % 4, quint32(0));
     }
 
+    void preservesOddDataPaddingInTheFinalWav()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString input = directory.filePath(QStringLiteral("odd.wav"));
+        const QString output = directory.filePath(QStringLiteral("odd-output.wav"));
+        QVERIFY(writeInputWav(input, 44100, 1, 16, 6));
+
+        WavFormat format;
+        format.channels = 1;
+        format.bitsPerSample = 24;
+        Resampler resampler;
+        resampler.setOutputFormat(format);
+        const ResampleResult result = resampler.convertFile(input, output);
+        QVERIFY2(result.ok, qPrintable(result.error));
+
+        QFile file(output);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray header = file.read(44);
+        const quint32 dataSize = littleEndian32(header, 40);
+        QCOMPARE(dataSize, quint32(9));
+        QCOMPARE(littleEndian32(header, 4), quint32(46));
+        QCOMPARE(file.size(), qint64(54));
+        QVERIFY(file.seek(53));
+        QCOMPARE(file.read(1), QByteArray(1, '\\0'));
+    }
+
+    void convertsSameNamedInputsFromDifferentFoldersWithoutTemporaryCollision()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString firstFolder = directory.filePath(QStringLiteral("first"));
+        const QString secondFolder = directory.filePath(QStringLiteral("second"));
+        const QString outputFolder = directory.filePath(QStringLiteral("output"));
+        QVERIFY(QDir().mkpath(firstFolder));
+        QVERIFY(QDir().mkpath(secondFolder));
+        QVERIFY(QDir().mkpath(outputFolder));
+
+        const QString firstInput = QDir(firstFolder).filePath(QStringLiteral("shared.wav"));
+        const QString secondInput = QDir(secondFolder).filePath(QStringLiteral("shared.wav"));
+        const QString firstOutput = QDir(outputFolder).filePath(QStringLiteral("first.wav"));
+        const QString secondOutput = QDir(outputFolder).filePath(QStringLiteral("second.wav"));
+        QVERIFY(writeInputWav(firstInput));
+        QVERIFY(writeInputWav(secondInput, 44100, 2, 16, 8192));
+
+        Resampler resampler;
+        const ResampleResult firstResult = resampler.convertFile(firstInput, firstOutput);
+        QVERIFY2(firstResult.ok, qPrintable(firstResult.error));
+        const ResampleResult secondResult = resampler.convertFile(secondInput, secondOutput);
+        QVERIFY2(secondResult.ok, qPrintable(secondResult.error));
+
+        QVERIFY(QFileInfo(firstOutput).size() > 44);
+        QVERIFY(QFileInfo(secondOutput).size() > 44);
+        const QStringList temporaryFiles =
+                QDir(outputFolder).entryList({ QStringLiteral(".wavconverter-*") },
+                                             QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot);
+        QVERIFY(temporaryFiles.isEmpty());
+    }
+
     void rejectsMalformedInputsAndLeavesNoTemporaryFiles()
     {
         QTemporaryDir directory;
