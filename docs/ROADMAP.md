@@ -87,6 +87,43 @@ Before implementation, define first-run and missing-bookmark behavior, bookmark 
 
 Investigate filename/folder constraints and feature capabilities against the relevant released EgoGIG firmware tag and current `main`. Do not infer visible UI character support from FatFs configuration alone. Keep folder names distinct from WAV/MIDI basename rules and define conservative behavior for unknown/newer firmware versions.
 
+### Legacy SoX WAV converter hardening (approved)
+
+Bring the isolated legacy WAV converter to a safe, deterministic, testable state without refactoring the primary Qt audio path, UiCore, SdContentModel, or unrelated application code. Preserve source files and existing user data. Implement with TDD: add/fail focused tests before each behavior change, keep implementation and tests in the same logical change, and update subsystem/platform documentation with the code.
+
+**Stage 1 — WAV primitives and SoX resampler**
+- Extract a small SoX-independent WavHeader library shared by the converter and MediaImportService; preserve the application's existing 44-byte PCM header byte-for-byte with a golden test.
+- Replace QObject-based WavUtils and duplicate header generation with free/static WAV utilities.
+- Make resampling reentrant at the function level; serialize every SoX API interaction behind one process-wide mutex and initialize/quit SoX through a process-lifetime RAII guard.
+- Own SoX formats, effects chains, and effects with RAII; check every SoX return value and report a translated, actionable Result error.
+- Validate input format settings and paths; protect the source and existing destination by default, with explicit overwrite opt-in.
+- Parse RIFF chunks correctly, stream audio data, align truncation to blockAlign, handle odd data padding and 32-bit RIFF limits, and use destination-local temporary files with atomic finalization and cleanup on every failure.
+- Handle paths that cannot be represented in the local 8-bit encoding through safe ASCII staging paths; cover Unicode path-selection logic in portable tests and run Windows-specific coverage when CI permits.
+
+**Stage 2 — Converter Core lifecycle and file results**
+- Replace untyped output-format updates with validated typed settings and immutable per-run snapshots; reject setters while a run is active.
+- Preserve the single-run guard. Add cancellation checked between files and during streamed copy, progress reporting, and exactly-once terminal signaling for success, failure, and cancellation.
+- Separate per-file success and failure signals and make counters reflect actual results.
+- Generate safe .wav output names from completeBaseName, validate prefix/suffix, prevent source overwrite, and resolve same-basename collisions deterministically without silent replacement.
+- Cover lifecycle, snapshots, cancellation, names, collisions, settings migration, and terminal-signal cardinality with the existing stub resampler.
+
+**Stage 3 — QML, localization, and application integration**
+- Pass actual UI format/size settings to Core; explain max file size in bytes and remove unsupported format choices if the converter only emits 44.1 kHz/16-bit output.
+- Move file URL conversion to a C++ QUrl helper; localize all user-visible strings and add Russian translations using the repository's translation workflow.
+- Disable mutable controls during conversion, add Cancel/progress, and show per-file failures in the summary.
+- Restrict or validate source formats against the formats actually supported by the bundled SoX build.
+- Fix converter naming and the Linux launcher legacy executable name; preserve the verified macOS deployment layout (the executable is packaged under the app bundle's Contents/MacOS, not itself a nested .app) and add FakeExternalToolPlatform coverage.
+
+**Stage 4 — Build, licensing, CI, and documentation**
+- Make CMake fail early with a clear message when the platform/architecture SoX library is missing. Inventory actual bundled SoX/codecs versions and build configuration; add THIRD_PARTY_LICENSES.md with applicable license texts and explicitly record any configuration that cannot be established from repository evidence.
+- Add/register Qt Test targets for WAV header, optional SoX integration (QSKIP when unavailable), Core stub behavior, launcher, and QML settings propagation.
+- Run repository formatting and all feasible CI configurations; inspect CI logs and fix regressions rather than treating remote writes as verification.
+- Update converter/build/platform documentation and HANDOFF.md with verified behavior, test evidence, platform limitations, and remaining TODOs.
+
+**Acceptance criteria:** no unsafe SoX object copying or unguarded SoX calls; no source overwrite; no success before durable output completion; no leaked temporary files; actual UI settings reach Core; accurate per-file results; no legacy IR/Convertor identifiers or converter qDebug calls; formatter and feasible CI checks pass. Do not invent unavailable platform binaries or claim untested platform support.
+
+**Known investigation notes:** the current tree contains a macOS libsox.a, so verify its architecture/link compatibility rather than assuming it is absent. The macOS deployment currently places wavconverter inside EgoGIG.app/Contents/MacOS; launcher changes must follow the actual bundle layout. The Linux launcher currently refers to the obsolete IrConverter name.
+
 ### Remaining review candidates not covered by the approved stages
 
 The following performance concerns are deliberately kept outside the current execution sequence. Validate them against current code and measure before proposing an implementation; they are not approved work packages.
