@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <mutex>
 
@@ -161,6 +162,12 @@ struct DataChunk
 
 bool findWaveDataChunk(QFile &file, DataChunk *dataChunk, QString *error)
 {
+    if (static_cast<quint64>(file.size()) > static_cast<quint64>(std::numeric_limits<quint32>::max()) + 8U)
+    {
+        *error = translated("WAV file exceeds the RIFF size limit");
+        return false;
+    }
+
     if (!file.seek(0))
     {
         *error = translated("Cannot seek in the temporary WAV file");
@@ -256,6 +263,13 @@ void Resampler::setOutputFormat(const WavFormat &wavFormat)
 const WavFormat &Resampler::wavOutputFormat() const
 {
     return m_wavOutputFormat;
+}
+
+bool Resampler::isAvailable()
+{
+    SoxRuntime &runtime = soxRuntime();
+    std::lock_guard<std::mutex> lock(soxMutex());
+    return runtime.initialized();
 }
 
 QString Resampler::validateFormat(const WavFormat &format)
@@ -449,64 +463,87 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
     if (header.isEmpty())
         return failure(headerError);
 
-    QSaveFile destination(destinationPath);
-    destination.setDirectWriteFallback(false);
-    if (!destination.open(QIODevice::WriteOnly))
-        return failure(destination.errorString());
-
-    if (!writeAll(destination, header.constData(), header.size()))
+    const auto writeFinalData = [&](QIODevice &destination) -> QString
     {
-        destination.cancelWriting();
-        return failure(destination.errorString());
-    }
+        if (!writeAll(destination, header.constData(), header.size()))
+            return destination.errorString();
 
-    if (!intermediate.seek(dataChunk.offset))
-    {
-        destination.cancelWriting();
-        return failure(translated("Cannot seek to the WAV audio data"));
-    }
+        if (!intermediate.seek(dataChunk.offset))
+            return translated("Cannot seek to the WAV audio data");
 
-    QByteArray buffer(64 * 1024, '\0');
-    quint64 remaining = outputDataSize;
-    while (remaining > 0)
-    {
-        if (cancelRequested && cancelRequested->load())
+        QByteArray buffer(64 * 1024, '\\0');
+        quint64 remaining = outputDataSize;
+        while (remaining > 0)
         {
-            destination.cancelWriting();
-            return cancelled();
+            if (cancelRequested && cancelRequested->load())
+                return translated("Conversion was cancelled");
+
+            const qint64 requested = static_cast<qint64>(std::min<quint64>(remaining, buffer.size()));
+            const qint64 count = intermediate.read(buffer.data(), requested);
+            if (count <= 0)
+                return translated("The converted WAV data is truncated");
+            if (!writeAll(destination, buffer.constData(), count))
+                return destination.errorString();
+            remaining -= static_cast<quint64>(count);
         }
-        const qint64 requested = static_cast<qint64>(std::min<quint64>(remaining, buffer.size()));
-        const qint64 count = intermediate.read(buffer.data(), requested);
-        if (count <= 0)
+
+        if (outputDataSize & 1U)
         {
-            destination.cancelWriting();
-            return failure(translated("The converted WAV data is truncated"));
+            const char padding = 0;
+            if (!writeAll(destination, &padding, 1))
+                return destination.errorString();
         }
-        if (!writeAll(destination, buffer.constData(), count))
+
+        return {};
+    };
+
+    if (overwrite)
+    {
+        QSaveFile destination(destinationPath);
+        destination.setDirectWriteFallback(false);
+        if (!destination.open(QIODevice::WriteOnly))
+            return failure(destination.errorString());
+
+        const QString writeError = writeFinalData(destination);
+        if (!writeError.isEmpty())
         {
             destination.cancelWriting();
+            if (cancelRequested && cancelRequested->load())
+                return cancelled();
+            return failure(writeError);
+        }
+
+        if (!destination.commit())
+            return failure(destination.errorString());
+    }
+    else
+    {
+        QTemporaryFile destination(
+                QDir(destinationInfo.absolutePath()).filePath(QStringLiteral(".wavconverter-final-XXXXXX.wav")));
+        destination.setAutoRemove(true);
+        if (!destination.open())
+            return failure(translated("Cannot create the final temporary WAV file"));
+
+        const QString writeError = writeFinalData(destination);
+        if (!writeError.isEmpty())
+        {
+            if (cancelRequested && cancelRequested->load())
+                return cancelled();
+            return failure(writeError);
+        }
+
+        if (!destination.flush())
+            return failure(destination.errorString());
+        const QFileInfo currentDestinationInfo(destinationPath);
+        if (currentDestinationInfo.exists() || currentDestinationInfo.isSymLink()
+            || !destination.rename(destinationPath))
+        {
+            if (currentDestinationInfo.exists() || currentDestinationInfo.isSymLink())
+                return failure(translated("File already exists"));
             return failure(destination.errorString());
         }
-        remaining -= static_cast<quint64>(count);
+        destination.setAutoRemove(false);
     }
-
-    if (outputDataSize & 1U)
-    {
-        const char padding = 0;
-        if (!writeAll(destination, &padding, 1))
-        {
-            destination.cancelWriting();
-            return failure(destination.errorString());
-        }
-    }
-
-    if (QFileInfo::exists(destinationPath) && !overwrite)
-    {
-        destination.cancelWriting();
-        return failure(translated("File already exists"));
-    }
-    if (!destination.commit())
-        return failure(destination.errorString());
 
     qCInfo(lcWavResampler) << "Converted" << inputFilePath << "to" << destinationPath;
     return { true, {}, false };

@@ -413,3 +413,38 @@
         )
         add_test(NAME converter_resampler_tests COMMAND converter_resampler_tests)
     endif()
+
+    if(TARGET converter-lib)
+        find_package(Qt6 REQUIRED COMPONENTS Quick Qml QuickControls2)
+        add_executable(converter_qml_integration_tests
+            converter_qml_integration_tests.cpp
+            converter_resampler_stub.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell/core.cpp
+        )
+        target_include_directories(converter_qml_integration_tests
+            PRIVATE
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell
+                ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterLib
+        )
+        target_compile_definitions(converter_qml_integration_tests
+            PRIVATE WAVCONVERTERLIB_LIBRARY
+        )
+        target_link_libraries(converter_qml_integration_tests
+            PRIVATE
+                Qt6::Core
+                Qt6::Concurrent
+                Qt6::Test
+                Qt6::Quick
+                Qt6::Qml
+                Qt6::QuickControls2
+        )
+        qt_add_resources(converter_qml_integration_tests "converter_qml"
+            PREFIX "/"
+            BASE ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell
+            FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell/main.qml
+        )
+        add_test(NAME converter_qml_integration_tests COMMAND converter_qml_integration_tests)
+        set_tests_properties(converter_qml_integration_tests PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
+        )
+    endif()

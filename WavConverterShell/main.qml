@@ -20,6 +20,18 @@ ApplicationWindow {
     property int _failedCount: 0
     property var _fileErrors: []
 
+    function addSourceFile(localPath) {
+        if (localPath.length === 0)
+            return;
+        for (let index = 0; index < _sourceModel.count; ++index) {
+            if (_sourceModel.get(index).fileName === localPath)
+                return;
+        }
+        _sourceModel.append({
+            fileName: localPath
+        });
+    }
+
     Settings {
         category: "General"
         property alias x: _main.x
@@ -102,6 +114,7 @@ ApplicationWindow {
 
             TextField {
                 id: _destinationField
+                objectName: "destinationField"
                 Layout.fillWidth: true
                 text: _core.defaultDestinationPath()
                 readOnly: true
@@ -148,6 +161,7 @@ ApplicationWindow {
 
             TextField {
                 id: _maxFileSizeField
+                objectName: "maxFileSizeField"
                 Layout.fillWidth: true
                 text: "30000"
                 enabled: !_main._converting
@@ -189,6 +203,7 @@ ApplicationWindow {
 
             Button {
                 id: _startButton
+                objectName: "startButton"
                 Layout.fillWidth: true
                 text: qsTr("Start conversion")
                 enabled: !_main._converting && _sourceModel.count > 0
@@ -207,7 +222,6 @@ ApplicationWindow {
                         return;
                     if (!_core.setOverwriteExisting(_overwriteCheck.checked))
                         return;
-
                     const files = [];
                     for (let index = 0; index < _sourceModel.count; ++index)
                         files.push(_sourceModel.get(index).fileName);
@@ -252,22 +266,8 @@ ApplicationWindow {
         nameFilters: [qsTr("WAV files (*.wav)"), qsTr("All files (*.*)")]
 
         onAccepted: {
-            for (const url of selectedFiles) {
-                const localPath = _core.localFilePath(url);
-                if (localPath.length === 0)
-                    continue;
-                let alreadyAdded = false;
-                for (let index = 0; index < _sourceModel.count; ++index) {
-                    if (_sourceModel.get(index).fileName === localPath) {
-                        alreadyAdded = true;
-                        break;
-                    }
-                }
-                if (!alreadyAdded)
-                    _sourceModel.append({
-                        fileName: localPath
-                    });
-            }
+            for (const url of selectedFiles)
+                _main.addSourceFile(_core.localFilePath(url));
         }
     }
 

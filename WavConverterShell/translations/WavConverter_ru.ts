@@ -5,7 +5,7 @@
     <name>Core</name>
     <message><source>Conversion settings cannot be changed while conversion is running.</source><translation>Нельзя менять настройки во время конвертации.</translation></message>
     <message><source>File naming settings cannot be changed while conversion is running.</source><translation>Нельзя менять параметры имени файла во время конвертации.</translation></message>
-    <message><source>Prefix and suffix cannot contain path separators or characters / \\: * ? &quot; &lt; &gt; |.</source><translation>Префикс и суффикс не могут содержать разделители пути или символы / \\: * ? &quot; &lt; &gt; |.</translation></message>
+    <message><source>Prefix and suffix cannot contain path separators or characters / \: * ? &quot; &lt; &gt; |.</source><translation>Префикс и суффикс не могут содержать разделители пути или символы / \: * ? &quot; &lt; &gt; |.</translation></message>
     <message><source>Destination cannot be changed while conversion is running.</source><translation>Нельзя менять папку назначения во время конвертации.</translation></message>
     <message><source>The destination directory does not exist.</source><translation>Папка назначения не существует.</translation></message>
     <message><source>Overwrite setting cannot be changed while conversion is running.</source><translation>Нельзя менять настройку перезаписи во время конвертации.</translation></message>
@@ -17,6 +17,8 @@
     <message><source>The destination is the source folder. Add a prefix or suffix, or choose another folder.</source><translation>Папка назначения совпадает с исходной. Добавьте префикс или суффикс либо выберите другую папку.</translation></message>
     <message><source>The output file cannot be the source file.</source><translation>Выходной файл не может совпадать с исходным.</translation></message>
     <message><source>File already exists: %1</source><translation>Файл уже существует: %1</translation></message>
+    <message><source>Unexpected conversion error: %1</source><translation>Непредвиденная ошибка конвертации: %1</translation></message>
+    <message><source>Unexpected conversion error.</source><translation>Непредвиденная ошибка конвертации.</translation></message>
 </context>
 <context>
     <name>Resampler</name>
@@ -52,6 +54,13 @@
     <message><source>The maximum file size is too small for one audio frame</source><translation>Максимальный размер слишком мал для одного аудиокадра</translation></message>
     <message><source>Cannot seek to the WAV audio data</source><translation>Не удалось перейти к аудиоданным WAV-файла</translation></message>
     <message><source>The converted WAV data is truncated</source><translation>Данные преобразованного WAV-файла усечены</translation></message>
+    <message><source>Cannot seek in the temporary WAV file</source><translation>Не удалось перейти к началу временного WAV-файла</translation></message>
+    <message><source>SoX does not provide the required '%1' effect</source><translation>В SoX отсутствует необходимый эффект «%1»</translation></message>
+    <message><source>SoX could not create the '%1' effect</source><translation>SoX не удалось создать эффект «%1»</translation></message>
+    <message><source>SoX rejected options for the '%1' effect</source><translation>SoX отклонил параметры эффекта «%1»</translation></message>
+    <message><source>SoX could not add the '%1' effect</source><translation>SoX не удалось добавить эффект «%1»</translation></message>
+    <message><source>Cannot create the final temporary WAV file</source><translation>Не удалось создать временный выходной WAV-файл</translation></message>
+    <message><source>WAV file exceeds the RIFF size limit</source><translation>Размер WAV-файла превышает ограничение RIFF</translation></message>
 </context>
 <context>
     <name>main</name>
