@@ -1,46 +1,49 @@
-#include <limits>
-
-#include <QtTest>
-
 #include "wavheader.h"
+
+#include <limits>
+#include <QtTest>
 
 class WavHeaderTests final : public QObject
 {
     Q_OBJECT
 
 private slots:
-    void pcmHeaderMatchesGoldenBytes()
+    void canonical44100Stereo16BitHeader()
     {
+        QByteArray header;
+        QString error;
+        QVERIFY2(WavHeader::makePcmHeader(2, 44100, 16, 0, &header, &error), qPrintable(error));
         const QByteArray expected = QByteArray::fromHex(
-                "524946462400000057415645666d7420100000000100020044ac000010b10200040010006461746100000000");
-        QCOMPARE(WavHeader::makePcmHeader(2, 44100, 16, 0), expected);
-        QCOMPARE(expected.size(), 44);
+            "524946462400000057415645666d7420100000000100020044ac000010b1020004001000"
+            "6461746100000000");
+        QCOMPARE(header, expected);
+        QCOMPARE(header.size(), WavHeader::HeaderSize);
     }
 
-    void oddDataSizeIncludesRiffPaddingButNotDataPadding()
+    void oddDataSizeIncludesRiffPadding()
     {
-        QString error;
-        const QByteArray header = WavHeader::makePcmHeader(1, 44100, 16, 1, &error);
-
-        QVERIFY2(error.isEmpty(), qPrintable(error));
-        QCOMPARE(header.size(), 44);
-        QCOMPARE(static_cast<quint8>(header.at(4)), quint8(38));
-        QCOMPARE(static_cast<quint8>(header.at(40)), quint8(1));
+        QByteArray header;
+        QVERIFY(WavHeader::makePcmHeader(1, 44100, 16, 5, &header));
+        QCOMPARE(header.mid(4, 4), QByteArray::fromHex("2a000000"));
+        QCOMPARE(header.mid(40, 4), QByteArray::fromHex("05000000"));
     }
 
-    void rejectsRiffSizeOverflow()
+    void rejectsRiffOverflow()
     {
+        QByteArray header("stale");
         QString error;
-        const quint64 tooLarge = std::numeric_limits<quint32>::max();
-        const QByteArray header = WavHeader::makePcmHeader(2, 44100, 16, tooLarge, &error);
+        QVERIFY(!WavHeader::makePcmHeader(
+            2, 44100, 16, static_cast<quint64>(std::numeric_limits<quint32>::max()) - 35, &header, &error));
         QVERIFY(header.isEmpty());
         QVERIFY(!error.isEmpty());
     }
 
     void rejectsInvalidFormat()
     {
+        QByteArray header;
         QString error;
-        QVERIFY(WavHeader::makePcmHeader(0, 44100, 16, 0, &error).isEmpty());
+        QVERIFY(!WavHeader::makePcmHeader(3, 44100, 16, 0, &header, &error));
+        QVERIFY(header.isEmpty());
         QVERIFY(!error.isEmpty());
     }
 };

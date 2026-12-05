@@ -1,5 +1,4 @@
 #include "mediaimportservice.h"
-
 #include "wavheader.h"
 
 #include <QCoreApplication>
@@ -102,7 +101,10 @@ std::unique_ptr<WavOutputFile> MediaImportService::createWavOutputFile(const QSt
 
 QByteArray MediaImportService::makePcmWavHeader(quint32 pcmDataSize) const
 {
-    return WavHeader::makePcmHeader(2, 44100, 16, pcmDataSize);
+    QByteArray header;
+    if (!WavHeader::makePcmHeader(2, 44100, 16, pcmDataSize, &header))
+        return {};
+    return header;
 }
 
 QString MediaImportService::copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath) const
