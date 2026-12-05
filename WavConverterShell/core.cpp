@@ -83,8 +83,11 @@ Core::Core(QObject *parent)
         basePath = QDir::homePath();
 
     const QString destinationPath = QDir(basePath).filePath(QStringLiteral("AMT/EgoGIG/convertedWAV"));
-    if (QDir().mkpath(destinationPath))
-        m_destinationDir = QDir(destinationPath);
+    // Retain the intended path even if creation fails. A default-constructed
+    // QDir points at the process working directory, which must never become
+    // an accidental conversion destination.
+    m_destinationDir = QDir(destinationPath);
+    QDir().mkpath(destinationPath);
 }
 
 Core::~Core()
