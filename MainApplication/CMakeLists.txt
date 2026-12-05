@@ -160,6 +160,7 @@ target_link_libraries(${EGOGIG_APP_TARGET}
         Qt6::Qml
         Qt6::QuickControls2
         Qt6::Multimedia
+        WavHeader
 )
 
 if(WIN32)

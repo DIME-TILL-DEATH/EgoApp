@@ -1,5 +1,7 @@
 #include "mediaimportservice.h"
 
+#include "wavheader.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -13,20 +15,6 @@ namespace
 QString translated(const char *sourceText)
 {
     return QCoreApplication::translate("SdContentModel", sourceText);
-}
-
-void appendLittleEndian16(QByteArray &data, quint16 value)
-{
-    data.append(static_cast<char>(value & 0xff));
-    data.append(static_cast<char>((value >> 8) & 0xff));
-}
-
-void appendLittleEndian32(QByteArray &data, quint32 value)
-{
-    data.append(static_cast<char>(value & 0xff));
-    data.append(static_cast<char>((value >> 8) & 0xff));
-    data.append(static_cast<char>((value >> 16) & 0xff));
-    data.append(static_cast<char>((value >> 24) & 0xff));
 }
 
 class QSaveFileWavOutputFile final : public WavOutputFile
@@ -114,22 +102,7 @@ std::unique_ptr<WavOutputFile> MediaImportService::createWavOutputFile(const QSt
 
 QByteArray MediaImportService::makePcmWavHeader(quint32 pcmDataSize) const
 {
-    QByteArray header;
-    header.reserve(wavHeaderSize);
-    header.append("RIFF", 4);
-    appendLittleEndian32(header, pcmDataSize + wavHeaderOverhead);
-    header.append("WAVE", 4);
-    header.append("fmt ", 4);
-    appendLittleEndian32(header, 16);
-    appendLittleEndian16(header, 1);
-    appendLittleEndian16(header, 2);
-    appendLittleEndian32(header, 44100);
-    appendLittleEndian32(header, 44100 * wavBlockAlign);
-    appendLittleEndian16(header, wavBlockAlign);
-    appendLittleEndian16(header, 16);
-    header.append("data", 4);
-    appendLittleEndian32(header, pcmDataSize);
-    return header;
+    return WavHeader::makePcmHeader(2, 44100, 16, pcmDataSize);
 }
 
 QString MediaImportService::copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath) const

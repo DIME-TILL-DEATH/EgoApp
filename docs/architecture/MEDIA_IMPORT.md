@@ -16,7 +16,7 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 ## Import transaction behavior
 
 - SdContentModel resolves the selected destination and owns the asynchronous QAudioDecoder batch state, cancellation, progress, and QML-facing notifications.
-- MediaImportService centralizes creation/validation of the workspace SONGS directory, bounded-memory MIDI copying, WAV header generation, and same-directory QSaveFile writers for WAV and MIDI.
+- MediaImportService centralizes creation/validation of the workspace SONGS directory, bounded-memory MIDI copying, WAV header generation through the shared SoX-independent `WavHeader` library, and same-directory QSaveFile writers for WAV and MIDI.
 - Write outputs through same-directory `QSaveFile` transactions with direct-write fallback disabled. Do not truncate an existing destination before the replacement is ready.
 - On source-read, decoder, output-write, flush, or commit failure, cancel temporary output and preserve the source and previous destination.
 - Process independent batch items sequentially. Previously committed items remain committed if a later item fails; report partial success explicitly.

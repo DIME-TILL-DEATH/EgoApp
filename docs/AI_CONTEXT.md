@@ -22,6 +22,7 @@ EgoApp is a Qt desktop application for AMT EgoGig4. It manages workspaces, playl
 - In the editors, selection never starts playback. Playback requires an explicit user command; keyboard focus is visually distinct from row selection.
 - Use explicit ownership and lifetime semantics; treat asynchronous cancellation/failure as distinct from success.
 - Qt Multimedia is the primary audio path. SoX is legacy; do not edit third-party SoX internals.
+- `WavHeader` is a small SoX-independent shared library; keep WAV header serialization independent from the legacy converter.
 - Add a failing regression test before behavior changes; keep tests out of ordinary builds unless `BUILD_TESTING=ON`.
 
 ## External source of truth

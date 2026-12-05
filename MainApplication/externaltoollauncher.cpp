@@ -103,7 +103,7 @@ ExternalToolLauncher::Result ExternalToolLauncher::runWavConverter() const
         program = QDir(workingDirectory).filePath(QStringLiteral("wavconverter"));
         break;
     case ExternalToolPlatform::Platform::Linux:
-        program = QDir(workingDirectory).filePath(QStringLiteral("IrConverter"));
+        program = QDir(workingDirectory).filePath(QStringLiteral("WavConverter"));
         break;
     case ExternalToolPlatform::Platform::Android:
     case ExternalToolPlatform::Platform::IOS:
