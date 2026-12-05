@@ -1053,6 +1053,57 @@ Copyright notice:
 
 
 
-### libgsm and liblpc10
+### libgsm (GSM 06.10)
 
-The pinned Windows ARM64 SoX build script also produces `libgsm.lib` and `liblpc10.lib`. Their exact source provenance and license notices are not currently recorded alongside the tracked binaries. The upstream SoX 14.4.2 tree includes these codec implementations, but this repository does not yet include their separate copyright/license notices or prove that every platform binary uses the same versions. This remains an open compliance item; obtain and include the exact notices from the source revisions used for each shipped library before claiming a complete codec license inventory.
+- Copyright: Jutta Degener and Carsten Bormann, Technische Universität Berlin.
+- The SoX maintainer confirmed that SoX 14.4.2 bundles part of the external libgsm source and that its upstream tree omitted the referenced `COPYRIGHT` file. The maintainer identified Fedora's external package as libgsm 1.0.13; the exact version used by each tracked EgoApp binary is not recorded.
+- The following notice is reproduced from the libgsm 1.0.18 `COPYRIGHT` file. Verify the exact revision used by each prebuilt SoX binary before treating this as a complete per-binary attribution.
+- Source: https://sources.debian.org/src/libgsm/1.0.18-2/COPYRIGHT/
+
+```text
+Copyright 1992, 1993, 1994 by Jutta Degener and Carsten Bormann,
+Technische Universitaet Berlin
+
+Any use of this software is permitted provided that this notice is not
+removed and that neither the authors nor the Technische Universitaet Berlin
+are deemed to have made any representations as to the suitability of
+this software for any purpose nor are held responsible for any defects of
+this software. THERE IS ABSOLUTELY NO WARRANTY FOR THIS SOFTWARE.
+
+As a matter of courtesy, the authors request to be informed about uses
+this software has found, about bugs in this software, and about any
+improvements that may be of general interest.
+
+Berlin, 28.11.1994
+Jutta Degener
+Carsten Bormann
+
+                                     oOo
+
+Since the original terms of 15 years ago maybe do not make our
+intentions completely clear given today's refined usage of the legal
+terms, we append this additional permission:
+
+Permission to use, copy, modify, and distribute this software
+for any purpose with or without fee is hereby granted,
+provided that this notice is not removed and that neither
+the authors nor the Technische Universitaet Berlin are
+deemed to have made any representations as to the suitability
+of this software for any purpose nor are held responsible
+for any defects of this software. THERE IS ABSOLUTELY NO
+WARRANTY FOR THIS SOFTWARE.
+
+Berkeley/Bremen, 05.04.2009
+Jutta Degener
+Carsten Bormann
+```
+
+### liblpc10 — unresolved distribution blocker
+
+- **No license grant or license text was found** for the bundled LPC-10 implementation in the SoX 14.4.2 source tree.
+- In the SoX-users licensing discussion, SoX maintainer Chris Bagwell stated that the bundled lpc10 library had no license he could find, and that by FSF standards it was nonfree and incompatible with GPL/LGPL. He recommended disabling it with `--without-lpc10`.
+- A later message speculated that the code may have originated as a U.S. government work and might be public domain in the United States, but explicitly left its status outside the U.S. unresolved. This is not a license grant and must not be treated as permission to redistribute.
+- The repository's Windows x64 CMake configuration links `liblpc10.lib`; the Windows ARM64 build script also builds and links it. Whether the tracked Linux, macOS, and Android binaries include LPC-10 is not established because their exact build configurations are unavailable.
+- **Do not claim complete licensing compliance or unrestricted redistribution while LPC-10 is linked.** Resolve this by obtaining an explicit license/permission or rebuilding every affected SoX binary without LPC-10 and verifying the resulting codec set. No third-party source or binary was modified as part of this audit.
+
+Source: https://sourceforge.net/p/sox/mailman/sox-users/thread/CAGzDe_bVW63u61OshadTbZ0_SXwRVcznvPwXd7kXRUGq6fuejA%40mail.gmail.com/

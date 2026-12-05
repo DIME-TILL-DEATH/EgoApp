@@ -113,6 +113,27 @@ if(APPLE)
     if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
         message(FATAL_ERROR "Missing macOS SoX static library: ${_EGOGIG_SOX_LIBRARY}")
     endif()
+
+    find_program(LIPO_EXECUTABLE lipo REQUIRED)
+    if(CMAKE_OSX_ARCHITECTURES)
+        set(_EGOGIG_REQUIRED_MACOS_ARCHITECTURES ${CMAKE_OSX_ARCHITECTURES})
+    else()
+        set(_EGOGIG_REQUIRED_MACOS_ARCHITECTURES "${CMAKE_SYSTEM_PROCESSOR}")
+    endif()
+    if(NOT _EGOGIG_REQUIRED_MACOS_ARCHITECTURES)
+        message(FATAL_ERROR "Cannot determine the macOS architecture required by the SoX archive.")
+    endif()
+    execute_process(
+        COMMAND "${LIPO_EXECUTABLE}" -verify_arch ${_EGOGIG_REQUIRED_MACOS_ARCHITECTURES} "${_EGOGIG_SOX_LIBRARY}"
+        RESULT_VARIABLE _EGOGIG_SOX_ARCH_RESULT
+        ERROR_VARIABLE _EGOGIG_SOX_ARCH_ERROR
+    )
+    if(NOT _EGOGIG_SOX_ARCH_RESULT EQUAL 0)
+        message(FATAL_ERROR
+            "The bundled macOS SoX archive does not contain the required architecture(s) "
+            "'${_EGOGIG_REQUIRED_MACOS_ARCHITECTURES}': ${_EGOGIG_SOX_ARCH_ERROR}")
+    endif()
+
     # libsox.a собрана с обработчиком CoreAudio, ему нужны системные фреймворки
     find_library(COREAUDIO_FRAMEWORK CoreAudio REQUIRED)
     find_library(AUDIOTOOLBOX_FRAMEWORK AudioToolbox REQUIRED)
