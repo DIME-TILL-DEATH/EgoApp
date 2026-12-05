@@ -100,7 +100,7 @@ const WavFormat &Resampler::wavOutputFormat() const
 
 QString Resampler::validateFormat(const WavFormat &format)
 {
-    static const int supportedRates[] = { 22050, 32000, 44100, 48000, 88200, 96000 };
+    static const int supportedRates[] = { 44100, 48000 };
     bool rateSupported = false;
     for (const int rate : supportedRates)
         rateSupported = rateSupported || format.sampleRate == rate;

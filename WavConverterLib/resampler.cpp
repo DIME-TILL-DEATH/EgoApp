@@ -535,10 +535,12 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         if (!destination.flush())
             return failure(destination.errorString());
         const QFileInfo currentDestinationInfo(destinationPath);
-        if (currentDestinationInfo.exists() || currentDestinationInfo.isSymLink()
-            || !destination.rename(destinationPath))
+        if (currentDestinationInfo.exists() || currentDestinationInfo.isSymLink())
+            return failure(translated("File already exists"));
+        if (!destination.rename(destinationPath))
         {
-            if (currentDestinationInfo.exists() || currentDestinationInfo.isSymLink())
+            const QFileInfo finalDestinationInfo(destinationPath);
+            if (finalDestinationInfo.exists() || finalDestinationInfo.isSymLink())
                 return failure(translated("File already exists"));
             return failure(destination.errorString());
         }

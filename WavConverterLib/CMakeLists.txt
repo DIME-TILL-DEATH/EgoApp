@@ -4,17 +4,14 @@ if(IOS)
     message(FATAL_ERROR "The legacy SoX converter has no iOS SoX binary in sox_lib; disable the converter on iOS.")
 endif()
 
-if(IOS)
-    qt_add_library(converter-lib STATIC
-        resampler.cpp resampler.h
-        wavutils.cpp wavutils.h
-    )
-else()
-    qt_add_library(converter-lib SHARED
-        resampler.cpp resampler.h
-        wavutils.cpp wavutils.h
-    )
+if(NOT ANDROID AND NOT WIN32 AND NOT APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "No SoX library is configured for platform '${CMAKE_SYSTEM_NAME}'.")
 endif()
+
+qt_add_library(converter-lib SHARED
+    resampler.cpp resampler.h
+    wavutils.cpp wavutils.h
+)
 
 if(ANDROID)
     set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.android/${CMAKE_ANDROID_ARCH_ABI}/libsox.so")

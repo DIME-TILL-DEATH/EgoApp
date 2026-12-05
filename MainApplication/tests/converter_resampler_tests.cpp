@@ -152,6 +152,12 @@ private slots:
         QVERIFY(!result.ok);
         QVERIFY(existing.open(QIODevice::ReadOnly));
         QCOMPARE(existing.readAll(), QByteArrayLiteral("preserve"));
+        existing.close();
+
+        const ResampleResult overwriteResult = resampler.convertFile(input, destination, true);
+        QVERIFY2(overwriteResult.ok, qPrintable(overwriteResult.error));
+        QVERIFY(existing.open(QIODevice::ReadOnly));
+        QCOMPARE(existing.read(4), QByteArrayLiteral("RIFF"));
     }
 
     void supportsUnicodePaths()

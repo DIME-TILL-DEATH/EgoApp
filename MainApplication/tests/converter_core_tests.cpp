@@ -61,6 +61,7 @@ private slots:
         QVERIFY(!core.setOutputFormat(48000, 24, 1, 50000));
         QVERIFY(!core.setPrefixSuffix(QStringLiteral("new"), QStringLiteral("name")));
         QVERIFY(!core.setDestinationPath(QDir::tempPath()));
+        QVERIFY(!core.setOverwriteExisting(true));
         QCOMPARE(stubResamplerFormat().sampleRate, 44100);
         QCOMPARE(stubResamplerFormat().bitsPerSample, 16);
         QCOMPARE(stubResamplerFormat().channels, 2);
@@ -163,6 +164,15 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
         QCOMPARE(failedSpy.count(), 1);
         QCOMPARE(stubResamplerCallCount(), 0);
+    }
+
+    void rejectsUnsupportedFormatValues()
+    {
+        resetStubResampler();
+        Core core;
+        QVERIFY(!core.setOutputFormat(22050, 16, 2, 0));
+        QVERIFY(!core.setOutputFormat(44100, 8, 2, 0));
+        QVERIFY(!core.setOutputFormat(44100, 16, 2, 44));
     }
 
     void rejectsUnsafePrefixAndSuffix()
