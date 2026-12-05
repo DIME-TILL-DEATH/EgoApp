@@ -22,6 +22,13 @@ if(ANDROID)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _EGOGIG_LINUX_PROCESSOR)
+    if(NOT _EGOGIG_LINUX_PROCESSOR MATCHES "^(x86_64|amd64|x64)$")
+        message(FATAL_ERROR
+            "The bundled Linux SoX library is x86_64 only (detected '${CMAKE_SYSTEM_PROCESSOR}'). "
+            "Build or provide a matching SoX library before enabling the legacy WAV converter.")
+    endif()
+
     set(_EGOGIG_SOX_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../sox_lib/lib.linux/libsox.so")
     if(NOT EXISTS "${_EGOGIG_SOX_LIBRARY}")
         message(FATAL_ERROR "Missing Linux SoX library: ${_EGOGIG_SOX_LIBRARY}")
