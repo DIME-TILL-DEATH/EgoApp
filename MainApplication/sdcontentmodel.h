@@ -8,6 +8,7 @@
 #include <QSortFilterProxyModel>
 #include <QObject>
 #include <QQmlEngine>
+#include <QStringList>
 #include <functional>
 
 class SdProxyModel : public QSortFilterProxyModel

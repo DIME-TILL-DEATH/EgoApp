@@ -1,11 +1,7 @@
 #include "sdcontentmodel.h"
 
-#include <QAudioBuffer>
-#include <QAudioDecoder>
-#include <QMetaObject>
 #include <QRegularExpression>
-#include <QThread>
-#include <limits>
+#include <utility>
 
 bool hasSymlinkComponent(const QString &rootPath, const QString &targetPath)
 {

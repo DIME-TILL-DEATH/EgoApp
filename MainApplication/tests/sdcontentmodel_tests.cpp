@@ -5,6 +5,7 @@
 #include <QtTest>
 #include <QStandardItemModel>
 #include <cstring>
+#include <utility>
 
 #include "sdcontentmodel.h"
 
