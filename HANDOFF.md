@@ -66,4 +66,4 @@
 
 ## Next action
 
-Continue roadmap item [3.2 — Extract the WAV import queue and improve batch reporting](docs/ROADMAP.md). Item 3.1 is explicitly deferred unless a concrete concurrent-access use case emerges.
+Continue roadmap item [3.2 — Extract the WAV import queue and improve batch reporting](docs/ROADMAP.md).
