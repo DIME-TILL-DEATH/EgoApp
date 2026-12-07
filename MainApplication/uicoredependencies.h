@@ -6,6 +6,7 @@
 #include <QList>
 #include <QFileInfo>
 #include <QString>
+#include <QStringList>
 #include <QVariant>
 
 
