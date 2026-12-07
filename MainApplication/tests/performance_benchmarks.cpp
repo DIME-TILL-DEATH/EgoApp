@@ -5,6 +5,8 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QSysInfo>
+#include <QThread>
 
 #include "audiomixer.h"
 #include "playlistmodel.h"
@@ -68,7 +70,11 @@ bool preparePlaylistWorkspace(const QString &workspace, QList<Song> *songs)
 
 bool benchmarkPlaylist(QTextStream &out)
 {
-    QTemporaryDir workspace;
+    const QString workspaceRoot = qEnvironmentVariable("EGOGIG_PERF_WORKSPACE_ROOT");
+    const QString temporaryTemplate = workspaceRoot.isEmpty()
+            ? QString()
+            : QDir(workspaceRoot).filePath(QStringLiteral("EgoAppPerformance-XXXXXX"));
+    QTemporaryDir workspace(temporaryTemplate);
     if (!workspace.isValid())
         return false;
 
@@ -181,6 +187,8 @@ bool benchmarkAudio(QTextStream &out, bool contend)
                 break;
             metrics.callbackNanoseconds.push_back(elapsed);
             metrics.bytesRead += static_cast<quint64>(read);
+            if (contend)
+                std::this_thread::yield();
         }
     }
 
@@ -213,11 +221,21 @@ int main(int argc, char **argv)
     QCoreApplication app(argc, argv);
     QTextStream out(stdout);
     out << "benchmark.build_type=" << EGOGIG_PERFORMANCE_BUILD_TYPE << Qt::endl;
+    out << "benchmark.qt_version=" << qVersion() << Qt::endl;
+    out << "benchmark.os=" << QSysInfo::prettyProductName() << Qt::endl;
+    out << "benchmark.ideal_thread_count=" << QThread::idealThreadCount() << Qt::endl;
+    out << "benchmark.workspace_root="
+        << (qEnvironmentVariable("EGOGIG_PERF_WORKSPACE_ROOT").isEmpty()
+                    ? QDir::tempPath()
+                    : qEnvironmentVariable("EGOGIG_PERF_WORKSPACE_ROOT"))
+        << Qt::endl;
     out << "benchmark.playlist_storage=local_temporary_files" << Qt::endl;
     out << "benchmark.audio_source=QBuffer_in_memory_pcm" << Qt::endl;
     out << "benchmark.audio_sample_rate=44100" << Qt::endl;
     out << "benchmark.audio_channels=2" << Qt::endl;
     out << "benchmark.audio_format=signed_16_bit_pcm" << Qt::endl;
+    out << "benchmark.audio_samples_per_callback=1024" << Qt::endl;
+    out << "benchmark.audio_callback_budget_us=" << (1024 * 1000000 / 44100) << Qt::endl;
 
     if (!benchmarkPlaylist(out) || !benchmarkAudio(out, false) || !benchmarkAudio(out, true))
         return 1;
