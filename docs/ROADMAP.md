@@ -15,24 +15,7 @@ For every work package:
 
 ## 1. Build and API maintenance
 
-### 1.1 Generate binary translation catalogs during the build
-
-**Goal:** Remove the manual step for generating Qt binary translation catalogs.
-
-**Work plan:**
-- Inspect the root and application CMake files, existing `.ts` files, resource registration, install/package rules, and all documentation describing translation updates.
-- Check which Qt Linguist CMake functions are available across the supported Qt versions, especially the Qt 6.7 minimum. Prefer the standard Qt CMake integration (such as `qt_add_translations`) when it works across the supported matrix; otherwise document and implement a compatible alternative.
-- Make the affected `.qm` outputs proper build outputs/dependencies so editing a `.ts` file regenerates the corresponding catalog without requiring a clean build.
-- Ensure the application loads catalogs from the generated build location and that packaging/install layouts contain the expected files.
-- Remove or rewrite obsolete manual-generation instructions.
-
-**Acceptance criteria:**
-- A clean configure/build generates all required catalogs.
-- Editing one translation source and rebuilding regenerates the matching catalog.
-- The application and tests load translations in supported build configurations.
-- Clean and incremental behavior is verified in CI; the documented workflow matches the actual build.
-
-### 1.2 Correct misspelled public API identifiers
+### 1.1 Correct misspelled public API identifiers
 
 **Goal:** Remove spelling mistakes from public C++/QML API names without carrying compatibility aliases.
 
