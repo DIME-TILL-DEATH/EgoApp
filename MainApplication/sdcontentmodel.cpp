@@ -382,10 +382,10 @@ void SdContentModel::reportImportIssues()
     }
 
     QString summary = QObject::tr("Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.")
-                               .arg(m_importedItems)
-                               .arg(m_skippedItems)
-                               .arg(m_failedItems)
-                               .arg(m_cancelledItems);
+                              .arg(m_importedItems)
+                              .arg(m_skippedItems)
+                              .arg(m_failedItems)
+                              .arg(m_cancelledItems);
     summary += QLatin1Char('\n') + m_importIssues.join(QLatin1Char('\n'));
     emit errorOccurred(summary);
 }

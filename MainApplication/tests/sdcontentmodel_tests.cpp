@@ -1408,7 +1408,6 @@ private slots:
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("first.wav")));
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("second.wav")));
     }
-
 };
 
 QTEST_GUILESS_MAIN(SdContentModelTests)

@@ -75,10 +75,9 @@ void WavImportQueue::processNext(quint64 generation)
     m_wavOutputFile = m_mediaImportService.createWavOutputFile(m_currentItem.destinationPath);
     if (!m_wavOutputFile || !m_wavOutputFile->open())
     {
-        const QString writerError = m_wavOutputFile ? m_wavOutputFile->errorString()
-                                                     : translated("WAV output factory returned no writer");
-        completeCurrent(WavImportResult::Status::Failed,
-                        translated("Can't create temporary WAV file: ") + writerError);
+        const QString writerError =
+                m_wavOutputFile ? m_wavOutputFile->errorString() : translated("WAV output factory returned no writer");
+        completeCurrent(WavImportResult::Status::Failed, translated("Can't create temporary WAV file: ") + writerError);
         scheduleNext(generation);
         return;
     }
