@@ -7,15 +7,14 @@
 **Latest integration:** [`7c848e4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/7c848e4187b43bf364d498983ee89dd113f647fa)  
 **Active feature work:** [`fix/legacy-wav-converter`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/fix/legacy-wav-converter)
 
-## Active work: legacy SoX WAV converter hardening
+## Completed work: legacy SoX WAV converter hardening
 
-- The approved execution plan is recorded in `docs/ROADMAP.md`; do not refactor the primary Qt audio path.
-- Implemented on the topic branch so far: shared SoX-independent `WavHeader` library and golden/overflow tests; `MediaImportService` now uses the shared writer; a first pass of RAII/serialized SoX calls, RIFF chunk parsing, streamed output, path staging, size alignment, and atomic output; deterministic Core lifecycle, naming, cancellation, progress, and per-file result contracts; QML controls and Russian catalog; Linux launcher naming and platform tests; early SoX library checks; third-party license inventory.
-- Draft PR [#43](https://github.com/DIME-TILL-DEATH/EgoApp/pull/43) is open from this branch. CI run [47544553225](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47544553225) on `9ea60ef` completed successfully: repository formatting; all 16 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, Windows Server 2022 x64, and native Windows 11 ARM64; Linux and Windows x64 Release builds; and the Windows ARM64 Release installer.
-- The Windows x64 test run confirmed that staging `WavConverterLib.dll` beside the resampler test executable resolves the loader failure. The ARM64 logs confirm `sox_init()` and a real mono-to-stereo conversion succeeded; the 120-second resampler test timeout is retained as a CI safety guard. Temporary diagnostic `fprintf` markers are removed in the final cleanup.
-- The macOS launcher path remains the bundled executable at `EgoGIG.app/Contents/MacOS/wavconverter`; no `open -n` wrapper is needed for the current packaging layout.
-- **Open release/compliance blocker:** the bundled LPC-10 implementation has no license grant found in SoX 14.4.2. The upstream SoX maintainer described it as nonfree/incompatible with GPL/LGPL absent a license and recommended disabling it. Windows x64 and ARM64 builds link `liblpc10`; see `THIRD_PARTY_LICENSES.md`. Do not mark PR #43 ready for merge or claim unrestricted redistribution until this is resolved.
-- Other open provenance checks: exact source commits/build flags and codec sets for tracked Linux, macOS, Android, and Windows x64 SoX binaries; macOS ARM64 runtime is not in the CI matrix; Windows Unicode paths under a non-ASCII Windows user-profile/temp directory are not tested. The Linux/Windows/macOS/ARM64 CI matrix and formatter are green.
+- The approved implementation plan has been completed on `fix/legacy-wav-converter`; its execution checklist has been removed from `docs/ROADMAP.md`. The primary Qt Multimedia playback/import architecture was not refactored.
+- The converter now has no maximum-file-size control. Its QML-facing Core API no longer accepts a size argument and always configures `WavFormat::maxFileSize = 0`, which the resampler treats as unlimited. The resampler still enforces the RIFF 32-bit format limit and validates WAV structure; unlimited does not mean unbounded beyond the WAV format's representable size.
+- Regression coverage verifies the QML control is absent, Core passes zero to the resampler, and SoX conversion output can exceed the former 30,000-byte UI default. Existing explicit library-level size-limiting coverage remains for non-UI callers.
+- The existing CI run [47544553225](https://github.com/actions/runs/47544553225) passed the previously described matrix and formatting checks on commit `9ea60ef`. The final unlimited-size follow-up changes require their own CI/formatting run; do not treat the earlier run as validation of these last edits.
+- **Release/compliance blocker remains separate from implementation completion:** the bundled LPC-10 component still has no identified license grant. Do not claim unrestricted redistribution until resolved; see `THIRD_PARTY_LICENSES.md`. The SoX binary provenance and remaining platform/runtime checks recorded in the PR review context also remain outstanding where applicable.
+- PR [#43](https://github.com/DIME-TILL-DEATH/EgoApp/pull/43) remains the integration vehicle targeting `dev`; keep it draft until final CI and release/compliance review are complete.
 
 ## Current baseline
 
