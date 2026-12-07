@@ -481,3 +481,26 @@
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
         )
     endif()
+
+    # Opt-in performance investigation harness. This is intentionally not a CTest
+    # pass/fail test: timings are recorded as CI artifacts and must not gate builds.
+    add_executable(performance_benchmarks
+        performance_benchmarks.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiomixer.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+    )
+    target_include_directories(performance_benchmarks
+        PRIVATE
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/audio
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists
+    )
+    target_compile_definitions(performance_benchmarks
+        PRIVATE EGOGIG_PERFORMANCE_BUILD_TYPE="$<CONFIG>"
+    )
+    target_link_libraries(performance_benchmarks
+        PRIVATE
+            Qt6::Core
+            Qt6::Qml
+    )
