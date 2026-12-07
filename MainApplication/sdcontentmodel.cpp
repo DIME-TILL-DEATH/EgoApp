@@ -614,7 +614,7 @@ void SdContentModel::addMidi(QString dstPath, QList<QUrl> filesPathList)
         const QString copyError = copyMidiFileAtomically(sourcePath, destinationPath);
         if (!copyError.isEmpty())
             emit errorOccurred(QObject::tr("Can't copy MIDI file: ") + sourceInfo.fileName() + QStringLiteral(" (")
-                              + copyError + QLatin1Char(')'));
+                               + copyError + QLatin1Char(')'));
     }
 }
 

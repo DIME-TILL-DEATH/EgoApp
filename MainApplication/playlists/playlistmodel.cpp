@@ -338,8 +338,8 @@ bool PlaylistModel::moveRows(const QModelIndex &sourceParent, int sourceRow, int
                                    qMax(sourceRow, targetRow), &rollbackError))
         {
             emit errorOccurred(QObject::tr("Can't move song: the model rejected the move, and restoring the previous "
-                                          "playlist state failed: %1. Check the SD card.")
-                                      .arg(rollbackError));
+                                           "playlist state failed: %1. Check the SD card.")
+                                       .arg(rollbackError));
         }
         else
         {
@@ -418,7 +418,7 @@ bool PlaylistModel::ensureEditable()
         return true;
 
     emit errorOccurred(QObject::tr("Playlist editing is disabled because one or more .ego files could not be loaded. "
-                                  "Fix the reported files before editing to avoid data loss."));
+                                   "Fix the reported files before editing to avoid data loss."));
     return false;
 }
 

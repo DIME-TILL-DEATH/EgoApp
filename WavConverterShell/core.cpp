@@ -66,8 +66,7 @@ void Core::migrateLegacySettings()
         if (!currentSettings.contains(key) && legacySettings.contains(key))
             currentSettings.setValue(key, legacySettings.value(key));
     }
-    if (!currentSettings.contains(QStringLiteral("channels"))
-        && legacySettings.contains(QStringLiteral("chanels")))
+    if (!currentSettings.contains(QStringLiteral("channels")) && legacySettings.contains(QStringLiteral("chanels")))
     {
         currentSettings.setValue(QStringLiteral("channels"), legacySettings.value(QStringLiteral("chanels")));
     }
