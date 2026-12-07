@@ -58,7 +58,7 @@ void Core::migrateLegacySettings()
                                QStringLiteral("width"),       QStringLiteral("height"),
                                QStringLiteral("fileFolder"),  QStringLiteral("destFolder"),
                                QStringLiteral("filePrefix"),  QStringLiteral("fileSuffix"),
-                               QStringLiteral("maxFileSize"), QStringLiteral("sampleRate"),
+                               QStringLiteral("sampleRate"),
                                QStringLiteral("chanels"),     QStringLiteral("bitRate") };
 
     currentSettings.beginGroup(QStringLiteral("General"));
@@ -96,7 +96,7 @@ Core::~Core()
     m_conversionFuture.waitForFinished();
 }
 
-bool Core::setOutputFormat(int sampleRate, int bits, int channels, qint64 maxFileSize)
+bool Core::setOutputFormat(int sampleRate, int bits, int channels)
 {
     if (m_isRunning.load())
     {
@@ -108,7 +108,7 @@ bool Core::setOutputFormat(int sampleRate, int bits, int channels, qint64 maxFil
     format.sampleRate = sampleRate;
     format.bitsPerSample = bits;
     format.channels = channels;
-    format.maxFileSize = maxFileSize;
+    format.maxFileSize = 0;
     const QString error = Resampler::validateFormat(format);
     if (!error.isEmpty())
     {
