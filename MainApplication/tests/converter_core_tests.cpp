@@ -65,21 +65,21 @@ private slots:
         QVERIFY(destination.isValid());
         Core core;
         QVERIFY(core.setDestinationPath(destination.path()));
-        QVERIFY(core.setOutputFormat(44100, 16, 2, 30000));
+        QVERIFY(core.setOutputFormat(44100, 16, 2));
         setStubResamplerDelay(200);
 
         QSignalSpy finishedSpy(&core, &Core::operationFinished);
         core.startConvert({ QStringLiteral("snapshot.wav") });
         QTRY_VERIFY_WITH_TIMEOUT(stubResamplerCallCount() > 0, 1000);
 
-        QVERIFY(!core.setOutputFormat(48000, 24, 1, 50000));
+        QVERIFY(!core.setOutputFormat(48000, 24, 1));
         QVERIFY(!core.setPrefixSuffix(QStringLiteral("new"), QStringLiteral("name")));
         QVERIFY(!core.setDestinationPath(QDir::tempPath()));
         QVERIFY(!core.setOverwriteExisting(true));
         QCOMPARE(stubResamplerFormat().sampleRate, 44100);
         QCOMPARE(stubResamplerFormat().bitsPerSample, 16);
         QCOMPARE(stubResamplerFormat().channels, 2);
-        QCOMPARE(stubResamplerFormat().maxFileSize, qint64(30000));
+        QCOMPARE(stubResamplerFormat().maxFileSize, qint64(0));
 
         QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 5000);
     }
@@ -192,9 +192,9 @@ private slots:
     {
         resetStubResampler();
         Core core;
-        QVERIFY(!core.setOutputFormat(22050, 16, 2, 0));
-        QVERIFY(!core.setOutputFormat(44100, 8, 2, 0));
-        QVERIFY(!core.setOutputFormat(44100, 16, 2, 44));
+        QVERIFY(!core.setOutputFormat(22050, 16, 2));
+        QVERIFY(!core.setOutputFormat(44100, 8, 2));
+        QVERIFY(!core.setOutputFormat(44100, 16, 2));
     }
 
     void rejectsUnsafePrefixAndSuffix()
