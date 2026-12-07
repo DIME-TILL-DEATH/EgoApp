@@ -59,22 +59,11 @@ For every work package:
 
 ## 3. Media import reliability
 
-### 3.1 Atomic no-clobber behavior for imported files
+### 3.1 Concurrent destination creation — deferred
 
-**Goal:** Guarantee that WAV and MIDI imports never overwrite a destination that appears after the initial collision check.
+**Decision:** Do not add a separate no-clobber finalization mechanism at this time. A destination appearing between the existing collision checks is theoretically possible, but is considered unlikely in the intended workflow: imports are processed sequentially by one application instance, and no concrete concurrent-access scenario has been established.
 
-**Work plan:**
-- Trace the current WAV and MIDI output paths, including `QSaveFile`, destination preflight checks, temporary-file placement, and platform-specific filesystem behavior.
-- Define the required contract: output is prepared beside the destination, becomes visible atomically when complete, and finalization fails with a collision if another actor creates the destination in the meantime.
-- Select an implementation that works on Windows 10 1809+, macOS 11+, and Ubuntu 22.04. Do not assume `link()` or `O_EXCL` is a portable drop-in replacement; document the guarantees and limitations of the selected platform APIs.
-- Keep source files and any pre-existing destination untouched on every failure path.
-- Add a deterministic test seam for the race between preflight and finalization rather than relying on a timing-sensitive stress test.
-
-**Acceptance criteria:**
-- A regression test creates the destination after preflight but before finalization.
-- The newly created destination remains byte-for-byte unchanged and the import reports a collision.
-- WAV and MIDI paths share the documented no-clobber contract.
-- Failure, low-space, and filesystem-access errors preserve source data and report failure accurately.
+The current Qt-based `QSaveFile` transactions and collision checks remain in place. This is not a guarantee against another process creating the destination in the narrow interval before commit. Revisit only if multi-instance use or another realistic concurrent writer becomes a supported/observed scenario. Do not introduce platform-specific filesystem APIs or additional transaction abstractions pre-emptively.
 
 ### 3.2 Extract the WAV import queue and improve batch reporting
 

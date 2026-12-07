@@ -67,6 +67,7 @@ The diagram is conceptual, not a complete call graph.
 - [Workspace lifecycle and ownership](architecture/WORKSPACES.md)
 - [Playlist format, paths, and model contracts](architecture/PLAYLISTS.md)
 - [Media browsing and import safety](architecture/MEDIA_IMPORT.md)
+- Concurrent creation of an import destination between collision checks is theoretically possible but considered unlikely in the sequential, single-instance workflow. No additional no-clobber mechanism is currently justified; see the [media import contract](architecture/MEDIA_IMPORT.md).
 - [Audio playback lifecycle](architecture/AUDIO.md)
 
 Update this document when component boundaries or runtime loading change. Put implementation details in the corresponding subsystem document rather than expanding this overview.

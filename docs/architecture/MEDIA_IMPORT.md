@@ -59,5 +59,6 @@ See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test tar
 ## Search and destination collisions
 
 - The SD-tree filter is a case-insensitive literal prefix search. Characters such as `(`, `+`, and `.` are ordinary text, not regular-expression syntax.
-- WAV/MP3 imports map the source basename to a `.wav` destination. If that destination already exists (including a symlink), the item is skipped and reported; it is checked before decoding and again before commit so an existing destination is not silently replaced.
+- WAV/MP3 imports map the source basename to a `.wav` destination. If that destination already exists (including a symlink), the item is skipped and reported; it is checked before decoding and again before commit.
 - MIDI and WAV import collisions use the same user-facing `File already exists` policy. A failed filesystem deletion is reported as a deletion failure; path-containment/symlink violations are reported as unsafe-path rejections.
+- The checks do not provide a strict no-clobber guarantee against another process creating the destination in the narrow interval before `QSaveFile::commit()`. This race is considered unlikely in the intended sequential, single-instance workflow, so no additional platform-specific mechanism is currently justified. Reassess if concurrent access becomes a supported or observed use case.

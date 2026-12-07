@@ -5,7 +5,7 @@
 **Updated:** 2026-12-07  
 **Integration branch:** `dev`  
 **Latest code integration:** [`cedb12f`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/cedb12ffc769666c51d57e6342c8d72a24ddada5)  
-**Latest roadmap checkpoint:** [`9692605`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9692605d9a2166d1ab7235a11f3c03af174d12bc)
+**Latest roadmap checkpoint:** [`56049d0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/56049d0e0fb510f02f38783c81339b225b4187a0)
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -45,6 +45,12 @@
 - The separate audio callback allocation/locking profile from the initial draft was not performed: the agreed scope was SD-card filesystem polling, and no real-device audio test was needed or requested. No audio-path code was changed.
 - Roadmap item 6 is complete within that agreed scope. No application code changed; the measured outcome and architectural decision are recorded in `docs/architecture/PLAYLISTS.md`.
 
+## Decision: concurrent media-import destination creation
+
+- Roadmap item 3.1 is deferred. Creating a destination between the import collision checks and `QSaveFile::commit()` is theoretically possible, but no concrete concurrent writer is established for the intended sequential, single-instance workflow.
+- Keep the existing Qt-based transactions and checks. Do not add platform-specific no-clobber APIs or extra architecture for this low-likelihood scenario. Revisit if concurrent access becomes supported or is observed.
+- The limitation is documented in `docs/ARCHITECTURE.md` and `docs/architecture/MEDIA_IMPORT.md`; this is a risk assessment, not a strict no-clobber guarantee.
+
 ## Current baseline
 
 - Repository-wide C++/QML formatting, formatter configuration, script, and CI validation are integrated.
@@ -66,4 +72,4 @@
 
 ## Next action
 
-Start roadmap item [2.1 — Firmware-aware naming and capabilities](docs/ROADMAP.md): inspect released EgoGIG firmware tags and current `main`, verify the firmware version/configuration, and document evidence-backed filename, folder-name, and capability behavior before designing application-side validation.
+Continue roadmap item [3.2 — Extract the WAV import queue and improve batch reporting](docs/ROADMAP.md). Item 3.1 is explicitly deferred unless a concrete concurrent-access use case emerges.
