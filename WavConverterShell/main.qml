@@ -53,7 +53,6 @@ ApplicationWindow {
         property alias destFolder: _destinationDialog.currentFolder
         property alias filePrefix: _prefixField.text
         property alias fileSuffix: _suffixField.text
-        property alias maxFileSize: _maxFileSizeField.text
         property alias overwriteExisting: _overwriteCheck.checked
     }
 
@@ -166,38 +165,6 @@ ApplicationWindow {
                 enabled: !_main._converting
             }
 
-            Label {
-                text: qsTr("Maximum file size (bytes)")
-            }
-
-            TextField {
-                id: _maxFileSizeField
-                objectName: "maxFileSizeField"
-                Layout.fillWidth: true
-                text: "30000"
-                enabled: !_main._converting
-                validator: RegularExpressionValidator {
-                    regularExpression: /^[0-9]+$/
-                }
-            }
-
-            Label {
-                Layout.columnSpan: 2
-                Layout.fillWidth: true
-                text: qsTr("0 = unlimited")
-                color: palette.placeholderText
-                horizontalAlignment: Text.AlignRight
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-
-            Label {
-                text: qsTr("Output format: 44.1 kHz, 16-bit, stereo")
-                color: palette.placeholderText
-            }
-
             Item {
                 Layout.fillWidth: true
             }
@@ -219,15 +186,9 @@ ApplicationWindow {
                 text: qsTr("Start conversion")
                 enabled: !_main._converting && _sourceModel.count > 0
                 onClicked: {
-                    const maxSize = Number(_maxFileSizeField.text);
-                    if (!Number.isSafeInteger(maxSize) || maxSize < 0) {
-                        _errorDialog.text = qsTr("Maximum file size must be a non-negative integer.");
-                        _errorDialog.open();
-                        return;
-                    }
                     if (!_core.setDestinationPath(_destinationField.text))
                         return;
-                    if (!_core.setOutputFormat(44100, 16, 2, maxSize))
+                    if (!_core.setOutputFormat(44100, 16, 2))
                         return;
                     if (!_core.setPrefixSuffix(_prefixField.text, _suffixField.text))
                         return;
