@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Latest code integration:** [`840bc83`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/840bc830f7177aabb139614db71a56b55bdb57fe)  
 **Latest roadmap checkpoint before this handoff update:** [`f4abbf8`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/f4abbf85c1e9ad0bfcb2f1f0108caffdc6f295c9)  
-**Active feature work:** none
+**Active feature work:** [`feature/automatic-translation-catalogs`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/automatic-translation-catalogs)
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -15,6 +15,12 @@
 - Regression coverage verifies the QML control is absent, Core passes zero to the resampler, and SoX conversion output can exceed the former 30,000-byte UI default. Existing explicit library-level size-limiting coverage remains for non-UI callers.
 - The final pull-request CI run [47793944185](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47793944185) completed successfully across the configured matrix, including repository formatting.
 - **Release/compliance follow-ups remain:** the bundled LPC-10 component still has no identified license grant; do not claim unrestricted redistribution until resolved. SoX binary provenance and remaining platform/runtime checks recorded in the PR review context also remain outstanding where applicable. See `THIRD_PARTY_LICENSES.md`.
+
+## Active work: automatic Qt translation catalog generation
+
+- Implementation is in progress on `feature/automatic-translation-catalogs`, based on current `dev` at `ba337c0`.
+- The main application currently references checked-in `.qm` files through a resource collection; its Linguist CMake integration is not configured. The standalone converter already uses `qt_add_lrelease`, establishing an existing project pattern compatible with the supported Qt toolchain.
+- The implementation replaces checked-in main-application binary catalogs with build-generated outputs from the tracked `.ts` sources and adds an incremental rebuild regression test. CI evidence is pending.
 
 ## Current baseline
 
@@ -37,4 +43,4 @@
 
 ## Next action
 
-Start the first work package in `docs/ROADMAP.md`: automatic generation of binary Qt translation catalogs. Begin with a fresh `dev` checkout, inspect the current CMake/translation setup and all manual catalog-generation instructions, then add incremental-build regression coverage before changing the build configuration.
+Complete review and CI validation for automatic translation catalog generation, then proceed to the public API spelling cleanup now listed as Roadmap 1.1.

@@ -48,6 +48,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     QuickControls2
     Svg
     Multimedia
+    LinguistTools
 )
 qt_policy(SET QTP0001 NEW)
 
@@ -88,7 +89,27 @@ set_source_files_properties(
 
 qt6_add_resources(RCC_FILES
     icons.qrc
-    translations.qrc
+)
+
+# Generate binary catalogs from the tracked translation sources on every
+# clean build and whenever an individual .ts file changes.
+qt_add_lrelease(
+    TS_FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_en.ts"
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_ru.ts"
+    QM_FILES_OUTPUT_VARIABLE EGOGIG_TRANSLATION_QM_FILES
+)
+
+foreach(translation_qm IN LISTS EGOGIG_TRANSLATION_QM_FILES)
+    get_filename_component(translation_qm_name "${translation_qm}" NAME)
+    set_source_files_properties("${translation_qm}"
+        PROPERTIES QT_RESOURCE_ALIAS "translations/${translation_qm_name}"
+    )
+endforeach()
+
+qt_add_resources(${EGOGIG_APP_TARGET} "translations"
+    PREFIX "/"
+    FILES ${EGOGIG_TRANSLATION_QM_FILES}
 )
 
 # Keep only QML-registered C++ types in the QML module so Qt can
@@ -605,5 +626,6 @@ endif()
 # Keep test-only targets out of ordinary application builds.
 if(BUILD_TESTING)
     set(EGOGIG_MAINAPP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+    set(EGOGIG_MAINAPP_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}")
     add_subdirectory(tests)
 endif()
