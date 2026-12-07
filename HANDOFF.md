@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-07  
 **Integration branch:** `dev`  
-**Latest code integration:** [`caced18`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/caced1849559a8e19e89d9450a7a61007d53ed81)  
-**Latest roadmap checkpoint:** [`caced18`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/caced1849559a8e19e89d9450a7a61007d53ed81)
+**Latest code integration:** [`cedb12f`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/cedb12ffc769666c51d57e6342c8d72a24ddada5)  
+**Latest roadmap checkpoint:** [`9692605`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9692605d9a2166d1ab7235a11f3c03af174d12bc)
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -32,6 +32,18 @@
 - CI run [47833736750](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47833736750) passed repository formatting and all Debug build/test jobs on Ubuntu 22.04 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows 11 ARM64 / Qt 6.12.1. The Ubuntu, Windows, and macOS jobs each completed both **Build test targets** and **Run tests** successfully. Release jobs were skipped by this PR workflow configuration.
 - The CI run also validates the explicit main-app translation target fix: the previously failing translation-consuming test targets now build and CTest completes successfully.
 - No outstanding implementation or CI follow-up remains for this work package.
+
+## Completed work: playlist filesystem performance investigation (Roadmap item 6)
+
+- **Decision:** No filesystem-result cache or `PlaylistModel::data()` optimization is required. Ordinary EgoGIG playlists are limited to 99 records, and the measured role-query workload is fast. Avoid adding cache invalidation and stale-availability complexity without evidence of a real problem.
+- A read-only Qt probe using production `PlaylistStorage::loadSongs()` and `PlaylistModel::data()` was run on macOS 26.6 / Qt 6.7.3 against the user's `SD_EGO` card (FAT/`msdos`, 30.98 GB capacity, 28.66 GB available).
+- The test loaded 5 playlist directories containing 38 song rows and queried `MidiExistRole`, `FileMissingRole`, `T1MissingRole`, and `T2MissingRole` for every row (152 role queries per full sweep).
+- Across 15 warm sweeps: median 2.343 ms, p95/p99 3.430 ms, maximum 3.638 ms; first application pass 14.275 ms (not guaranteed cold-cache). There were zero playlist-load warnings. Average query cost was 15.416 µs.
+- Method limitations: the first pass is not guaranteed to be cold because of macOS caching; a full model sweep is an upper-workload estimate, not a direct visible-QML-delegate measurement. Results depend on the card, reader, filesystem, macOS cache/background activity, and playlist contents. Do not generalize timings to other hardware.
+- The probe was read-only and did not write to the SD card. Its dedicated macOS Qt 6.7.3 build passed on the experimental commit (Actions run [47852843132](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47852843132)). No probe source or build workflow was merged into `dev`.
+- **Media suitability:** SD cards that cannot deliver the device's required continuous audio-stream read rate are unsuitable for device operation. Filesystem metadata-query optimization cannot compensate for insufficient sustained read throughput.
+- The separate audio callback allocation/locking profile from the initial draft was not performed: the agreed scope was SD-card filesystem polling, and no real-device audio test was needed or requested. No audio-path code was changed.
+- Roadmap item 6 is complete within that agreed scope. No application code changed; the measured outcome and architectural decision are recorded in `docs/architecture/PLAYLISTS.md`.
 
 ## Current baseline
 

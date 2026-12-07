@@ -161,26 +161,6 @@ For every work package:
 - Tour and changelog do not modify workspace, playlist, or media data.
 - Help/documentation describes the final user-facing behavior.
 
-## 6. Performance investigations
-
-These are measurement-first candidates, not approved redesigns. Do not implement caching, lock-free structures, or other optimizations until current behavior is measured and a concrete problem is demonstrated.
-
-### 6.1 Filesystem work in playlist `data()`
-
-- Measure media-presence role lookup on realistic long playlists and slow/removable SD media.
-- Capture a baseline for query latency and UI responsiveness.
-- If the measurements justify caching, define invalidation on workspace changes and filesystem watcher events, and ensure stale availability never becomes authoritative.
-- Add tests for invalidation and stale-state behavior before implementing a cache.
-
-### 6.2 Audio callback allocations and locking
-
-- Inspect the actual `AudioMixer::readData()` callback contract and profile the real-time path.
-- Measure allocation frequency, lock wait/hold time, callback duration, and underrun behavior under representative playback.
-- If evidence justifies a redesign, prefer bounded/preallocated buffers and synchronization that does not block the audio callback.
-- Add deterministic tests for buffer boundaries, concurrent updates, and lifecycle transitions; verify audio behavior under stress.
-
-**Gate for both investigations:** Record methodology, hardware/build configuration, baseline measurements, and the observed user impact. Propose implementation work only after the evidence and acceptance thresholds are reviewed.
-
 ## Out of scope
 
 - Do not refactor `UiCore` constructors/dependency composition as part of this roadmap. That direction was explicitly deferred.

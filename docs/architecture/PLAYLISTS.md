@@ -2,6 +2,13 @@
 
 ## Model/View behavior
 
+### Filesystem role-query performance
+
+- Do not add a filesystem-result cache to `PlaylistModel::data()` for the current playlist model. The measured workload on the tested SD card was comfortably fast, and caching would add invalidation and stale-state complexity without a demonstrated benefit.
+- Ordinary device playlists contain at most 99 records. The filesystem-role workload for a playlist of this size is small; the 38-row SD_EGO measurement (four media-presence roles per row) completed a full sweep in a 2.343 ms warm median.
+- SD cards that cannot sustain the device's required continuous audio-stream read rate are unsuitable for use with the device. Optimizing metadata polling cannot compensate for inadequate sequential read throughput.
+- Measurement context and limitations are recorded in `HANDOFF.md`. The probe was read-only and did not modify the card.
+
 - PlaylistModel is a flat list; `rowCount(parent)` returns zero for a valid parent index.
 - `moveSong(from, to)` accepts final row indexes and translates them to Qt `moveRows()` destination-child semantics.
 - Emit `dataChanged()` with the exact roles affected by a song update.
