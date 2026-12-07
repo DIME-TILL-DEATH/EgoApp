@@ -24,13 +24,15 @@
 - The first CI run [47800124646](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47800124646) failed during CMake configuration: test resource aliases were not visible from the tests subdirectory. A follow-up fix reapplies `QT_RESOURCE_ALIAS` in that directory and was included in the squash merge.
 - **Validation is not yet complete.** The follow-up fix has not been run through CI. Per the current work instruction, defer the next full test/CI run until the current batch of related fixes is ready.
 
-## Active work: public API spelling cleanup
+## Completed work: public API spelling cleanup
 
-- Work is grouped on `feature/public-api-spelling-cleanup`, created from `dev` at `2ca369b`.
-- Repository-wide search identified the misspelled C++/QML API names and all current consumers.
-- The active change renames error signals to `errorOccurred`, `avaliablePlaylists` to `availablePlaylists`, `runWavConvertor` to `runWavConverter`, and the `SoundCore` position argument to `position`; it also corrects the playlist-index parameter name and the visible converter label.
-- The legacy converter settings migration now maps persisted `chanels` to `channels` without removing the legacy source key or overwriting an existing corrected value. Regression coverage is being added for this compatibility path and the Qt meta-object contracts.
-- Full tests, formatting, and the supported CI matrix remain deferred until this batch is complete.
+- PR [#45](https://github.com/DIME-TILL-DEATH/EgoApp/pull/45) implements the public C++/QML spelling corrections, including `errorOccurred`, `availablePlaylists`, `runWavConverter`, `position`, and `newCurrentPlaylistIndex`; no misspelled API aliases are retained.
+- The persisted legacy converter setting `chanels` is read only as a migration source. It is copied to `channels` only when the corrected key is absent; the legacy key is preserved.
+- Corrected the visible converter label and translation sources. Added regression tests for Qt meta-object contracts and settings migration.
+- Fixed the CI translation-resource dependency collision by naming the main-application `qt_add_lrelease` target `egogig_mainapp_lrelease` and making translation-consuming tests depend on it explicitly.
+- CI run [47833736750](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47833736750) passed repository formatting and all Debug build/test jobs on Ubuntu 22.04 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows 11 ARM64 / Qt 6.12.1. The Ubuntu, Windows, and macOS jobs each completed both **Build test targets** and **Run tests** successfully. Release jobs were skipped by this PR workflow configuration.
+- The CI run also validates the explicit main-app translation target fix: the previously failing translation-consuming test targets now build and CTest completes successfully.
+- No outstanding implementation or CI follow-up remains for this work package.
 
 ## Current baseline
 
@@ -54,13 +56,3 @@
 ## Next action
 
 Complete the public API spelling cleanup on the active batch branch, including QML/meta-object regression coverage and settings-migration compatibility. Run the full validation matrix once before opening the PR.
-
-
-### CI follow-up — translation catalog target collision
-
-- CI run [47828062395](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47828062395) failed on Ubuntu, Windows x64, and macOS before CTest. The build log proves that `EgoGIG_lrelease` generated only `WavConverter_ru.qm`; the next resource compiler step could not find `MainApplication/EgoGIG_en.qm`.
-- Root cause: `qt_add_lrelease()` is called in both `WavConverterShell` and `MainApplication`. Qt's default target name is based on the project name and subsequent calls receive incremented names. Because `WavConverterShell` is configured first, `EgoGIG_lrelease` belongs to the converter; the main-app generator is a later target. The test targets had therefore been ordered after the wrong generator.
-- The fix explicitly names the main application generator `egogig_mainapp_lrelease` via `LRELEASE_TARGET`, and translation-consuming test targets depend on that exact target.
-- The previous custom file-dependency target and the unqualified dependency on `EgoGIG_lrelease` were both ineffective and have been removed.
-- In run [47828062395](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47828062395), formatting, both Release builds, and Windows ARM64 passed. Ubuntu, Windows x64, and macOS Debug builds failed during translation resource generation; CTest did not run.
-- Required validation: a fresh complete CI run must show both application catalogs generated before test RCC compilation and all CTest suites passing.
