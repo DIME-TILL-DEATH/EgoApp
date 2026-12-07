@@ -5,6 +5,15 @@
     # but must generate their own resource sources instead of reusing the
     # application target's generated RCC files.
     function(egogig_add_test_translation_resources target)
+        # Source-file properties are directory-scoped. Reapply the resource
+        # aliases here because this helper runs from the tests subdirectory.
+        foreach(translation_qm IN LISTS EGOGIG_TRANSLATION_QM_FILES)
+            get_filename_component(translation_qm_name "${translation_qm}" NAME)
+            set_source_files_properties("${translation_qm}"
+                PROPERTIES QT_RESOURCE_ALIAS "translations/${translation_qm_name}"
+            )
+        endforeach()
+
         qt_add_resources(${target} "${target}_translations"
             PREFIX "/"
             FILES
