@@ -46,6 +46,13 @@ private slots:
         currentSettings.beginGroup(QStringLiteral("General"));
         QCOMPARE(currentSettings.value(QStringLiteral("channels")).toInt(), 1);
         QVERIFY(!currentSettings.contains(QStringLiteral("chanels")));
+        currentSettings.setValue(QStringLiteral("channels"), 2);
+        currentSettings.endGroup();
+        currentSettings.sync();
+
+        Core::migrateLegacySettings();
+        currentSettings.beginGroup(QStringLiteral("General"));
+        QCOMPARE(currentSettings.value(QStringLiteral("channels")).toInt(), 2);
         currentSettings.endGroup();
 
         legacySettings.beginGroup(QStringLiteral("General"));
