@@ -59,31 +59,6 @@ For every work package:
 
 ## 3. Media import reliability
 
-### 3.2 Extract the WAV import queue and improve batch reporting
-
-**Goal:** Move asynchronous WAV batch lifecycle ownership out of `SdContentModel` without changing the user-visible import contract.
-
-**Agreed architecture:**
-- Introduce a dedicated `WavImportQueue` that owns the decoder and batch lifecycle.
-- Keep workspace/model-index validation, destination selection, and QML-facing model notifications in `SdContentModel`.
-- Use constructor injection for collaborators and test doubles. Avoid test-only public mutation methods and interfaces that do not represent a real boundary.
-- Keep the existing `MediaImportService` focused on output transactions and shared filesystem/import services; do not expand it merely to increase its size.
-
-**Work plan:**
-- Before refactoring, add regression tests for decoder success/error, destination collisions, cancellation, workspace switches, stale callbacks, progress, and mixed batch outcomes.
-- Define explicit queue/item states and transitions for idle, active item, between items, failure, cancellation, and completion as appropriate.
-- Preserve sequential processing, generation-based stale-callback protection, workspace-switch cancellation, one writer per output, and the existing partial-success behavior.
-- Return structured per-file outcomes, including skipped items and failures.
-- Replace the current last-error-wins dialog behavior with a final batch summary that retains all relevant failures and skipped items.
-- Replace `SdContentModel` friend-only and `...ForTests` mutation hooks with constructor-injected collaborators or a seam that reflects actual ownership.
-
-**Acceptance criteria:**
-- The regression suite passes before and after the extraction.
-- `SdContentModel` no longer owns decoder/queue lifecycle details.
-- Cancellation and workspace changes cannot allow stale callbacks to mutate the current workspace.
-- Every item has an unambiguous outcome, and the final UI summary reports the complete batch result.
-- Existing partial-success and user-data-preservation contracts remain unchanged.
-
 ## 4. macOS App Store workspace authorization
 
 ### 4.1 Persist authorized workspace access in the sandbox build
