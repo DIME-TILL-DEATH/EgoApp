@@ -1,6 +1,7 @@
 #include "wavimportqueue.h"
 
 #include <QAudioBuffer>
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QMetaObject>
 #include <limits>
@@ -62,7 +63,6 @@ void WavImportQueue::processNext(quint64 generation)
     m_currentItemActive = true;
     emit decodingStarted(static_cast<quint16>(m_pendingItems.size() + 1));
 
-    const QFileInfo sourceInfo(m_currentItem.sourceUrl.toLocalFile());
     const QFileInfo destinationInfo(m_currentItem.destinationPath);
     if (destinationInfo.exists() || destinationInfo.isSymLink())
     {
@@ -94,7 +94,6 @@ void WavImportQueue::processNext(quint64 generation)
         return;
     }
 
-    Q_UNUSED(sourceInfo);
     m_decodeActive = true;
     m_decoder.setSource(m_currentItem.sourceUrl);
     m_decoder.start();
@@ -109,6 +108,9 @@ void WavImportQueue::completeCurrent(WavImportResult::Status status, const QStri
 {
     if (!m_currentItemActive)
         return;
+
+    if (status != WavImportResult::Status::Imported && m_wavOutputFile)
+        m_wavOutputFile->cancelWriting();
 
     WavImportResult result;
     result.status = status;
@@ -171,8 +173,6 @@ void WavImportQueue::failCurrent(const QString &message)
 
     const bool stopDecoder = m_decoder.isDecoding();
     completeCurrent(WavImportResult::Status::Failed, message);
-    if (m_wavOutputFile)
-        m_wavOutputFile->cancelWriting();
 
     if (stopDecoder)
     {
@@ -239,8 +239,6 @@ void WavImportQueue::handleDecodingChanged(bool isDecoding)
         completeCurrent(WavImportResult::Status::Imported);
     else
     {
-        if (m_wavOutputFile)
-            m_wavOutputFile->cancelWriting();
         completeCurrent(WavImportResult::Status::Failed, error);
     }
 
@@ -265,6 +263,8 @@ void WavImportQueue::cancel(const QString &reason)
         return;
 
     ++m_generation;
+    if (m_wavOutputFile)
+        m_wavOutputFile->cancelWriting();
     if (m_currentItemActive)
         completeCurrent(WavImportResult::Status::Cancelled, reason);
 
@@ -280,11 +280,7 @@ void WavImportQueue::cancel(const QString &reason)
     }
 
     const bool stopDecoder = m_decoder.isDecoding();
-    if (m_wavOutputFile)
-    {
-        m_wavOutputFile->cancelWriting();
-        m_wavOutputFile.reset();
-    }
+    m_wavOutputFile.reset();
     m_decodeActive = false;
     m_batchActive = false;
 

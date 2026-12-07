@@ -63,7 +63,15 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
 }
 
 SdContentModel::SdContentModel(QObject *parent)
+    : SdContentModel(SdContentModelDependencies {}, parent)
+{
+}
+
+SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject *parent)
     : QFileSystemModel { parent }
+    , m_mediaImportService(std::move(dependencies.mediaImportService))
+    , m_wavImportQueue(m_mediaImportService)
+    , m_removeOperation(std::move(dependencies.removeOperation))
 {
     QStringList filter;
     filter.append("*.wav");
@@ -71,22 +79,13 @@ SdContentModel::SdContentModel(QObject *parent)
     setNameFilters(filter);
     setNameFilterDisables(false);
     setReadOnly(false);
-
     m_sdProxyModel.setSourceModel(this);
     m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);
 
-    // connect(this, &QFileSystemModel::directoryLoaded, this, &SdContentModel::rootIndexChanged);
-
-    QAudioFormat format;
-    format.setChannelConfig(QAudioFormat::ChannelConfigStereo);
-    format.setChannelCount(2);
-    format.setSampleFormat(QAudioFormat::Int16);
-    format.setSampleRate(44100);
-
-    decoder.setAudioFormat(format);
-    connect(&decoder, &QAudioDecoder::isDecodingChanged, this, &SdContentModel::slDecodingChanged);
-    connect(&decoder, &QAudioDecoder::bufferReady, this, &SdContentModel::slBufferReady);
-    connect(&decoder, qOverload<QAudioDecoder::Error>(&QAudioDecoder::error), this, &SdContentModel::slDecodingError);
+    connect(&m_wavImportQueue, &WavImportQueue::decodingStarted, this, &SdContentModel::decodingStarted);
+    connect(&m_wavImportQueue, &WavImportQueue::decodingUpdated, this, &SdContentModel::decodingUpdated);
+    connect(&m_wavImportQueue, &WavImportQueue::decodingFinished, this, &SdContentModel::decodingFinished);
+    connect(&m_wavImportQueue, &WavImportQueue::batchFinished, this, &SdContentModel::collectWavImportResults);
 }
 
 QModelIndex SdContentModel::rootIndex() const
@@ -157,18 +156,22 @@ void SdContentModel::currentSelectionChanged(QModelIndex currentIndex)
 
 void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathList)
 {
-    if (m_wavImportBatchActive || m_ignoreNextStoppedSignal)
+    if (m_wavImportQueue.isBusy())
     {
         emit errorOccurred(QObject::tr("Another media import is already in progress"));
         return;
     }
+    m_importedItems = 0;
+    m_skippedItems = 0;
+    m_failedItems = 0;
+    m_cancelledItems = 0;
+    m_importIssues.clear();
 
     if (m_workspacePath.isEmpty() || !QFileInfo(m_workspacePath).isDir())
     {
         emit errorOccurred(QObject::tr("Workspace folder is not available"));
         return;
     }
-
     QString dstPath;
     QString destinationError;
     if (!resolveDestinationDirectory(parentIndex, false, nullptr, &dstPath, &destinationError))
@@ -177,27 +180,28 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
         return;
     }
 
-    QList<QUrl> sortedMidiList;
-    QList<QUrl> sortedAudioList;
+    QList<QUrl> midiFiles;
+    QList<QUrl> audioFiles;
     for (const QUrl &fileUrl : filesPathList)
     {
         const QString sourcePath = fileUrl.toLocalFile();
         const QFileInfo fileInfo(sourcePath);
         if (sourcePath.isEmpty() || !fileInfo.isFile() || !fileInfo.isReadable())
         {
-            emit errorOccurred(QObject::tr("Can't read selected file: ") + fileUrl.toString());
-            continue;
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Can't read selected file: ") + fileUrl.toString());
         }
-
-        if (fileInfo.suffix().compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0)
-            sortedMidiList.append(fileUrl);
+        else if (fileInfo.suffix().compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0)
+            midiFiles.append(fileUrl);
         else if (fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
                  || fileInfo.suffix().compare(QStringLiteral("mp3"), Qt::CaseInsensitive) == 0)
-            sortedAudioList.append(fileUrl);
+            audioFiles.append(fileUrl);
     }
 
-    addMidi(dstPath, sortedMidiList);
-    addWav(dstPath, sortedAudioList);
+    addMidi(dstPath, midiFiles);
+    addWav(dstPath, audioFiles);
+    if (audioFiles.isEmpty())
+        reportImportIssues();
 }
 
 bool SdContentModel::resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation,
@@ -331,253 +335,65 @@ void SdContentModel::addFolder(QModelIndex parentIndex, QString name)
     m_sdProxyModel.invalidate();
 }
 
-void SdContentModel::addWav(QString dstPath, QList<QUrl> filesPathList)
+void SdContentModel::addWav(const QString &dstPath, const QList<QUrl> &filesPathList)
 {
-    m_wavsListToUpload = filesPathList;
-    dstWavFolderPath = dstPath;
-    ++m_wavBatchGeneration;
-    m_wavImportBatchActive = !m_wavsListToUpload.isEmpty();
-
-    if (m_wavImportBatchActive)
-        startDecoding(m_wavBatchGeneration);
+    QList<WavImportItem> items;
+    items.reserve(filesPathList.size());
+    for (const QUrl &sourceUrl : filesPathList)
+    {
+        const QFileInfo sourceInfo(sourceUrl.toLocalFile());
+        items.append({ sourceUrl, QDir(dstPath).filePath(sourceInfo.completeBaseName() + QStringLiteral(".wav")) });
+    }
+    m_wavImportQueue.start(std::move(items));
 }
 
-void SdContentModel::startDecoding(quint64 batchGeneration)
+void SdContentModel::collectWavImportResults(const QList<WavImportResult> &results)
 {
-    if (batchGeneration != m_wavBatchGeneration || !m_wavImportBatchActive || m_ignoreNextStoppedSignal)
+    for (const WavImportResult &result : results)
     {
-        return;
-    }
-
-    if (m_wavsListToUpload.isEmpty())
-    {
-        m_wavImportBatchActive = false;
-        emit decodingFinished();
-        m_sdProxyModel.invalidate();
-        return;
-    }
-
-    emit decodingStarted(m_wavsListToUpload.count());
-
-    const QUrl wavUrl = m_wavsListToUpload.takeFirst();
-    const QFileInfo sourceInfo(wavUrl.toLocalFile());
-    const QString resultFileName = sourceInfo.completeBaseName() + QStringLiteral(".wav");
-    const QString destinationPath = QDir(dstWavFolderPath).filePath(resultFileName);
-    m_currentWavDestinationPath = destinationPath;
-    const QFileInfo destinationInfo(destinationPath);
-    if (destinationInfo.exists() || destinationInfo.isSymLink())
-    {
-        emit errorOccurred(QObject::tr("File already exists: ") + resultFileName);
-        QMetaObject::invokeMethod(
-                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
-        return;
-    }
-
-    m_wavOutputFile = m_mediaImportService.createWavOutputFile(destinationPath);
-
-    if (!m_wavOutputFile || !m_wavOutputFile->open())
-    {
-        const QString writerError =
-                m_wavOutputFile ? m_wavOutputFile->errorString() : QObject::tr("WAV output factory returned no writer");
-        const QString error = QObject::tr("Can't create temporary WAV file: ") + writerError;
-        m_wavOutputFile.reset();
-        emit errorOccurred(error);
-        QMetaObject::invokeMethod(
-                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
-        return;
-    }
-
-    const QByteArray placeholderHeader(MediaImportService::MediaImportService::wavHeaderSize, '\0');
-    if (m_wavOutputFile->write(placeholderHeader.constData(), placeholderHeader.size()) != placeholderHeader.size())
-    {
-        const QString error = QObject::tr("Can't initialize temporary WAV file: ") + m_wavOutputFile->errorString();
-        m_wavOutputFile->cancelWriting();
-        m_wavOutputFile.reset();
-        emit errorOccurred(error);
-        QMetaObject::invokeMethod(
-                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
-        return;
-    }
-
-    m_decodeActive = true;
-    decoder.setSource(wavUrl);
-    decoder.start();
-}
-
-bool SdContentModel::finalizeCurrentDecode(QString *errorMessage)
-{
-    const auto fail = [errorMessage](const QString &message)
-    {
-        if (errorMessage)
-            *errorMessage = message;
-        return false;
-    };
-
-    if (!m_wavOutputFile || !m_wavOutputFile->isOpen())
-        return fail(QObject::tr("WAV output file is not available"));
-
-    const qint64 fileSize = m_wavOutputFile->size();
-    if (fileSize <= MediaImportService::wavHeaderSize)
-        return fail(QObject::tr("Decoded WAV contains no audio data"));
-
-    const quint64 pcmDataSize = static_cast<quint64>(fileSize - MediaImportService::wavHeaderSize);
-    if (pcmDataSize % MediaImportService::wavBlockAlign != 0)
-        return fail(QObject::tr("Decoded WAV data has an invalid PCM block size"));
-
-    const quint64 maxPcmDataSize =
-            static_cast<quint64>(std::numeric_limits<quint32>::max()) - MediaImportService::wavHeaderOverhead;
-    if (pcmDataSize > maxPcmDataSize)
-        return fail(QObject::tr("Decoded WAV exceeds the RIFF file size limit"));
-
-    const QByteArray header = m_mediaImportService.makePcmWavHeader(static_cast<quint32>(pcmDataSize));
-    if (header.size() != MediaImportService::wavHeaderSize || !m_wavOutputFile->seek(0)
-        || m_wavOutputFile->write(header.constData(), header.size()) != header.size() || !m_wavOutputFile->flush())
-    {
-        return fail(QObject::tr("Can't finalize WAV header: ") + m_wavOutputFile->errorString());
-    }
-
-    const QFileInfo destinationInfo(m_currentWavDestinationPath);
-    if (destinationInfo.exists() || destinationInfo.isSymLink())
-        return fail(QObject::tr("File already exists: ") + destinationInfo.fileName());
-
-    if (!m_wavOutputFile->commit())
-        return fail(QObject::tr("Can't commit WAV file: ") + m_wavOutputFile->errorString());
-
-    return true;
-}
-
-void SdContentModel::abortCurrentDecode(const QString &errorMessage)
-{
-    if (!m_decodeActive)
-        return;
-
-    const bool stopDecoder = decoder.isDecoding();
-    const quint64 batchGeneration = m_wavBatchGeneration;
-    m_decodeActive = false;
-
-    if (m_wavOutputFile)
-    {
-        m_wavOutputFile->cancelWriting();
-        m_wavOutputFile.reset();
-    }
-
-    emit errorOccurred(errorMessage);
-
-    if (stopDecoder)
-    {
-        m_ignoreNextStoppedSignal = true;
-        decoder.stop();
-    }
-    else
-    {
-        QMetaObject::invokeMethod(
-                this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
-    }
-}
-
-void SdContentModel::slBufferReady()
-{
-    if (!m_decodeActive || !m_wavOutputFile || !m_wavOutputFile->isOpen())
-        return;
-
-    const QAudioBuffer buffer = decoder.read();
-    if (!buffer.isValid() || buffer.byteCount() <= 0)
-    {
-        abortCurrentDecode(QObject::tr("Decoder produced an invalid audio buffer"));
-        return;
-    }
-
-    if (m_wavOutputFile->write(buffer.constData<char>(), buffer.byteCount()) != buffer.byteCount())
-    {
-        abortCurrentDecode(QObject::tr("Can't write decoded audio data: ") + m_wavOutputFile->errorString());
-        return;
-    }
-
-    const qint64 processedDuration = qMax<qint64>(0, buffer.duration() / 1000);
-    const qint64 totalDuration = decoder.duration();
-    emit decodingUpdated(static_cast<quint64>(processedDuration),
-                         totalDuration > 0 ? static_cast<quint64>(totalDuration) : 0);
-}
-
-void SdContentModel::slDecodingChanged(bool isDecoding)
-{
-    if (isDecoding)
-        return;
-
-    if (m_ignoreNextStoppedSignal)
-    {
-        m_ignoreNextStoppedSignal = false;
-        if (m_wavImportBatchActive)
+        const QString fileName = QFileInfo(result.destinationPath).fileName();
+        switch (result.status)
         {
-            const quint64 batchGeneration = m_wavBatchGeneration;
-            QMetaObject::invokeMethod(
-                    this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
+        case WavImportResult::Status::Imported:
+            ++m_importedItems;
+            break;
+        case WavImportResult::Status::Skipped:
+            ++m_skippedItems;
+            m_importIssues.append(fileName + QStringLiteral(": ") + result.message);
+            break;
+        case WavImportResult::Status::Failed:
+            ++m_failedItems;
+            m_importIssues.append(fileName + QStringLiteral(": ") + result.message);
+            break;
+        case WavImportResult::Status::Cancelled:
+            ++m_cancelledItems;
+            m_importIssues.append(fileName + QStringLiteral(": ") + result.message);
+            break;
         }
-        return;
     }
-
-    if (!m_decodeActive)
-        return;
-
-    if (decoder.error() != QAudioDecoder::NoError)
-    {
-        QString error = decoder.errorString();
-        if (error.isEmpty())
-            error = QObject::tr("WAV decoding failed");
-        abortCurrentDecode(error);
-        return;
-    }
-
-    m_decodeActive = false;
-    QString error;
-    if (!finalizeCurrentDecode(&error))
-    {
-        if (m_wavOutputFile)
-            m_wavOutputFile->cancelWriting();
-        emit errorOccurred(error);
-    }
-
-    m_wavOutputFile.reset();
-    startDecoding(m_wavBatchGeneration);
+    m_sdProxyModel.invalidate();
+    reportImportIssues();
 }
 
-void SdContentModel::slDecodingError(QAudioDecoder::Error error)
+void SdContentModel::reportImportIssues()
 {
-    Q_UNUSED(error);
-    if (!m_decodeActive)
+    if (m_importIssues.isEmpty())
         return;
+    if (m_importIssues.size() == 1 && m_importedItems == 0 && m_cancelledItems == 0)
+    {
+        emit errorOccurred(m_importIssues.first());
+        return;
+    }
 
-    QString message = decoder.errorString();
-    if (message.isEmpty())
-        message = QObject::tr("WAV decoding failed");
-    abortCurrentDecode(message);
+    QString summary = QObject::tr("Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.")
+                              .arg(m_importedItems).arg(m_skippedItems).arg(m_failedItems).arg(m_cancelledItems);
+    summary += QLatin1Char('\n') + m_importIssues.join(QLatin1Char('\n'));
+    emit errorOccurred(summary);
 }
 
 void SdContentModel::cancelWavImportForWorkspaceChange()
 {
-    if (!m_wavImportBatchActive && !m_decodeActive && m_wavsListToUpload.isEmpty())
-        return;
-
-    ++m_wavBatchGeneration;
-    m_wavsListToUpload.clear();
-    m_wavImportBatchActive = false;
-    const bool stopDecoder = decoder.isDecoding();
-    m_decodeActive = false;
-
-    if (m_wavOutputFile)
-    {
-        m_wavOutputFile->cancelWriting();
-        m_wavOutputFile.reset();
-    }
-
-    if (stopDecoder)
-    {
-        m_ignoreNextStoppedSignal = true;
-        decoder.stop();
-    }
-
-    emit errorOccurred(QObject::tr("Media import was cancelled because the workspace changed"));
-    emit decodingFinished();
+    m_wavImportQueue.cancel(QObject::tr("Media import was cancelled because the workspace changed"));
 }
 
 QString SdContentModel::copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath)
@@ -585,36 +401,41 @@ QString SdContentModel::copyMidiFileAtomically(const QString &sourcePath, const 
     return m_mediaImportService.copyMidiFileAtomically(sourcePath, destinationPath);
 }
 
-void SdContentModel::addMidi(QString dstPath, QList<QUrl> filesPathList)
+void SdContentModel::addMidi(const QString &dstPath, const QList<QUrl> &filesPathList)
 {
-    if (!isSafeSongsDirectory(dstPath))
+    if (!filesPathList.isEmpty() && !isSafeSongsDirectory(dstPath))
     {
-        emit errorOccurred(QObject::tr("Refusing to copy media outside of the SONGS folder"));
+        ++m_failedItems;
+        m_importIssues.append(QObject::tr("Refusing to copy media outside of the SONGS folder"));
         return;
     }
-
     for (const QUrl &fileUrl : filesPathList)
     {
         const QString sourcePath = fileUrl.toLocalFile();
         const QFileInfo sourceInfo(sourcePath);
         if (sourcePath.isEmpty() || !sourceInfo.isFile() || !sourceInfo.isReadable())
         {
-            emit errorOccurred(QObject::tr("Can't read selected MIDI file: ") + fileUrl.toString());
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Can't read selected MIDI file: ") + fileUrl.toString());
             continue;
         }
-
         const QString destinationPath = QDir(dstPath).filePath(sourceInfo.fileName());
         const QFileInfo destinationInfo(destinationPath);
         if (destinationInfo.exists() || destinationInfo.isSymLink())
         {
-            emit errorOccurred(QObject::tr("File already exists: ") + sourceInfo.fileName());
+            ++m_skippedItems;
+            m_importIssues.append(QObject::tr("File already exists: ") + sourceInfo.fileName());
             continue;
         }
-
         const QString copyError = copyMidiFileAtomically(sourcePath, destinationPath);
         if (!copyError.isEmpty())
-            emit errorOccurred(QObject::tr("Can't copy MIDI file: ") + sourceInfo.fileName() + QStringLiteral(" (")
-                               + copyError + QLatin1Char(')'));
+        {
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Can't copy MIDI file: ") + sourceInfo.fileName()
+                                  + QStringLiteral(" (") + copyError + QLatin1Char(')'));
+        }
+        else
+            ++m_importedItems;
     }
 }
 
@@ -687,8 +508,7 @@ void SdContentModel::deleteObject(QModelIndex index)
         return;
     }
 
-    const bool removed =
-            m_removeOperationForTests ? m_removeOperationForTests(realIndex) : QFileSystemModel::remove(realIndex);
+    const bool removed = m_removeOperation ? m_removeOperation(realIndex) : QFileSystemModel::remove(realIndex);
     if (!removed)
     {
         emit errorOccurred(QObject::tr("Can't delete: ") + target);
