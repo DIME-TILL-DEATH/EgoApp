@@ -35,7 +35,10 @@ qint64 percentile(std::vector<qint64> values, double fraction)
 bool writeEmptyFile(const QString &path)
 {
     QFile file(path);
-    return file.open(QIODevice::WriteOnly) && file.close();
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    file.close();
+    return true;
 }
 
 bool preparePlaylistWorkspace(const QString &workspace, QList<Song> *songs)
