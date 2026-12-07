@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-07  
 **Integration branch:** `dev`  
-**Latest code integration:** [`cedb12f`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/cedb12ffc769666c51d57e6342c8d72a24ddada5)  
-**Latest roadmap checkpoint:** [`56049d0`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/56049d0e0fb510f02f38783c81339b225b4187a0)
+**Latest code integration:** [`eab047c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eab047c2c52c1508be09a066420ec566bfaea0bb)  
+**Latest roadmap checkpoint:** [`bab8099`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/bab80997d61d0db47c2865962946d2bb2451490a)
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -45,6 +45,18 @@
 - The separate audio callback allocation/locking profile from the initial draft was not performed: the agreed scope was SD-card filesystem polling, and no real-device audio test was needed or requested. No audio-path code was changed.
 - Roadmap item 6 is complete within that agreed scope. No application code changed; the measured outcome and architectural decision are recorded in `docs/architecture/PLAYLISTS.md`.
 
+## Completed work: WAV import queue extraction and batch reporting
+
+- PR [#47](https://github.com/DIME-TILL-DEATH/EgoApp/pull/47) was squash-merged into `dev` on 2026-12-07 as commit [`eab047c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eab047c2c52c1508be09a066420ec566bfaea0bb).
+- Following TDD, the regression test for aggregation of skipped and failed WAV items was added before the implementation.
+- Extracted asynchronous decoder and sequential WAV batch lifecycle into `WavImportQueue`. `SdContentModel` retains workspace/path validation, destination selection, QML-facing notifications, and combines MIDI/WAV outcomes.
+- The queue owns decoder and writer lifetimes, sequential processing, cancellation, generation-guarded queued work, and structured per-file outcomes: imported, skipped, failed, and cancelled.
+- Workspace switches cancel the active item and mark pending items cancelled. Failed/cancelled writes discard temporary output and preserve source files and previous destinations. Previously committed independent items remain committed.
+- Batch reporting now includes imported/skipped/failed/cancelled totals and the individual skipped/failed/cancelled items, replacing last-error-wins reporting. Mixed MIDI/WAV batches retain successful MIDI copies when a WAV item fails.
+- Regression coverage includes successful and failed decoding, destination collisions, partial writes, commit failures, one-writer-per-output behavior, workspace cancellation, mixed batch outcomes, and aggregated skipped/failed item reporting.
+- CI run [47881945189](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47881945189) completed successfully: repository formatting, Ubuntu 22.04 Debug/tests and Release build, Windows Server 2022 Debug/tests and Release build, macOS 15 Intel Debug/tests, and Windows 11 ARM64 Debug/tests all passed.
+- No outstanding implementation or CI follow-up remains for this work package.
+
 ## Current baseline
 
 - Repository-wide C++/QML formatting, formatter configuration, script, and CI validation are integrated.
@@ -66,4 +78,4 @@
 
 ## Next action
 
-Continue roadmap item [3.2 — Extract the WAV import queue and improve batch reporting](docs/ROADMAP.md).
+Start roadmap item [2.1 — Firmware-aware naming and capabilities](docs/ROADMAP.md): inspect released EgoGIG firmware tags and current `main`, verify the firmware version/configuration, and document evidence-backed filename, folder-name, and capability behavior before designing application-side validation.
