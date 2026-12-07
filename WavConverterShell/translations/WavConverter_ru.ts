@@ -75,8 +75,6 @@
     <message><source>Choose…</source><translation>Выбрать…</translation></message>
     <message><source>Prefix</source><translation>Префикс</translation></message>
     <message><source>Suffix</source><translation>Суффикс</translation></message>
-    <message><source>Maximum file size (bytes)</source><translation>Максимальный размер файла (байт)</translation></message>
-    <message><source>0 = unlimited</source><translation>0 = без ограничения</translation></message>
     <message><source>Output format: 44.1 kHz, 16-bit, stereo</source><translation>Выходной формат: 44,1 кГц, 16 бит, стерео</translation></message>
     <message><source>Overwrite existing files</source><translation>Перезаписывать существующие файлы</translation></message>
     <message><source>Start conversion</source><translation>Начать конвертацию</translation></message>
@@ -91,7 +89,6 @@ Not converted files: %2</source><translation>Успешно конвертиро
 Не конвертировано: %2</translation></message>
     <message><source>Errors:</source><translation>Ошибки:</translation></message>
     <message><source>Error</source><translation>Ошибка</translation></message>
-    <message><source>Maximum file size must be a non-negative integer.</source><translation>Максимальный размер должен быть неотрицательным целым числом.</translation></message>
     <message><source>%1: %2</source><translation>%1: %2</translation></message>
     <message><source>Conversion cancelled.</source><translation>Конвертация отменена.</translation></message>
 </context>
