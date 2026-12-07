@@ -1340,6 +1340,67 @@ private slots:
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
         QCOMPARE(preservedSource.readAll(), sourceBytes);
     }
+
+    void wavImportBatchAggregatesEverySkippedAndFailedItem()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString collisionPath = QDir(songsPath).filePath("collision.wav");
+        QFile collision(collisionPath);
+        QVERIFY(collision.open(QIODevice::WriteOnly));
+        QCOMPARE(collision.write("keep existing"), qint64(13));
+        collision.close();
+
+        const auto createSource = [&sourceDirectory](const QString &name, const QByteArray &bytes)
+        {
+            const QString path = QDir(sourceDirectory.path()).filePath(name);
+            QFile file(path);
+            if (!file.open(QIODevice::WriteOnly))
+                return QString();
+            if (file.write(bytes) != bytes.size())
+                return QString();
+            return path;
+        };
+
+        const QString collisionSource = createSource("collision.mp3", QByteArray("not decoded because of collision"));
+        const QString firstInvalid = createSource("first.wav", QByteArray("invalid first audio"));
+        const QString secondInvalid = createSource("second.wav", QByteArray("invalid second audio"));
+        QVERIFY(!collisionSource.isEmpty());
+        QVERIFY(!firstInvalid.isEmpty());
+        QVERIFY(!secondInvalid.isEmpty());
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        model.addContent(proxyIndexForPath(model, songsPath),
+                         { QUrl::fromLocalFile(collisionSource), QUrl::fromLocalFile(firstInvalid),
+                           QUrl::fromLocalFile(secondInvalid) });
+
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 15000);
+        QCOMPARE(errors.count(), 1);
+        const QString summary = errors.first().first().toString();
+        QVERIFY(summary.contains(QStringLiteral("skipped: 1")));
+        QVERIFY(summary.contains(QStringLiteral("failed: 2")));
+        QVERIFY(summary.contains(QStringLiteral("collision.wav")));
+        QVERIFY(summary.contains(QStringLiteral("first.wav")));
+        QVERIFY(summary.contains(QStringLiteral("second.wav")));
+
+        QFile preservedCollision(collisionPath);
+        QVERIFY(preservedCollision.open(QIODevice::ReadOnly));
+        QCOMPARE(preservedCollision.readAll(), QByteArray("keep existing"));
+        QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("first.wav")));
+        QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("second.wav")));
+    }
+
 };
 
 QTEST_GUILESS_MAIN(SdContentModelTests)
