@@ -5,7 +5,39 @@
 **Updated:** 2026-12-07  
 **Integration branch:** `dev`  
 **Latest code integration:** [`eab047c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eab047c2c52c1508be09a066420ec566bfaea0bb)  
-**Latest roadmap checkpoint:** [`bab8099`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/bab80997d61d0db47c2865962946d2bb2451490a)
+**Previous documentation checkpoint:** [`d9e1672`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d9e1672701fc38d24e518f8f063c75442560f2b3)
+
+## Active design clarification: first-run workspace selection (Roadmap item 4.1)
+
+The scope of item 4.1 has been clarified with the owner. This is a **planned behavior, not implemented yet**.
+
+### Agreed user-facing policy
+
+- Both Standalone and App Store builds require an explicit workspace selection on first launch. Do not create a default workspace automatically in the app sandbox, home directory, or another implicit location.
+- The workspace is the actual SD-card root expected by EgoGIG. A root-level `system.ego` marks a discovery candidate. There is only one workspace per SD card; do not search inside subdirectories.
+- On startup, first try the previously selected workspace. If it is available and accessible, open it directly without discovery or a prompt.
+- If no workspace has been selected, or the saved workspace is missing/inaccessible, run best-effort mounted-volume discovery. Inspect only each mounted volume's root for `system.ego`; never recurse.
+- If one candidate is found, tell the user which volume contains a workspace and ask whether to open it. If multiple mounted volumes contain candidates, let the user choose one. If the user declines or no usable candidate is found, offer manual folder selection.
+- A volume that cannot be inspected due to sandbox restrictions, permissions, or I/O errors is **unknown**, not evidence that it has no workspace. Discovery must not overstate that no workspace exists.
+- Discovery is only for initial setup or recovery. Do not rescan on ordinary launches when the saved workspace is accessible.
+
+### Platform-specific authorization
+
+- Standalone follows the same selection/discovery UX but uses ordinary filesystem access; it does not need security-scoped bookmarks.
+- App Store discovery is best effort. Listing a mounted volume or detecting its path does not grant sandbox access to its contents or persistent authorization.
+- An in-app "open this workspace?" confirmation is not a macOS authorization grant. For an App Store candidate, after confirmation, obtain user-selected folder access through the native system folder-selection panel (for example, open it at the detected workspace so the user confirms the folder).
+- Persist a security-scoped bookmark for the authorized workspace, resolve it on later launches, and keep the security scope active while workspace files are in use. Handle stale/unresolvable bookmarks and scope activation failures by returning to discovery/manual selection; never fall back to an internal workspace.
+- Keep Apple-specific bookmark/scope code in a narrow macOS adapter. Do not pull platform APIs into workspace/domain logic.
+- The WAV converter remains outside this scope: it has independent source and destination dialogs and must not be coupled to the main application's workspace bookmark absent a separately demonstrated requirement.
+
+### Implementation direction and open validation
+
+- Keep mounted-volume discovery separate from `WorkspaceCoordinator`. Discovery should return candidate roots and explicit outcomes (found, not found among readable volumes, partially/fully inaccessible, I/O error); workspace validation and transactional activation remain with the existing workspace/application services.
+- Test through injected volume-discovery and bookmark/access providers. TDD must cover saved-workspace restoration, first-run, missing/unreadable workspace, no/one/multiple candidates, accept/decline, manual selection, invalid marker/workspace, inaccessible volumes, no recursive search, bookmark persistence/restoration/staleness, scope activation failure, and Standalone parity.
+- Ensure startup does not initialize models against a fabricated default workspace while the user is still selecting or authorizing one.
+- macOS manual validation is required for the actual system folder panel, sandbox authorization, bookmark restoration after relaunch, and SD-card removal/reinsertion. CI compilation alone cannot validate runtime sandbox behavior.
+- Before implementation, inspect the current startup wiring, `WorkspaceCoordinator`, `UiCore`, QML folder selection, macOS packaging/build configuration, and current workspace documentation. In particular, reconcile the current documented default-workspace fallback policy in `docs/architecture/WORKSPACES.md` with the agreed new first-run/recovery policy when implementation is undertaken.
+- The App Store vs Standalone distinction should be determined from the existing build/packaging configuration, not guessed from runtime filesystem behavior. Reuse an existing explicit build configuration if one exists; do not introduce a second overlapping switch without need.
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -64,6 +96,7 @@
 - CI uses CMake 3.25.2 for Linux Qt 6.11 and Qt 6.12 jobs.
 - The staged repository-maintenance plan is complete; see PRs [#41](https://github.com/DIME-TILL-DEATH/EgoApp/pull/41) and [#42](https://github.com/DIME-TILL-DEATH/EgoApp/pull/42).
 - The active roadmap has been reorganized into an execution sequence with work plans and acceptance criteria. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+- The 4.1 design is now clarified and recorded above and in [`docs/ROADMAP.md`](docs/ROADMAP.md). No code, tests, or runtime behavior have changed as part of this documentation update.
 
 ## Project invariants
 
@@ -78,4 +111,4 @@
 
 ## Next action
 
-Start roadmap item [2.1 — Firmware-aware naming and capabilities](docs/ROADMAP.md): inspect released EgoGIG firmware tags and current `main`, verify the firmware version/configuration, and document evidence-backed filename, folder-name, and capability behavior before designing application-side validation.
+The next item in the agreed execution sequence remains [2.1 — Firmware-aware naming and capabilities](docs/ROADMAP.md). Item [4.1 — First-run workspace selection, disk discovery, and persistent access](docs/ROADMAP.md) now has an agreed scope and acceptance plan, but implementation has not started. Before beginning 4.1, verify the current startup/build configuration and reconcile the existing workspace lifecycle documentation with the new policy.
