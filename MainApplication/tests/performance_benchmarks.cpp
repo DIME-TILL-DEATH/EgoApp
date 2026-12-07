@@ -53,10 +53,8 @@ bool preparePlaylistWorkspace(const QString &workspace, QList<Song> *songs)
         const QString second = QStringLiteral("/SONGS/T2_%1.wav").arg(i);
         const QString firstAbsolute = QDir(workspace).filePath(first.mid(1));
         const QString secondAbsolute = QDir(workspace).filePath(second.mid(1));
-        const QString midiAbsolute = QDir(workspace).filePath(
-                QStringLiteral("SONGS/T1_%1.mid").arg(i));
-        if (!writeEmptyFile(firstAbsolute) || !writeEmptyFile(secondAbsolute)
-            || !writeEmptyFile(midiAbsolute))
+        const QString midiAbsolute = QDir(workspace).filePath(QStringLiteral("SONGS/T1_%1.mid").arg(i));
+        if (!writeEmptyFile(firstAbsolute) || !writeEmptyFile(secondAbsolute) || !writeEmptyFile(midiAbsolute))
             return false;
 
         Song song;
@@ -110,8 +108,8 @@ bool benchmarkPlaylist(QTextStream &out)
 
 QByteArray makePcm()
 {
-    const qsizetype bytes = static_cast<qsizetype>(44100) * 2 * static_cast<qsizetype>(sizeof(qint16))
-            * AudioDurationSeconds;
+    const qsizetype bytes =
+            static_cast<qsizetype>(44100) * 2 * static_cast<qsizetype>(sizeof(qint16)) * AudioDurationSeconds;
     return QByteArray(bytes, '\0');
 }
 
@@ -142,18 +140,19 @@ bool benchmarkAudio(QTextStream &out, bool contend)
     std::thread setter;
     if (contend)
     {
-        setter = std::thread([&]
-        {
-            bool enabled = false;
-            while (!stopSetter.load(std::memory_order_relaxed))
-            {
-                QElapsedTimer timer;
-                timer.start();
-                mixer.setTrack1Settings(0.75f, enabled, true, false);
-                setterSamples.push_back(timer.nsecsElapsed());
-                enabled = !enabled;
-            }
-        });
+        setter = std::thread(
+                [&]
+                {
+                    bool enabled = false;
+                    while (!stopSetter.load(std::memory_order_relaxed))
+                    {
+                        QElapsedTimer timer;
+                        timer.start();
+                        mixer.setTrack1Settings(0.75f, enabled, true, false);
+                        setterSamples.push_back(timer.nsecsElapsed());
+                        enabled = !enabled;
+                    }
+                });
     }
 
     AudioMetrics metrics;
