@@ -59,12 +59,6 @@ For every work package:
 
 ## 3. Media import reliability
 
-### 3.1 Concurrent destination creation — deferred
-
-**Decision:** Do not add a separate no-clobber finalization mechanism at this time. A destination appearing between the existing collision checks is theoretically possible, but is considered unlikely in the intended workflow: imports are processed sequentially by one application instance, and no concrete concurrent-access scenario has been established.
-
-The current Qt-based `QSaveFile` transactions and collision checks remain in place. This is not a guarantee against another process creating the destination in the narrow interval before commit. Revisit only if multi-instance use or another realistic concurrent writer becomes a supported/observed scenario. Do not introduce platform-specific filesystem APIs or additional transaction abstractions pre-emptively.
-
 ### 3.2 Extract the WAV import queue and improve batch reporting
 
 **Goal:** Move asynchronous WAV batch lifecycle ownership out of `SdContentModel` without changing the user-visible import contract.
@@ -156,7 +150,6 @@ The current Qt-based `QSaveFile` transactions and collision checks remain in pla
 - Do not duplicate or rework the shared `WavHeader` implementation; it is already used by the main application and legacy converter.
 - Do not broaden `MediaImportService` solely for code-size or abstraction symmetry.
 - Do not modify third-party SoX internals.
-- Release/compliance work for bundled third-party components (including unresolved LPC-10 licensing and SoX binary provenance) remains tracked separately from these application work packages.
 
 ## Completion policy
 
