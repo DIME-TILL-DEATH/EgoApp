@@ -58,8 +58,9 @@ Complete the public API spelling cleanup on the active batch branch, including Q
 
 ### CI follow-up — translation catalog prerequisites
 
-- The first complete CI attempt configured successfully but failed while building translation-consuming test targets: `localizationservice_tests` could not find the generated `EgoGIG_en.qm` catalog on Linux and Windows.
-- Root cause: test executables are built independently of the application executable, while the generated QM files were only transitively ordered through the application's resource compilation.
-- `MainApplication/tests/CMakeLists.txt` now defines `egogig_translation_catalogs` with the generated QM files as dependencies and makes each translation-consuming test target depend on it.
-- Formatting passed on the failed run. Release builds and Windows ARM64 tests passed; the Linux/Windows Debug test-target build stopped before CTest, so the test suites themselves have not yet been validated.
-- Follow-up CI for commit `28eec67122df1fe7e3c4a3ffecc9b35bf60e5167` is still pending.
+- The first complete CI attempt configured successfully but failed while building translation-consuming test targets: `localizationservice_tests` could not find the generated `EgoGIG_en.qm` catalog.
+- The first follow-up added a custom target with the generated QM paths as file dependencies. CI run [47820277848](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47820277848) showed that this did not create a usable build rule: Ubuntu, Windows, and macOS all failed at the same missing-catalog prerequisite before CTest.
+- Root cause: `qt_add_lrelease()` creates and owns a dedicated generator target (`EgoGIG_lrelease`). Test targets must depend on that target, not on the relative output paths as independent file dependencies.
+- The active follow-up replaces the custom file-dependency target with a direct dependency from each translation-consuming test target to `EgoGIG_lrelease`.
+- Formatting, both Release builds, and Windows ARM64 passed in run [47820277848](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47820277848). The Ubuntu, Windows x64, and macOS Debug builds stopped before CTest, so the test suites remain unvalidated.
+- The next required evidence is a complete CI run after the direct generator-target dependency fix.
