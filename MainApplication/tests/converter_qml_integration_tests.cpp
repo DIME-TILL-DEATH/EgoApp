@@ -44,7 +44,6 @@ private slots:
         legacySettings.setValue(QStringLiteral("fileFolder"), QUrl::fromLocalFile(home.path()));
         legacySettings.setValue(QStringLiteral("filePrefix"), QStringLiteral("legacy_"));
         legacySettings.setValue(QStringLiteral("fileSuffix"), QStringLiteral("_legacy"));
-        legacySettings.setValue(QStringLiteral("maxFileSize"), QStringLiteral("12345"));
         legacySettings.endGroup();
         legacySettings.sync();
 
@@ -63,15 +62,12 @@ private slots:
 
         QObject *root = engine.rootObjects().first();
         QObject *destinationField = root->findChild<QObject *>(QStringLiteral("destinationField"));
-        QObject *maxFileSizeField = root->findChild<QObject *>(QStringLiteral("maxFileSizeField"));
         QObject *startButton = root->findChild<QObject *>(QStringLiteral("startButton"));
         QVERIFY(destinationField);
-        QVERIFY(maxFileSizeField);
         QVERIFY(startButton);
 
         QCOMPARE(destinationField->property("text").toString(), destination.path());
-        QCOMPARE(maxFileSizeField->property("text").toString(), QStringLiteral("12345"));
-        maxFileSizeField->setProperty("text", QStringLiteral("23456"));
+        QVERIFY(!root->findChild<QObject *>(QStringLiteral("maxFileSizeField")));
 
         const QString inputPath = QDir(home.path()).filePath(QStringLiteral("source.wav"));
         QVERIFY(QMetaObject::invokeMethod(root, "addSourceFile", Q_ARG(QVariant, QVariant(inputPath))));
@@ -85,7 +81,7 @@ private slots:
         QCOMPARE(format.sampleRate, 44100);
         QCOMPARE(format.bitsPerSample, 16);
         QCOMPARE(format.channels, 2);
-        QCOMPARE(format.maxFileSize, qint64(23456));
+        QCOMPARE(format.maxFileSize, qint64(0));
 
         const QStringList outputs = stubResamplerOutputs();
         QCOMPARE(outputs.size(), 1);
