@@ -4,9 +4,9 @@
 
 **Updated:** 2026-12-07  
 **Integration branch:** `dev`  
-**Latest code integration:** [`840bc83`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/840bc830f7177aabb139614db71a56b55bdb57fe)  
+**Latest code integration:** [`2ca369b`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/2ca369b7a7aac18ded70f132eae4d0c1e9112d55)  
 **Latest roadmap checkpoint before this handoff update:** [`f4abbf8`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/f4abbf85c1e9ad0bfcb2f1f0108caffdc6f295c9)  
-**Active feature work:** [`feature/automatic-translation-catalogs`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/automatic-translation-catalogs)
+**Active feature work:** [`feature/public-api-spelling-cleanup`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/public-api-spelling-cleanup)
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -16,11 +16,20 @@
 - The final pull-request CI run [47793944185](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47793944185) completed successfully across the configured matrix, including repository formatting.
 - **Release/compliance follow-ups remain:** the bundled LPC-10 component still has no identified license grant; do not claim unrestricted redistribution until resolved. SoX binary provenance and remaining platform/runtime checks recorded in the PR review context also remain outstanding where applicable. See `THIRD_PARTY_LICENSES.md`.
 
-## Active work: automatic Qt translation catalog generation
+## Completed work: automatic Qt translation catalog generation
 
-- Implementation is in progress on `feature/automatic-translation-catalogs`, based on current `dev` at `ba337c0`.
-- The main application currently references checked-in `.qm` files through a resource collection; its Linguist CMake integration is not configured. The standalone converter already uses `qt_add_lrelease`, establishing an existing project pattern compatible with the supported Qt toolchain.
-- The implementation replaces checked-in main-application binary catalogs with build-generated outputs from the tracked `.ts` sources and adds an incremental rebuild regression test. CI evidence is pending.
+- PR [#44](https://github.com/DIME-TILL-DEATH/EgoApp/pull/44) was squash-merged into `dev` as commit [`2ca369b`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/2ca369b7a7aac18ded70f132eae4d0c1e9112d55).
+- Main-application translation catalogs are generated from the tracked `.ts` sources with `qt_add_lrelease` and embedded in application/test resources. Checked-in `.qm` files, the old resource collection, and the manual `lrelease` batch script were removed.
+- An incremental-build CTest was added to verify regeneration after a translation source changes.
+- The first CI run [47800124646](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47800124646) failed during CMake configuration: test resource aliases were not visible from the tests subdirectory. A follow-up fix reapplies `QT_RESOURCE_ALIAS` in that directory and was included in the squash merge.
+- **Validation is not yet complete.** The follow-up fix has not been run through CI. Per the current work instruction, defer the next full test/CI run until the current batch of related fixes is ready.
+
+## Active work: public API spelling cleanup
+
+- Work is grouped on `feature/public-api-spelling-cleanup`, created from `dev` at `2ca369b`.
+- Initial repository search confirmed the listed misspellings in C++ declarations/definitions, QML consumers, tests, and converter settings migration.
+- Rename public C++/QML identifiers consistently. Preserve compatibility for persisted legacy settings keys; do not blindly rename on-disk identifiers.
+- Full tests, formatting, and the supported CI matrix are deferred until the batch is complete.
 
 ## Current baseline
 
@@ -43,4 +52,4 @@
 
 ## Next action
 
-Complete review and CI validation for automatic translation catalog generation, then proceed to the public API spelling cleanup now listed as Roadmap 1.1.
+Complete the public API spelling cleanup on the active batch branch, including QML/meta-object regression coverage and settings-migration compatibility. Run the full validation matrix once before opening the PR.
