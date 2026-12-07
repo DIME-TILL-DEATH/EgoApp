@@ -20,7 +20,7 @@ public:
     static void migrateLegacySettings();
     ~Core() override;
 
-    Q_INVOKABLE bool setOutputFormat(int sampleRate, int bits, int channels, qint64 maxFileSize);
+    Q_INVOKABLE bool setOutputFormat(int sampleRate, int bits, int channels);
     Q_INVOKABLE bool setPrefixSuffix(const QString &prefix, const QString &suffix);
     Q_INVOKABLE bool setDestinationPath(const QString &newDestinationPath);
     Q_INVOKABLE bool setOverwriteExisting(bool overwrite);
