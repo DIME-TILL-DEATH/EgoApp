@@ -3,12 +3,11 @@
 
 #include <QByteArray>
 #include <QDir>
-#include <QList>
 #include <QFileInfo>
+#include <QList>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
-
 
 enum class WorkspaceMarkerStatus
 {
