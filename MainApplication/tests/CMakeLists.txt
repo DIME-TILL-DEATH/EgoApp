@@ -1,10 +1,7 @@
     find_package(Qt6 REQUIRED COMPONENTS Test Widgets Concurrent)
     link_libraries(WavHeader)
 
-    # Test executables can be built independently of the application target.
-    # Make the generated QM files an explicit prerequisite so their RCC steps
-    # never race or fail when a test target is built on its own.
-   # Tests that exercise the production translator need the bundled catalogs,
+    # Tests that exercise the production translator need the bundled catalogs,
     # but must generate their own resource sources instead of reusing the
     # application target's generated RCC files.
     function(egogig_add_test_translation_resources target)
