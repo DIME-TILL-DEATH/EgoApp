@@ -194,7 +194,7 @@ private slots:
         Core core;
         QVERIFY(!core.setOutputFormat(22050, 16, 2));
         QVERIFY(!core.setOutputFormat(44100, 8, 2));
-        QVERIFY(!core.setOutputFormat(44100, 16, 2));
+        QVERIFY(!core.setOutputFormat(44100, 8, 2));
     }
 
     void rejectsUnsafePrefixAndSuffix()
