@@ -54,3 +54,12 @@
 ## Next action
 
 Complete the public API spelling cleanup on the active batch branch, including QML/meta-object regression coverage and settings-migration compatibility. Run the full validation matrix once before opening the PR.
+
+
+### CI follow-up — translation catalog prerequisites
+
+- The first complete CI attempt configured successfully but failed while building translation-consuming test targets: `localizationservice_tests` could not find the generated `EgoGIG_en.qm` catalog on Linux and Windows.
+- Root cause: test executables are built independently of the application executable, while the generated QM files were only transitively ordered through the application's resource compilation.
+- `MainApplication/tests/CMakeLists.txt` now defines `egogig_translation_catalogs` with the generated QM files as dependencies and makes each translation-consuming test target depend on it.
+- Formatting passed on the failed run. Release builds and Windows ARM64 tests passed; the Linux/Windows Debug test-target build stopped before CTest, so the test suites themselves have not yet been validated.
+- Follow-up CI for commit `28eec67122df1fe7e3c4a3ffecc9b35bf60e5167` is still pending.
