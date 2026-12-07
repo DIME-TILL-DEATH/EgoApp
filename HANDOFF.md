@@ -56,11 +56,11 @@
 Complete the public API spelling cleanup on the active batch branch, including QML/meta-object regression coverage and settings-migration compatibility. Run the full validation matrix once before opening the PR.
 
 
-### CI follow-up — translation catalog prerequisites
+### CI follow-up — translation catalog target collision
 
-- The first complete CI attempt configured successfully but failed while building translation-consuming test targets: `localizationservice_tests` could not find the generated `EgoGIG_en.qm` catalog.
-- The first follow-up added a custom target with the generated QM paths as file dependencies. CI run [47820277848](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47820277848) showed that this did not create a usable build rule: Ubuntu, Windows, and macOS all failed at the same missing-catalog prerequisite before CTest.
-- Root cause: `qt_add_lrelease()` creates and owns a dedicated generator target (`EgoGIG_lrelease`). Test targets must depend on that target, not on the relative output paths as independent file dependencies.
-- The active follow-up replaces the custom file-dependency target with a direct dependency from each translation-consuming test target to `EgoGIG_lrelease`.
-- Formatting, both Release builds, and Windows ARM64 passed in run [47820277848](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47820277848). The Ubuntu, Windows x64, and macOS Debug builds stopped before CTest, so the test suites remain unvalidated.
-- The next required evidence is a complete CI run after the direct generator-target dependency fix.
+- CI run [47828062395](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47828062395) failed on Ubuntu, Windows x64, and macOS before CTest. The build log proves that `EgoGIG_lrelease` generated only `WavConverter_ru.qm`; the next resource compiler step could not find `MainApplication/EgoGIG_en.qm`.
+- Root cause: `qt_add_lrelease()` is called in both `WavConverterShell` and `MainApplication`. Qt's default target name is based on the project name and subsequent calls receive incremented names. Because `WavConverterShell` is configured first, `EgoGIG_lrelease` belongs to the converter; the main-app generator is a later target. The test targets had therefore been ordered after the wrong generator.
+- The fix explicitly names the main application generator `egogig_mainapp_lrelease` via `LRELEASE_TARGET`, and translation-consuming test targets depend on that exact target.
+- The previous custom file-dependency target and the unqualified dependency on `EgoGIG_lrelease` were both ineffective and have been removed.
+- In run [47828062395](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47828062395), formatting, both Release builds, and Windows ARM64 passed. Ubuntu, Windows x64, and macOS Debug builds failed during translation resource generation; CTest did not run.
+- Required validation: a fresh complete CI run must show both application catalogs generated before test RCC compilation and all CTest suites passing.

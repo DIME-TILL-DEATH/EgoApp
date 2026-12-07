@@ -5,10 +5,10 @@
     # but must generate their own resource sources instead of reusing the
     # application target's generated RCC files.
     function(egogig_add_test_translation_resources target)
-        # qt_add_lrelease() owns the generated files through this target.
-        # Depend on the generator target itself rather than treating its
-        # relative output paths as independent build-system file rules.
-        add_dependencies(${target} EgoGIG_lrelease)
+        # The converter and main application both use qt_add_lrelease().
+        # Give the main application's generator an explicit name so this
+        # dependency cannot resolve to the converter's earlier lrelease target.
+        add_dependencies(${target} egogig_mainapp_lrelease)
         # Source-file properties are directory-scoped. Reapply the resource
         # aliases here because this helper runs from the tests subdirectory.
         foreach(translation_qm IN LISTS EGOGIG_TRANSLATION_QM_FILES)
