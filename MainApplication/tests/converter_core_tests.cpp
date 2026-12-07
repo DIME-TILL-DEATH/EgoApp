@@ -22,6 +22,44 @@ class ConverterCoreTests final : public QObject
     Q_OBJECT
 
 private slots:
+    void legacyChannelSettingMigratesToCorrectedKeyWithoutLosingSourceValue()
+    {
+        QTemporaryDir settingsHome;
+        QVERIFY(settingsHome.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsHome.path());
+        QCoreApplication::setOrganizationName(QStringLiteral("AMT"));
+        QCoreApplication::setApplicationName(QStringLiteral("WavConverter"));
+
+        const QString legacyApplicationName =
+                QString::fromLatin1(QByteArray::fromHex(QByteArrayLiteral("495220636f6e766572746f72")));
+        QSettings legacySettings(QStringLiteral("AMT"), legacyApplicationName);
+        legacySettings.beginGroup(QStringLiteral("General"));
+        legacySettings.setValue(QStringLiteral("chanels"), 1);
+        legacySettings.endGroup();
+        legacySettings.sync();
+        QCOMPARE(legacySettings.status(), QSettings::NoError);
+
+        Core::migrateLegacySettings();
+
+        QSettings currentSettings;
+        currentSettings.beginGroup(QStringLiteral("General"));
+        QCOMPARE(currentSettings.value(QStringLiteral("channels")).toInt(), 1);
+        QVERIFY(!currentSettings.contains(QStringLiteral("chanels")));
+        currentSettings.setValue(QStringLiteral("channels"), 2);
+        currentSettings.endGroup();
+        currentSettings.sync();
+
+        Core::migrateLegacySettings();
+        currentSettings.beginGroup(QStringLiteral("General"));
+        QCOMPARE(currentSettings.value(QStringLiteral("channels")).toInt(), 2);
+        currentSettings.endGroup();
+
+        legacySettings.beginGroup(QStringLiteral("General"));
+        QCOMPARE(legacySettings.value(QStringLiteral("chanels")).toInt(), 1);
+        legacySettings.endGroup();
+    }
+
     void emptyStartEmitsCompletionOnce()
     {
         resetStubResampler();

@@ -57,7 +57,7 @@ void Core::migrateLegacySettings()
     const QStringList keys = { QStringLiteral("x"),          QStringLiteral("y"),          QStringLiteral("width"),
                                QStringLiteral("height"),     QStringLiteral("fileFolder"), QStringLiteral("destFolder"),
                                QStringLiteral("filePrefix"), QStringLiteral("fileSuffix"), QStringLiteral("sampleRate"),
-                               QStringLiteral("chanels"),    QStringLiteral("bitRate") };
+                               QStringLiteral("bitRate") };
 
     currentSettings.beginGroup(QStringLiteral("General"));
     legacySettings.beginGroup(QStringLiteral("General"));
@@ -65,6 +65,10 @@ void Core::migrateLegacySettings()
     {
         if (!currentSettings.contains(key) && legacySettings.contains(key))
             currentSettings.setValue(key, legacySettings.value(key));
+    }
+    if (!currentSettings.contains(QStringLiteral("channels")) && legacySettings.contains(QStringLiteral("chanels")))
+    {
+        currentSettings.setValue(QStringLiteral("channels"), legacySettings.value(QStringLiteral("chanels")));
     }
     legacySettings.endGroup();
     currentSettings.endGroup();

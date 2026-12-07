@@ -132,7 +132,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(mediaModel, songsPath).isValid(), 5000);
 
         QSignalSpy importFinished(&mediaModel, &SdContentModel::decodingFinished);
-        QSignalSpy importErrors(&mediaModel, &SdContentModel::errorOccured);
+        QSignalSpy importErrors(&mediaModel, &SdContentModel::errorOccurred);
         QVERIFY(importFinished.isValid());
         QVERIFY(importErrors.isValid());
 
@@ -156,7 +156,7 @@ private slots:
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fakeOutput = output.get();
         SoundCore soundCore(std::move(output));
-        QSignalSpy playbackErrors(&soundCore, &SoundCore::errorOccured);
+        QSignalSpy playbackErrors(&soundCore, &SoundCore::errorOccurred);
         QVERIFY(playbackErrors.isValid());
 
         soundCore.playContent(importedIndex);

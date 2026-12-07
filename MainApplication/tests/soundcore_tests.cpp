@@ -95,6 +95,19 @@ private:
     }
 
 private slots:
+    void publicSignalsAndSlotParametersUseCorrectNames()
+    {
+        SoundCore core(std::make_unique<FakeAudioOutput>());
+        const QMetaObject *const metaObject = core.metaObject();
+        QVERIFY(metaObject->indexOfSignal("errorOccurred(QString)") >= 0);
+        QCOMPARE(metaObject->indexOfSignal("errorOccured(QString)"), -1);
+
+        const int slotIndex = metaObject->indexOfSlot("trackPositionChanged(qint64)");
+        QVERIFY(slotIndex >= 0);
+        const QMetaMethod slot = metaObject->method(slotIndex);
+        QCOMPARE(slot.parameterNames(), QList<QByteArray>({ QByteArrayLiteral("position") }));
+    }
+
     void sdPlaybackUsesTheRequestedProxyIndexNotStaleSelection()
     {
         QTemporaryDir workspace;
@@ -352,7 +365,7 @@ private slots:
         playlist.setWorkspacePath(workspace.path());
         auto output = std::make_unique<FakeAudioOutput>();
         SoundCore core(std::move(output));
-        QSignalSpy errors(&core, &SoundCore::errorOccured);
+        QSignalSpy errors(&core, &SoundCore::errorOccurred);
         QVERIFY(errors.isValid());
 
         core.playEgo(playlist.index(0, 0));
@@ -382,7 +395,7 @@ private slots:
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fake = output.get();
         SoundCore core(std::move(output));
-        QSignalSpy errors(&core, &SoundCore::errorOccured);
+        QSignalSpy errors(&core, &SoundCore::errorOccurred);
         QVERIFY(errors.isValid());
 
         core.playEgo(playlist.index(0, 0));
@@ -418,7 +431,7 @@ private slots:
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fake = output.get();
         SoundCore core(std::move(output));
-        QSignalSpy errors(&core, &SoundCore::errorOccured);
+        QSignalSpy errors(&core, &SoundCore::errorOccurred);
         QVERIFY(errors.isValid());
 
         core.playEgo(playlist.index(0, 0));
@@ -455,7 +468,7 @@ private slots:
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fake = output.get();
         SoundCore core(std::move(output));
-        QSignalSpy errors(&core, &SoundCore::errorOccured);
+        QSignalSpy errors(&core, &SoundCore::errorOccurred);
         QVERIFY(errors.isValid());
 
         core.playEgo(playlist.index(0, 0));
@@ -491,7 +504,7 @@ private slots:
         auto output = std::make_unique<FakeAudioOutput>();
         auto *fake = output.get();
         SoundCore core(std::move(output));
-        QSignalSpy errors(&core, &SoundCore::errorOccured);
+        QSignalSpy errors(&core, &SoundCore::errorOccurred);
         QVERIFY(errors.isValid());
 
         core.PlayPause(SoundPlayer::PlayEgo, playlist.index(0, 0));

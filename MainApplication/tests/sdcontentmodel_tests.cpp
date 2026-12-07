@@ -322,7 +322,7 @@ private slots:
 
         SdContentModel model;
         model.setWorkspace(QDir(missingWorkspace));
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.addContent({}, { QUrl::fromLocalFile(sourcePath) });
         QVERIFY2(!errors.isEmpty(), "Import into a missing workspace must be rejected");
@@ -487,7 +487,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, filePath).isValid(), 5000);
 
         QStandardItemModel foreignModel(1, 1);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         model.deleteObject(foreignModel.index(0, 0));
 
         QVERIFY(QFileInfo::exists(filePath));
@@ -603,7 +603,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, linkDirectory).isValid(), 5000);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.deleteObject(proxyIndexForPath(model, linkDirectory));
 
@@ -639,7 +639,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         const QString aliasedFile = QDir(aliasDirectory).filePath("keep.mid");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, aliasedFile).isValid(), 5000);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.deleteObject(proxyIndexForPath(model, aliasedFile));
 
@@ -676,7 +676,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         const QString aliasedSubdirectory = QDir(aliasDirectory).filePath("Subfolder");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, aliasedSubdirectory).isValid(), 5000);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.addContent(proxyIndexForPath(model, aliasedSubdirectory), { QUrl::fromLocalFile(sourcePath) });
 
@@ -705,7 +705,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         const QString aliasedSubdirectory = QDir(aliasDirectory).filePath("Subfolder");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, aliasedSubdirectory).isValid(), 5000);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.addFolder(proxyIndexForPath(model, aliasedSubdirectory), QStringLiteral("Created"));
 
@@ -739,7 +739,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
@@ -776,7 +776,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QCOMPARE(writerState->writeCalls, 2);
@@ -820,7 +820,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QCOMPARE(inputState->readCalls, 2);
@@ -864,7 +864,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QCOMPARE(writerState->commitCalls, 1);
@@ -902,7 +902,7 @@ private slots:
 
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.addContent({}, { QUrl::fromLocalFile(sourcePath) });
 
@@ -933,7 +933,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
@@ -993,7 +993,7 @@ private slots:
 
         QSignalSpy started(&model, &SdContentModel::decodingStarted);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
 
         model.addContent(proxyIndexForPath(model, originalSongs),
                          { QUrl::fromLocalFile(firstSourcePath), QUrl::fromLocalFile(secondSourcePath) });
@@ -1043,7 +1043,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath),
                          { QUrl::fromLocalFile(midiSourcePath), QUrl::fromLocalFile(wavSourcePath) });
@@ -1094,7 +1094,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
@@ -1139,7 +1139,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
@@ -1186,7 +1186,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
@@ -1223,7 +1223,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
@@ -1298,7 +1298,7 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, nonEmptyDirectory).isValid(), 5000);
         model.setRemoveOperationForTests([](const QModelIndex &) { return false; });
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         model.deleteObject(proxyIndexForPath(model, nonEmptyDirectory));
         QCOMPARE(errors.count(), 1);
         QVERIFY(errors.first().first().toString().startsWith(QStringLiteral("Can't delete: ")));
@@ -1327,7 +1327,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
-        QSignalSpy errors(&model, &SdContentModel::errorOccured);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);

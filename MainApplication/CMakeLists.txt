@@ -94,6 +94,7 @@ qt6_add_resources(RCC_FILES
 # Generate binary catalogs from the tracked translation sources on every
 # clean build and whenever an individual .ts file changes.
 qt_add_lrelease(
+    LRELEASE_TARGET egogig_mainapp_lrelease
     TS_FILES
         "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_en.ts"
         "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_ru.ts"

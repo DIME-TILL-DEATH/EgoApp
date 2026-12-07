@@ -4,9 +4,8 @@
 
 **Updated:** 2026-12-07  
 **Integration branch:** `dev`  
-**Latest code integration:** [`840bc83`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/840bc830f7177aabb139614db71a56b55bdb57fe)  
-**Latest roadmap checkpoint before this handoff update:** [`f4abbf8`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/f4abbf85c1e9ad0bfcb2f1f0108caffdc6f295c9)  
-**Active feature work:** [`feature/automatic-translation-catalogs`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/automatic-translation-catalogs)
+**Latest code integration:** [`caced18`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/caced1849559a8e19e89d9450a7a61007d53ed81)  
+**Latest roadmap checkpoint:** [`caced18`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/caced1849559a8e19e89d9450a7a61007d53ed81)
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -16,11 +15,23 @@
 - The final pull-request CI run [47793944185](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47793944185) completed successfully across the configured matrix, including repository formatting.
 - **Release/compliance follow-ups remain:** the bundled LPC-10 component still has no identified license grant; do not claim unrestricted redistribution until resolved. SoX binary provenance and remaining platform/runtime checks recorded in the PR review context also remain outstanding where applicable. See `THIRD_PARTY_LICENSES.md`.
 
-## Active work: automatic Qt translation catalog generation
+## Completed work: automatic Qt translation catalog generation
 
-- Implementation is in progress on `feature/automatic-translation-catalogs`, based on current `dev` at `ba337c0`.
-- The main application currently references checked-in `.qm` files through a resource collection; its Linguist CMake integration is not configured. The standalone converter already uses `qt_add_lrelease`, establishing an existing project pattern compatible with the supported Qt toolchain.
-- The implementation replaces checked-in main-application binary catalogs with build-generated outputs from the tracked `.ts` sources and adds an incremental rebuild regression test. CI evidence is pending.
+- PR [#44](https://github.com/DIME-TILL-DEATH/EgoApp/pull/44) was squash-merged into `dev` as commit [`2ca369b`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/2ca369b7a7aac18ded70f132eae4d0c1e9112d55).
+- Main-application translation catalogs are generated from the tracked `.ts` sources with `qt_add_lrelease` and embedded in application/test resources. Checked-in `.qm` files, the old resource collection, and the manual `lrelease` batch script were removed.
+- An incremental-build CTest was added to verify regeneration after a translation source changes.
+- The first CI run [47800124646](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47800124646) failed during CMake configuration: test resource aliases were not visible from the tests subdirectory. A follow-up fix reapplies `QT_RESOURCE_ALIAS` in that directory and was included in the squash merge.
+- The translation-resource follow-up was completed in PR [#45](https://github.com/DIME-TILL-DEATH/EgoApp/pull/45): CI run [47833736750](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47833736750) built the translation-consuming test targets and completed CTest successfully on Ubuntu, Windows, and macOS.
+
+## Completed work: public API spelling cleanup
+
+- PR [#45](https://github.com/DIME-TILL-DEATH/EgoApp/pull/45) was squash-merged into `dev` on 2026-12-07 as commit [`caced18`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/caced1849559a8e19e89d9450a7a61007d53ed81). It implements the public C++/QML spelling corrections, including `errorOccurred`, `availablePlaylists`, `runWavConverter`, `position`, and `newCurrentPlaylistIndex`; no misspelled API aliases are retained.
+- The persisted legacy converter setting `chanels` is read only as a migration source. It is copied to `channels` only when the corrected key is absent; the legacy key is preserved.
+- Corrected the visible converter label and translation sources. Added regression tests for Qt meta-object contracts and settings migration.
+- Fixed the CI translation-resource dependency collision by naming the main-application `qt_add_lrelease` target `egogig_mainapp_lrelease` and making translation-consuming tests depend on it explicitly.
+- CI run [47833736750](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47833736750) passed repository formatting and all Debug build/test jobs on Ubuntu 22.04 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, and Windows 11 ARM64 / Qt 6.12.1. The Ubuntu, Windows, and macOS jobs each completed both **Build test targets** and **Run tests** successfully. Release jobs were skipped by this PR workflow configuration.
+- The CI run also validates the explicit main-app translation target fix: the previously failing translation-consuming test targets now build and CTest completes successfully.
+- No outstanding implementation or CI follow-up remains for this work package.
 
 ## Current baseline
 
@@ -43,4 +54,4 @@
 
 ## Next action
 
-Complete review and CI validation for automatic translation catalog generation, then proceed to the public API spelling cleanup now listed as Roadmap 1.1.
+Start roadmap item [2.1 — Firmware-aware naming and capabilities](docs/ROADMAP.md): inspect released EgoGIG firmware tags and current `main`, verify the firmware version/configuration, and document evidence-backed filename, folder-name, and capability behavior before designing application-side validation.

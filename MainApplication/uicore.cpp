@@ -19,8 +19,8 @@ UiCore::UiCore(QObject *parent)
                                            { Qt::UserRole + 1, "playlistPath" },
                                            { Qt::UserRole + 2, "playlistIndex" },
                                            { Qt::UserRole + 3, "playlistName" } });
-    connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
-    connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
+    connect(&m_sdContentModel, &SdContentModel::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccurred);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
     connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,
             [this] { m_playlistService.refreshMediaValidity(); });
@@ -46,8 +46,8 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
                                            { Qt::UserRole + 1, "playlistPath" },
                                            { Qt::UserRole + 2, "playlistIndex" },
                                            { Qt::UserRole + 3, "playlistName" } });
-    connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
-    connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccured);
+    connect(&m_sdContentModel, &SdContentModel::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccurred);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
     connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,
             [this] { m_playlistService.refreshMediaValidity(); });
@@ -63,7 +63,7 @@ void UiCore::initialize()
     const WorkspaceCoordinator::Result result = m_workspaceCoordinator->initialize();
     if (!result.success)
     {
-        emit errorOccured(result.error);
+        emit errorOccurred(result.error);
         return;
     }
     if (!result.changed)
@@ -83,7 +83,7 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
     const WorkspaceCoordinator::Result result = m_workspaceCoordinator->setWorkspace(workspaceFolderPath);
     if (!result.success)
     {
-        emit errorOccured(result.error);
+        emit errorOccurred(result.error);
         return;
     }
     if (!result.changed)
@@ -106,7 +106,7 @@ void UiCore::addPlaylist(QString playlistPath)
     QString errorString;
     if (!m_playlistService.createPlaylist(playlistPath, &errorString))
     {
-        emit errorOccured(errorString);
+        emit errorOccurred(errorString);
         return;
     }
 
@@ -128,7 +128,7 @@ void UiCore::deletePlaylist(quint16 index)
     QString errorString;
     if (!m_playlistService.removePlaylist(playlistPath, &errorString))
     {
-        emit errorOccured(errorString);
+        emit errorOccurred(errorString);
         return;
     }
 
@@ -142,7 +142,7 @@ QString UiCore::workspacePath() const
     return m_playlistService.workspacePath();
 }
 
-QStringList UiCore::avaliablePlaylists() const
+QStringList UiCore::availablePlaylists() const
 {
     return m_playlistService.playlistPaths();
 }
@@ -209,14 +209,14 @@ bool UiCore::createPlaylist(const QString &parentPath, const QString &name)
     if (trimmedName.isEmpty() || trimmedName == "." || trimmedName == ".." || trimmedName.startsWith('.')
         || trimmedName.contains('/') || trimmedName.contains('\\'))
     {
-        emit errorOccured(tr("Enter a playlist name without a folder path."));
+        emit errorOccurred(tr("Enter a playlist name without a folder path."));
         return false;
     }
     const QString playlistPath = parentPath.isEmpty() ? trimmedName : parentPath + '/' + trimmedName;
     QString errorString;
     if (!m_playlistService.createPlaylist(playlistPath, &errorString))
     {
-        emit errorOccured(errorString);
+        emit errorOccurred(errorString);
         return false;
     }
     rebuildPlaylistTree();
@@ -230,7 +230,7 @@ bool UiCore::removePlaylist(const QString &relativePath)
     QString errorString;
     if (!m_playlistService.removePlaylist(relativePath, &errorString))
     {
-        emit errorOccured(errorString);
+        emit errorOccurred(errorString);
         return false;
     }
     rebuildPlaylistTree();
@@ -251,7 +251,7 @@ void UiCore::setLanguage(QString languageCode)
     const LocalizationService::Result result = m_localizationService->setLanguage(languageCode);
     if (!result.success)
     {
-        emit errorOccured(result.error);
+        emit errorOccurred(result.error);
         return;
     }
 
@@ -279,12 +279,12 @@ void UiCore::openManualExternally(QString fileName)
     const auto result = m_externalToolLauncher->openManual(
             fileName, m_settingsStore.value("application_language", "autoselect").toString());
     if (!result.success)
-        emit errorOccured(result.error);
+        emit errorOccurred(result.error);
 }
 
-void UiCore::runWavConvertor()
+void UiCore::runWavConverter()
 {
     const auto result = m_externalToolLauncher->runWavConverter();
     if (!result.success)
-        emit errorOccured(result.error);
+        emit errorOccurred(result.error);
 }

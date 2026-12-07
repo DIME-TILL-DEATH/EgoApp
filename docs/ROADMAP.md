@@ -15,29 +15,6 @@ For every work package:
 
 ## 1. Build and API maintenance
 
-### 1.1 Correct misspelled public API identifiers
-
-**Goal:** Remove spelling mistakes from public C++/QML API names without carrying compatibility aliases.
-
-**Known identifiers to review and rename:**
-- `errorOccured`
-- `avaliablePlaylists`
-- `posisiton`
-- `Convertor`
-- `chanels`
-- `newCurrentPlylistInex`
-
-**Work plan:**
-- Search the complete repository for each spelling and inspect its declaration, signal/slot/property exposure, and all consumers.
-- Choose the corrected spelling consistently with the surrounding API naming conventions.
-- Rename declarations and usages together across C++, QML, tests, and documentation. Do not retain deprecated aliases.
-- Check meta-object/QML-facing contracts and any string-based signal, slot, or property references that ordinary compiler errors may not catch.
-
-**Acceptance criteria:**
-- No old spelling remains in source, tests, QML, or maintained documentation.
-- New names compile and resolve through the Qt meta-object/QML layer.
-- Focused tests and the full relevant CI matrix pass.
-
 ## 2. Device compatibility and MIDI capabilities
 
 ### 2.1 Firmware-aware naming and capabilities

@@ -39,6 +39,30 @@ private:
     }
 
 private slots:
+    void publicApiUsesCorrectQtMetaObjectNames()
+    {
+        FakeSettingsStore settings;
+        FakeWorkspaceFileSystem fileSystem;
+        UiCore core(settings, fileSystem);
+
+        const QMetaObject *const uiMetaObject = core.metaObject();
+        QVERIFY(uiMetaObject->indexOfProperty("availablePlaylists") >= 0);
+        QCOMPARE(uiMetaObject->indexOfProperty("avaliablePlaylists"), -1);
+        QVERIFY(uiMetaObject->indexOfMethod("runWavConverter()") >= 0);
+        QCOMPARE(uiMetaObject->indexOfMethod("runWavConvertor()"), -1);
+        QVERIFY(uiMetaObject->indexOfSignal("errorOccurred(QString)") >= 0);
+        QCOMPARE(uiMetaObject->indexOfSignal("errorOccured(QString)"), -1);
+
+        const QMetaObject *const sdMetaObject = core.sdContentModel()->metaObject();
+        QVERIFY(sdMetaObject->indexOfSignal("errorOccurred(QString)") >= 0);
+        QCOMPARE(sdMetaObject->indexOfSignal("errorOccured(QString)"), -1);
+
+        PlaylistModel playlist;
+        const QMetaObject *const playlistMetaObject = playlist.metaObject();
+        QVERIFY(playlistMetaObject->indexOfSignal("errorOccurred(QString)") >= 0);
+        QCOMPARE(playlistMetaObject->indexOfSignal("errorOccured(QString)"), -1);
+    }
+
     void uiCorePublishesLanguageChangeOnceAndReportsFailure()
     {
         FakeSettingsStore settings;
@@ -47,7 +71,7 @@ private slots:
         UiCore core(settings, fileSystem, factory.factory());
 
         QSignalSpy languageChanges(&core, &UiCore::translatorChanged);
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QVERIFY(languageChanges.isValid());
         QVERIFY(errors.isValid());
 
@@ -132,7 +156,7 @@ private slots:
         fileSystem.createDirectoryResult = false;
 
         UiCore core(settings, fileSystem);
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
         QVERIFY(errors.isValid());
         QVERIFY(workspaceChanges.isValid());
@@ -196,7 +220,7 @@ private slots:
         PlaylistModel *const oldPlaylist = core.currentPlaylist();
         QVERIFY(oldPlaylist);
 
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QVERIFY(errors.isValid());
         core.setWorkspace(QUrl::fromLocalFile(invalidWorkspace));
 
@@ -274,7 +298,7 @@ private slots:
         PlaylistModel *const oldPlaylist = core.currentPlaylist();
         QVERIFY(oldPlaylist);
 
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
         QVERIFY(errors.isValid());
         QVERIFY(workspaceChanges.isValid());
@@ -313,7 +337,7 @@ private slots:
         UiCore core(settings, fileSystem);
         core.initialize();
 
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QVERIFY(errors.isValid());
         core.setWorkspace(QUrl::fromLocalFile(missingWorkspace));
 
@@ -399,7 +423,7 @@ private slots:
         QCOMPARE(core.currentPlaylistIndex(), 1);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Beta"));
-        QCOMPARE(core.avaliablePlaylists().size(), 2);
+        QCOMPARE(core.availablePlaylists().size(), 2);
 
         signalOrder.clear();
         core.setCurrentPlaylistIndex(-100);
@@ -455,7 +479,7 @@ private slots:
         PlaylistModel *const selected = core.currentPlaylist();
         QVERIFY(selected);
 
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
         QSignalSpy playlistChanges(&core, &UiCore::currentPlaylistChanged);
         QVERIFY(errors.isValid());
@@ -494,7 +518,7 @@ private slots:
 
         core.deletePlaylist(1);
 
-        QCOMPARE(core.avaliablePlaylists(), QStringList({ QStringLiteral("Alpha") }));
+        QCOMPARE(core.availablePlaylists(), QStringList({ QStringLiteral("Alpha") }));
         QCOMPARE(core.currentPlaylistIndex(), 0);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Alpha"));
@@ -520,7 +544,7 @@ private slots:
         const QString playlistDirectory = QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Alpha"));
         QVERIFY(QDir(playlistDirectory).removeRecursively());
 
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
         QVERIFY(errors.isValid());
         QVERIFY(workspaceChanges.isValid());
@@ -605,7 +629,7 @@ private slots:
         QVERIFY(!core.createPlaylist(QStringLiteral("Collections"), QStringLiteral("Nested/Path")));
         QVERIFY(!core.currentPlaylist()); // Creating a playlist must not bypass the dialog's explicit Select action.
 
-        QCOMPARE(core.avaliablePlaylists().size(), 4);
+        QCOMPARE(core.availablePlaylists().size(), 4);
         QCOMPARE(core.playlistTreeModel()->rowCount(), 2);
         QCOMPARE(core.playlistTreeModel()->roleNames().value(Qt::DisplayRole), QByteArray("display"));
         QModelIndex collections;
@@ -620,10 +644,10 @@ private slots:
         const QModelIndex rock = core.playlistTreeModel()->index(0, 0, collections);
         QCOMPARE(rock.data(Qt::UserRole + 1).toString(), QStringLiteral("Collections/Rock"));
 
-        core.setCurrentPlaylistIndex(core.avaliablePlaylists().indexOf(QStringLiteral("Collections/Rock")));
+        core.setCurrentPlaylistIndex(core.availablePlaylists().indexOf(QStringLiteral("Collections/Rock")));
         QVERIFY(core.removePlaylist(QStringLiteral("Collections")));
         const QStringList remainingPlaylists { QStringLiteral("Live"), QStringLiteral("Live/Rock") };
-        QCOMPARE(core.avaliablePlaylists(), remainingPlaylists);
+        QCOMPARE(core.availablePlaylists(), remainingPlaylists);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Live"));
         QCOMPARE(core.playlistTreeModel()->rowCount(), 1);

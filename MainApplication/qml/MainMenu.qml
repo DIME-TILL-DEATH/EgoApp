@@ -72,10 +72,10 @@ MenuBar {
         title: qsTr("Tools")
 
         MenuItem {
-            text: qsTr("Legacy WAV convertor")
+            text: qsTr("Legacy WAV converter")
 
             onTriggered: {
-                UiCore.runWavConvertor();
+                UiCore.runWavConverter();
             }
         }
     }

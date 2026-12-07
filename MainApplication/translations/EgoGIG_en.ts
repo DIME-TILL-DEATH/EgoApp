@@ -66,7 +66,7 @@
     </message>
     <message>
         <location filename="../MainMenu.qml" line="63"/>
-        <source>Legacy WAV convertor</source>
+        <source>Legacy WAV converter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

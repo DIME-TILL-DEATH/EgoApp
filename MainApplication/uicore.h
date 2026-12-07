@@ -23,7 +23,7 @@ class UiCore : public QObject
     Q_PROPERTY(SdContentModel *sdContentModel READ sdContentModel CONSTANT)
     Q_PROPERTY(QAbstractItemModel *playlistTreeModel READ playlistTreeModel CONSTANT)
     Q_PROPERTY(PlaylistModel *currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL)
-    Q_PROPERTY(QStringList avaliablePlaylists READ avaliablePlaylists NOTIFY workspaceChanged FINAL)
+    Q_PROPERTY(QStringList availablePlaylists READ availablePlaylists NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY
                        currentPlaylistIndexChanged FINAL)
@@ -49,15 +49,15 @@ public:
     Q_INVOKABLE void deletePlaylist(quint16 index);
 
     QString workspacePath() const;
-    QStringList avaliablePlaylists() const;
+    QStringList availablePlaylists() const;
     QAbstractItemModel *playlistTreeModel();
     PlaylistModel *currentPlaylist() const;
 
     int currentPlaylistIndex() const;
-    void setCurrentPlaylistIndex(int newCurrentPlylistInex);
+    void setCurrentPlaylistIndex(int newCurrentPlaylistIndex);
 
     Q_INVOKABLE void openManualExternally(QString fileName);
-    Q_INVOKABLE void runWavConvertor();
+    Q_INVOKABLE void runWavConverter();
 
     Q_INVOKABLE void checkPlaylist(const QString &playlistPath);
 
@@ -67,7 +67,7 @@ public:
 
 signals:
     void workspaceChanged();
-    void errorOccured(QString errorString);
+    void errorOccurred(QString errorString);
 
     void currentPlaylistChanged();
     void currentPlaylistIndexChanged();
