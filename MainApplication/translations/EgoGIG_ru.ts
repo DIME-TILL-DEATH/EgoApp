@@ -561,4 +561,11 @@
         <name>PlaylistManagerDialog</name>
         <message><source>Cancel</source><translation>Отмена</translation></message>
     </context>
+    <context>
+        <name>SdContentModel</name>
+        <message>
+            <source>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</source>
+            <translation>Итоги импорта: импортировано — %1, пропущено — %2, ошибок — %3, отменено — %4.</translation>
+        </message>
+    </context>
 </TS>

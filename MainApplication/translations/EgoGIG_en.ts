@@ -561,4 +561,11 @@
         <name>PlaylistManagerDialog</name>
         <message><source>Cancel</source><translation>Cancel</translation></message>
     </context>
+    <context>
+        <name>SdContentModel</name>
+        <message>
+            <source>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</source>
+            <translation>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</translation>
+        </message>
+    </context>
 </TS>

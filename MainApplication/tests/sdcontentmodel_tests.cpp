@@ -5,6 +5,7 @@
 #include <QtTest>
 #include <QStandardItemModel>
 #include <cstring>
+#include <utility>
 
 #include "sdcontentmodel.h"
 
@@ -770,9 +771,10 @@ private slots:
         writerState->partialWriteCall = 1;
         writerState->failWriteCall = 2;
 
-        SdContentModel model;
-        model.setMidiOutputFileFactoryForTests([writerState](const QString &)
-                                               { return std::make_unique<FakeMidiOutputFile>(writerState); });
+        SdContentModelDependencies dependencies;
+        dependencies.mediaImportService.setMidiOutputFileFactory(
+                [writerState](const QString &) { return std::make_unique<FakeMidiOutputFile>(writerState); });
+        SdContentModel model(std::move(dependencies));
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
@@ -812,11 +814,12 @@ private slots:
         inputState->failReadCall = 2;
         const auto outputState = std::make_shared<FakeMidiOutputState>();
 
-        SdContentModel model;
-        model.setMidiInputFileFactoryForTests([inputState](const QString &)
-                                              { return std::make_unique<FakeMidiInputFile>(inputState); });
-        model.setMidiOutputFileFactoryForTests([outputState](const QString &)
-                                               { return std::make_unique<FakeMidiOutputFile>(outputState); });
+        SdContentModelDependencies dependencies;
+        dependencies.mediaImportService.setMidiInputFileFactory(
+                [inputState](const QString &) { return std::make_unique<FakeMidiInputFile>(inputState); });
+        dependencies.mediaImportService.setMidiOutputFileFactory(
+                [outputState](const QString &) { return std::make_unique<FakeMidiOutputFile>(outputState); });
+        SdContentModel model(std::move(dependencies));
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
@@ -858,9 +861,10 @@ private slots:
         const auto writerState = std::make_shared<FakeMidiOutputState>();
         writerState->failCommit = true;
 
-        SdContentModel model;
-        model.setMidiOutputFileFactoryForTests([writerState](const QString &)
-                                               { return std::make_unique<FakeMidiOutputFile>(writerState); });
+        SdContentModelDependencies dependencies;
+        dependencies.mediaImportService.setMidiOutputFileFactory(
+                [writerState](const QString &) { return std::make_unique<FakeMidiOutputFile>(writerState); });
+        SdContentModel model(std::move(dependencies));
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
@@ -1088,9 +1092,10 @@ private slots:
         const auto writerState = std::make_shared<FakeWavOutputState>();
         writerState->failWriteCall = 2;
 
-        SdContentModel model;
-        model.setWavOutputFileFactoryForTests([writerState](const QString &)
-                                              { return std::make_unique<FakeWavOutputFile>(writerState); });
+        SdContentModelDependencies dependencies;
+        dependencies.mediaImportService.setWavOutputFileFactory(
+                [writerState](const QString &) { return std::make_unique<FakeWavOutputFile>(writerState); });
+        SdContentModel model(std::move(dependencies));
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
@@ -1133,9 +1138,10 @@ private slots:
         const auto writerState = std::make_shared<FakeWavOutputState>();
         writerState->failCommit = true;
 
-        SdContentModel model;
-        model.setWavOutputFileFactoryForTests([writerState](const QString &)
-                                              { return std::make_unique<FakeWavOutputFile>(writerState); });
+        SdContentModelDependencies dependencies;
+        dependencies.mediaImportService.setWavOutputFileFactory(
+                [writerState](const QString &) { return std::make_unique<FakeWavOutputFile>(writerState); });
+        SdContentModel model(std::move(dependencies));
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
@@ -1176,13 +1182,14 @@ private slots:
         const auto writerState = std::make_shared<FakeWavOutputState>();
         int writerFactoryCalls = 0;
 
-        SdContentModel model;
-        model.setWavOutputFileFactoryForTests(
+        SdContentModelDependencies dependencies;
+        dependencies.mediaImportService.setWavOutputFileFactory(
                 [writerState, &writerFactoryCalls](const QString &)
                 {
                     ++writerFactoryCalls;
                     return std::make_unique<FakeWavOutputFile>(writerState);
                 });
+        SdContentModel model(std::move(dependencies));
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
@@ -1294,10 +1301,11 @@ private slots:
         QVERIFY(child.open(QIODevice::WriteOnly));
         QCOMPARE(child.write("audio"), qint64(5));
         child.close();
-        SdContentModel model;
+        SdContentModelDependencies dependencies;
+        dependencies.removeOperation = [](const QModelIndex &) { return false; };
+        SdContentModel model(std::move(dependencies));
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, nonEmptyDirectory).isValid(), 5000);
-        model.setRemoveOperationForTests([](const QModelIndex &) { return false; });
         QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         model.deleteObject(proxyIndexForPath(model, nonEmptyDirectory));
         QCOMPARE(errors.count(), 1);
@@ -1339,6 +1347,66 @@ private slots:
         QFile preservedSource(sourcePath);
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
         QCOMPARE(preservedSource.readAll(), sourceBytes);
+    }
+
+    void wavImportBatchAggregatesEverySkippedAndFailedItem()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString collisionPath = QDir(songsPath).filePath("collision.wav");
+        QFile collision(collisionPath);
+        QVERIFY(collision.open(QIODevice::WriteOnly));
+        QCOMPARE(collision.write("keep existing"), qint64(13));
+        collision.close();
+
+        const auto createSource = [&sourceDirectory](const QString &name, const QByteArray &bytes)
+        {
+            const QString path = QDir(sourceDirectory.path()).filePath(name);
+            QFile file(path);
+            if (!file.open(QIODevice::WriteOnly))
+                return QString();
+            if (file.write(bytes) != bytes.size())
+                return QString();
+            return path;
+        };
+
+        const QString collisionSource = createSource("collision.mp3", QByteArray("not decoded because of collision"));
+        const QString firstInvalid = createSource("first.wav", QByteArray("invalid first audio"));
+        const QString secondInvalid = createSource("second.wav", QByteArray("invalid second audio"));
+        QVERIFY(!collisionSource.isEmpty());
+        QVERIFY(!firstInvalid.isEmpty());
+        QVERIFY(!secondInvalid.isEmpty());
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        model.addContent(proxyIndexForPath(model, songsPath),
+                         { QUrl::fromLocalFile(collisionSource), QUrl::fromLocalFile(firstInvalid),
+                           QUrl::fromLocalFile(secondInvalid) });
+
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 15000);
+        QCOMPARE(errors.count(), 1);
+        const QString summary = errors.first().first().toString();
+        QVERIFY(summary.contains(QStringLiteral("1 skipped")));
+        QVERIFY(summary.contains(QStringLiteral("2 failed")));
+        QVERIFY(summary.contains(QStringLiteral("collision.wav")));
+        QVERIFY(summary.contains(QStringLiteral("first.wav")));
+        QVERIFY(summary.contains(QStringLiteral("second.wav")));
+
+        QFile preservedCollision(collisionPath);
+        QVERIFY(preservedCollision.open(QIODevice::ReadOnly));
+        QCOMPARE(preservedCollision.readAll(), QByteArray("keep existing"));
+        QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("first.wav")));
+        QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("second.wav")));
     }
 };
 

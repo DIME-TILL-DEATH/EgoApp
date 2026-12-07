@@ -153,6 +153,8 @@ target_sources(${EGOGIG_APP_TARGET}
         sdcontentmodel.cpp
         mediaimportservice.h
         mediaimportservice.cpp
+        wavimportqueue.h
+        wavimportqueue.cpp
         uicore.cpp
         uicoredependencies.h
         uicoredependencies_p.h
