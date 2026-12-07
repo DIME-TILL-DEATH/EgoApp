@@ -277,7 +277,7 @@ ApplicationWindow {
     Connections {
         target: UiCore
 
-        function onErrorOccured(description) {
+        function onErrorOccurred(description) {
             _errorDialog.informativeText = description;
             _errorDialog.open();
         }
@@ -286,7 +286,7 @@ ApplicationWindow {
     Connections {
         target: SoundCore
 
-        function onErrorOccured(description) {
+        function onErrorOccurred(description) {
             _errorDialog.informativeText = description;
             _errorDialog.open();
         }

@@ -173,7 +173,7 @@ bool PlaylistModel::insertRows(int position, int count, const QModelIndex &paren
             quint16 lastNum = updatedSongs.last().fileNum;
             if (!incrementFileNum(lastNum))
             {
-                emit errorOccured(QObject::tr("Can't insert song: playlist numbering limit reached"));
+                emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
                 return false;
             }
             newSong.fileNum = lastNum;
@@ -191,7 +191,7 @@ bool PlaylistModel::insertRows(int position, int count, const QModelIndex &paren
                     quint16 value = updatedSongs[i].fileNum;
                     if (!incrementFileNum(value))
                     {
-                        emit errorOccured(QObject::tr("Can't insert song: playlist numbering limit reached"));
+                        emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
                         return false;
                     }
                     updatedSongs[i].fileNum = value;
@@ -205,7 +205,7 @@ bool PlaylistModel::insertRows(int position, int count, const QModelIndex &paren
             const quint16 nextNum = updatedSongs.at(currentPosition).fileNum;
             if (previousNum == std::numeric_limits<quint16>::max())
             {
-                emit errorOccured(QObject::tr("Can't insert song: playlist numbering limit reached"));
+                emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
                 return false;
             }
 
@@ -220,7 +220,7 @@ bool PlaylistModel::insertRows(int position, int count, const QModelIndex &paren
                     quint16 value = updatedSongs[i].fileNum;
                     if (!incrementFileNum(value))
                     {
-                        emit errorOccured(QObject::tr("Can't insert song: playlist numbering limit reached"));
+                        emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
                         return false;
                     }
                     updatedSongs[i].fileNum = value;
@@ -262,7 +262,7 @@ bool PlaylistModel::removeRows(int position, int count, const QModelIndex &paren
     {
         if (nextFileNum > std::numeric_limits<quint16>::max())
         {
-            emit errorOccured(QObject::tr("Can't remove song: playlist numbering limit reached"));
+            emit errorOccurred(QObject::tr("Can't remove song: playlist numbering limit reached"));
             return false;
         }
         updatedSongs[i].fileNum = static_cast<quint16>(nextFileNum++);
@@ -337,13 +337,13 @@ bool PlaylistModel::moveRows(const QModelIndex &sourceParent, int sourceRow, int
         if (!m_storage.saveChanges(m_dir.absolutePath(), updatedSongs, m_songList, qMin(sourceRow, targetRow),
                                    qMax(sourceRow, targetRow), &rollbackError))
         {
-            emit errorOccured(QObject::tr("Can't move song: the model rejected the move, and restoring the previous "
+            emit errorOccurred(QObject::tr("Can't move song: the model rejected the move, and restoring the previous "
                                           "playlist state failed: %1. Check the SD card.")
                                       .arg(rollbackError));
         }
         else
         {
-            emit errorOccured(QObject::tr(
+            emit errorOccurred(QObject::tr(
                     "Can't move song: the model rejected the move. The previous playlist state was restored."));
         }
         return false;
@@ -417,7 +417,7 @@ bool PlaylistModel::ensureEditable()
     if (!m_corrupted)
         return true;
 
-    emit errorOccured(QObject::tr("Playlist editing is disabled because one or more .ego files could not be loaded. "
+    emit errorOccurred(QObject::tr("Playlist editing is disabled because one or more .ego files could not be loaded. "
                                   "Fix the reported files before editing to avoid data loss."));
     return false;
 }
@@ -432,7 +432,7 @@ bool PlaylistModel::persistSongRange(const QList<Song> &songList, int firstIndex
     QString errorString;
     if (!m_storage.saveChanges(m_dir.absolutePath(), m_songList, songList, firstIndex, lastIndex, &errorString))
     {
-        emit errorOccured(errorString);
+        emit errorOccurred(errorString);
         return false;
     }
 

@@ -63,7 +63,7 @@ public:
     void setDir(const QDir &newDir);
 
 signals:
-    void errorOccured(QString errorString);
+    void errorOccurred(QString errorString);
 
 private:
     friend class PlaylistService;

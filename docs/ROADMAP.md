@@ -24,17 +24,18 @@ For every work package:
 - `avaliablePlaylists`
 - `posisiton`
 - `Convertor`
-- `chanels`
+- `chanels` (persisted legacy key; preserve it only as a migration source and write the corrected `channels` key)
 - `newCurrentPlylistInex`
 
 **Work plan:**
 - Search the complete repository for each spelling and inspect its declaration, signal/slot/property exposure, and all consumers.
 - Choose the corrected spelling consistently with the surrounding API naming conventions.
 - Rename declarations and usages together across C++, QML, tests, and documentation. Do not retain deprecated aliases.
+- Migrate the persisted legacy `chanels` setting to `channels` without deleting or rewriting the legacy source key; preserve an already-present `channels` value.
 - Check meta-object/QML-facing contracts and any string-based signal, slot, or property references that ordinary compiler errors may not catch.
 
 **Acceptance criteria:**
-- No old spelling remains in source, tests, QML, or maintained documentation.
+- No misspelled API identifiers remain in declarations, definitions, QML consumers, or maintained documentation. The literal legacy settings key `chanels` may remain only in the migration code and its regression test.
 - New names compile and resolve through the Qt meta-object/QML layer.
 - Focused tests and the full relevant CI matrix pass.
 

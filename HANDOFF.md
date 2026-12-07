@@ -27,9 +27,10 @@
 ## Active work: public API spelling cleanup
 
 - Work is grouped on `feature/public-api-spelling-cleanup`, created from `dev` at `2ca369b`.
-- Initial repository search confirmed the listed misspellings in C++ declarations/definitions, QML consumers, tests, and converter settings migration.
-- Rename public C++/QML identifiers consistently. Preserve compatibility for persisted legacy settings keys; do not blindly rename on-disk identifiers.
-- Full tests, formatting, and the supported CI matrix are deferred until the batch is complete.
+- Repository-wide search identified the misspelled C++/QML API names and all current consumers.
+- The active change renames error signals to `errorOccurred`, `avaliablePlaylists` to `availablePlaylists`, `runWavConvertor` to `runWavConverter`, and the `SoundCore` position argument to `position`; it also corrects the playlist-index parameter name and the visible converter label.
+- The legacy converter settings migration now maps persisted `chanels` to `channels` without removing the legacy source key or overwriting an existing corrected value. Regression coverage is being added for this compatibility path and the Qt meta-object contracts.
+- Full tests, formatting, and the supported CI matrix remain deferred until this batch is complete.
 
 ## Current baseline
 

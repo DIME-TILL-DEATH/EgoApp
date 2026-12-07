@@ -57,7 +57,7 @@ private slots:
 
         UiCore core;
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QVERIFY(workspaceChanges.isValid());
         QVERIFY(errors.isValid());
 
@@ -67,7 +67,7 @@ private slots:
         QCOMPARE(core.workspacePath(), firstPath);
         QCOMPARE(core.sdContentModel()->rootPath(), firstPath);
         const QStringList firstPlaylists { QStringLiteral("First") };
-        QCOMPARE(core.avaliablePlaylists(), firstPlaylists);
+        QCOMPARE(core.availablePlaylists(), firstPlaylists);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex {}), 0);
         QCOMPARE(workspaceChanges.count(), 1);
@@ -82,7 +82,7 @@ private slots:
         QCOMPARE(core.workspacePath(), secondPath);
         QCOMPARE(core.sdContentModel()->rootPath(), secondPath);
         const QStringList secondPlaylists { QStringLiteral("Second") };
-        QCOMPARE(core.avaliablePlaylists(), secondPlaylists);
+        QCOMPARE(core.availablePlaylists(), secondPlaylists);
         QVERIFY(core.currentPlaylist());
         QVERIFY(previousPlaylist.isNull());
         QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex {}), 0);
@@ -114,7 +114,7 @@ private slots:
 
         UiCore core;
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QVERIFY(workspaceChanges.isValid());
         QVERIFY(errors.isValid());
 
@@ -124,7 +124,7 @@ private slots:
         QCOMPARE(core.workspacePath(), activePath);
         QCOMPARE(core.sdContentModel()->rootPath(), activePath);
         const QStringList stablePlaylists { QStringLiteral("Stable") };
-        QCOMPARE(core.avaliablePlaylists(), stablePlaylists);
+        QCOMPARE(core.availablePlaylists(), stablePlaylists);
         QVERIFY(core.currentPlaylist());
         QPointer<PlaylistModel> activePlaylist = core.currentPlaylist();
 
@@ -134,7 +134,7 @@ private slots:
         QCOMPARE(workspaceChanges.count(), 1);
         QCOMPARE(core.workspacePath(), activePath);
         QCOMPARE(core.sdContentModel()->rootPath(), activePath);
-        QCOMPARE(core.avaliablePlaylists(), stablePlaylists);
+        QCOMPARE(core.availablePlaylists(), stablePlaylists);
         QVERIFY(activePlaylist);
         QCOMPARE(core.currentPlaylist(), activePlaylist.data());
 
@@ -155,7 +155,7 @@ private slots:
 
         UiCore core;
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
-        QSignalSpy errors(&core, &UiCore::errorOccured);
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QVERIFY(workspaceChanges.isValid());
         QVERIFY(errors.isValid());
 
@@ -166,7 +166,7 @@ private slots:
         QCOMPARE(errors.count(), 1);
         QCOMPARE(workspaceChanges.count(), 0);
         QVERIFY(core.workspacePath().isEmpty());
-        QVERIFY(core.avaliablePlaylists().isEmpty());
+        QVERIFY(core.availablePlaylists().isEmpty());
         QVERIFY(!core.currentPlaylist());
 
         // Once the same location becomes available, UiCore can be initialized
@@ -180,7 +180,7 @@ private slots:
         QCOMPARE(core.workspacePath(), recoveredPath);
         QCOMPARE(core.sdContentModel()->rootPath(), recoveredPath);
         const QStringList recoveredPlaylists { QStringLiteral("Recovered") };
-        QCOMPARE(core.avaliablePlaylists(), recoveredPlaylists);
+        QCOMPARE(core.availablePlaylists(), recoveredPlaylists);
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->rowCount(QModelIndex {}), 0);
 

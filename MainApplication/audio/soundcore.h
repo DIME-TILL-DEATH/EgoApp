@@ -112,7 +112,7 @@ public:
 
 public slots:
     void trackDurationChanged(qint64 duration);
-    void trackPositionChanged(qint64 posisiton);
+    void trackPositionChanged(qint64 position);
     void playingFinished();
 
 signals:
@@ -130,7 +130,7 @@ signals:
 
     void playingStringChanged();
 
-    void errorOccured(QString errorString);
+    void errorOccurred(QString errorString);
 
 private:
     QSettings m_settings;

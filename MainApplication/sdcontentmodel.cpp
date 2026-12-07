@@ -159,13 +159,13 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
 {
     if (m_wavImportBatchActive || m_ignoreNextStoppedSignal)
     {
-        emit errorOccured(QObject::tr("Another media import is already in progress"));
+        emit errorOccurred(QObject::tr("Another media import is already in progress"));
         return;
     }
 
     if (m_workspacePath.isEmpty() || !QFileInfo(m_workspacePath).isDir())
     {
-        emit errorOccured(QObject::tr("Workspace folder is not available"));
+        emit errorOccurred(QObject::tr("Workspace folder is not available"));
         return;
     }
 
@@ -173,7 +173,7 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
     QString destinationError;
     if (!resolveDestinationDirectory(parentIndex, false, nullptr, &dstPath, &destinationError))
     {
-        emit errorOccured(destinationError);
+        emit errorOccurred(destinationError);
         return;
     }
 
@@ -185,7 +185,7 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
         const QFileInfo fileInfo(sourcePath);
         if (sourcePath.isEmpty() || !fileInfo.isFile() || !fileInfo.isReadable())
         {
-            emit errorOccured(QObject::tr("Can't read selected file: ") + fileUrl.toString());
+            emit errorOccurred(QObject::tr("Can't read selected file: ") + fileUrl.toString());
             continue;
         }
 
@@ -296,13 +296,13 @@ void SdContentModel::addFolder(QModelIndex parentIndex, QString name)
         || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || QDir::isAbsolutePath(name)
         || QFileInfo(name).fileName() != name)
     {
-        emit errorOccured(QObject::tr("Invalid folder name"));
+        emit errorOccurred(QObject::tr("Invalid folder name"));
         return;
     }
 
     if (m_workspacePath.isEmpty() || !QFileInfo(m_workspacePath).isDir())
     {
-        emit errorOccured(QObject::tr("Workspace folder is not available"));
+        emit errorOccurred(QObject::tr("Workspace folder is not available"));
         return;
     }
 
@@ -311,20 +311,20 @@ void SdContentModel::addFolder(QModelIndex parentIndex, QString name)
     QString destinationError;
     if (!resolveDestinationDirectory(parentIndex, true, &realIndex, &parentPath, &destinationError))
     {
-        emit errorOccured(destinationError);
+        emit errorOccurred(destinationError);
         return;
     }
 
     const QString newFolderPath = QDir(parentPath).filePath(name);
     if (QFileInfo::exists(newFolderPath))
     {
-        emit errorOccured(QObject::tr("Folder already exist"));
+        emit errorOccurred(QObject::tr("Folder already exist"));
         return;
     }
 
     if (!mkdir(realIndex, name).isValid())
     {
-        emit errorOccured(QObject::tr("Can't create folder"));
+        emit errorOccurred(QObject::tr("Can't create folder"));
         return;
     }
 
@@ -367,7 +367,7 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
     const QFileInfo destinationInfo(destinationPath);
     if (destinationInfo.exists() || destinationInfo.isSymLink())
     {
-        emit errorOccured(QObject::tr("File already exists: ") + resultFileName);
+        emit errorOccurred(QObject::tr("File already exists: ") + resultFileName);
         QMetaObject::invokeMethod(
                 this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
         return;
@@ -381,7 +381,7 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
                 m_wavOutputFile ? m_wavOutputFile->errorString() : QObject::tr("WAV output factory returned no writer");
         const QString error = QObject::tr("Can't create temporary WAV file: ") + writerError;
         m_wavOutputFile.reset();
-        emit errorOccured(error);
+        emit errorOccurred(error);
         QMetaObject::invokeMethod(
                 this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
         return;
@@ -393,7 +393,7 @@ void SdContentModel::startDecoding(quint64 batchGeneration)
         const QString error = QObject::tr("Can't initialize temporary WAV file: ") + m_wavOutputFile->errorString();
         m_wavOutputFile->cancelWriting();
         m_wavOutputFile.reset();
-        emit errorOccured(error);
+        emit errorOccurred(error);
         QMetaObject::invokeMethod(
                 this, [this, batchGeneration]() { startDecoding(batchGeneration); }, Qt::QueuedConnection);
         return;
@@ -461,7 +461,7 @@ void SdContentModel::abortCurrentDecode(const QString &errorMessage)
         m_wavOutputFile.reset();
     }
 
-    emit errorOccured(errorMessage);
+    emit errorOccurred(errorMessage);
 
     if (stopDecoder)
     {
@@ -534,7 +534,7 @@ void SdContentModel::slDecodingChanged(bool isDecoding)
     {
         if (m_wavOutputFile)
             m_wavOutputFile->cancelWriting();
-        emit errorOccured(error);
+        emit errorOccurred(error);
     }
 
     m_wavOutputFile.reset();
@@ -576,7 +576,7 @@ void SdContentModel::cancelWavImportForWorkspaceChange()
         decoder.stop();
     }
 
-    emit errorOccured(QObject::tr("Media import was cancelled because the workspace changed"));
+    emit errorOccurred(QObject::tr("Media import was cancelled because the workspace changed"));
     emit decodingFinished();
 }
 
@@ -589,7 +589,7 @@ void SdContentModel::addMidi(QString dstPath, QList<QUrl> filesPathList)
 {
     if (!isSafeSongsDirectory(dstPath))
     {
-        emit errorOccured(QObject::tr("Refusing to copy media outside of the SONGS folder"));
+        emit errorOccurred(QObject::tr("Refusing to copy media outside of the SONGS folder"));
         return;
     }
 
@@ -599,7 +599,7 @@ void SdContentModel::addMidi(QString dstPath, QList<QUrl> filesPathList)
         const QFileInfo sourceInfo(sourcePath);
         if (sourcePath.isEmpty() || !sourceInfo.isFile() || !sourceInfo.isReadable())
         {
-            emit errorOccured(QObject::tr("Can't read selected MIDI file: ") + fileUrl.toString());
+            emit errorOccurred(QObject::tr("Can't read selected MIDI file: ") + fileUrl.toString());
             continue;
         }
 
@@ -607,13 +607,13 @@ void SdContentModel::addMidi(QString dstPath, QList<QUrl> filesPathList)
         const QFileInfo destinationInfo(destinationPath);
         if (destinationInfo.exists() || destinationInfo.isSymLink())
         {
-            emit errorOccured(QObject::tr("File already exists: ") + sourceInfo.fileName());
+            emit errorOccurred(QObject::tr("File already exists: ") + sourceInfo.fileName());
             continue;
         }
 
         const QString copyError = copyMidiFileAtomically(sourcePath, destinationPath);
         if (!copyError.isEmpty())
-            emit errorOccured(QObject::tr("Can't copy MIDI file: ") + sourceInfo.fileName() + QStringLiteral(" (")
+            emit errorOccurred(QObject::tr("Can't copy MIDI file: ") + sourceInfo.fileName() + QStringLiteral(" (")
                               + copyError + QLatin1Char(')'));
     }
 }
@@ -644,14 +644,14 @@ void SdContentModel::deleteObject(QModelIndex index)
 
     if (index.model() != &m_sdProxyModel)
     {
-        emit errorOccured(QObject::tr("Invalid content selection"));
+        emit errorOccurred(QObject::tr("Invalid content selection"));
         return;
     }
 
     const QModelIndex realIndex = m_sdProxyModel.mapToSource(index);
     if (!realIndex.isValid())
     {
-        emit errorOccured(QObject::tr("Content selection is no longer valid"));
+        emit errorOccurred(QObject::tr("Content selection is no longer valid"));
         return;
     }
 
@@ -683,7 +683,7 @@ void SdContentModel::deleteObject(QModelIndex index)
         || hasSymlinkComponent(songsInfo.absoluteFilePath(), path) || targetInfo.isSymLink() || target.isEmpty()
         || !targetIsDescendant)
     {
-        emit errorOccured(QObject::tr("Refusing to delete an item outside of the SONGS folder"));
+        emit errorOccurred(QObject::tr("Refusing to delete an item outside of the SONGS folder"));
         return;
     }
 
@@ -691,7 +691,7 @@ void SdContentModel::deleteObject(QModelIndex index)
             m_removeOperationForTests ? m_removeOperationForTests(realIndex) : QFileSystemModel::remove(realIndex);
     if (!removed)
     {
-        emit errorOccured(QObject::tr("Can't delete: ") + target);
+        emit errorOccurred(QObject::tr("Can't delete: ") + target);
         return;
     }
 
