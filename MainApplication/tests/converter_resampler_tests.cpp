@@ -149,6 +149,23 @@ private slots:
         QCOMPARE(file.read(1), QByteArray(1, '\0'));
     }
 
+    void unlimitedOutputIsNotTruncatedAtLegacyUiDefault()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString input = directory.filePath(QStringLiteral("large.wav"));
+        const QString output = directory.filePath(QStringLiteral("unlimited.wav"));
+        QVERIFY(writeInputWav(input, 44100, 2, 16, 65536));
+
+        WavFormat format;
+        format.maxFileSize = 0;
+        Resampler resampler;
+        resampler.setOutputFormat(format);
+        const ResampleResult result = resampler.convertFile(input, output);
+        QVERIFY2(result.ok, qPrintable(result.error));
+        QVERIFY2(QFileInfo(output).size() > 30000, "Unlimited output was truncated to the former UI default");
+    }
+
     void convertsSameNamedInputsFromDifferentFoldersWithoutTemporaryCollision()
     {
         QTemporaryDir directory;
