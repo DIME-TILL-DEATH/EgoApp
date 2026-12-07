@@ -1,6 +1,7 @@
 #include "wavimportqueue.h"
 
 #include <QAudioBuffer>
+#include <QAudioFormat>
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QMetaObject>
@@ -50,7 +51,8 @@ void WavImportQueue::start(QList<WavImportItem> items)
 
 void WavImportQueue::processNext(quint64 generation)
 {
-    if (generation != m_generation || !m_batchActive || m_ignoreNextStoppedSignal)
+    if (generation != m_generation || !m_batchActive || m_ignoreNextStoppedSignal || m_currentItemActive
+        || m_decodeActive)
         return;
 
     if (m_pendingItems.isEmpty())

@@ -95,7 +95,6 @@ private:
     bool isSafeSongsDirectory(const QString &directoryPath) const;
     bool resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation, QModelIndex *destinationIndex,
                                      QString *destinationPath, QString *errorMessage);
-    QString copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath);
 };
 
 #endif // SDCONTENTMODEL_H

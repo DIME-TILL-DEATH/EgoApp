@@ -1396,8 +1396,8 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 15000);
         QCOMPARE(errors.count(), 1);
         const QString summary = errors.first().first().toString();
-        QVERIFY(summary.contains(QStringLiteral("skipped: 1")));
-        QVERIFY(summary.contains(QStringLiteral("failed: 2")));
+        QVERIFY(summary.contains(QStringLiteral("1 skipped")));
+        QVERIFY(summary.contains(QStringLiteral("2 failed")));
         QVERIFY(summary.contains(QStringLiteral("collision.wav")));
         QVERIFY(summary.contains(QStringLiteral("first.wav")));
         QVERIFY(summary.contains(QStringLiteral("second.wav")));

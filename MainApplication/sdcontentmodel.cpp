@@ -1,6 +1,8 @@
 #include "sdcontentmodel.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QRegularExpression>
 #include <utility>
 
@@ -395,11 +397,6 @@ void SdContentModel::cancelWavImportForWorkspaceChange()
     m_wavImportQueue.cancel(QObject::tr("Media import was cancelled because the workspace changed"));
 }
 
-QString SdContentModel::copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath)
-{
-    return m_mediaImportService.copyMidiFileAtomically(sourcePath, destinationPath);
-}
-
 void SdContentModel::addMidi(const QString &dstPath, const QList<QUrl> &filesPathList)
 {
     if (!filesPathList.isEmpty() && !isSafeSongsDirectory(dstPath))
@@ -426,7 +423,7 @@ void SdContentModel::addMidi(const QString &dstPath, const QList<QUrl> &filesPat
             m_importIssues.append(QObject::tr("File already exists: ") + sourceInfo.fileName());
             continue;
         }
-        const QString copyError = copyMidiFileAtomically(sourcePath, destinationPath);
+        const QString copyError = m_mediaImportService.copyMidiFileAtomically(sourcePath, destinationPath);
         if (!copyError.isEmpty())
         {
             ++m_failedItems;
