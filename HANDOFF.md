@@ -16,7 +16,7 @@
 - The final pull-request CI run [47793944185](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47793944185) completed successfully across the configured matrix, including repository formatting.
 - **Release/compliance follow-ups remain:** the bundled LPC-10 component still has no identified license grant; do not claim unrestricted redistribution until resolved. SoX binary provenance and remaining platform/runtime checks recorded in the PR review context also remain outstanding where applicable. See `THIRD_PARTY_LICENSES.md`.
 
-## Completed work: automatic Qt translation catalog generation
+## Active work: automatic Qt translation catalog generation
 
 - Implementation is in progress on `feature/automatic-translation-catalogs`, based on current `dev` at `ba337c0`.
 - The main application currently references checked-in `.qm` files through a resource collection; its Linguist CMake integration is not configured. The standalone converter already uses `qt_add_lrelease`, establishing an existing project pattern compatible with the supported Qt toolchain.
