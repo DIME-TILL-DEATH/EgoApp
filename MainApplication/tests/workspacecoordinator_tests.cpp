@@ -18,6 +18,26 @@ class WorkspaceCoordinatorTests final : public QObject
     Q_OBJECT
 
 private slots:
+
+    void coordinatorDoesNotCreateAnImplicitWorkspaceWhenNoPreferenceExists()
+    {
+        FakeSettingsStore settings;
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
+        PlaylistService playlists;
+        SdContentModel sdModel;
+        WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
+
+        const auto result = coordinator.initialize();
+
+        QVERIFY(!result.success);
+        QVERIFY(!coordinator.isInitialized());
+        QVERIFY(playlists.workspacePath().isEmpty());
+        QVERIFY(sdModel.rootPath().isEmpty());
+        QVERIFY(fileSystem.createdPaths.isEmpty());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
+    }
+
     void coordinatorInitializationFailureRemainsRetryable()
     {
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorRetry-XXXXXX"));

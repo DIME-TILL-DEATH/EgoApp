@@ -39,6 +39,24 @@ private:
     }
 
 private slots:
+
+    void initializeLeavesWorkspaceUnselectedWhenNoPreferenceExists()
+    {
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
+
+        UiCore core(settings, fileSystem);
+        core.initialize();
+
+        QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(core.availablePlaylists().isEmpty());
+        QVERIFY(core.sdContentModel()->rootPath().isEmpty());
+        QVERIFY(fileSystem.createdPaths.isEmpty());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
+    }
+
     void publicApiUsesCorrectQtMetaObjectNames()
     {
         FakeSettingsStore settings;
