@@ -1,0 +1,79 @@
+#ifndef WAVIMPORTQUEUE_H
+#define WAVIMPORTQUEUE_H
+
+#include "mediaimportservice.h"
+
+#include <QAudioDecoder>
+#include <QList>
+#include <QObject>
+#include <QUrl>
+#include <memory>
+
+struct WavImportItem
+{
+    QUrl sourceUrl;
+    QString destinationPath;
+};
+
+struct WavImportResult
+{
+    enum class Status
+    {
+        Imported,
+        Skipped,
+        Failed,
+        Cancelled
+    };
+
+    Status status = Status::Failed;
+    QString sourcePath;
+    QString destinationPath;
+    QString message;
+};
+
+class WavImportQueue final : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit WavImportQueue(MediaImportService &mediaImportService, QObject *parent = nullptr);
+
+    bool isBusy() const;
+    void start(QList<WavImportItem> items);
+    void cancel(const QString &reason);
+
+signals:
+    void decodingStarted(quint16 filesLeft);
+    void decodingUpdated(quint64 durationProcessed, quint64 fileDuration);
+    void batchFinished(const QList<WavImportResult> &results);
+    void decodingFinished();
+
+private slots:
+    void handleBufferReady();
+    void handleDecodingChanged(bool isDecoding);
+    void handleDecodingError(QAudioDecoder::Error error);
+
+private:
+    void processNext(quint64 generation);
+    void scheduleNext(quint64 generation);
+    void completeCurrent(WavImportResult::Status status, const QString &message = {});
+    void failCurrent(const QString &message);
+    bool finalizeCurrent(QString *errorMessage);
+    void finishBatch();
+
+    MediaImportService &m_mediaImportService;
+    QAudioDecoder m_decoder { this };
+    QList<WavImportItem> m_pendingItems;
+    QList<WavImportResult> m_results;
+    WavImportItem m_currentItem;
+    std::unique_ptr<WavOutputFile> m_wavOutputFile;
+    bool m_batchActive = false;
+    bool m_currentItemActive = false;
+    bool m_decodeActive = false;
+    bool m_ignoreNextStoppedSignal = false;
+    quint64 m_generation = 0;
+};
+
+Q_DECLARE_METATYPE(WavImportResult)
+
+#endif // WAVIMPORTQUEUE_H
