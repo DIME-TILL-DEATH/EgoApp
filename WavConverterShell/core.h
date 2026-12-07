@@ -3,39 +3,63 @@
 
 #include <QObject>
 #include <QFuture>
-#include <QVariant>
 #include <QDir>
-#include <QFileInfo>
+#include <QUrl>
+#include <QSet>
+
+#include <atomic>
 
 #include "resampler.h"
 
-class Core : public QObject
+class Core final : public QObject
 {
     Q_OBJECT
 public:
     explicit Core(QObject *parent = nullptr);
+
+    static void migrateLegacySettings();
     ~Core() override;
 
-    Q_INVOKABLE void setOutputFormat(QVariant sampleRate, QVariant bitsDepth, QVariant channels, QVariant maxFileSize);
-    Q_INVOKABLE void setPrefixSuffix(QString prefix, QString suffix);
-    Q_INVOKABLE bool setDestinationPath(QString newDestinationPath);
-    Q_INVOKABLE void startConvert(QStringList fileList);
+    Q_INVOKABLE bool setOutputFormat(int sampleRate, int bits, int channels);
+    Q_INVOKABLE bool setPrefixSuffix(const QString &prefix, const QString &suffix);
+    Q_INVOKABLE bool setDestinationPath(const QString &newDestinationPath);
+    Q_INVOKABLE bool setOverwriteExisting(bool overwrite);
+    Q_INVOKABLE void startConvert(const QStringList &fileList);
+    Q_INVOKABLE void cancel();
+
+    Q_INVOKABLE QString defaultDestinationPath() const;
+    Q_INVOKABLE QUrl defaultDestinationUrl() const;
+    Q_INVOKABLE QString localFilePath(const QUrl &url) const;
 
 signals:
-    void sgResamplingFinished(QString fileName);
-    void sgOperationFinished();
-    void sgError(QString description);
+    void fileConverted(const QString &fileName);
+    void fileFailed(const QString &fileName, const QString &error);
+    void progressChanged(int completed, int total);
+    void operationFinished(int convertedCount, int failedCount, bool cancelled);
+    void errorOccurred(const QString &description);
 
 private:
+    struct ConversionSettings
+    {
+        QString destinationPath;
+        QString prefix;
+        QString suffix;
+        WavFormat outputFormat;
+        bool overwriteExisting = false;
+    };
+
     QString m_prefix;
     QString m_suffix;
     QDir m_destinationDir;
-
     WavFormat m_outputWavFormat;
+    bool m_overwriteExisting = false;
+    std::atomic_bool m_isRunning { false };
+    std::atomic_bool m_cancelRequested { false };
     QFuture<void> m_conversionFuture;
 
-    void convertFiles(QStringList inputFiles);
-    QString constructOutputPath(const QString &inputFilePath);
+    void convertFiles(QStringList inputFiles, ConversionSettings settings);
+    QString constructOutputPath(const QString &inputFilePath, const ConversionSettings &settings,
+                                QSet<QString> *reservedPaths, QString *error) const;
 };
 
 #endif // CORE_H

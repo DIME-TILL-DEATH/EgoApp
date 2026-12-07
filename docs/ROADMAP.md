@@ -52,6 +52,7 @@ Before implementation, define first-run and missing-bookmark behavior, bookmark 
 
 Investigate filename/folder constraints and feature capabilities against the relevant released EgoGIG firmware tag and current `main`. Do not infer visible UI character support from FatFs configuration alone. Keep folder names distinct from WAV/MIDI basename rules and define conservative behavior for unknown/newer firmware versions.
 
+
 ### Remaining review candidates not covered by the approved stages
 
 The following performance concerns are deliberately kept outside the current execution sequence. Validate them against current code and measure before proposing an implementation; they are not approved work packages.

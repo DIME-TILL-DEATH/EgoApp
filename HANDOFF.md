@@ -2,15 +2,19 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; subsystem contracts live in `docs/`.
 
-**Updated:** 2026-12-05  
+**Updated:** 2026-12-07  
 **Integration branch:** `dev`  
 **Latest integration:** [`7c848e4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/7c848e4187b43bf364d498983ee89dd113f647fa)  
-**Active feature work:** none
+**Active feature work:** [`fix/legacy-wav-converter`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/fix/legacy-wav-converter)
 
-## Latest documentation checkpoint
+## Completed work: legacy SoX WAV converter hardening
 
-- [`899a352`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/899a352d3766c273922d7673c3adbe3464badc88) updates `docs/ROADMAP.md` with the approved informational Spotlight tour: native Qt Quick/QML, useful with empty workspace/playlist/SD-card content, no user actions or demo data, and manual replay through Help.
-- No implementation has started. Before coding, inspect startup/settings ownership and resolve unfinished-tour dismissal plus changelog presentation and precedence; then prepare TDD coverage.
+- The approved implementation plan has been completed on `fix/legacy-wav-converter`; its execution checklist has been removed from `docs/ROADMAP.md`. The primary Qt Multimedia playback/import architecture was not refactored.
+- The converter now has no maximum-file-size control. Its QML-facing Core API no longer accepts a size argument and always configures `WavFormat::maxFileSize = 0`, which the resampler treats as unlimited. The resampler still enforces the RIFF 32-bit format limit and validates WAV structure; unlimited does not mean unbounded beyond the WAV format's representable size.
+- Regression coverage verifies the QML control is absent, Core passes zero to the resampler, and SoX conversion output can exceed the former 30,000-byte UI default. Existing explicit library-level size-limiting coverage remains for non-UI callers.
+- The first follow-up CI run [47790259523](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47790259523) exposed a stale Core test assertion and a clang-format mismatch. Both were corrected. The final pull-request CI run [47793944185](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47793944185) completed successfully across the configured matrix, including repository formatting; the implementation and regression coverage are verified.
+- **Release/compliance blocker remains separate from implementation completion:** the bundled LPC-10 component still has no identified license grant. Do not claim unrestricted redistribution until resolved; see `THIRD_PARTY_LICENSES.md`. The SoX binary provenance and remaining platform/runtime checks recorded in the PR review context also remain outstanding where applicable.
+- PR [#43](https://github.com/DIME-TILL-DEATH/EgoApp/pull/43) is ready for squash merge into `dev`. LPC-10 licensing and SoX binary provenance remain release/compliance follow-ups, not blockers to merging this implementation.
 
 ## Current baseline
 
@@ -24,11 +28,12 @@
 - Preserve user data and the existing numbered `.ego` format.
 - `.ego` media paths are rooted at the selected workspace; a leading slash is a workspace-root marker, never a host-filesystem root.
 - Qt Multimedia is the primary audio path; SoX is legacy. Do not modify third-party SoX implementation.
+- `WavHeader` is a SoX-independent shared library used by both the main application and legacy converter.
 - New behavior follows TDD. Keep tests and affected documentation in the same coherent change.
 - Use short-lived topic branches from `dev`, PRs targeting `dev`, and squash merge by default.
 - Windows x64 minimum: Windows 10 1809; Windows ARM64 remains experimental. Linux baseline: Ubuntu 22.04.
 - CMake minimum: 3.25 for all supported Qt configurations.
 
-## Starting new work
+## Other approved roadmap work
 
-The application onboarding concept is approved and scoped in `docs/ROADMAP.md`: an informational Spotlight tour built with Qt Quick/QML, useful with empty user content, with manual replay through Help. No implementation has started. Before coding, inspect the startup lifecycle and settings ownership, resolve unfinished-tour dismissal and changelog presentation/precedence, then prepare TDD coverage. Begin from the latest `dev`, read `AGENTS.md` and relevant subsystem documentation, and keep the roadmap limited to newly approved future work.
+The informational Spotlight tour remains approved and scoped in `docs/ROADMAP.md`. It has not been started; its startup/settings decisions and TDD work should be revisited after the active converter branch is complete.

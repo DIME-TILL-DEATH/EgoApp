@@ -52,6 +52,17 @@ def format_cpp(paths: list[pathlib.Path], write: bool) -> bool:
         result = subprocess.run(command + [str(path)], cwd=ROOT)
         if result.returncode:
             print(f"C++ formatting required or formatter failed: {path.relative_to(ROOT)}")
+            formatted = subprocess.run(
+                ["clang-format", "--style=file", str(path)], cwd=ROOT,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            if formatted.returncode == 0:
+                original = path.read_text(encoding="utf-8")
+                sys.stdout.writelines(difflib.unified_diff(
+                    original.splitlines(keepends=True),
+                    formatted.stdout.splitlines(keepends=True),
+                    fromfile=str(path.relative_to(ROOT)), tofile="clang-format output",
+                ))
             ok = False
     return ok
 
