@@ -45,12 +45,6 @@
 - The separate audio callback allocation/locking profile from the initial draft was not performed: the agreed scope was SD-card filesystem polling, and no real-device audio test was needed or requested. No audio-path code was changed.
 - Roadmap item 6 is complete within that agreed scope. No application code changed; the measured outcome and architectural decision are recorded in `docs/architecture/PLAYLISTS.md`.
 
-## Decision: concurrent media-import destination creation
-
-- Roadmap item 3.1 is deferred. Creating a destination between the import collision checks and `QSaveFile::commit()` is theoretically possible, but no concrete concurrent writer is established for the intended sequential, single-instance workflow.
-- Keep the existing Qt-based transactions and checks. Do not add platform-specific no-clobber APIs or extra architecture for this low-likelihood scenario. Revisit if concurrent access becomes supported or is observed.
-- The limitation is documented in `docs/ARCHITECTURE.md` and `docs/architecture/MEDIA_IMPORT.md`; this is a risk assessment, not a strict no-clobber guarantee.
-
 ## Current baseline
 
 - Repository-wide C++/QML formatting, formatter configuration, script, and CI validation are integrated.
