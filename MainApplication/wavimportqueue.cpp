@@ -86,7 +86,6 @@ void WavImportQueue::processNext(quint64 generation)
     if (m_wavOutputFile->write(placeholderHeader.constData(), placeholderHeader.size()) != placeholderHeader.size())
     {
         const QString error = translated("Can't initialize temporary WAV file: ") + m_wavOutputFile->errorString();
-        m_wavOutputFile->cancelWriting();
         completeCurrent(WavImportResult::Status::Failed, error);
         scheduleNext(generation);
         return;
@@ -261,8 +260,6 @@ void WavImportQueue::cancel(const QString &reason)
         return;
 
     ++m_generation;
-    if (m_wavOutputFile)
-        m_wavOutputFile->cancelWriting();
     if (m_currentItemActive)
         completeCurrent(WavImportResult::Status::Cancelled, reason);
 

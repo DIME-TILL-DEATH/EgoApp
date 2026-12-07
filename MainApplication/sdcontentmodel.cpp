@@ -1,5 +1,6 @@
 #include "sdcontentmodel.h"
 
+#include <QCoreApplication>
 #include <QRegularExpression>
 #include <utility>
 
@@ -381,11 +382,10 @@ void SdContentModel::reportImportIssues()
         return;
     }
 
-    QString summary = QObject::tr("Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.")
-                              .arg(m_importedItems)
-                              .arg(m_skippedItems)
-                              .arg(m_failedItems)
-                              .arg(m_cancelledItems);
+    const QString summaryTemplate = QCoreApplication::translate(
+            "SdContentModel", "Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.");
+    QString summary = summaryTemplate.arg(m_importedItems);
+    summary = summary.arg(m_skippedItems).arg(m_failedItems).arg(m_cancelledItems);
     summary += QLatin1Char('\n') + m_importIssues.join(QLatin1Char('\n'));
     emit errorOccurred(summary);
 }

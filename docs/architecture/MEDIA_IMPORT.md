@@ -2,7 +2,7 @@
 
 ## Responsibility boundary
 
-SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, workspace-rooted path validation, folder operations, decoder lifecycle, and QML-facing import notifications. MediaImportService owns shared SONGS directory preparation, streaming MIDI copies, and safe WAV/MIDI output transactions. Keep filesystem safety and import transaction logic in C++, not QML.
+SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, workspace-rooted path validation, destination resolution, folder operations, and QML-facing import notifications. WavImportQueue owns the QAudioDecoder, sequential WAV batch lifecycle, writer lifecycle, cancellation, stale-callback protection, and structured per-file outcomes. MediaImportService owns shared SONGS directory preparation, streaming MIDI copies, WAV header generation, and safe WAV/MIDI output transactions. Keep filesystem safety and import transaction logic in C++, not QML.
 
 `m_workspacePath` is authoritative for safety checks. Do not trust `QFileSystemModel::rootPath()` or a stale model index as proof that a path belongs to the active workspace.
 
@@ -15,17 +15,20 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 
 ## Import transaction behavior
 
-- SdContentModel resolves the selected destination and owns the asynchronous QAudioDecoder batch state, cancellation, progress, and QML-facing notifications.
+- SdContentModel validates the selected destination and builds source/destination work items. It forwards queue progress/completion to the existing QML-facing signals.
+- WavImportQueue processes WAV items sequentially and owns decoder callbacks, one output writer per item, item finalization, cancellation, and generation-based stale-callback protection.
 - MediaImportService centralizes creation/validation of the workspace SONGS directory, bounded-memory MIDI copying, WAV header generation through the shared SoX-independent `WavHeader` library, and same-directory QSaveFile writers for WAV and MIDI.
 - Write outputs through same-directory `QSaveFile` transactions with direct-write fallback disabled. Do not truncate an existing destination before the replacement is ready.
 - On source-read, decoder, output-write, flush, or commit failure, cancel temporary output and preserve the source and previous destination.
-- Process independent batch items sequentially. Previously committed items remain committed if a later item fails; report partial success explicitly.
-- Workspace changes cancel the active WAV item and discard pending items.
+- Process independent WAV batch items sequentially. Previously committed items remain committed if a later item fails; report partial success explicitly.
+- Return a structured outcome for every WAV item: imported, skipped (destination collision), failed, or cancelled.
+- SdContentModel combines MIDI and WAV outcomes and reports all skipped items and failures in one final batch message instead of emitting a last-error-wins sequence.
+- Workspace changes cancel the active WAV item and mark pending items cancelled; late decoder callbacks cannot mutate the next workspace.
 - Import preparation must not delete source media.
 
 ## WAV output write-performance contract
 
-- For each decoded WAV destination, `SdContentModel` creates one output writer and opens it once before starting `QAudioDecoder`.
+- For each decoded WAV destination, `WavImportQueue` creates one output writer and opens it once before starting `QAudioDecoder`.
 - Every `bufferReady` callback writes its decoded PCM bytes through that same writer. Never reopen/close the destination for individual audio buffers; this defeats buffered I/O and was measured to be about 6.7× slower on the tested SD card.
 - Finalization rewrites the WAV header, flushes, and commits the same `QSaveFile` transaction. Measure the complete operation through commit rather than timing only individual `write()` calls, because filesystem writeback may be deferred until flush/commit.
 - `sdcontentmodel_tests` includes `wavImportOpensOneWriterAndReusesItForAllDecoderBuffers()`, asserting one writer factory call, one open, multiple buffer writes, and one commit per successful import. The test passed in the six-platform CI matrix (run [47367930158](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367930158)).
@@ -52,7 +55,7 @@ After successful app-owned media deletion, SdContentModel emits `mediaFilesystem
 
 ## Testing
 
-Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, and injected partial-write/commit failures. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
+Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, and aggregated multi-item reporting. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
 
 See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test targets and platform matrix.
 
