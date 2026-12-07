@@ -24,7 +24,7 @@
 
 ## Verification boundary
 
-Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer transitions including no-device wait and disconnect/reconnect, and SoundCore integration without physical audio output. These tests simulate availability transitions; OS notification timing, real QAudioSink recreation, hardware buffering, codecs, and platform-specific playback still require runtime validation.
+Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer transitions including no-device wait and disconnect/reconnect, and SoundCore integration without physical audio output. These tests simulate availability transitions; OS notification timing, real QAudioSink recreation, hardware buffering, codecs, and platform-specific playback still require runtime validation. The synthetic performance baseline and its limits are recorded in [performance investigations](../PERFORMANCE_INVESTIGATIONS.md).
 
 ## Selection-aware playback
 

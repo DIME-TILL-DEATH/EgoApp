@@ -45,7 +45,7 @@ The workspace is the root of target SD-card content. A stored path such as `/SON
 
 Validate components before joining: reject traversal, empty/repeated/trailing components, backslashes, drive syntax, control characters, and unsupported symlink components. Keep forward-slash serialization. Playlist identifiers remain relative to `PLAYLIST/` and are not media paths.
 
-PlaylistService validation and PlaylistModel media roles use the shared `MediaPath::resolveWorkspacePath()`; do not add independent path-joining logic.
+PlaylistService validation and PlaylistModel media roles use the shared `MediaPath::resolveWorkspacePath()`; do not add independent path-joining logic. The repeated filesystem checks in media-presence roles and their current synthetic baseline are documented in [performance investigations](../PERFORMANCE_INVESTIGATIONS.md).
 
 ## Playback path contract
 

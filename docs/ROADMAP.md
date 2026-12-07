@@ -167,12 +167,16 @@ These are measurement-first candidates, not approved redesigns. Do not implement
 
 ### 6.1 Filesystem work in playlist `data()`
 
+**Initial CI evidence (2026-12-07):** a 1,000-row full sweep of all four media roles measured 26.053 ms median / 26.657 ms p95 on the Ubuntu runner's local temporary filesystem. An earlier exploratory run measured 50.712 ms / 55.435 ms, showing substantial runner variability. These are not removable-SD measurements and a full sweep is not equivalent to the virtualized visible ListView viewport. See [performance investigation results](PERFORMANCE_INVESTIGATIONS.md).
+
 - Measure media-presence role lookup on realistic long playlists and slow/removable SD media.
 - Capture a baseline for query latency and UI responsiveness.
 - If the measurements justify caching, define invalidation on workspace changes and filesystem watcher events, and ensure stale availability never becomes authoritative.
 - Add tests for invalidation and stale-state behavior before implementing a cache.
 
 ### 6.2 Audio callback allocations and locking
+
+**Initial CI evidence (2026-12-07):** the Release QBuffer benchmark measured callback p95 at 4.537 µs without a competing setter and 8.103 µs with one; p99 was 4.824 µs and 10.608 µs respectively. Two scratch QByteArray buffers are constructed per successful callback. This is not a physical-output or underrun measurement. See [performance investigation results](PERFORMANCE_INVESTIGATIONS.md).
 
 - Inspect the actual `AudioMixer::readData()` callback contract and profile the real-time path.
 - Measure allocation frequency, lock wait/hold time, callback duration, and underrun behavior under representative playback.

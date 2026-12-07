@@ -33,6 +33,13 @@
 - The CI run also validates the explicit main-app translation target fix: the previously failing translation-consuming test targets now build and CTest completes successfully.
 - No outstanding implementation or CI follow-up remains for this work package.
 
+## Active work: performance investigations
+
+- PR [#46](https://github.com/DIME-TILL-DEATH/EgoApp/pull/46) adds a non-gating Release benchmark harness for playlist media-role lookups and AudioMixer callback latency, plus a dedicated Ubuntu CI job. The benchmark output is retained in [CI run 47843576697](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47843576697) (artifact [performance-investigation-ubuntu-22-04](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47843576697/artifacts/16071535826)).
+- Initial results and exact limitations are in [docs/PERFORMANCE_INVESTIGATIONS.md](docs/PERFORMANCE_INVESTIGATIONS.md). No production optimization has been made: CI uses local temporary storage and in-memory PCM, not a removable SD card or physical audio output.
+- Formatting, the dedicated benchmark job, Ubuntu Debug tests, and Linux/Windows Release builds have passed in the current PR run. Remaining platform matrix jobs are still running at this checkpoint.
+- Roadmap section 6 remains open until the benchmark is run on representative removable media and real playback is profiled on physical audio hardware.
+
 ## Current baseline
 
 - Repository-wide C++/QML formatting, formatter configuration, script, and CI validation are integrated.
@@ -54,4 +61,4 @@
 
 ## Next action
 
-Start roadmap item [2.1 — Firmware-aware naming and capabilities](docs/ROADMAP.md): inspect released EgoGIG firmware tags and current `main`, verify the firmware version/configuration, and document evidence-backed filename, folder-name, and capability behavior before designing application-side validation.
+Continue roadmap item [6 — Performance investigations](docs/ROADMAP.md): run the benchmark with `EGOGIG_PERF_WORKSPACE_ROOT` pointing to representative removable media, then profile AudioMixer through real playback and record callback timing/underrun behavior before deciding whether any production optimization is justified.
