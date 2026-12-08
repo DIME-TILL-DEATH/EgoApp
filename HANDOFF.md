@@ -2,8 +2,10 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; subsystem contracts live in `docs/`.
 
-**Updated:** 2026-12-07  
+**Updated:** 2026-12-08  
 **Integration branch:** `dev`  
+**Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
+**Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
 **Latest code integration:** [`eab047c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eab047c2c52c1508be09a066420ec566bfaea0bb)  
 **Previous documentation checkpoint:** [`d9e1672`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d9e1672701fc38d24e518f8f063c75442560f2b3)
 
@@ -38,6 +40,17 @@ The scope of item 4.1 has been clarified with the owner. This is a **planned beh
 - macOS manual validation is required for the actual system folder panel, sandbox authorization, bookmark restoration after relaunch, and SD-card removal/reinsertion. CI compilation alone cannot validate runtime sandbox behavior.
 - Before implementation, inspect the current startup wiring, `WorkspaceCoordinator`, `UiCore`, QML folder selection, macOS packaging/build configuration, and current workspace documentation. In particular, reconcile the current documented default-workspace fallback policy in `docs/architecture/WORKSPACES.md` with the agreed new first-run/recovery policy when implementation is undertaken.
 - The App Store vs Standalone distinction should be determined from the existing build/packaging configuration, not guessed from runtime filesystem behavior. Reuse an existing explicit build configuration if one exists; do not introduce a second overlapping switch without need.
+
+## Active implementation: workspace selection startup (Roadmap item 4.1)
+
+- Topic branch: `feature/workspace-startup-selection`; draft PR [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48), targeting `dev`.
+- The first TDD red phase is confirmed by CI run [47912261569](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47912261569): formatting and Release builds passed; Debug test builds compiled, and only the two new expected tests failed. Both failures pinpointed the old startup behavior setting `SdContentModel::rootPath()` to an implicit default path. All other tests in those jobs passed.
+- Added narrow injectable discovery/access interface contracts in `uicoredependencies.h`; platform adapters and discovery/UI wiring are not implemented yet.
+- Production startup now distinguishes selection-required from failure. `WorkspaceCoordinator::initialize()` no longer creates a default workspace; absent, unsafe, or inaccessible saved paths return a successful selection-required result without configuring PlaylistService or SdContentModel.
+- `UiCore` exposes `workspaceSelectionRequired`, initializes localization even while selection is pending, and clears the state only after a successful transactional manual selection. QML displays a workspace-selection prompt and disables the playlist and SD-content editors until a workspace is active.
+- Updated workspace architecture documentation to remove the obsolete default-workspace fallback description.
+- **Not yet implemented:** mounted-volume discovery, root-only `system.ego` inspection, one/multiple candidate UX, recovery handling, App Store security-scoped bookmark persistence/restoration, Standalone/App Store build-mode distinction, and actual system folder-panel authorization. WAV converter remains out of scope.
+- The CI run for the current production changes must be recorded after it completes. macOS sandbox behavior still requires manual validation; CI cannot establish runtime authorization correctness.
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -111,4 +124,4 @@ The scope of item 4.1 has been clarified with the owner. This is a **planned beh
 
 ## Next action
 
-The next item in the agreed execution sequence remains [2.1 — Firmware-aware naming and capabilities](docs/ROADMAP.md). Item [4.1 — First-run workspace selection, disk discovery, and persistent access](docs/ROADMAP.md) now has an agreed scope and acceptance plan, but implementation has not started. Before beginning 4.1, verify the current startup/build configuration and reconcile the existing workspace lifecycle documentation with the new policy.
+Continue Roadmap item [4.1 — First-run workspace selection, disk discovery, and persistent access](docs/ROADMAP.md) on `feature/workspace-startup-selection`: complete and test the startup selection state, then implement root-only mounted-volume discovery and platform access adapters. Do not switch to item 2.1 until 4.1 is complete.
