@@ -33,7 +33,8 @@ private slots:
         QVERIFY(result.selectionRequired);
         QVERIFY(!coordinator.isInitialized());
         QVERIFY(playlists.workspacePath().isEmpty());
-        QVERIFY(sdModel.rootPath().isEmpty());
+        QVERIFY(sdModel.workspacePath().isEmpty());
+        QVERIFY(!sdModel.rootIndex().isValid());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
     }
 
