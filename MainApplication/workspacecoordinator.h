@@ -18,6 +18,7 @@ public:
         bool changed { false };
         QString error;
         QStringList loadIssues;
+        bool selectionRequired { false };
     };
 
     WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &fileSystem,
