@@ -13,6 +13,7 @@ struct MountedWorkspaceVolume
 {
     QString displayName;
     QString rootPath;
+    bool ready { true };
 };
 
 enum class WorkspaceDiscoveryCompleteness
@@ -27,6 +28,22 @@ struct WorkspaceDiscoveryResult
     QList<MountedWorkspaceVolume> candidates;
     WorkspaceDiscoveryCompleteness completeness { WorkspaceDiscoveryCompleteness::Complete };
     QStringList inaccessibleVolumes;
+    QStringList invalidMarkerVolumes;
+};
+
+class UiCoreMountedVolumeProvider
+{
+public:
+    virtual ~UiCoreMountedVolumeProvider() = default;
+    virtual QList<MountedWorkspaceVolume> mountedVolumes() const = 0;
+};
+
+enum class WorkspaceMarkerInspection
+{
+    Found,
+    NotFound,
+    Unreadable,
+    Invalid
 };
 
 // Discovery is deliberately independent of WorkspaceCoordinator: it only
@@ -84,6 +101,19 @@ public:
 
     virtual bool isDirectory(const QString &path) const { return QFileInfo(path).isDir(); }
     virtual bool isReadable(const QString &path) const { return QDir(path).isReadable(); }
+    virtual WorkspaceMarkerInspection inspectWorkspaceMarker(const QString &rootPath) const
+    {
+        const QDir root(rootPath);
+        if (!root.exists() || !root.isReadable())
+            return WorkspaceMarkerInspection::Unreadable;
+
+        const QFileInfo marker(root.filePath(QStringLiteral("system.ego")));
+        if (!marker.exists())
+            return WorkspaceMarkerInspection::NotFound;
+        if (marker.isSymLink() || !marker.isFile())
+            return WorkspaceMarkerInspection::Invalid;
+        return WorkspaceMarkerInspection::Found;
+    }
 };
 
 #endif // UICOREDEPENDENCIES_H
