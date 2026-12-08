@@ -35,7 +35,6 @@ private slots:
         QVERIFY(playlists.workspacePath().isEmpty());
         QVERIFY(sdModel.workspacePath().isEmpty());
         QVERIFY(!sdModel.rootIndex().isValid());
-        QVERIFY(!sdModel.rootIndex().isValid());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
     }
 
@@ -58,6 +57,7 @@ private slots:
         QVERIFY(!coordinator.isInitialized());
         QVERIFY(playlists.workspacePath().isEmpty());
         QVERIFY(sdModel.workspacePath().isEmpty());
+        QVERIFY(!sdModel.rootIndex().isValid());
 
         const auto selected = coordinator.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
         QVERIFY(selected.success);
