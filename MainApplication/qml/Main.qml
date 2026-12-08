@@ -100,7 +100,7 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 visible: UiCore.workspaceDiscoveryHasInvalidCandidates
-                text: qsTr("Some volumes contain a workspace marker, but their folder structure is not usable.")
+                text: qsTr("Some volumes contain an invalid workspace marker or unsupported folder structure.")
                 wrapMode: Text.WordWrap
             }
 
