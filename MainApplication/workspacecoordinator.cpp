@@ -52,22 +52,13 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::initialize()
     if (m_initialized)
         return { true, false, {}, {} };
 
-    QString path = m_settingsStore.value(QStringLiteral("workspace_path")).toString();
-    if (!path.isEmpty() && !isSafeWorkspace(path))
-        path.clear();
+    const QString savedPath = m_settingsStore.value(QStringLiteral("workspace_path")).toString();
+    if (savedPath.isEmpty())
+        return { true, false, {}, {}, true };
 
-    if (path.isEmpty())
-    {
-        path = m_fileSystem.defaultWorkspacePath();
-        if (!m_fileSystem.createDirectory(path))
-            return { false, false, translated("Can't create the default workspace folder"), {} };
-    }
-
-    path = QDir::cleanPath(QDir(path).absolutePath());
+    const QString path = QDir::cleanPath(QDir(savedPath).absolutePath());
     if (!isSafeWorkspace(path) || !m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
-    {
-        return { false, false, translated("The workspace folder is unavailable or unreadable"), {} };
-    }
+        return { true, false, {}, {}, true };
 
     return prepareAndCommit(path);
 }
