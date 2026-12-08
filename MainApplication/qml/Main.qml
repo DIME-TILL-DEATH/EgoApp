@@ -54,9 +54,9 @@ ApplicationWindow {
             text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
             onClicked: {
                 if (UiCore.workspaceAccessRequiresAuthorization)
-                    UiCore.requestWorkspaceSelection()
+                    UiCore.requestWorkspaceSelection();
                 else
-                    _folderDialog.open()
+                    _folderDialog.open();
             }
 
             FolderDialog {
