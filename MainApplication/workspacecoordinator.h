@@ -12,6 +12,19 @@
 class WorkspaceCoordinator
 {
 public:
+    enum class WorkspaceValidationStatus
+    {
+        Valid,
+        Invalid,
+        Unavailable
+    };
+
+    struct WorkspaceValidation
+    {
+        WorkspaceValidationStatus status { WorkspaceValidationStatus::Unavailable };
+        QString error;
+    };
+
     struct Result
     {
         bool success { false };
@@ -26,6 +39,7 @@ public:
 
     Result initialize();
     Result setWorkspace(const QUrl &workspaceFolderPath);
+    WorkspaceValidation validateWorkspace(const QString &workspacePath) const;
 
     bool isInitialized() const;
     QString workspacePath() const;
