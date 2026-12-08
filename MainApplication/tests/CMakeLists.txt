@@ -324,6 +324,10 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/qml/UiCoreHarness.qml
         PROPERTIES QT_RESOURCE_ALIAS UiCoreHarness.qml
     )
+    set_source_files_properties(
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceStartupDialog.qml
+        PROPERTIES QT_RESOURCE_ALIAS WorkspaceStartupDialog.qml
+    )
     add_executable(uicore_qml_integration_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
@@ -349,6 +353,7 @@
         OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml-integration/EgoApp"
         QML_FILES
             integration/qml/UiCoreHarness.qml
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceStartupDialog.qml
         SOURCES
             ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.h
     )

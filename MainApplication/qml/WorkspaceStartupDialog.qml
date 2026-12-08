@@ -4,8 +4,6 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
 
-import EgoApp
-
 Window {
     id: root
 
