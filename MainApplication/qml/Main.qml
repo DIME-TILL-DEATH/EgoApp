@@ -51,7 +51,7 @@ ApplicationWindow {
             Layout.columnSpan: 3
             Layout.fillWidth: true
 
-            text: UiCore.workspacePath
+            text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
 
             onClicked: _folderDialog.open()
 
@@ -122,6 +122,7 @@ ApplicationWindow {
 
         PlaylistEditor {
             id: _playlistEditor
+            enabled: !UiCore.workspaceSelectionRequired
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -129,6 +130,7 @@ ApplicationWindow {
 
         SdContentEditor {
             id: _sdContentEditor
+            enabled: !UiCore.workspaceSelectionRequired
             Layout.fillWidth: true
             Layout.fillHeight: true
         }
