@@ -51,6 +51,7 @@ private slots:
         core.initialize();
 
         QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.availablePlaylists().isEmpty());
         QVERIFY(core.sdContentModel()->rootPath().isEmpty());
         QVERIFY(fileSystem.createdPaths.isEmpty());
@@ -142,53 +143,34 @@ private slots:
         QVERIFY(fileSystem.createdPaths.isEmpty());
     }
 
-    void initializeCreatesDefaultWorkspaceThroughInjectedFileSystem()
+    void initializeRequiresExplicitSelectionAndCanRetryAfterManualChoice()
     {
-        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppDefaultWorkspace-XXXXXX"));
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppExplicitWorkspace-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
+        const QString selectedWorkspace = temporaryRoot.path() + QStringLiteral("/SelectedWorkspace");
+        QVERIFY(QDir().mkpath(selectedWorkspace));
 
         FakeSettingsStore settings;
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
-
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
+        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
 
         UiCore core(settings, fileSystem);
-        core.initialize();
-
-        QCOMPARE(fileSystem.createdPaths, QStringList({ fileSystem.defaultPath }));
-        QVERIFY(QDir(fileSystem.defaultPath).exists());
-        QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
-    }
-
-    void initializeFailsAndCanRetryWhenDefaultWorkspaceCannotBeCreated()
-    {
-        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppDefaultRetry-XXXXXX"));
-        QVERIFY(temporaryRoot.isValid());
-
-        FakeSettingsStore settings;
-        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
-
-        FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
-        fileSystem.createDirectoryResult = false;
-
-        UiCore core(settings, fileSystem);
-        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
-        QVERIFY(errors.isValid());
         QVERIFY(workspaceChanges.isValid());
 
         core.initialize();
+        QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
-        QCOMPARE(workspaceChanges.count(), 0);
-        QVERIFY(errors.count() >= 1);
+        QVERIFY(core.sdContentModel()->rootPath().isEmpty());
+        QVERIFY(fileSystem.createdPaths.isEmpty());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
 
-        fileSystem.createDirectoryResult = true;
-        core.initialize();
-
-        QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
-        QCOMPARE(workspaceChanges.count(), 1);
+        core.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(selectedWorkspace).absolutePath());
+        QCOMPARE(core.sdContentModel()->rootPath(), QDir(selectedWorkspace).absolutePath());
+        QCOMPARE(workspaceChanges.count(), 2);
     }
 
     void initializeRejectsUnreadableWorkspaceAndCanRetry()
