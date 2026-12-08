@@ -99,6 +99,32 @@ private slots:
         QCOMPARE(discoveryChanges.count(), 2);
     }
 
+    void initializeDoesNotOfferCandidateWithInvalidPlaylistStructure()
+    {
+        QTemporaryDir temporaryRoot;
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+        QFile invalidPlaylistRoot(QDir(workspacePath).filePath(QStringLiteral("PLAYLIST")));
+        QVERIFY(invalidPlaylistRoot.open(QIODevice::WriteOnly));
+        QVERIFY(invalidPlaylistRoot.write("not a directory") > 0);
+        invalidPlaylistRoot.close();
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = {
+            { QStringLiteral("Malformed SD"), workspacePath, true },
+        };
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QVERIFY(core.workspaceSelectionRequired());
+        QVERIFY(core.workspaceCandidates().isEmpty());
+    }
+
     void initializeDoesNotDiscoverWhenSavedWorkspaceIsAvailable()
     {
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppSavedWorkspace-XXXXXX"));
