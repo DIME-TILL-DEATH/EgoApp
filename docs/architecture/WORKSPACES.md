@@ -29,6 +29,15 @@ App-owned deletion is synchronous: SdContentModel emits `mediaFilesystemChanged`
 
 UiCore and WorkspaceCoordinator accept narrow settings-store and workspace-filesystem interfaces so tests can inject fakes. Production Qt adapters remain private implementation details; their creation helpers are composition glue, not a general plugin/factory framework.
 
+## Mounted-volume discovery
+
+- `WorkspaceRootDiscovery` is separate from `WorkspaceCoordinator`: it enumerates mounted-volume roots and inspects only the root-level `system.ego` marker. It never searches child directories and never activates a workspace.
+- The Qt provider uses `QStorageInfo::mountedVolumes()`. Tests inject a deterministic mounted-volume provider and filesystem marker inspector.
+- A regular root-level marker produces a candidate. A missing marker is a readable non-candidate; a non-file/symlink marker is reported as invalid; an unreadable or not-ready volume is reported as inaccessible/unknown.
+- Discovery completeness is `Complete` when every listed volume was inspected, `Partial` when some were inspected and some were inaccessible, and `Unavailable` when no listed volume could be inspected. An empty mounted-volume list is a complete empty result.
+- Discovery does not claim that a marker alone proves a valid workspace. Candidate validation and transactional activation must still go through the workspace preparation path after the user chooses a candidate.
+- This service is currently an isolated discovery capability; startup/UI orchestration and App Store authorization are separate remaining parts of Roadmap item 4.1.
+
 ## Service boundaries
 
 - **UiCore:** QML-facing facade and composition root; translates service results into the established QML signals/properties.
