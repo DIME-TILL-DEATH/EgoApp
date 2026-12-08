@@ -47,12 +47,15 @@ The scope of item 4.1 has been clarified with the owner. Implementation is in pr
 
 - Topic branch: `feature/workspace-startup-selection`; draft PR [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48), targeting `dev`.
 - The first TDD red phase is confirmed by CI run [47912261569](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47912261569): formatting and Release builds passed; Debug test builds compiled, and only the two new expected tests failed. Both failures pinpointed the old startup behavior setting `SdContentModel::rootPath()` to an implicit default path. All other tests in those jobs passed.
-- Added narrow injectable discovery/access interface contracts in `uicoredependencies.h`; platform adapters and discovery/UI wiring are not implemented yet.
+- Added injectable mounted-volume and filesystem-marker inspection contracts in `uicoredependencies.h`.
+- Implemented `WorkspaceRootDiscovery` and the Qt `QStorageInfo` mounted-volume provider. It inspects only each mounted root for a regular `system.ego` file, distinguishes absent/invalid markers from unreadable volumes, and reports Complete/Partial/Unavailable discovery. It never activates a workspace.
+- Added `workspace_discovery_tests`: root-only inspection (including nested-marker rejection), unreadable-volume distinction, all-volumes-unavailable, invalid marker, and empty-volume behavior.
+- Discovery is not yet wired into UiCore startup or QML. Candidate structural validation after selection, user confirmation/manual fallback, bookmark lifecycle, and native folder-panel authorization remain outstanding.
 - Production startup now distinguishes selection-required from failure. `WorkspaceCoordinator::initialize()` no longer creates a default workspace; absent, unsafe, or inaccessible saved paths return a successful selection-required result without configuring PlaylistService or SdContentModel.
 - `UiCore` exposes `workspaceSelectionRequired`, initializes localization even while selection is pending, and clears the state only after a successful transactional manual selection. QML displays a workspace-selection prompt and disables the playlist and SD-content editors until a workspace is active.
 - Updated workspace architecture documentation to remove the obsolete default-workspace fallback description.
 - **Not yet implemented:** mounted-volume discovery, root-only `system.ego` inspection, one/multiple candidate UX, recovery handling, App Store security-scoped bookmark persistence/restoration, Standalone/App Store build-mode distinction, and actual system folder-panel authorization. WAV converter remains out of scope.
-- The CI run for the current production changes must be recorded after it completes. macOS sandbox behavior still requires manual validation; CI cannot establish runtime authorization correctness.
+- CI run [48021241434](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48021241434) validates the root-only discovery slice; record its final result before treating this slice as verified. macOS sandbox behavior still requires manual validation; CI cannot establish runtime authorization correctness.
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -126,4 +129,4 @@ The scope of item 4.1 has been clarified with the owner. Implementation is in pr
 
 ## Next action
 
-Continue Roadmap item [4.1 — First-run workspace selection, disk discovery, and persistent access](docs/ROADMAP.md) on `feature/workspace-startup-selection`: complete and test the startup selection state, then implement root-only mounted-volume discovery and platform access adapters. Do not switch to item 2.1 until 4.1 is complete.
+Continue Roadmap item [4.1 — First-run workspace selection, disk discovery, and persistent access](docs/ROADMAP.md) on `feature/workspace-startup-selection`: wire the tested root-only discovery service into startup orchestration and QML candidate confirmation/manual fallback, then implement App Store bookmark/folder-panel authorization and Standalone parity. Do not switch to item 2.1 until 4.1 is complete.
