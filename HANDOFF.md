@@ -7,7 +7,7 @@
 **Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
 **Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
 **Latest code integration:** [`883dfc6`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/883dfc6ac8aa38e47004d2b1ed31179dadfb8132)  
-**Previous documentation checkpoint:** [`d9e1672`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d9e1672701fc38d24e518f8f063c75442560f2b3)
+**Previous documentation checkpoint:** [`97a7827`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/97a7827310d5f29ae09363b6c6bfcccb16ca0066)  
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
 
