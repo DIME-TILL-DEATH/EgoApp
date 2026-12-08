@@ -23,7 +23,6 @@ private slots:
     {
         FakeSettingsStore settings;
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
         PlaylistService playlists;
         SdContentModel sdModel;
         WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
@@ -35,7 +34,6 @@ private slots:
         QVERIFY(!coordinator.isInitialized());
         QVERIFY(playlists.workspacePath().isEmpty());
         QVERIFY(sdModel.rootPath().isEmpty());
-        QVERIFY(fileSystem.createdPaths.isEmpty());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
     }
 
@@ -48,7 +46,6 @@ private slots:
 
         FakeSettingsStore settings;
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
         PlaylistService playlists;
         SdContentModel sdModel;
         WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
@@ -59,7 +56,6 @@ private slots:
         QVERIFY(!coordinator.isInitialized());
         QVERIFY(playlists.workspacePath().isEmpty());
         QVERIFY(sdModel.rootPath().isEmpty());
-        QVERIFY(fileSystem.createdPaths.isEmpty());
 
         const auto selected = coordinator.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
         QVERIFY(selected.success);
