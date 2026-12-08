@@ -102,7 +102,6 @@ private slots:
         QVERIFY(!failed.error.isEmpty());
         QCOMPARE(settings.syncCalls, syncCallsBeforeSwitch);
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
-        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(), QByteArray("old-bookmark"));
         QCOMPARE(playlists.workspacePath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(sdModel.rootPath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(playlists.playlistAt(0), oldPlaylist);
@@ -134,6 +133,7 @@ private slots:
         const auto failed = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace), QByteArray("new-bookmark"));
         QVERIFY(!failed.success);
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(), QByteArray("old-bookmark"));
         QCOMPARE(playlists.workspacePath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(sdModel.rootPath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(playlists.playlistAt(0), oldPlaylist);
