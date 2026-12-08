@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
 **Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
-**Latest code integration:** [`25c376d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/25c376dba27130e48cba33136bb680eddb885040)  
+**Latest code integration:** [`6e15e2f`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/6e15e2f28ef43636e92efdaf06260a1028ae3df4)  
 **Previous documentation checkpoint:** [`d9e1672`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d9e1672701fc38d24e518f8f063c75442560f2b3)
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
@@ -51,13 +51,14 @@ The scope of item 4.1 has been clarified with the owner. Implementation is in pr
 - Implemented `WorkspaceRootDiscovery` and the Qt `QStorageInfo` mounted-volume provider. It inspects only each mounted root for a regular `system.ego` file, distinguishes absent/invalid markers from unreadable volumes, and reports Complete/Partial/Unavailable discovery. It never activates a workspace.
 - Added `workspace_discovery_tests`: root-only inspection (including nested-marker rejection), unreadable-volume distinction, all-volumes-unavailable, invalid marker, and empty-volume behavior.
 - UiCore now runs the injected discovery service only when WorkspaceCoordinator reports selection required. A valid saved workspace bypasses discovery. Candidates and partial/unavailable status are exposed to QML, and retry is supported.
-- QML presents candidate volumes and incomplete-discovery information. Choosing a candidate only opens the system folder dialog at that root; the user must confirm the actual folder. Manual selection remains available when there are no candidates or the user declines.
+- QML presents candidate volumes and incomplete-discovery information separately, so a partially inspected set does not imply that all other volumes are empty. Choosing a candidate only opens the folder dialog at that root; the user must confirm the actual folder. Manual selection remains available when there are no candidates or the user declines.
+- Added English/Russian translation source entries for the workspace discovery prompts.
 - Automated tests cover discovery-on-selection-required, no discovery for a valid saved workspace, candidate exposure, partial status, and retry. The full access lifecycle is not yet implemented.
 - Production startup now distinguishes selection-required from failure. `WorkspaceCoordinator::initialize()` no longer creates a default workspace; absent, unsafe, or inaccessible saved paths return a successful selection-required result without configuring PlaylistService or SdContentModel.
 - `UiCore` exposes `workspaceSelectionRequired`, initializes localization even while selection is pending, and clears the state only after a successful transactional manual selection. QML displays a workspace-selection prompt and disables the playlist and SD-content editors until a workspace is active.
 - Updated workspace architecture documentation to remove the obsolete default-workspace fallback description.
 - **Not yet implemented:** structural workspace validation of a candidate before activation, explicit candidate accept/decline state, persistent App Store security-scoped bookmark creation/restoration and scope lifetime, explicit Standalone/App Store runtime distinction, and manual macOS sandbox validation. The folder dialog is used to obtain user confirmation; do not treat volume discovery or a displayed candidate as authorization. WAV converter remains out of scope.
-- Root-only discovery baseline CI run [48022468518](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48022468518) completed successfully across formatting, Linux Debug tests, Windows/macOS Debug builds/tests, and Linux/Windows Release builds. The new UiCore wiring is awaiting its full CI rerun after formatter corrections. macOS sandbox behavior still requires manual validation; CI cannot establish runtime authorization correctness.
+- Root-only discovery baseline CI run [48022468518](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48022468518) completed successfully across formatting, Linux Debug tests, Windows/macOS Debug builds/tests, and Linux/Windows Release builds. The UiCore wiring and localized prompt changes are awaiting their full CI rerun after formatter corrections. macOS sandbox behavior still requires manual validation; CI cannot establish runtime authorization correctness.
 
 ## Completed work: legacy SoX WAV converter hardening
 
