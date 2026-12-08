@@ -93,7 +93,8 @@ WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspac
     return { WorkspaceValidationStatus::Valid, {} };
 }
 
-WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &workspaceFolderPath)
+WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &workspaceFolderPath,
+                                                               const QByteArray &workspaceBookmark)
 {
     QString path = workspaceFolderPath.path();
 #ifdef Q_OS_WINDOWS
@@ -117,14 +118,23 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &work
                  {} };
     }
 
-    const QVariant previousPreference = m_settingsStore.value(QStringLiteral("workspace_path"));
+    const QVariant previousPathPreference = m_settingsStore.value(QStringLiteral("workspace_path"));
+    const QVariant previousBookmarkPreference = m_settingsStore.value(QStringLiteral("workspace_bookmark"));
     m_settingsStore.setValue(QStringLiteral("workspace_path"), path);
+    if (workspaceBookmark.isEmpty())
+        m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+    else
+        m_settingsStore.setValue(QStringLiteral("workspace_bookmark"), workspaceBookmark);
     if (!m_settingsStore.sync())
     {
-        if (previousPreference.isValid())
-            m_settingsStore.setValue(QStringLiteral("workspace_path"), previousPreference);
+        if (previousPathPreference.isValid())
+            m_settingsStore.setValue(QStringLiteral("workspace_path"), previousPathPreference);
         else
             m_settingsStore.remove(QStringLiteral("workspace_path"));
+        if (previousBookmarkPreference.isValid())
+            m_settingsStore.setValue(QStringLiteral("workspace_bookmark"), previousBookmarkPreference);
+        else
+            m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
 
         const bool restored = m_settingsStore.sync();
         QString error = translated("Can't save the workspace preference");
