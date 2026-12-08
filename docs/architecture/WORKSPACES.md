@@ -2,12 +2,12 @@
 
 ## Initialization and switching
 
-- Startup first attempts the saved workspace. If no preference exists, or the saved path is unsafe, missing, not a directory, or unreadable, initialization enters an explicit selection-required state. It does not create a default workspace or silently switch to another path.
+- Startup never creates a default workspace. Standalone first attempts the saved path using ordinary filesystem access. The App Store build first resolves the saved app-scoped security bookmark and activates its security scope; a bare saved path without a restorable bookmark is never trusted. If saved access is absent, stale/unresolvable, unsafe, missing, or unreadable, initialization enters an explicit selection-required state and does not silently switch to an internal path.
 - Selection-required startup is not an initialization error: collaborators remain unconfigured, and the UI can present workspace selection while keeping workspace-dependent editors disabled.
 - `SdContentModel::workspacePath()` remains empty and its exposed `rootIndex` remains invalid until a workspace is selected. Do not use `QFileSystemModel::rootPath()` alone to infer that a workspace is active: the base Qt model may report its own default filesystem root even before EgoApp configures a workspace.
 - A manually selected workspace must already be a safe, existing, readable directory; the application does not create it implicitly.
 - A successful selection prepares and commits the workspace through the same transaction used for later switching.
-- Switching order: validate the new root, prepare a complete PlaylistService snapshot without mutating active models, persist and sync the preference, commit the prepared playlist snapshot, then set the SdContentModel root. UiCore resets selection and publishes diagnostics and `workspaceChanged` only after successful commit.
+- Switching order: obtain any required platform access, validate the new root, prepare a complete PlaylistService snapshot without mutating active models, persist and sync the workspace path plus opaque bookmark as one preference transaction, commit the prepared playlist snapshot, then set the SdContentModel root. The previous security scope remains active until the new workspace commits; a failed switch discards the pending scope and preserves the previous one. UiCore resets selection and publishes diagnostics and `workspaceChanged` only after successful commit.
 - If preparation fails, settings and collaborators remain unchanged. If settings sync fails, the previous preference is restored and collaborators remain unchanged. A failure to confirm restoration is reported explicitly.
 - This prevents detected preparation/persistence failures from producing a mixed active workspace; it does not claim crash-atomicity across settings and in-memory models.
 
@@ -27,7 +27,7 @@ App-owned deletion is synchronous: SdContentModel emits `mediaFilesystemChanged`
 
 ## Dependency seams
 
-UiCore and WorkspaceCoordinator accept narrow settings-store and workspace-filesystem interfaces so tests can inject fakes. Production Qt adapters remain private implementation details; their creation helpers are composition glue, not a general plugin/factory framework.
+UiCore and WorkspaceCoordinator accept narrow settings-store and workspace-filesystem interfaces so tests can inject fakes. UiCore also accepts a workspace-discovery provider and a platform-access provider. Production Qt/macOS adapters remain private implementation details; their creation helpers are composition glue, not a general plugin/factory framework.
 
 ## Mounted-volume discovery
 
@@ -39,11 +39,16 @@ UiCore and WorkspaceCoordinator accept narrow settings-store and workspace-files
 - Validation prepares a temporary playlist snapshot only; it does not change settings, activate models, or mutate workspace files. After the user confirms a candidate through the folder dialog, the existing transactional selection path prepares it again before persistence and activation.
 - UiCore runs discovery only when startup requires explicit selection or recovery; a valid saved workspace bypasses discovery. Candidates and incomplete-discovery status are exposed to QML, with a retry action.
 - Selecting a discovered candidate only preselects its root in the folder-selection dialog. The user must confirm the folder through that dialog; discovery never directly activates a candidate. Manual selection remains available when no candidates are found or the user declines.
-- The current UI wiring is an intermediate step: persistent App Store security-scoped bookmark creation/restoration and explicit access-scope lifecycle still need a platform adapter before the full App Store flow is complete.
+- Standalone candidate selection uses the folder dialog and ordinary filesystem access. The App Store build uses an explicit `EgoGIGDistribution=AppStore` bundle marker and a native `NSOpenPanel`; the selected folder is confirmed by the user, converted to an app-scoped security bookmark, and kept active for the selected Workspace lifetime.
+- On App Store startup, UiCore resolves the saved bookmark before WorkspaceCoordinator sees a path. A stale bookmark is refreshed and persisted. Missing/unresolvable bookmarks, scope activation failures, and inaccessible selected volumes return to discovery/manual selection; a legacy path without a bookmark is ignored.
+- Workspace path and bookmark are persisted together by WorkspaceCoordinator. A pending new security scope is committed only after the workspace transaction succeeds; on cancellation/failure it is discarded while the previous active scope remains. UiCore releases the current scope on destruction.
+- The App Store entitlement file includes `com.apple.security.files.bookmarks.app-scope`. The App Store copy's bundle marker is changed before signing; Standalone retains the default `Standalone` marker.
+- Automated tests cover bookmark restoration and refresh, refusal to trust an unbookmarked saved path, failed bookmark recovery, authorized folder selection, cancellation preserving the active workspace, and transactional path/bookmark rollback. Real NSOpenPanel interaction, sandbox behavior after relaunch, and SD-card removal/reinsertion still require owner-side macOS validation.
 
 ## Service boundaries
 
-- **UiCore:** QML-facing facade and composition root; translates service results into the established QML signals/properties.
+- **UiCore:** QML-facing facade and composition root; translates service results into the established QML signals/properties and coordinates the platform workspace-access lifecycle.
+- **Workspace access adapter:** obtains/restores macOS security-scoped access and opaque bookmarks; AppKit APIs stay isolated from domain and QML code.
 - **WorkspaceCoordinator:** saved-workspace restoration, explicit selection-required startup state, safe-root validation, and two-phase workspace switching.
 - **PlaylistService:** playlist discovery/lifecycle, PlaylistModel ownership, workspace-scoped media watches and validity refresh.
 - **SdContentModel:** QML-facing media browser and workspace media operations. See [media/import contracts](MEDIA_IMPORT.md).
