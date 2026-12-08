@@ -22,6 +22,36 @@
         <translation></translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="55"/>
+        <source>Select workspace...</source>
+        <translation>Выбрать рабочую папку...</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="75"/>
+        <source>Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:</source>
+        <translation>На следующих дисках обнаружены возможные рабочие папки. Выберите диск и подтвердите папку в системном диалоге:</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="83"/>
+        <source>Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.</source>
+        <translation>Не удалось проверить некоторые подключённые диски. Повторите поиск или выберите рабочую папку вручную.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="77"/>
+        <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
+        <translation>В корне подключённых дисков рабочая папка не найдена. Выберите рабочую папку вручную.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="96"/>
+        <source>Use workspace on %1…</source>
+        <translation>Использовать рабочую папку на диске %1…</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="105"/>
+        <source>Retry disk discovery</source>
+        <translation>Повторить поиск дисков</translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="196"/>
         <source>Converting and uploading. Files left: </source>
         <translation>Конвертирование и загрузка файлов. осталось: </translation>

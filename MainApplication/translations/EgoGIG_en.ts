@@ -22,6 +22,36 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="55"/>
+        <source>Select workspace...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="75"/>
+        <source>Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="83"/>
+        <source>Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="77"/>
+        <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="96"/>
+        <source>Use workspace on %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="105"/>
+        <source>Retry disk discovery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="196"/>
         <source>Converting and uploading. Files left: </source>
         <translation type="unfinished"></translation>
