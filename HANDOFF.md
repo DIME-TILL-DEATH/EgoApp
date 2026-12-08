@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
 **Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
-**Latest code integration:** [`d3f7007`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d3f700749dbd63f146e395fe3d2c65a90a31bc01)  
+**Latest code integration:** [`883dfc6`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/883dfc6ac8aa38e47004d2b1ed31179dadfb8132)  
 **Previous documentation checkpoint:** [`d9e1672`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d9e1672701fc38d24e518f8f063c75442560f2b3)
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
@@ -55,7 +55,7 @@ The scope of item 4.1 has been clarified with the owner. The active branch now i
 - Workspace path and opaque bookmark are persisted together. A pending new scope is committed only after WorkspaceCoordinator commits the new workspace; failed/cancelled switches discard the pending scope and preserve the previous active scope. UiCore releases active scope on destruction.
 - WAV Converter remains untouched and keeps its independent source/destination access flow.
 - TDD coverage now includes no implicit default, root-only discovery, invalid structure, unreadable candidates, saved-workspace fast path, bookmark restore/refresh, unbookmarked-path rejection, failed bookmark recovery, authorized selection, cancellation, Standalone parity, and transactional bookmark/path rollback.
-- CI run [48027491925](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48027491925) passed the earlier startup/discovery slice across formatting, Linux/macOS/Windows tests, ARM64 tests, and Release builds. The complete bookmark/access implementation is being validated by the latest CI runs [48041788594](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48041788594) and [48041794345](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48041794345); these are pending/in progress at this handoff update.
+- Earlier startup/discovery validation passed in [48027491925](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48027491925). The complete authorization implementation passed both the push CI run [48044393896](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48044393896) and the full PR CI run [48044405073](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48044405073), both on code commit `883dfc6`. The PR run passed repository formatting, Ubuntu/Windows/macOS Debug builds and tests, Windows ARM64 Debug tests and Release installer, and Ubuntu/Windows Release builds.
 - **Remaining external validation:** real App Store sandbox behavior with a signed App Store bundle: authorize through NSOpenPanel, quit/relaunch and restore the bookmark, remove/reinsert the SD card, and test an unavailable/stale bookmark. CI compiles and exercises the adapter through fakes but cannot prove those macOS runtime behaviors. Keep PR #48 open until that owner-side check is performed.
 
 ## Completed work: legacy SoX WAV converter hardening
