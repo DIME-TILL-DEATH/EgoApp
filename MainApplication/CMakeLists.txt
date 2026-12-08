@@ -159,6 +159,8 @@ target_sources(${EGOGIG_APP_TARGET}
         uicoredependencies.h
         uicoredependencies_p.h
         uicoredependencies.cpp
+        workspacediscovery.h
+        workspacediscovery.cpp
         workspacecoordinator.h
         workspacecoordinator.cpp
         localizationservice.h
