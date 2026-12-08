@@ -37,7 +37,7 @@ public:
     WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &fileSystem,
                          PlaylistService &playlistService, SdContentModel &sdContentModel);
 
-    Result initialize();
+    Result initialize(bool ignoreSavedPreference = false);
     Result setWorkspace(const QUrl &workspaceFolderPath, const QByteArray &workspaceBookmark = {});
     WorkspaceValidation validateWorkspace(const QString &workspacePath) const;
 
