@@ -60,7 +60,10 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::initialize()
     if (!isSafeWorkspace(path) || !m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
         return { true, false, {}, {}, true };
 
-    return prepareAndCommit(path);
+    const Result result = prepareAndCommit(path);
+    if (!result.success)
+        return { true, false, result.error, {}, true };
+    return result;
 }
 
 WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &workspaceFolderPath)
