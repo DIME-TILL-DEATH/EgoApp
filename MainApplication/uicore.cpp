@@ -186,12 +186,48 @@ void UiCore::initialize()
 
 void UiCore::setWorkspace(QUrl workspaceFolderPath)
 {
-    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->setWorkspace(workspaceFolderPath);
+    if (workspaceAccessRequiresAuthorization())
+    {
+        requestWorkspaceSelection(workspaceFolderPath.toLocalFile());
+        return;
+    }
+
+    activateWorkspaceSelection(workspaceFolderPath);
+}
+
+void UiCore::requestWorkspaceSelection(const QString &suggestedPath)
+{
+    if (!workspaceAccessRequiresAuthorization())
+        return;
+
+    const WorkspaceAccessResult accessResult = m_workspaceAccess->requestFolderAccess(suggestedPath);
+    if (accessResult.outcome == WorkspaceAccessOutcome::Cancelled)
+        return;
+    if (accessResult.outcome != WorkspaceAccessOutcome::Granted || accessResult.workspacePath.isEmpty()
+        || accessResult.bookmark.isEmpty())
+    {
+        m_workspaceAccess->discardPendingAccess();
+        emit errorOccurred(accessResult.error.isEmpty()
+                                   ? tr("Can't obtain persistent access to the selected workspace.")
+                                   : accessResult.error);
+        return;
+    }
+
+    activateWorkspaceSelection(QUrl::fromLocalFile(accessResult.workspacePath), accessResult.bookmark);
+}
+
+void UiCore::activateWorkspaceSelection(const QUrl &workspaceUrl, const QByteArray &bookmark)
+{
+    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->setWorkspace(workspaceUrl, bookmark);
     if (!result.success)
     {
+        if (workspaceAccessRequiresAuthorization())
+            m_workspaceAccess->discardPendingAccess();
         emit errorOccurred(result.error);
         return;
     }
+    if (workspaceAccessRequiresAuthorization())
+        m_workspaceAccess->commitPendingAccess();
     if (!result.changed)
         return;
 
@@ -261,6 +297,11 @@ QString UiCore::workspacePath() const
 bool UiCore::workspaceSelectionRequired() const
 {
     return m_workspaceSelectionRequired;
+}
+
+bool UiCore::workspaceAccessRequiresAuthorization() const
+{
+    return m_workspaceAccess && m_workspaceAccess->requiresPersistentAccess();
 }
 
 QVariantList UiCore::workspaceCandidates() const
