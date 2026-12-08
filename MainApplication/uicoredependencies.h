@@ -9,6 +9,8 @@
 #include <QStringList>
 #include <QVariant>
 
+#include <memory>
+
 struct MountedWorkspaceVolume
 {
     QString displayName;
@@ -79,10 +81,17 @@ class UiCoreWorkspaceAccess
 {
 public:
     virtual ~UiCoreWorkspaceAccess() = default;
+    virtual bool requiresPersistentAccess() const = 0;
     virtual WorkspaceAccessResult restoreBookmark(const QByteArray &bookmark) = 0;
     virtual WorkspaceAccessResult requestFolderAccess(const QString &suggestedPath) = 0;
+    virtual void commitPendingAccess() = 0;
+    virtual void discardPendingAccess() = 0;
     virtual void releaseCurrentAccess() = 0;
 };
+
+// Platform-specific implementation is present only on macOS. A null result
+// means the application uses the ordinary folder-selection flow.
+std::unique_ptr<UiCoreWorkspaceAccess> createPlatformWorkspaceAccess();
 
 class UiCoreSettingsStore
 {
