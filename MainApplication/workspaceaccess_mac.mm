@@ -83,10 +83,14 @@ public:
 
             const QFileInfo suggested(suggestedPath);
             if (!suggestedPath.isEmpty() && suggested.exists() && suggested.isDir())
-                panel.directoryURL = [NSURL fileURLWithPath:suggested.absoluteFilePath.toNSString() isDirectory:YES];
+            {
+                const QByteArray suggestedUtf8 = suggested.absoluteFilePath().toUtf8();
+                NSString *suggestedString = [NSString stringWithUTF8String:suggestedUtf8.constData()];
+                panel.directoryURL = [NSURL fileURLWithPath:suggestedString isDirectory:YES];
+            }
 
             const NSModalResponse response = [panel runModal];
-            NSURL *url = response == NSModalResponseOK ? panel.URL : nil;
+            NSURL *url = response == NSModalResponseOK ? [panel.URL retain] : nil;
             [panel release];
 
             if (!url)
@@ -98,17 +102,25 @@ public:
                                                relativeToURL:nil
                                                        error:&error];
             if (!bookmark)
+            {
+                [url release];
                 return { WorkspaceAccessOutcome::Failed, {}, {}, false,
                          errorMessage(error, QStringLiteral("Can't create a persistent workspace bookmark.")) };
+            }
 
             if (![url startAccessingSecurityScopedResource])
+            {
+                [url release];
                 return { WorkspaceAccessOutcome::Unavailable, {}, {}, false,
                          QStringLiteral("macOS denied access to the selected workspace.") };
+            }
 
             replacePendingUrl(url);
             const QByteArray bookmarkBytes(static_cast<const char *>(bookmark.bytes),
                                            static_cast<qsizetype>(bookmark.length));
-            return { WorkspaceAccessOutcome::Granted, QString::fromUtf8(url.path.UTF8String), bookmarkBytes, false, {} };
+            const QString selectedPath = QString::fromUtf8(url.path.UTF8String);
+            [url release];
+            return { WorkspaceAccessOutcome::Granted, selectedPath, bookmarkBytes, false, {} };
         }
     }
 
