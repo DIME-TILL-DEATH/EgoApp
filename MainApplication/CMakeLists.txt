@@ -171,7 +171,7 @@ target_sources(${EGOGIG_APP_TARGET}
         ${RCC_FILES}
 )
 
-if(APPLE)
+if(APPLE AND NOT IOS)
     target_sources(${EGOGIG_APP_TARGET} PRIVATE workspaceaccess_mac.mm)
     find_library(EGOGIG_APPKIT_FRAMEWORK AppKit REQUIRED)
     find_library(EGOGIG_FOUNDATION_FRAMEWORK Foundation REQUIRED)
