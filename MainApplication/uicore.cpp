@@ -117,7 +117,7 @@ void UiCore::initialize()
                     }
                     else
                     {
-                        accessError = result.error;
+                        accessError = result.error.isEmpty() ? tr("The saved workspace is unavailable.") : result.error;
                         m_workspaceAccess->discardPendingAccess();
                         m_settingsStore.remove(QStringLiteral("workspace_path"));
                         m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
