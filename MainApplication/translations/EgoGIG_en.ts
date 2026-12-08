@@ -43,7 +43,7 @@
     </message>
     <message>
         <location filename="../Main.qml" line="92"/>
-        <source>Some volumes contain a workspace marker, but their folder structure is not usable.</source>
+        <source>Some volumes contain an invalid workspace marker or unsupported folder structure.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
