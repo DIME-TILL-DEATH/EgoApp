@@ -47,10 +47,13 @@ WorkspaceCoordinator::WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, U
 {
 }
 
-WorkspaceCoordinator::Result WorkspaceCoordinator::initialize()
+WorkspaceCoordinator::Result WorkspaceCoordinator::initialize(bool ignoreSavedPreference)
 {
     if (m_initialized)
         return { true, false, {}, {} };
+
+    if (ignoreSavedPreference)
+        return { true, false, {}, {}, true };
 
     const QString savedPath = m_settingsStore.value(QStringLiteral("workspace_path")).toString();
     if (savedPath.isEmpty())
