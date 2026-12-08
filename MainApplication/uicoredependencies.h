@@ -109,9 +109,11 @@ public:
             return WorkspaceMarkerInspection::Unreadable;
 
         const QFileInfo marker(root.filePath(QStringLiteral("system.ego")));
+        if (marker.isSymLink())
+            return WorkspaceMarkerInspection::Invalid;
         if (!marker.exists())
             return WorkspaceMarkerInspection::NotFound;
-        if (marker.isSymLink() || !marker.isFile())
+        if (!marker.isFile())
             return WorkspaceMarkerInspection::Invalid;
         return WorkspaceMarkerInspection::Found;
     }
