@@ -8,13 +8,6 @@
 #include <QStringList>
 #include <QVariant>
 
-enum class WorkspaceMarkerStatus
-{
-    Found,
-    NotFound,
-    Unreadable
-};
-
 struct MountedWorkspaceVolume
 {
     QString displayName;
