@@ -89,6 +89,9 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
 
 QModelIndex SdContentModel::rootIndex() const
 {
+    if (m_workspacePath.isEmpty())
+        return {};
+
     return m_sdProxyModel.mapFromSource(index(rootPath()));
 }
 
