@@ -20,7 +20,7 @@ App-owned deletion is synchronous: SdContentModel emits `mediaFilesystemChanged`
 ## C++ ownership
 
 - `std::unique_ptr<T>` owns objects whose lifetime is controlled by their containing class. PlaylistService owns parentless PlaylistModel instances this way; DecodeStream owns its PCM spool.
-- `T&` represents mandatory borrowed dependencies. Injected UiCore settings/filesystem dependencies must outlive UiCore.
+- `T&` represents mandatory borrowed dependencies. Injected UiCore settings, filesystem, discovery, and workspace-access dependencies must outlive UiCore. Production-owned platform adapters are released by UiCore.
 - `QPointer<T>` observes QObjects that may be independently or asynchronously destroyed, such as the selected PlaylistModel and DecodeStream decoder/source handles.
 - Raw pointers are suitable for short-lived borrowed API parameters/returns, not long-lived ownership.
 - Never combine QObject parent ownership with a second RAII owner.
