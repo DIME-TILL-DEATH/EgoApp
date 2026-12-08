@@ -52,8 +52,6 @@ ApplicationWindow {
             Layout.fillWidth: true
 
             text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
-            visible: !UiCore.workspaceSelectionRequired
-
             onClicked: _folderDialog.open()
 
             FolderDialog {
@@ -98,10 +96,6 @@ ApplicationWindow {
                 Button {
                     text: qsTr("Retry disk discovery")
                     onClicked: UiCore.retryWorkspaceDiscovery()
-                }
-                Button {
-                    text: qsTr("Choose folder…")
-                    onClicked: _folderDialog.open()
                 }
             }
         }
