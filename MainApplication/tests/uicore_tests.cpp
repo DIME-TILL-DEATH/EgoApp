@@ -67,7 +67,6 @@ private slots:
         const QMetaObject *const uiMetaObject = core.metaObject();
         QVERIFY(uiMetaObject->indexOfProperty("availablePlaylists") >= 0);
         QVERIFY(uiMetaObject->indexOfProperty("workspaceSelectionRequired") >= 0);
-        QVERIFY(uiMetaObject->indexOfProperty("workspaceSelectionRequired") >= 0);
         QCOMPARE(uiMetaObject->indexOfProperty("avaliablePlaylists"), -1);
         QVERIFY(uiMetaObject->indexOfMethod("runWavConverter()") >= 0);
         QCOMPARE(uiMetaObject->indexOfMethod("runWavConvertor()"), -1);
