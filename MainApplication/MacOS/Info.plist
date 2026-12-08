@@ -24,6 +24,8 @@
 	<string>AMT Electronics</string>
 	<key>CFBundleIconFile</key>
 	<string>EgoGig-App.icns</string>
+	<key>EgoGIGDistribution</key>
+	<string>Standalone</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleAllowMixedLocalizations</key>
