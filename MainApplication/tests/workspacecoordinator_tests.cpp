@@ -102,6 +102,7 @@ private slots:
         QVERIFY(!failed.error.isEmpty());
         QCOMPARE(settings.syncCalls, syncCallsBeforeSwitch);
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(), QByteArray("old-bookmark"));
         QCOMPARE(playlists.workspacePath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(sdModel.rootPath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(playlists.playlistAt(0), oldPlaylist);
@@ -119,6 +120,7 @@ private slots:
 
         FakeSettingsStore settings;
         settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("old-bookmark"));
         FakeWorkspaceFileSystem fileSystem;
         PlaylistService playlists;
         SdContentModel sdModel;
@@ -129,7 +131,7 @@ private slots:
         PlaylistModel *const oldPlaylist = playlists.playlistAt(0);
 
         settings.syncResult = false;
-        const auto failed = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+        const auto failed = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace), QByteArray("new-bookmark"));
         QVERIFY(!failed.success);
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
         QCOMPARE(playlists.workspacePath(), QDir(oldWorkspace).absolutePath());
@@ -137,13 +139,14 @@ private slots:
         QCOMPARE(playlists.playlistAt(0), oldPlaylist);
 
         settings.syncResult = true;
-        const auto switched = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+        const auto switched = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace), QByteArray("new-bookmark"));
         QVERIFY(switched.success);
         QVERIFY(switched.changed);
         QCOMPARE(playlists.workspacePath(), QDir(newWorkspace).absolutePath());
         QCOMPARE(sdModel.rootPath(), QDir(newWorkspace).absolutePath());
         QCOMPARE(playlists.playlistPaths(), QStringList({ QStringLiteral("Beta") }));
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), newWorkspace);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(), QByteArray("new-bookmark"));
     }
 };
 
