@@ -59,18 +59,42 @@ Window {
             State {
                 name: "workspaceFound"
                 when: root.workspaceFound
-                PropertyChanges { target: _foundMessage; visible: true }
-                PropertyChanges { target: _notFoundMessage; visible: false }
-                PropertyChanges { target: _foundActions; visible: true }
-                PropertyChanges { target: _manualActions; visible: false }
+                PropertyChanges {
+                    target: _foundMessage
+                    visible: true
+                }
+                PropertyChanges {
+                    target: _notFoundMessage
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _foundActions
+                    visible: true
+                }
+                PropertyChanges {
+                    target: _manualActions
+                    visible: false
+                }
             },
             State {
                 name: "workspaceNotFound"
                 when: !root.workspaceFound
-                PropertyChanges { target: _foundMessage; visible: false }
-                PropertyChanges { target: _notFoundMessage; visible: true }
-                PropertyChanges { target: _foundActions; visible: false }
-                PropertyChanges { target: _manualActions; visible: true }
+                PropertyChanges {
+                    target: _foundMessage
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _notFoundMessage
+                    visible: true
+                }
+                PropertyChanges {
+                    target: _foundActions
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _manualActions
+                    visible: true
+                }
             }
         ]
 
@@ -91,10 +115,7 @@ Window {
                 id: _foundMessage
                 Layout.fillWidth: true
                 visible: false
-                text: root.candidates.length === 1
-                      ? qsTr("An EgoGIG SD card containing system.ego was found: %1. You can use it or choose another workspace.")
-                        .arg(root.candidates[0].displayName)
-                      : qsTr("EgoGIG SD cards containing system.ego were found. Choose one or select another workspace.")
+                text: root.candidates.length === 1 ? qsTr("An EgoGIG SD card containing system.ego was found: %1. You can use it or choose another workspace.").arg(root.candidates[0].displayName) : qsTr("EgoGIG SD cards containing system.ego were found. Choose one or select another workspace.")
                 wrapMode: Text.WordWrap
             }
 
@@ -102,9 +123,7 @@ Window {
                 id: _notFoundMessage
                 Layout.fillWidth: true
                 visible: false
-                text: UiCore.workspaceDiscoveryIncomplete
-                      ? qsTr("No usable EgoGIG SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.")
-                      : qsTr("No EgoGIG SD card containing system.ego was found. Choose a workspace folder to continue.")
+                text: UiCore.workspaceDiscoveryIncomplete ? qsTr("No usable EgoGIG SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.") : qsTr("No EgoGIG SD card containing system.ego was found. Choose a workspace folder to continue.")
                 wrapMode: Text.WordWrap
             }
 
