@@ -608,4 +608,23 @@
             <translation>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</translation>
         </message>
     </context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>This folder can't be used as a workspace</source><translation type="unfinished"></translation></message>
+    <message><source>The workspace directory is unavailable or unreadable.</source><translation type="unfinished"></translation></message>
+    <message><source>The PLAYLIST path is not a supported directory.</source><translation type="unfinished"></translation></message>
+    <message><source>The PLAYLIST directory is unavailable or unreadable.</source><translation type="unfinished"></translation></message>
+    <message><source>Can't prepare the selected workspace</source><translation type="unfinished"></translation></message>
+    <message><source>Can't save the workspace preference</source><translation type="unfinished"></translation></message>
+    <message><source>; unable to confirm restoration of the previous preference</source><translation type="unfinished"></translation></message>
+    <message><source>Can't obtain persistent access to the selected workspace.</source><translation type="unfinished"></translation></message>
+    <message><source>No workspace bookmark is saved.</source><translation type="unfinished"></translation></message>
+    <message><source>The saved workspace bookmark can't be resolved.</source><translation type="unfinished"></translation></message>
+    <message><source>macOS denied access to the saved workspace.</source><translation type="unfinished"></translation></message>
+    <message><source>The stale workspace bookmark can't be refreshed.</source><translation type="unfinished"></translation></message>
+    <message><source>Select the folder that represents the root of your EgoGIG SD card.</source><translation type="unfinished"></translation></message>
+    <message><source>Can't create a persistent workspace bookmark.</source><translation type="unfinished"></translation></message>
+    <message><source>macOS denied access to the selected workspace.</source><translation type="unfinished"></translation></message>
+</context>
 </TS>
