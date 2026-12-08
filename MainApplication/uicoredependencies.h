@@ -26,6 +26,7 @@ enum class WorkspaceDiscoveryCompleteness
 struct WorkspaceDiscoveryResult
 {
     QList<MountedWorkspaceVolume> candidates;
+    QStringList invalidWorkspaceVolumes;
     WorkspaceDiscoveryCompleteness completeness { WorkspaceDiscoveryCompleteness::Complete };
     QStringList inaccessibleVolumes;
     QStringList invalidMarkerVolumes;
