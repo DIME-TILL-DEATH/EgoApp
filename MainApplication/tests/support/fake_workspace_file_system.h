@@ -3,7 +3,6 @@
 #include "uicoredependencies.h"
 
 #include <QDir>
-
 #include <QStringList>
 
 namespace TestSupport
