@@ -608,4 +608,23 @@
             <translation>Итоги импорта: импортировано — %1, пропущено — %2, ошибок — %3, отменено — %4.</translation>
         </message>
     </context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>This folder can't be used as a workspace</source><translation>Эту папку нельзя использовать в качестве рабочей.</translation></message>
+    <message><source>The workspace directory is unavailable or unreadable.</source><translation>Рабочая папка недоступна или не может быть прочитана.</translation></message>
+    <message><source>The PLAYLIST path is not a supported directory.</source><translation>Путь PLAYLIST не является поддерживаемой папкой.</translation></message>
+    <message><source>The PLAYLIST directory is unavailable or unreadable.</source><translation>Папка PLAYLIST недоступна или не может быть прочитана.</translation></message>
+    <message><source>Can't prepare the selected workspace</source><translation>Не удалось подготовить выбранную рабочую папку.</translation></message>
+    <message><source>Can't save the workspace preference</source><translation>Не удалось сохранить настройки рабочей папки.</translation></message>
+    <message><source>; unable to confirm restoration of the previous preference</source><translation>; не удалось подтвердить восстановление предыдущих настроек.</translation></message>
+    <message><source>Can't obtain persistent access to the selected workspace.</source><translation>Не удалось получить постоянный доступ к выбранной рабочей папке.</translation></message>
+    <message><source>No workspace bookmark is saved.</source><translation>Закладка рабочей папки не сохранена.</translation></message>
+    <message><source>The saved workspace bookmark can't be resolved.</source><translation>Не удалось восстановить закладку рабочей папки.</translation></message>
+    <message><source>macOS denied access to the saved workspace.</source><translation>macOS не предоставила доступ к сохранённой рабочей папке.</translation></message>
+    <message><source>The stale workspace bookmark can't be refreshed.</source><translation>Не удалось обновить устаревшую закладку рабочей папки.</translation></message>
+    <message><source>Select the folder that represents the root of your EgoGIG SD card.</source><translation>Выберите папку, которая является корнем SD-карты EgoGIG.</translation></message>
+    <message><source>Can't create a persistent workspace bookmark.</source><translation>Не удалось создать постоянную закладку рабочей папки.</translation></message>
+    <message><source>macOS denied access to the selected workspace.</source><translation>macOS не предоставила доступ к выбранной рабочей папке.</translation></message>
+</context>
 </TS>
