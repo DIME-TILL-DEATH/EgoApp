@@ -97,6 +97,13 @@ ApplicationWindow {
                 wrapMode: Text.WordWrap
             }
 
+            Label {
+                Layout.fillWidth: true
+                visible: UiCore.workspaceDiscoveryHasInvalidCandidates
+                text: qsTr("Some volumes contain a workspace marker, but their folder structure is not usable.")
+                wrapMode: Text.WordWrap
+            }
+
             Repeater {
                 model: UiCore.workspaceCandidates
                 delegate: Button {
