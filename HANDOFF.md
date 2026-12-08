@@ -11,7 +11,7 @@
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
 
-The scope of item 4.1 has been clarified with the owner. This is a **planned behavior, not implemented yet**.
+The scope of item 4.1 has been clarified with the owner. Implementation is in progress on the active topic branch; the startup-selection slice is implemented, while discovery and platform authorization remain outstanding.
 
 ### Agreed user-facing policy
 
