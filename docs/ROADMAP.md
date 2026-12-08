@@ -97,7 +97,7 @@ For every work package:
 **Implementation plan:**
 - Trace the current application startup sequence, `WorkspaceCoordinator`, `UiCore`, QML folder selection, settings persistence, mounted-volume APIs, and both macOS packaging configurations before editing.
 - Keep volume enumeration/root-marker inspection separate from `WorkspaceCoordinator`; discovery returns candidate roots and access/validation outcomes, while the coordinator remains responsible for workspace initialization and transactional switching.
-- Introduce test seams for mounted-volume discovery and App Store bookmark/access operations so policy can be tested without real disks or macOS sandbox state.
+- Introduce test seams for mounted-volume discovery and App Store bookmark/access operations so policy can be tested without real disks or macOS sandbox state. The root-only discovery service is now implemented and tested independently; startup orchestration and platform authorization remain.
 - Implement the startup state flow so application models/services are not initialized against a fabricated default workspace while selection/authorization is pending.
 - Preserve the existing transactional guarantees when a candidate is accepted or the user selects another workspace.
 - Keep the WAV converter's independent source/destination dialogs and file access out of this work package unless a concrete shared-workspace dependency is demonstrated.
