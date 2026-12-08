@@ -54,6 +54,7 @@ private slots:
         QVERIFY(core.availablePlaylists().isEmpty());
         QVERIFY(core.sdContentModel()->workspacePath().isEmpty());
         QVERIFY(!core.sdContentModel()->rootIndex().isValid());
+        QVERIFY(!core.sdContentModel()->rootIndex().isValid());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
     }
 
@@ -159,7 +160,7 @@ private slots:
         core.initialize();
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
-        QVERIFY(core.sdContentModel()->rootPath().isEmpty());
+        QVERIFY(core.sdContentModel()->workspacePath().isEmpty());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
 
         core.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
