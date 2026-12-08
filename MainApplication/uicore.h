@@ -27,6 +27,7 @@ class UiCore : public QObject
     Q_PROPERTY(QStringList availablePlaylists READ availablePlaylists NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(bool workspaceSelectionRequired READ workspaceSelectionRequired NOTIFY workspaceChanged FINAL)
+    Q_PROPERTY(bool workspaceAccessRequiresAuthorization READ workspaceAccessRequiresAuthorization CONSTANT FINAL)
     Q_PROPERTY(QVariantList workspaceCandidates READ workspaceCandidates NOTIFY workspaceDiscoveryChanged FINAL)
     Q_PROPERTY(
             bool workspaceDiscoveryIncomplete READ workspaceDiscoveryIncomplete NOTIFY workspaceDiscoveryChanged FINAL)
@@ -44,6 +45,10 @@ public:
     UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            UiCoreWorkspaceDiscovery &workspaceDiscovery, QObject *parent = nullptr);
     UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+           UiCoreWorkspaceDiscovery &workspaceDiscovery, UiCoreWorkspaceAccess &workspaceAccess,
+           QObject *parent = nullptr);
+    ~UiCore() override;
+    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            LocalizationService::TranslatorFactory translatorFactory, QObject *parent = nullptr);
 
     SdContentModel *sdContentModel() { return &m_sdContentModel; };
@@ -51,6 +56,7 @@ public:
     Q_INVOKABLE void initialize();
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
     Q_INVOKABLE void retryWorkspaceDiscovery();
+    Q_INVOKABLE void requestWorkspaceSelection(const QString &suggestedPath = QString());
 
     // Accepts a slash-separated path relative to PLAYLIST, e.g. "Collections/Rock".
     Q_INVOKABLE void addPlaylist(QString playlistPath);
@@ -60,6 +66,7 @@ public:
 
     QString workspacePath() const;
     bool workspaceSelectionRequired() const;
+    bool workspaceAccessRequiresAuthorization() const;
     QVariantList workspaceCandidates() const;
     bool workspaceDiscoveryIncomplete() const;
     bool workspaceDiscoveryHasInvalidCandidates() const;
@@ -97,6 +104,8 @@ private:
     std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
     std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
     std::unique_ptr<UiCoreWorkspaceDiscovery> m_ownedWorkspaceDiscovery;
+    std::unique_ptr<UiCoreWorkspaceAccess> m_ownedWorkspaceAccess;
+    UiCoreWorkspaceAccess *m_workspaceAccess { nullptr };
     UiCoreWorkspaceDiscovery *m_workspaceDiscovery { nullptr };
     WorkspaceDiscoveryResult m_workspaceDiscoveryResult;
     UiCoreSettingsStore &m_settingsStore;
@@ -105,6 +114,7 @@ private:
     QStandardItemModel m_playlistTreeModel;
     void rebuildPlaylistTree();
     void discoverWorkspaces();
+    void activateWorkspaceSelection(const QUrl &workspaceUrl, const QByteArray &bookmark = {});
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
     std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;
