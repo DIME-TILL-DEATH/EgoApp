@@ -108,6 +108,66 @@ private slots:
         QCOMPARE(discoveryChanges.count(), 2);
     }
 
+    void standaloneCanActivateDiscoveredWorkspaceWithoutFolderDialog()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppStandaloneCandidate-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("EgoGIG SD"), workspacePath, true } };
+        FakeWorkspaceAccess access;
+        access.required = false;
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QVERIFY(core.workspaceSelectionRequired());
+        QCOMPARE(core.workspaceCandidates().size(), 1);
+
+        core.selectDiscoveredWorkspace(workspacePath);
+
+        QCOMPARE(access.requestCalls, 0);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
+    }
+
+    void appStoreDiscoveredWorkspaceStillRequestsSystemAuthorization()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppAppStoreCandidate-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString discoveredPath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        const QString authorizedPath = temporaryRoot.filePath(QStringLiteral("AuthorizedWorkspace"));
+        QVERIFY(QDir().mkpath(discoveredPath));
+        QVERIFY(QDir().mkpath(authorizedPath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("EgoGIG SD"), discoveredPath, true } };
+        FakeWorkspaceAccess access;
+        access.requestResult = {
+            WorkspaceAccessOutcome::Granted, authorizedPath, QByteArray("app-store-bookmark"), false, {}
+        };
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QVERIFY(core.workspaceSelectionRequired());
+
+        core.selectDiscoveredWorkspace(discoveredPath);
+
+        QCOMPARE(access.requestCalls, 1);
+        QCOMPARE(access.lastSuggestedPath, discoveredPath);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(authorizedPath).absolutePath());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(),
+                 QByteArray("app-store-bookmark"));
+    }
+
     void initializeDoesNotOfferCandidateWithInvalidPlaylistStructure()
     {
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppInvalidCandidate-XXXXXX"));
