@@ -244,6 +244,7 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
@@ -281,6 +282,7 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
@@ -326,6 +328,7 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp

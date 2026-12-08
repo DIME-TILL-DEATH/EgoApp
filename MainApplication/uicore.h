@@ -4,6 +4,7 @@
 #include <QPointer>
 #include <QStandardItemModel>
 #include <QUrl>
+#include <QVariantList>
 #include <memory>
 
 #include "uicoredependencies.h"
@@ -26,6 +27,8 @@ class UiCore : public QObject
     Q_PROPERTY(QStringList availablePlaylists READ availablePlaylists NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(bool workspaceSelectionRequired READ workspaceSelectionRequired NOTIFY workspaceChanged FINAL)
+    Q_PROPERTY(QVariantList workspaceCandidates READ workspaceCandidates NOTIFY workspaceDiscoveryChanged FINAL)
+    Q_PROPERTY(bool workspaceDiscoveryIncomplete READ workspaceDiscoveryIncomplete NOTIFY workspaceDiscoveryChanged FINAL)
     Q_PROPERTY(int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY
                        currentPlaylistIndexChanged FINAL)
 
@@ -36,12 +39,15 @@ public:
     UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            QObject *parent = nullptr);
     UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+           UiCoreWorkspaceDiscovery &workspaceDiscovery, QObject *parent = nullptr);
+    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            LocalizationService::TranslatorFactory translatorFactory, QObject *parent = nullptr);
 
     SdContentModel *sdContentModel() { return &m_sdContentModel; };
 
     Q_INVOKABLE void initialize();
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
+    Q_INVOKABLE void retryWorkspaceDiscovery();
 
     // Accepts a slash-separated path relative to PLAYLIST, e.g. "Collections/Rock".
     Q_INVOKABLE void addPlaylist(QString playlistPath);
@@ -51,6 +57,8 @@ public:
 
     QString workspacePath() const;
     bool workspaceSelectionRequired() const;
+    QVariantList workspaceCandidates() const;
+    bool workspaceDiscoveryIncomplete() const;
     QStringList availablePlaylists() const;
     QAbstractItemModel *playlistTreeModel();
     PlaylistModel *currentPlaylist() const;
@@ -69,6 +77,7 @@ public:
 
 signals:
     void workspaceChanged();
+    void workspaceDiscoveryChanged();
     void errorOccurred(QString errorString);
 
     void currentPlaylistChanged();
@@ -83,11 +92,15 @@ private:
     SdContentModel m_sdContentModel { this };
     std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
     std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
+    std::unique_ptr<UiCoreWorkspaceDiscovery> m_ownedWorkspaceDiscovery;
+    UiCoreWorkspaceDiscovery *m_workspaceDiscovery { nullptr };
+    WorkspaceDiscoveryResult m_workspaceDiscoveryResult;
     UiCoreSettingsStore &m_settingsStore;
     UiCoreWorkspaceFileSystem &m_workspaceFileSystem;
     PlaylistService m_playlistService;
     QStandardItemModel m_playlistTreeModel;
     void rebuildPlaylistTree();
+    void discoverWorkspaces();
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
     std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;

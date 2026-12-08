@@ -77,3 +77,27 @@ std::unique_ptr<UiCoreMountedVolumeProvider> createQtMountedVolumeProvider()
 {
     return std::make_unique<QtMountedVolumeProvider>();
 }
+
+namespace
+{
+class OwnedQtWorkspaceDiscovery final : public UiCoreWorkspaceDiscovery
+{
+public:
+    explicit OwnedQtWorkspaceDiscovery(const UiCoreWorkspaceFileSystem &fileSystem)
+        : m_volumeProvider(createQtMountedVolumeProvider())
+        , m_discovery(*m_volumeProvider, fileSystem)
+    {
+    }
+
+    WorkspaceDiscoveryResult discover() override { return m_discovery.discover(); }
+
+private:
+    std::unique_ptr<UiCoreMountedVolumeProvider> m_volumeProvider;
+    WorkspaceRootDiscovery m_discovery;
+};
+}
+
+std::unique_ptr<UiCoreWorkspaceDiscovery> createQtWorkspaceDiscovery(const UiCoreWorkspaceFileSystem &fileSystem)
+{
+    return std::make_unique<OwnedQtWorkspaceDiscovery>(fileSystem);
+}

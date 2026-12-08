@@ -1,5 +1,6 @@
 #include "uicore.h"
 #include "uicoredependencies_p.h"
+#include "workspacediscovery.h"
 
 #include <QQmlEngine>
 #include <QStandardItem>
@@ -26,6 +27,8 @@ UiCore::UiCore(QObject *parent)
             [this] { m_playlistService.refreshMediaValidity(); });
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_workspaceFileSystem,
                                                                     m_playlistService, m_sdContentModel);
+    m_ownedWorkspaceDiscovery = createQtWorkspaceDiscovery(m_workspaceFileSystem);
+    m_workspaceDiscovery = m_ownedWorkspaceDiscovery.get();
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore);
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
@@ -34,6 +37,14 @@ UiCore::UiCore(QObject *parent)
 UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem, QObject *parent)
     : UiCore(settingsStore, workspaceFileSystem, LocalizationService::TranslatorFactory {}, parent)
 {
+}
+
+UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               UiCoreWorkspaceDiscovery &workspaceDiscovery, QObject *parent)
+    : UiCore(settingsStore, workspaceFileSystem, LocalizationService::TranslatorFactory {}, parent)
+{
+    m_workspaceDiscovery = &workspaceDiscovery;
+    m_ownedWorkspaceDiscovery.reset();
 }
 
 UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
@@ -71,6 +82,15 @@ void UiCore::initialize()
     const bool selectionStateChanged = m_workspaceSelectionRequired != selectionRequired;
     m_workspaceSelectionRequired = selectionRequired;
 
+    if (selectionRequired)
+        discoverWorkspaces();
+    else if (!m_workspaceDiscoveryResult.candidates.isEmpty()
+             || m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete)
+    {
+        m_workspaceDiscoveryResult = {};
+        emit workspaceDiscoveryChanged();
+    }
+
     setLanguage(m_localizationService->preferredLanguageCode());
 
     if (!result.error.isEmpty())
@@ -100,6 +120,12 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
         return;
 
     m_workspaceSelectionRequired = false;
+    if (!m_workspaceDiscoveryResult.candidates.isEmpty()
+        || m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete)
+    {
+        m_workspaceDiscoveryResult = {};
+        emit workspaceDiscoveryChanged();
+    }
 
     // PlaylistService has already destroyed the previous models, so QPointer
     // has been cleared automatically. Keep the previous index until the setter
@@ -157,6 +183,38 @@ QString UiCore::workspacePath() const
 bool UiCore::workspaceSelectionRequired() const
 {
     return m_workspaceSelectionRequired;
+}
+
+QVariantList UiCore::workspaceCandidates() const
+{
+    QVariantList candidates;
+    candidates.reserve(m_workspaceDiscoveryResult.candidates.size());
+    for (const MountedWorkspaceVolume &candidate : m_workspaceDiscoveryResult.candidates)
+    {
+        candidates.append(QVariantMap { { QStringLiteral("displayName"), candidate.displayName },
+                                        { QStringLiteral("rootPath"), candidate.rootPath } });
+    }
+    return candidates;
+}
+
+bool UiCore::workspaceDiscoveryIncomplete() const
+{
+    return m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete;
+}
+
+void UiCore::retryWorkspaceDiscovery()
+{
+    if (m_workspaceSelectionRequired)
+        discoverWorkspaces();
+}
+
+void UiCore::discoverWorkspaces()
+{
+    if (!m_workspaceDiscovery)
+        return;
+
+    m_workspaceDiscoveryResult = m_workspaceDiscovery->discover();
+    emit workspaceDiscoveryChanged();
 }
 
 QStringList UiCore::availablePlaylists() const

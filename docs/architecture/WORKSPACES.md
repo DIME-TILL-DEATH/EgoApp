@@ -36,7 +36,9 @@ UiCore and WorkspaceCoordinator accept narrow settings-store and workspace-files
 - A regular root-level marker produces a candidate. A missing marker is a readable non-candidate; a non-file/symlink marker is reported as invalid; an unreadable or not-ready volume is reported as inaccessible/unknown.
 - Discovery completeness is `Complete` when every listed volume was inspected, `Partial` when some were inspected and some were inaccessible, and `Unavailable` when no listed volume could be inspected. An empty mounted-volume list is a complete empty result.
 - Discovery does not claim that a marker alone proves a valid workspace. Candidate validation and transactional activation must still go through the workspace preparation path after the user chooses a candidate.
-- This service is currently an isolated discovery capability; startup/UI orchestration and App Store authorization are separate remaining parts of Roadmap item 4.1.
+- UiCore runs discovery only when startup requires explicit selection or recovery; a valid saved workspace bypasses discovery. Candidates and incomplete-discovery status are exposed to QML, with a retry action.
+- Selecting a discovered candidate only preselects its root in the folder-selection dialog. The user must confirm the folder through that dialog; discovery never directly activates a candidate. Manual selection remains available when no candidates are found or the user declines.
+- The current UI wiring is an intermediate step: persistent App Store security-scoped bookmark creation/restoration and explicit access-scope lifecycle still need a platform adapter before the full App Store flow is complete.
 
 ## Service boundaries
 

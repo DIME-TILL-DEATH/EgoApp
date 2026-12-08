@@ -52,6 +52,7 @@ ApplicationWindow {
             Layout.fillWidth: true
 
             text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
+            visible: !UiCore.workspaceSelectionRequired
 
             onClicked: _folderDialog.open()
 
@@ -61,6 +62,47 @@ ApplicationWindow {
                 // currentFolder: UiCore.workspacePath
 
                 onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
+            }
+        }
+
+        ColumnLayout {
+            Layout.columnSpan: 5
+            Layout.fillWidth: true
+            visible: UiCore.workspaceSelectionRequired
+            spacing: 4
+
+            Label {
+                Layout.fillWidth: true
+                text: UiCore.workspaceCandidates.length > 0
+                      ? qsTr("A workspace was found on the following volume(s). Select one, then confirm the folder in the system dialog:")
+                      : UiCore.workspaceDiscoveryIncomplete
+                        ? qsTr("Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.")
+                        : qsTr("No workspace was found at the root of mounted volumes. Select a workspace folder manually.")
+                wrapMode: Text.WordWrap
+            }
+
+            Repeater {
+                model: UiCore.workspaceCandidates
+                delegate: Button {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    text: qsTr("Use workspace on %1…").arg(modelData.displayName)
+                    onClicked: {
+                        _folderDialog.currentFolder = modelData.rootPath;
+                        _folderDialog.open();
+                    }
+                }
+            }
+
+            RowLayout {
+                Button {
+                    text: qsTr("Retry disk discovery")
+                    onClicked: UiCore.retryWorkspaceDiscovery()
+                }
+                Button {
+                    text: qsTr("Choose folder…")
+                    onClicked: _folderDialog.open()
+                }
             }
         }
 

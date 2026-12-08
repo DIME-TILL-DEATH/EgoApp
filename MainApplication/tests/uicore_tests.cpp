@@ -17,6 +17,19 @@ using TestSupport::FakeLocalizationFactory;
 using TestSupport::FakeSettingsStore;
 using TestSupport::FakeWorkspaceFileSystem;
 
+class FakeWorkspaceDiscovery final : public UiCoreWorkspaceDiscovery
+{
+public:
+    WorkspaceDiscoveryResult discover() override
+    {
+        ++calls;
+        return result;
+    }
+
+    WorkspaceDiscoveryResult result;
+    int calls { 0 };
+};
+
 class UiCoreTests final : public QObject
 {
     Q_OBJECT
@@ -57,6 +70,59 @@ private slots:
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
     }
 
+    void initializeDiscoversCandidatesWhenWorkspaceSelectionIsRequired()
+    {
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = {
+            { QStringLiteral("SD Card"), QStringLiteral("/Volumes/SD Card"), true },
+            { QStringLiteral("Backup"), QStringLiteral("/Volumes/Backup"), true }
+        };
+        discovery.result.completeness = WorkspaceDiscoveryCompleteness::Partial;
+        discovery.result.inaccessibleVolumes.append(QStringLiteral("External Drive"));
+
+        UiCore core(settings, fileSystem, discovery);
+        QSignalSpy discoveryChanges(&core, &UiCore::workspaceDiscoveryChanged);
+        QVERIFY(discoveryChanges.isValid());
+        core.initialize();
+
+        QCOMPARE(discovery.calls, 1);
+        QVERIFY(core.workspaceSelectionRequired());
+        QCOMPARE(core.workspaceCandidates().size(), 2);
+        QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("displayName")).toString(),
+                 QStringLiteral("SD Card"));
+        QVERIFY(core.workspaceDiscoveryIncomplete());
+        QCOMPARE(discoveryChanges.count(), 1);
+
+        core.retryWorkspaceDiscovery();
+        QCOMPARE(discovery.calls, 2);
+        QCOMPARE(discoveryChanges.count(), 2);
+    }
+
+    void initializeDoesNotDiscoverWhenSavedWorkspaceIsAvailable()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppSavedWorkspace-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.path() + QStringLiteral("/Workspace");
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspacePath);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QCOMPARE(discovery.calls, 0);
+        QVERIFY(core.workspaceCandidates().isEmpty());
+        QVERIFY(!core.workspaceDiscoveryIncomplete());
+        QVERIFY(!core.workspaceSelectionRequired());
+    }
+
     void publicApiUsesCorrectQtMetaObjectNames()
     {
         FakeSettingsStore settings;
@@ -66,6 +132,9 @@ private slots:
         const QMetaObject *const uiMetaObject = core.metaObject();
         QVERIFY(uiMetaObject->indexOfProperty("availablePlaylists") >= 0);
         QVERIFY(uiMetaObject->indexOfProperty("workspaceSelectionRequired") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceCandidates") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceDiscoveryIncomplete") >= 0);
+        QVERIFY(uiMetaObject->indexOfMethod("retryWorkspaceDiscovery()") >= 0);
         QCOMPARE(uiMetaObject->indexOfProperty("avaliablePlaylists"), -1);
         QVERIFY(uiMetaObject->indexOfMethod("runWavConverter()") >= 0);
         QCOMPARE(uiMetaObject->indexOfMethod("runWavConvertor()"), -1);
