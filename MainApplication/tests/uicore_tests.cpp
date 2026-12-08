@@ -72,12 +72,19 @@ private slots:
 
     void initializeDiscoversCandidatesWhenWorkspaceSelectionIsRequired()
     {
+        QTemporaryDir temporaryRoot;
+        QVERIFY(temporaryRoot.isValid());
+        const QString sdCardPath = temporaryRoot.filePath(QStringLiteral("SD Card"));
+        const QString backupPath = temporaryRoot.filePath(QStringLiteral("Backup"));
+        QVERIFY(QDir().mkpath(sdCardPath));
+        QVERIFY(QDir().mkpath(backupPath));
+
         FakeSettingsStore settings;
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
         FakeWorkspaceFileSystem fileSystem;
         FakeWorkspaceDiscovery discovery;
-        discovery.result.candidates = { { QStringLiteral("SD Card"), QStringLiteral("/Volumes/SD Card"), true },
-                                        { QStringLiteral("Backup"), QStringLiteral("/Volumes/Backup"), true } };
+        discovery.result.candidates = { { QStringLiteral("SD Card"), sdCardPath, true },
+                                        { QStringLiteral("Backup"), backupPath, true } };
         discovery.result.completeness = WorkspaceDiscoveryCompleteness::Partial;
         discovery.result.inaccessibleVolumes.append(QStringLiteral("External Drive"));
 
@@ -123,6 +130,7 @@ private slots:
 
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspaceCandidates().isEmpty());
+        QVERIFY(core.workspaceDiscoveryHasInvalidCandidates());
     }
 
     void initializeDoesNotDiscoverWhenSavedWorkspaceIsAvailable()
@@ -158,6 +166,7 @@ private slots:
         QVERIFY(uiMetaObject->indexOfProperty("workspaceSelectionRequired") >= 0);
         QVERIFY(uiMetaObject->indexOfProperty("workspaceCandidates") >= 0);
         QVERIFY(uiMetaObject->indexOfProperty("workspaceDiscoveryIncomplete") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceDiscoveryHasInvalidCandidates") >= 0);
         QVERIFY(uiMetaObject->indexOfMethod("retryWorkspaceDiscovery()") >= 0);
         QCOMPARE(uiMetaObject->indexOfProperty("avaliablePlaylists"), -1);
         QVERIFY(uiMetaObject->indexOfMethod("runWavConverter()") >= 0);
