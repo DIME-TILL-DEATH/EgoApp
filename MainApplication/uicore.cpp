@@ -73,7 +73,9 @@ void UiCore::initialize()
 
     setLanguage(m_localizationService->preferredLanguageCode());
 
-    if (selectionStateChanged)
+    if (!result.error.isEmpty())
+        emit errorOccurred(result.error);
+    if (selectionStateChanged && !result.changed)
         emit workspaceChanged();
     if (!result.changed)
         return;
