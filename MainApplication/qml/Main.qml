@@ -71,11 +71,7 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: UiCore.workspaceCandidates.length > 0
-                      ? qsTr("A workspace was found on the following volume(s). Select one, then confirm the folder in the system dialog:")
-                      : UiCore.workspaceDiscoveryIncomplete
-                        ? qsTr("Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.")
-                        : qsTr("No workspace was found at the root of mounted volumes. Select a workspace folder manually.")
+                text: UiCore.workspaceCandidates.length > 0 ? qsTr("A workspace was found on the following volume(s). Select one, then confirm the folder in the system dialog:") : UiCore.workspaceDiscoveryIncomplete ? qsTr("Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.") : qsTr("No workspace was found at the root of mounted volumes. Select a workspace folder manually.")
                 wrapMode: Text.WordWrap
             }
 

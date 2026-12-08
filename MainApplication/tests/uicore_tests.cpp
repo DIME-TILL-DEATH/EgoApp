@@ -76,10 +76,8 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
         FakeWorkspaceFileSystem fileSystem;
         FakeWorkspaceDiscovery discovery;
-        discovery.result.candidates = {
-            { QStringLiteral("SD Card"), QStringLiteral("/Volumes/SD Card"), true },
-            { QStringLiteral("Backup"), QStringLiteral("/Volumes/Backup"), true }
-        };
+        discovery.result.candidates = { { QStringLiteral("SD Card"), QStringLiteral("/Volumes/SD Card"), true },
+                                        { QStringLiteral("Backup"), QStringLiteral("/Volumes/Backup"), true } };
         discovery.result.completeness = WorkspaceDiscoveryCompleteness::Partial;
         discovery.result.inaccessibleVolumes.append(QStringLiteral("External Drive"));
 
