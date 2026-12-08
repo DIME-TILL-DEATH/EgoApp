@@ -172,7 +172,7 @@ target_sources(${EGOGIG_APP_TARGET}
 )
 
 if(APPLE AND NOT IOS)
-    set(EGOGIG_WORKSPACE_ACCESS_SOURCE workspaceaccess_mac.mm)
+    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspaceaccess_mac.mm")
     find_library(EGOGIG_APPKIT_FRAMEWORK AppKit REQUIRED)
     find_library(EGOGIG_FOUNDATION_FRAMEWORK Foundation REQUIRED)
     target_link_libraries(${EGOGIG_APP_TARGET} PRIVATE
@@ -180,7 +180,7 @@ if(APPLE AND NOT IOS)
         ${EGOGIG_FOUNDATION_FRAMEWORK}
     )
 else()
-    set(EGOGIG_WORKSPACE_ACCESS_SOURCE workspaceaccess_stub.cpp)
+    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspaceaccess_stub.cpp")
 endif()
 target_sources(${EGOGIG_APP_TARGET} PRIVATE ${EGOGIG_WORKSPACE_ACCESS_SOURCE})
 
