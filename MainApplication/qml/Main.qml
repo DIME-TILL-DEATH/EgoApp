@@ -71,9 +71,15 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: UiCore.workspaceCandidates.length > 0
-                      ? qsTr("Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:")
-                      : qsTr("No workspace was found at the root of mounted volumes. Select a workspace folder manually.")
+                visible: UiCore.workspaceCandidates.length > 0
+                text: qsTr("Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:")
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: UiCore.workspaceCandidates.length === 0
+                text: qsTr("No workspace was found at the root of mounted volumes. Select a workspace folder manually.")
                 wrapMode: Text.WordWrap
             }
 
