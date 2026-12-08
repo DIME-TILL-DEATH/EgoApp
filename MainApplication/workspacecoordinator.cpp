@@ -76,7 +76,7 @@ WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspac
         return { WorkspaceValidationStatus::Unavailable, translated("The workspace directory is unavailable or unreadable.") };
 
     const QFileInfo playlistInfo(QDir(path).filePath(QStringLiteral("PLAYLIST")));
-    if (playlistInfo.exists() && (playlistInfo.isSymLink() || !playlistInfo.isDir()))
+    if (playlistInfo.isSymLink() || (playlistInfo.exists() && !playlistInfo.isDir()))
         return { WorkspaceValidationStatus::Invalid, translated("The PLAYLIST path is not a supported directory.") };
 
     if (playlistInfo.exists() && !QDir(playlistInfo.absoluteFilePath()).isReadable())
