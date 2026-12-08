@@ -30,7 +30,8 @@ private slots:
 
         const auto result = coordinator.initialize();
 
-        QVERIFY(!result.success);
+        QVERIFY(result.success);
+        QVERIFY(result.selectionRequired);
         QVERIFY(!coordinator.isInitialized());
         QVERIFY(playlists.workspacePath().isEmpty());
         QVERIFY(sdModel.rootPath().isEmpty());
@@ -38,32 +39,35 @@ private slots:
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
     }
 
-    void coordinatorInitializationFailureRemainsRetryable()
+    void coordinatorRequiresExplicitSelectionAndCanAcceptManualWorkspace()
     {
-        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorRetry-XXXXXX"));
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorSelection-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
+        const QString selectedWorkspace = temporaryRoot.path() + QStringLiteral("/SelectedWorkspace");
+        QVERIFY(QDir().mkpath(selectedWorkspace));
 
         FakeSettingsStore settings;
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
-        fileSystem.createDirectoryResult = false;
+        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
         PlaylistService playlists;
         SdContentModel sdModel;
         WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
 
-        const auto failed = coordinator.initialize();
-        QVERIFY(!failed.success);
+        const auto pending = coordinator.initialize();
+        QVERIFY(pending.success);
+        QVERIFY(pending.selectionRequired);
         QVERIFY(!coordinator.isInitialized());
-        QVERIFY(!failed.error.isEmpty());
         QVERIFY(playlists.workspacePath().isEmpty());
+        QVERIFY(sdModel.rootPath().isEmpty());
+        QVERIFY(fileSystem.createdPaths.isEmpty());
 
-        fileSystem.createDirectoryResult = true;
-        const auto initialized = coordinator.initialize();
-        QVERIFY(initialized.success);
-        QVERIFY(initialized.changed);
+        const auto selected = coordinator.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
+        QVERIFY(selected.success);
+        QVERIFY(selected.changed);
+        QVERIFY(!selected.selectionRequired);
         QVERIFY(coordinator.isInitialized());
-        QCOMPARE(playlists.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
-        QCOMPARE(sdModel.rootPath(), QDir(fileSystem.defaultPath).absolutePath());
+        QCOMPARE(playlists.workspacePath(), QDir(selectedWorkspace).absolutePath());
+        QCOMPARE(sdModel.rootPath(), QDir(selectedWorkspace).absolutePath());
     }
 
     void coordinatorPreparesBeforePersistingAndPreservesActiveStateOnRepositoryFailure()
