@@ -29,7 +29,10 @@ public:
         @autoreleasepool
         {
             if (bookmark.isEmpty())
-                return { WorkspaceAccessOutcome::Unavailable, {}, {}, false, QStringLiteral("No workspace bookmark is saved.") };
+            {
+                return { WorkspaceAccessOutcome::Unavailable, {}, {}, false,
+                         QStringLiteral("No workspace bookmark is saved.") };
+            }
 
             NSData *data = [NSData dataWithBytes:bookmark.constData() length:static_cast<NSUInteger>(bookmark.size())];
             NSError *error = nil;
