@@ -83,7 +83,7 @@ WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspac
     if (playlistInfo.isSymLink() || (playlistInfo.exists() && !playlistInfo.isDir()))
         return { WorkspaceValidationStatus::Invalid, translated("The PLAYLIST path is not a supported directory.") };
 
-    if (playlistInfo.exists() && !QDir(playlistInfo.absoluteFilePath()).isReadable())
+    if (playlistInfo.exists() && !m_fileSystem.isReadable(playlistInfo.absoluteFilePath()))
         return { WorkspaceValidationStatus::Unavailable,
                  translated("The PLAYLIST directory is unavailable or unreadable.") };
 
