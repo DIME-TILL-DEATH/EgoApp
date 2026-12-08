@@ -4,6 +4,7 @@
 
 - Startup first attempts the saved workspace. If no preference exists, or the saved path is unsafe, missing, not a directory, or unreadable, initialization enters an explicit selection-required state. It does not create a default workspace or silently switch to another path.
 - Selection-required startup is not an initialization error: collaborators remain unconfigured, and the UI can present workspace selection while keeping workspace-dependent editors disabled.
+- `SdContentModel::workspacePath()` remains empty and its exposed `rootIndex` remains invalid until a workspace is selected. Do not use `QFileSystemModel::rootPath()` alone to infer that a workspace is active: the base Qt model may report its own default filesystem root even before EgoApp configures a workspace.
 - A manually selected workspace must already be a safe, existing, readable directory; the application does not create it implicitly.
 - A successful selection prepares and commits the workspace through the same transaction used for later switching.
 - Switching order: validate the new root, prepare a complete PlaylistService snapshot without mutating active models, persist and sync the preference, commit the prepared playlist snapshot, then set the SdContentModel root. UiCore resets selection and publishes diagnostics and `workspaceChanged` only after successful commit.
