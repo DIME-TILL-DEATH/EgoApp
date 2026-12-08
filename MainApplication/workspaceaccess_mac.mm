@@ -55,11 +55,11 @@ public:
                                        bookmarkDataIsStale:&stale
                                                      error:&error];
             if (!url)
-                return { WorkspaceAccessOutcome::Unavailable, {}, {}, stale,
+                return { WorkspaceAccessOutcome::Unavailable, {}, {}, stale != NO,
                          errorMessage(error, translated("The saved workspace bookmark can't be resolved.")) };
 
             if (![url startAccessingSecurityScopedResource])
-                return { WorkspaceAccessOutcome::Unavailable, {}, {}, stale,
+                return { WorkspaceAccessOutcome::Unavailable, {}, {}, stale != NO,
                          translated("macOS denied access to the saved workspace.") };
 
             NSData *resolvedBookmark = data;
@@ -80,7 +80,7 @@ public:
             replacePendingUrl(url);
             const QByteArray refreshed(static_cast<const char *>(resolvedBookmark.bytes),
                                        static_cast<qsizetype>(resolvedBookmark.length));
-            return { WorkspaceAccessOutcome::Granted, QString::fromUtf8(url.path.UTF8String), refreshed, stale, {} };
+            return { WorkspaceAccessOutcome::Granted, QString::fromUtf8(url.path.UTF8String), refreshed, stale != NO, {} };
         }
     }
 
