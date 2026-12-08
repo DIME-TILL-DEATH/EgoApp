@@ -76,6 +76,22 @@ private slots:
 
         QObject *const uiCore = root->property("uiCore").value<QObject *>();
         QVERIFY(uiCore);
+
+        root->setProperty("candidateOverride", QVariantList {});
+        QTRY_COMPARE(root->property("startupDialogState").toString(), QStringLiteral("workspaceNotFound"));
+        QVERIFY(root->property("startupDialogVisible").toBool());
+        QVERIFY(root->property("startupManualButtonVisible").toBool());
+        QVERIFY(!root->property("startupFoundButtonVisible").toBool());
+        QVERIFY(!root->property("startupOtherButtonVisible").toBool());
+
+        root->setProperty("candidateOverride",
+                          QVariantList { QVariantMap { { QStringLiteral("displayName"), QStringLiteral("Test SD") },
+                                                       { QStringLiteral("rootPath"), workspace } } });
+        QTRY_COMPARE(root->property("startupDialogState").toString(), QStringLiteral("workspaceFound"));
+        QVERIFY(root->property("startupFoundButtonVisible").toBool());
+        QVERIFY(root->property("startupOtherButtonVisible").toBool());
+        QVERIFY(!root->property("startupManualButtonVisible").toBool());
+
         QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(workspace))));
         QTRY_VERIFY(!root->property("workspaceSelectionRequired").toBool());
         QTRY_VERIFY(root->property("sdTreeHasModel").toBool());

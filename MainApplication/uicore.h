@@ -57,6 +57,7 @@ public:
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
     Q_INVOKABLE void retryWorkspaceDiscovery();
     Q_INVOKABLE void requestWorkspaceSelection(const QString &suggestedPath = QString());
+    Q_INVOKABLE void selectDiscoveredWorkspace(const QString &rootPath);
 
     // Accepts a slash-separated path relative to PLAYLIST, e.g. "Collections/Rock".
     Q_INVOKABLE void addPlaylist(QString playlistPath);

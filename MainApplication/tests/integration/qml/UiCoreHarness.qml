@@ -19,6 +19,18 @@ Window {
     property var currentPlaylist: UiCore.currentPlaylist
     property int workspaceChangeCount: 0
     property int errorCount: 0
+    property var candidateOverride: null
+    property bool startupDialogVisible: startupDialog.visible
+    property string startupDialogState: startupDialog.state
+    property bool startupFoundButtonVisible: startupDialog.foundButtonVisible
+    property bool startupOtherButtonVisible: startupDialog.otherButtonVisible
+    property bool startupManualButtonVisible: startupDialog.manualButtonVisible
+
+    WorkspaceStartupDialog {
+        id: startupDialog
+        startupReady: true
+        candidates: root.candidateOverride === null ? UiCore.workspaceCandidates : root.candidateOverride
+    }
 
     TreeView {
         id: sdTree

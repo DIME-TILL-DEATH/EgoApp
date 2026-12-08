@@ -15,17 +15,17 @@ The scope of item 4.1 has been clarified with the owner. The active branch imple
 
 ### Agreed user-facing policy
 
-- Both Standalone and App Store builds require an explicit workspace selection on first launch. Do not create a default workspace automatically in the app sandbox, home directory, or another implicit location.
+- Both Standalone and App Store builds require an explicit workspace selection on first launch. Do not create a default workspace automatically in the app sandbox, home directory, or another implicit location. Until selection succeeds, the main application window remains hidden and a separate modal startup window is shown; closing it exits the application.
 - The workspace is the actual SD-card root expected by EgoGIG. A root-level `system.ego` marks a discovery candidate. There is only one workspace per SD card; do not search inside subdirectories.
 - On startup, first try the previously selected workspace. If it is available and accessible, open it directly without discovery or a prompt.
 - If no workspace has been selected, or the saved workspace is missing/inaccessible, run best-effort mounted-volume discovery. Inspect only each mounted volume's root for `system.ego`; never recurse.
-- If one candidate is found, tell the user which volume contains a workspace and ask whether to open it. If multiple mounted volumes contain candidates, let the user choose one. If the user declines or no usable candidate is found, offer manual folder selection.
+- If one candidate is found, tell the user which volume contains a workspace and offer direct selection. Standalone activates it after the user's click without a second folder confirmation or permission prompt. If multiple mounted volumes contain candidates, list them as individual choices. If no usable candidate is found, offer manual folder selection.
 - A volume that cannot be inspected due to sandbox restrictions, permissions, or I/O errors is **unknown**, not evidence that it has no workspace. Discovery must not overstate that no workspace exists.
 - Discovery is only for initial setup or recovery. Do not rescan on ordinary launches when the saved workspace is accessible.
 
 ### Platform-specific authorization
 
-- Standalone follows the same selection/discovery UX but uses ordinary filesystem access; it does not need security-scoped bookmarks.
+- Standalone uses ordinary filesystem access and does not ask the user to grant permissions. Selecting one discovered candidate activates it directly; the Other action opens the regular folder picker.
 - App Store discovery is best effort. Listing a mounted volume or detecting its path does not grant sandbox access to its contents or persistent authorization.
 - An in-app "open this workspace?" confirmation is not a macOS authorization grant. For an App Store candidate, after confirmation, obtain user-selected folder access through the native system folder-selection panel (for example, open it at the detected workspace so the user confirms the folder).
 - Persist a security-scoped bookmark for the authorized workspace, resolve it on later launches, and keep the security scope active while workspace files are in use. Handle stale/unresolvable bookmarks and scope activation failures by returning to discovery/manual selection; never fall back to an internal workspace.

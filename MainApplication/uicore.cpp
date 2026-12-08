@@ -203,6 +203,17 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
     activateWorkspaceSelection(workspaceFolderPath);
 }
 
+void UiCore::selectDiscoveredWorkspace(const QString &rootPath)
+{
+    if (rootPath.isEmpty())
+        return;
+
+    if (workspaceAccessRequiresAuthorization())
+        requestWorkspaceSelection(rootPath);
+    else
+        activateWorkspaceSelection(QUrl::fromLocalFile(rootPath));
+}
+
 void UiCore::requestWorkspaceSelection(const QString &suggestedPath)
 {
     if (!workspaceAccessRequiresAuthorization())

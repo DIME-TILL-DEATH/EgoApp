@@ -9,6 +9,8 @@ import QtQml
 ApplicationWindow {
     id: _mainWindow
 
+    property bool startupReady: false
+
     width: 800
     height: 400
 
@@ -17,13 +19,18 @@ ApplicationWindow {
     minimumHeight: 400
     maximumHeight: 1000
 
-    visible: true
+    visible: false
 
     // Modal dialogs dim the application window with an almost opaque black overlay.
     Overlay.modal: Rectangle {
         color: "#E6000000"
     }
-    Component.onCompleted: UiCore.initialize()
+    Component.onCompleted: {
+        UiCore.initialize();
+        startupReady = true;
+        if (!UiCore.workspaceSelectionRequired)
+            _mainWindow.show();
+    }
     title: "EgoGig" + " v." + Qt.application.version
 
     Settings {
@@ -31,6 +38,20 @@ ApplicationWindow {
         property alias height: _mainWindow.height
 
         property alias workspacePath: _folderDialog.currentFolder
+    }
+
+    WorkspaceStartupDialog {
+        id: _workspaceStartupDialog
+
+        startupReady: _mainWindow.startupReady
+
+        onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
+        onChooseOtherWorkspace: {
+            if (UiCore.workspaceAccessRequiresAuthorization)
+                UiCore.requestWorkspaceSelection();
+            else
+                _folderDialog.open();
+        }
     }
 
     header: MainMenu {}
@@ -65,72 +86,6 @@ ApplicationWindow {
                 // currentFolder: UiCore.workspacePath
 
                 onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
-            }
-        }
-
-        ColumnLayout {
-            Layout.columnSpan: 5
-            Layout.fillWidth: true
-            visible: UiCore.workspaceSelectionRequired
-            spacing: 4
-
-            Label {
-                Layout.fillWidth: true
-                visible: UiCore.workspaceCandidates.length > 0
-                text: qsTr("Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:")
-                wrapMode: Text.WordWrap
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: UiCore.workspaceCandidates.length === 0 && !UiCore.workspaceDiscoveryIncomplete
-                text: qsTr("No workspace was found at the root of mounted volumes. Select a workspace folder manually.")
-                wrapMode: Text.WordWrap
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: UiCore.workspaceCandidates.length === 0 && UiCore.workspaceDiscoveryIncomplete
-                text: qsTr("No workspace was found on the volumes that could be inspected. Other mounted volumes may contain a workspace.")
-                wrapMode: Text.WordWrap
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: UiCore.workspaceDiscoveryIncomplete
-                text: qsTr("Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.")
-                wrapMode: Text.WordWrap
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: UiCore.workspaceDiscoveryHasInvalidCandidates
-                text: qsTr("Some volumes contain an invalid workspace marker or unsupported folder structure.")
-                wrapMode: Text.WordWrap
-            }
-
-            Repeater {
-                model: UiCore.workspaceCandidates
-                delegate: Button {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    text: qsTr("Use workspace on %1…").arg(modelData.displayName)
-                    onClicked: {
-                        if (UiCore.workspaceAccessRequiresAuthorization) {
-                            UiCore.requestWorkspaceSelection(modelData.rootPath);
-                        } else {
-                            _folderDialog.currentFolder = modelData.rootPath;
-                            _folderDialog.open();
-                        }
-                    }
-                }
-            }
-
-            RowLayout {
-                Button {
-                    text: qsTr("Retry disk discovery")
-                    onClicked: UiCore.retryWorkspaceDiscovery()
-                }
             }
         }
 
@@ -348,6 +303,11 @@ ApplicationWindow {
 
     Connections {
         target: UiCore
+
+        function onWorkspaceChanged() {
+            if (!UiCore.workspaceSelectionRequired)
+                _mainWindow.show();
+        }
 
         function onErrorOccurred(description) {
             _errorDialog.informativeText = description;
