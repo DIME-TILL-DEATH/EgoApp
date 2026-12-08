@@ -42,6 +42,11 @@
         <translation>На доступных для проверки дисках рабочая папка не найдена. На других подключённых дисках она может находиться.</translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="92"/>
+        <source>Some volumes contain a workspace marker, but their folder structure is not usable.</source>
+        <translation>На некоторых дисках найден маркер рабочей папки, но её структура не поддерживается.</translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="77"/>
         <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
         <translation>В корне подключённых дисков рабочая папка не найдена. Выберите рабочую папку вручную.</translation>
