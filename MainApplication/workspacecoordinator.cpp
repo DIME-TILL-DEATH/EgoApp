@@ -108,6 +108,7 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &work
 
     const QStringList loadIssues = m_playlistService.commitWorkspace(std::move(preparedWorkspace));
     m_sdContentModel.setWorkspace(QDir(path));
+    m_initialized = true;
     return { true, true, {}, loadIssues };
 }
 
