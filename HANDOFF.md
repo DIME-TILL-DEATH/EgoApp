@@ -38,7 +38,7 @@ The scope of item 4.1 has been clarified with the owner. This is a **planned beh
 - Test through injected volume-discovery and bookmark/access providers. TDD must cover saved-workspace restoration, first-run, missing/unreadable workspace, no/one/multiple candidates, accept/decline, manual selection, invalid marker/workspace, inaccessible volumes, no recursive search, bookmark persistence/restoration/staleness, scope activation failure, and Standalone parity.
 - Ensure startup does not initialize models against a fabricated default workspace while the user is still selecting or authorizing one.
 - macOS manual validation is required for the actual system folder panel, sandbox authorization, bookmark restoration after relaunch, and SD-card removal/reinsertion. CI compilation alone cannot validate runtime sandbox behavior.
-- Before implementation, inspect the current startup wiring, `WorkspaceCoordinator`, `UiCore`, QML folder selection, macOS packaging/build configuration, and current workspace documentation. In particular, reconcile the current documented default-workspace fallback policy in `docs/architecture/WORKSPACES.md` with the agreed new first-run/recovery policy when implementation is undertaken.
+- The initial startup wiring, `WorkspaceCoordinator`, `UiCore`, QML folder selection, macOS packaging configuration, and workspace lifecycle documentation have been inspected. The obsolete default-workspace fallback description has been removed from `docs/architecture/WORKSPACES.md`; App Store/Standalone runtime selection and native authorization remain implementation work.
 - The App Store vs Standalone distinction should be determined from the existing build/packaging configuration, not guessed from runtime filesystem behavior. Reuse an existing explicit build configuration if one exists; do not introduce a second overlapping switch without need.
 
 ## Active implementation: workspace selection startup (Roadmap item 4.1)
@@ -109,7 +109,7 @@ The scope of item 4.1 has been clarified with the owner. This is a **planned beh
 - CI uses CMake 3.25.2 for Linux Qt 6.11 and Qt 6.12 jobs.
 - The staged repository-maintenance plan is complete; see PRs [#41](https://github.com/DIME-TILL-DEATH/EgoApp/pull/41) and [#42](https://github.com/DIME-TILL-DEATH/EgoApp/pull/42).
 - The active roadmap has been reorganized into an execution sequence with work plans and acceptance criteria. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
-- The 4.1 design is now clarified and recorded above and in [`docs/ROADMAP.md`](docs/ROADMAP.md). No code, tests, or runtime behavior have changed as part of this documentation update.
+- The 4.1 design is recorded above and in [`docs/ROADMAP.md`](docs/ROADMAP.md). The active topic branch now contains the first startup-policy implementation slice; see the active implementation section above.
 
 ## Project invariants
 
