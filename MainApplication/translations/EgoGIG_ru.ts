@@ -43,8 +43,8 @@
     </message>
     <message>
         <location filename="../Main.qml" line="92"/>
-        <source>Some volumes contain a workspace marker, but their folder structure is not usable.</source>
-        <translation>На некоторых дисках найден маркер рабочей папки, но её структура не поддерживается.</translation>
+        <source>Some volumes contain an invalid workspace marker or unsupported folder structure.</source>
+        <translation>На некоторых дисках найден некорректный маркер рабочей папки или неподдерживаемая структура каталогов.</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="77"/>
