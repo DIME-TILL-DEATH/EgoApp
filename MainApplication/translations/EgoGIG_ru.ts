@@ -627,4 +627,11 @@
     <message><source>Can't create a persistent workspace bookmark.</source><translation>Не удалось создать постоянную закладку рабочей папки.</translation></message>
     <message><source>macOS denied access to the selected workspace.</source><translation>macOS не предоставила доступ к выбранной рабочей папке.</translation></message>
 </context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>Can't save the restored workspace bookmark.</source><translation>Не удалось сохранить восстановленную закладку рабочей папки.</translation></message>
+    <message><source>The saved workspace is unavailable.</source><translation>Сохранённая рабочая папка недоступна.</translation></message>
+    <message><source>The saved workspace bookmark can't be restored.</source><translation>Не удалось восстановить закладку сохранённой рабочей папки.</translation></message>
+</context>
 </TS>
