@@ -72,7 +72,7 @@ private slots:
 
     void initializeDiscoversCandidatesWhenWorkspaceSelectionIsRequired()
     {
-        QTemporaryDir temporaryRoot;
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCandidates-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
         const QString sdCardPath = temporaryRoot.filePath(QStringLiteral("SD Card"));
         const QString backupPath = temporaryRoot.filePath(QStringLiteral("Backup"));
@@ -108,7 +108,7 @@ private slots:
 
     void initializeDoesNotOfferCandidateWithInvalidPlaylistStructure()
     {
-        QTemporaryDir temporaryRoot;
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppInvalidCandidate-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
         const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
         QVERIFY(QDir().mkpath(workspacePath));
