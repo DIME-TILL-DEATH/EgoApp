@@ -96,7 +96,7 @@ private:
     QPointer<PlaylistModel> m_currentPlaylist;
 
     int m_currentPlaylistIndex { 0 };
-    bool m_workspaceSelectionRequired { false };
+    bool m_workspaceSelectionRequired { true };
 };
 
 #endif // UICORE_H
