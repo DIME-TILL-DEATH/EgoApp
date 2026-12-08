@@ -85,6 +85,8 @@ void UiCore::initialize()
     if (selectionRequired)
         discoverWorkspaces();
     else if (!m_workspaceDiscoveryResult.candidates.isEmpty()
+             || !m_workspaceDiscoveryResult.invalidWorkspaceVolumes.isEmpty()
+             || !m_workspaceDiscoveryResult.invalidMarkerVolumes.isEmpty()
              || m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete)
     {
         m_workspaceDiscoveryResult = {};
@@ -121,6 +123,8 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
 
     m_workspaceSelectionRequired = false;
     if (!m_workspaceDiscoveryResult.candidates.isEmpty()
+        || !m_workspaceDiscoveryResult.invalidWorkspaceVolumes.isEmpty()
+        || !m_workspaceDiscoveryResult.invalidMarkerVolumes.isEmpty()
         || m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete)
     {
         m_workspaceDiscoveryResult = {};
@@ -202,6 +206,12 @@ bool UiCore::workspaceDiscoveryIncomplete() const
     return m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete;
 }
 
+bool UiCore::workspaceDiscoveryHasInvalidCandidates() const
+{
+    return !m_workspaceDiscoveryResult.invalidWorkspaceVolumes.isEmpty()
+            || !m_workspaceDiscoveryResult.invalidMarkerVolumes.isEmpty();
+}
+
 void UiCore::retryWorkspaceDiscovery()
 {
     if (m_workspaceSelectionRequired)
@@ -214,6 +224,28 @@ void UiCore::discoverWorkspaces()
         return;
 
     m_workspaceDiscoveryResult = m_workspaceDiscovery->discover();
+
+    QList<MountedWorkspaceVolume> validCandidates;
+    for (const MountedWorkspaceVolume &candidate : m_workspaceDiscoveryResult.candidates)
+    {
+        const WorkspaceCoordinator::WorkspaceValidation validation =
+                m_workspaceCoordinator->validateWorkspace(candidate.rootPath);
+        if (validation.status == WorkspaceCoordinator::WorkspaceValidationStatus::Valid)
+        {
+            validCandidates.append(candidate);
+        }
+        else if (validation.status == WorkspaceCoordinator::WorkspaceValidationStatus::Invalid)
+        {
+            m_workspaceDiscoveryResult.invalidWorkspaceVolumes.append(candidate.displayName);
+        }
+        else
+        {
+            m_workspaceDiscoveryResult.inaccessibleVolumes.append(candidate.displayName);
+            if (m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Unavailable)
+                m_workspaceDiscoveryResult.completeness = WorkspaceDiscoveryCompleteness::Partial;
+        }
+    }
+    m_workspaceDiscoveryResult.candidates = std::move(validCandidates);
     emit workspaceDiscoveryChanged();
 }
 
