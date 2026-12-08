@@ -73,14 +73,16 @@ WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspac
         return { WorkspaceValidationStatus::Invalid, translated("This folder can't be used as a workspace") };
 
     if (!m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
-        return { WorkspaceValidationStatus::Unavailable, translated("The workspace directory is unavailable or unreadable.") };
+        return { WorkspaceValidationStatus::Unavailable,
+                 translated("The workspace directory is unavailable or unreadable.") };
 
     const QFileInfo playlistInfo(QDir(path).filePath(QStringLiteral("PLAYLIST")));
     if (playlistInfo.isSymLink() || (playlistInfo.exists() && !playlistInfo.isDir()))
         return { WorkspaceValidationStatus::Invalid, translated("The PLAYLIST path is not a supported directory.") };
 
     if (playlistInfo.exists() && !QDir(playlistInfo.absoluteFilePath()).isReadable())
-        return { WorkspaceValidationStatus::Unavailable, translated("The PLAYLIST directory is unavailable or unreadable.") };
+        return { WorkspaceValidationStatus::Unavailable,
+                 translated("The PLAYLIST directory is unavailable or unreadable.") };
 
     PlaylistService::PreparedWorkspace preparedWorkspace;
     QString playlistError;
