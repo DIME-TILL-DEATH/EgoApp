@@ -196,6 +196,21 @@
     )
     add_test(NAME localizationservice_tests COMMAND localizationservice_tests)
 
+    add_executable(workspace_discovery_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/workspace_discovery_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
+    )
+    target_include_directories(workspace_discovery_tests
+        PRIVATE
+            ${EGOGIG_MAINAPP_SOURCE_DIR}
+    )
+    target_link_libraries(workspace_discovery_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+    )
+    add_test(NAME workspace_discovery_tests COMMAND workspace_discovery_tests)
+
     add_executable(workspacecoordinator_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/workspacecoordinator_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
