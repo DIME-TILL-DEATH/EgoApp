@@ -30,7 +30,8 @@ class UiCore : public QObject
     Q_PROPERTY(QVariantList workspaceCandidates READ workspaceCandidates NOTIFY workspaceDiscoveryChanged FINAL)
     Q_PROPERTY(
             bool workspaceDiscoveryIncomplete READ workspaceDiscoveryIncomplete NOTIFY workspaceDiscoveryChanged FINAL)
-    Q_PROPERTY(bool workspaceDiscoveryHasInvalidCandidates READ workspaceDiscoveryHasInvalidCandidates NOTIFY workspaceDiscoveryChanged FINAL)
+    Q_PROPERTY(bool workspaceDiscoveryHasInvalidCandidates READ workspaceDiscoveryHasInvalidCandidates NOTIFY
+                       workspaceDiscoveryChanged FINAL)
     Q_PROPERTY(int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY
                        currentPlaylistIndexChanged FINAL)
 
