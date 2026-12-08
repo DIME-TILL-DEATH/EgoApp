@@ -52,7 +52,12 @@ ApplicationWindow {
             Layout.fillWidth: true
 
             text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
-            onClicked: _folderDialog.open()
+            onClicked: {
+                if (UiCore.workspaceAccessRequiresAuthorization)
+                    UiCore.requestWorkspaceSelection()
+                else
+                    _folderDialog.open()
+            }
 
             FolderDialog {
                 id: _folderDialog
@@ -111,8 +116,12 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     text: qsTr("Use workspace on %1…").arg(modelData.displayName)
                     onClicked: {
-                        _folderDialog.currentFolder = modelData.rootPath;
-                        _folderDialog.open();
+                        if (UiCore.workspaceAccessRequiresAuthorization) {
+                            UiCore.requestWorkspaceSelection(modelData.rootPath);
+                        } else {
+                            _folderDialog.currentFolder = modelData.rootPath;
+                            _folderDialog.open();
+                        }
                     }
                 }
             }
