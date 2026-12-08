@@ -38,7 +38,7 @@ public:
                          PlaylistService &playlistService, SdContentModel &sdContentModel);
 
     Result initialize();
-    Result setWorkspace(const QUrl &workspaceFolderPath);
+    Result setWorkspace(const QUrl &workspaceFolderPath, const QByteArray &workspaceBookmark = {});
     WorkspaceValidation validateWorkspace(const QString &workspacePath) const;
 
     bool isInitialized() const;
