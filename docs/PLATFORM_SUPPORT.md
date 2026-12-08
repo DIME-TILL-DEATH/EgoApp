@@ -29,6 +29,9 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 - Qt 6.7.3 is used in CI; macOS 11 is the minimum target.
 - Keep `CMAKE_OSX_DEPLOYMENT_TARGET`, `LSMinimumSystemVersion`, and binary verification aligned.
 - App Store and Standalone packaging have different signing identities and entitlements. Do not place certificates, provisioning profiles, or notarization credentials in CI.
+- The App Store bundle is explicitly marked with `EgoGIGDistribution=AppStore` before signing; the Standalone bundle retains `Standalone`. The App Store entitlement set includes `com.apple.security.files.bookmarks.app-scope`.
+- App Store workspace selection uses a native `NSOpenPanel`, app-scoped security bookmarks, stale-bookmark refresh, and a scope retained for the active workspace. CI compiles/tests the adapter through injected access fakes; it does not validate real sandbox authorization, bookmark persistence after relaunch, or removable-volume reinsertion.
+- Standalone uses ordinary filesystem access and does not require security-scoped bookmarks.
 - Standalone notarization is a manual owner workflow documented in `deploy_mac/Standalone/manual_notarization.md`.
 
 ## Linux
