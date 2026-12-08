@@ -627,4 +627,11 @@
     <message><source>Can't create a persistent workspace bookmark.</source><translation type="unfinished"></translation></message>
     <message><source>macOS denied access to the selected workspace.</source><translation type="unfinished"></translation></message>
 </context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>Can't save the restored workspace bookmark.</source><translation type="unfinished"></translation></message>
+    <message><source>The saved workspace is unavailable.</source><translation type="unfinished"></translation></message>
+    <message><source>The saved workspace bookmark can't be restored.</source><translation type="unfinished"></translation></message>
+</context>
 </TS>
