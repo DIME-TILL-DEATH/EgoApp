@@ -328,6 +328,32 @@ private slots:
                  QByteArray("saved-bookmark"));
     }
 
+    void appStoreReleasesRestoredSecurityScopeWhenUiCoreIsDestroyed()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppBookmarkLifetime-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("saved-bookmark"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("saved-bookmark"), false, {}
+        };
+
+        {
+            UiCore core(settings, fileSystem, discovery, access);
+            core.initialize();
+            QCOMPARE(access.commitCalls, 1);
+            QCOMPARE(access.releaseCalls, 0);
+        }
+
+        QCOMPARE(access.releaseCalls, 1);
+    }
+
     void appStoreIgnoresLegacySavedPathWithoutBookmark()
     {
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppUnbookmarkedPath-XXXXXX"));
