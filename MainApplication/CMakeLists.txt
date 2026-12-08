@@ -171,6 +171,18 @@ target_sources(${EGOGIG_APP_TARGET}
         ${RCC_FILES}
 )
 
+if(APPLE)
+    target_sources(${EGOGIG_APP_TARGET} PRIVATE workspaceaccess_mac.mm)
+    find_library(EGOGIG_APPKIT_FRAMEWORK AppKit REQUIRED)
+    find_library(EGOGIG_FOUNDATION_FRAMEWORK Foundation REQUIRED)
+    target_link_libraries(${EGOGIG_APP_TARGET} PRIVATE
+        ${EGOGIG_APPKIT_FRAMEWORK}
+        ${EGOGIG_FOUNDATION_FRAMEWORK}
+    )
+else()
+    target_sources(${EGOGIG_APP_TARGET} PRIVATE workspaceaccess_stub.cpp)
+endif()
+
 target_include_directories(${EGOGIG_APP_TARGET}
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/playlists"
