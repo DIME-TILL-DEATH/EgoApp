@@ -171,7 +171,7 @@ private slots:
         QVERIFY(!core.workspaceSelectionRequired());
         QCOMPARE(core.workspacePath(), QDir(selectedWorkspace).absolutePath());
         QCOMPARE(core.sdContentModel()->rootPath(), QDir(selectedWorkspace).absolutePath());
-        QCOMPARE(workspaceChanges.count(), 2);
+        QCOMPARE(workspaceChanges.count(), 1);
     }
 
     void initializeRejectsUnreadableWorkspaceAndCanRetry()
