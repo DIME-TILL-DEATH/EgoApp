@@ -157,6 +157,29 @@ private slots:
         QVERIFY(!core.workspaceDiscoveryHasInvalidCandidates());
     }
 
+    void initializeClassifiesUnreadablePlaylistDirectoryAsInaccessible()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppUnreadablePlaylist-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        const QString playlistPath = QDir(workspacePath).filePath(QStringLiteral("PLAYLIST"));
+        QVERIFY(QDir().mkpath(playlistPath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.unreadablePaths.append(QDir::cleanPath(playlistPath));
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("Locked SD"), workspacePath, true } };
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QVERIFY(core.workspaceCandidates().isEmpty());
+        QVERIFY(core.workspaceDiscoveryIncomplete());
+        QVERIFY(!core.workspaceDiscoveryHasInvalidCandidates());
+    }
+
     void initializeDoesNotDiscoverWhenSavedWorkspaceIsAvailable()
     {
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppSavedWorkspace-XXXXXX"));
