@@ -29,6 +29,8 @@ UiCore::UiCore(QObject *parent)
                                                                     m_playlistService, m_sdContentModel);
     m_ownedWorkspaceDiscovery = createQtWorkspaceDiscovery(m_workspaceFileSystem);
     m_workspaceDiscovery = m_ownedWorkspaceDiscovery.get();
+    m_ownedWorkspaceAccess = createPlatformWorkspaceAccess();
+    m_workspaceAccess = m_ownedWorkspaceAccess.get();
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore);
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
@@ -45,6 +47,20 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
 {
     m_workspaceDiscovery = &workspaceDiscovery;
     m_ownedWorkspaceDiscovery.reset();
+}
+
+UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               UiCoreWorkspaceDiscovery &workspaceDiscovery, UiCoreWorkspaceAccess &workspaceAccess, QObject *parent)
+    : UiCore(settingsStore, workspaceFileSystem, workspaceDiscovery, parent)
+{
+    m_workspaceAccess = &workspaceAccess;
+    m_ownedWorkspaceAccess.reset();
+}
+
+UiCore::~UiCore()
+{
+    if (m_workspaceAccess)
+        m_workspaceAccess->releaseCurrentAccess();
 }
 
 UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
@@ -71,7 +87,65 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
 
 void UiCore::initialize()
 {
-    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->initialize();
+    WorkspaceCoordinator::Result result;
+    const bool requiresPersistentAccess = workspaceAccessRequiresAuthorization();
+
+    if (requiresPersistentAccess && !m_workspaceCoordinator->isInitialized())
+    {
+        const QByteArray savedBookmark = m_settingsStore.value(QStringLiteral("workspace_bookmark")).toByteArray();
+        if (savedBookmark.isEmpty())
+        {
+            result = m_workspaceCoordinator->initialize(true);
+        }
+        else
+        {
+            const WorkspaceAccessResult accessResult = m_workspaceAccess->restoreBookmark(savedBookmark);
+            if (accessResult.outcome == WorkspaceAccessOutcome::Granted && !accessResult.workspacePath.isEmpty())
+            {
+                m_settingsStore.setValue(QStringLiteral("workspace_path"), accessResult.workspacePath);
+                if (!accessResult.bookmark.isEmpty())
+                    m_settingsStore.setValue(QStringLiteral("workspace_bookmark"), accessResult.bookmark);
+
+                if (m_settingsStore.sync())
+                {
+                    result = m_workspaceCoordinator->initialize();
+                    if (result.success && !result.selectionRequired && result.changed)
+                    {
+                        m_workspaceAccess->commitPendingAccess();
+                    }
+                    else
+                    {
+                        m_workspaceAccess->discardPendingAccess();
+                        m_settingsStore.remove(QStringLiteral("workspace_path"));
+                        m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+                        m_settingsStore.sync();
+                        result = m_workspaceCoordinator->initialize(true);
+                    }
+                }
+                else
+                {
+                    m_workspaceAccess->discardPendingAccess();
+                    m_settingsStore.remove(QStringLiteral("workspace_path"));
+                    m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+                    m_settingsStore.sync();
+                    result = m_workspaceCoordinator->initialize(true);
+                }
+            }
+            else
+            {
+                m_workspaceAccess->discardPendingAccess();
+                m_settingsStore.remove(QStringLiteral("workspace_path"));
+                m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+                m_settingsStore.sync();
+                result = m_workspaceCoordinator->initialize(true);
+            }
+        }
+    }
+    else
+    {
+        result = m_workspaceCoordinator->initialize();
+    }
+
     if (!result.success)
     {
         emit errorOccurred(result.error);
