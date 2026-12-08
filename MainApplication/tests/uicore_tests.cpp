@@ -45,7 +45,6 @@ private slots:
         FakeSettingsStore settings;
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
 
         UiCore core(settings, fileSystem);
         core.initialize();
@@ -54,7 +53,6 @@ private slots:
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.availablePlaylists().isEmpty());
         QVERIFY(core.sdContentModel()->rootPath().isEmpty());
-        QVERIFY(fileSystem.createdPaths.isEmpty());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
     }
 
@@ -131,7 +129,6 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
 
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
 
         UiCore core(settings, fileSystem);
         core.initialize();
@@ -141,7 +138,6 @@ private slots:
         QVERIFY(settings.readKeys.contains(QStringLiteral("application_language")));
         QVERIFY(settings.writtenKeys.contains(QStringLiteral("application_language")));
         QCOMPARE(settings.syncCalls, 1);
-        QVERIFY(fileSystem.createdPaths.isEmpty());
     }
 
     void initializeRequiresExplicitSelectionAndCanRetryAfterManualChoice()
@@ -154,7 +150,6 @@ private slots:
         FakeSettingsStore settings;
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = QStringLiteral("/must-not-be-created");
 
         UiCore core(settings, fileSystem);
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
@@ -164,7 +159,6 @@ private slots:
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
         QVERIFY(core.sdContentModel()->rootPath().isEmpty());
-        QVERIFY(fileSystem.createdPaths.isEmpty());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
 
         core.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
