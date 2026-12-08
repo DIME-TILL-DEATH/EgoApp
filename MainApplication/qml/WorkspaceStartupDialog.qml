@@ -8,6 +8,7 @@ Window {
     id: root
 
     property bool startupReady: false
+    property bool modal: true
     property var candidates: UiCore.workspaceCandidates
     property bool workspaceFound: candidates.length > 0
     property alias folderDialogCurrentFolder: _folderDialog.currentFolder
@@ -32,7 +33,7 @@ Window {
     minimumHeight: 190
     maximumHeight: 520
     visible: startupReady && UiCore.workspaceSelectionRequired
-    modality: Qt.ApplicationModal
+    modality: modal ? Qt.ApplicationModal : Qt.NonModal
     transientParent: null
     flags: Qt.Dialog
     title: qsTr("Workspace is not selected")
