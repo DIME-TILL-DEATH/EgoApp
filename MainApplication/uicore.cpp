@@ -66,6 +66,15 @@ void UiCore::initialize()
         emit errorOccurred(result.error);
         return;
     }
+
+    const bool selectionRequired = result.selectionRequired;
+    const bool selectionStateChanged = m_workspaceSelectionRequired != selectionRequired;
+    m_workspaceSelectionRequired = selectionRequired;
+
+    setLanguage(m_localizationService->preferredLanguageCode());
+
+    if (selectionStateChanged)
+        emit workspaceChanged();
     if (!result.changed)
         return;
 
@@ -73,7 +82,6 @@ void UiCore::initialize()
     if (!result.loadIssues.isEmpty())
         emit playlistLoadIssuesFound(result.loadIssues);
 
-    setLanguage(m_localizationService->preferredLanguageCode());
     rebuildPlaylistTree();
     emit workspaceChanged();
 }
@@ -88,6 +96,8 @@ void UiCore::setWorkspace(QUrl workspaceFolderPath)
     }
     if (!result.changed)
         return;
+
+    m_workspaceSelectionRequired = false;
 
     // PlaylistService has already destroyed the previous models, so QPointer
     // has been cleared automatically. Keep the previous index until the setter
@@ -140,6 +150,11 @@ void UiCore::deletePlaylist(quint16 index)
 QString UiCore::workspacePath() const
 {
     return m_playlistService.workspacePath();
+}
+
+bool UiCore::workspaceSelectionRequired() const
+{
+    return m_workspaceSelectionRequired;
 }
 
 QStringList UiCore::availablePlaylists() const
