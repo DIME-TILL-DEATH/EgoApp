@@ -42,6 +42,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="92"/>
+        <source>Some volumes contain a workspace marker, but their folder structure is not usable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="77"/>
         <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
         <translation type="unfinished"></translation>
