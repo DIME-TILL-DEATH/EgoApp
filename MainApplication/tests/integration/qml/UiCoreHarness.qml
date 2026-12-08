@@ -21,7 +21,7 @@ Window {
     property int errorCount: 0
     property var candidateOverride: null
     property bool startupDialogVisible: startupDialog.visible
-    property string startupDialogState: startupDialog.state
+    property string startupDialogState: startupDialog.presentationState
     property bool startupFoundButtonVisible: startupDialog.foundButtonVisible
     property bool startupOtherButtonVisible: startupDialog.otherButtonVisible
     property bool startupManualButtonVisible: startupDialog.manualButtonVisible
