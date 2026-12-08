@@ -66,6 +66,31 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::initialize()
     return result;
 }
 
+WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspace(const QString &workspacePath) const
+{
+    const QString path = QDir::cleanPath(QDir(workspacePath).absolutePath());
+    if (!isSafeWorkspace(path))
+        return { WorkspaceValidationStatus::Invalid, translated("This folder can't be used as a workspace") };
+
+    if (!m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
+        return { WorkspaceValidationStatus::Unavailable, translated("The workspace directory is unavailable or unreadable.") };
+
+    const QFileInfo playlistInfo(QDir(path).filePath(QStringLiteral("PLAYLIST")));
+    if (playlistInfo.exists() && (playlistInfo.isSymLink() || !playlistInfo.isDir()))
+        return { WorkspaceValidationStatus::Invalid, translated("The PLAYLIST path is not a supported directory.") };
+
+    if (playlistInfo.exists() && !QDir(playlistInfo.absoluteFilePath()).isReadable())
+        return { WorkspaceValidationStatus::Unavailable, translated("The PLAYLIST directory is unavailable or unreadable.") };
+
+    PlaylistService::PreparedWorkspace preparedWorkspace;
+    QString playlistError;
+    if (!m_playlistService.prepareWorkspacePath(path, &preparedWorkspace, &playlistError))
+        return { WorkspaceValidationStatus::Unavailable,
+                 playlistError.isEmpty() ? translated("Can't prepare the selected workspace") : playlistError };
+
+    return { WorkspaceValidationStatus::Valid, {} };
+}
+
 WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &workspaceFolderPath)
 {
     QString path = workspaceFolderPath.path();
