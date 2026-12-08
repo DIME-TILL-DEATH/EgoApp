@@ -25,6 +25,7 @@ class UiCore : public QObject
     Q_PROPERTY(PlaylistModel *currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL)
     Q_PROPERTY(QStringList availablePlaylists READ availablePlaylists NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspaceChanged FINAL)
+    Q_PROPERTY(bool workspaceSelectionRequired READ workspaceSelectionRequired NOTIFY workspaceChanged FINAL)
     Q_PROPERTY(int currentPlaylistIndex READ currentPlaylistIndex WRITE setCurrentPlaylistIndex NOTIFY
                        currentPlaylistIndexChanged FINAL)
 
@@ -49,6 +50,7 @@ public:
     Q_INVOKABLE void deletePlaylist(quint16 index);
 
     QString workspacePath() const;
+    bool workspaceSelectionRequired() const;
     QStringList availablePlaylists() const;
     QAbstractItemModel *playlistTreeModel();
     PlaylistModel *currentPlaylist() const;
@@ -94,6 +96,7 @@ private:
     QPointer<PlaylistModel> m_currentPlaylist;
 
     int m_currentPlaylistIndex { 0 };
+    bool m_workspaceSelectionRequired { false };
 };
 
 #endif // UICORE_H
