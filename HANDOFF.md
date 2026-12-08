@@ -11,7 +11,7 @@
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
 
-The scope of item 4.1 has been clarified with the owner. The active branch now implements first-run selection, root-only discovery, structural candidate validation, App Store security-scoped bookmark persistence/restoration, native folder authorization, and Standalone parity. Automated CI is being rerun for the complete implementation. Real macOS sandbox interaction and removable-volume lifecycle still require owner-side validation.
+The scope of item 4.1 has been clarified with the owner. The active branch implements first-run selection, root-only discovery, structural candidate validation, App Store security-scoped bookmark persistence/restoration, native folder authorization, and Standalone parity. Full CI passed on the implementation commit; a documentation-only rerun is in progress. Real macOS sandbox interaction and removable-volume lifecycle still require owner-side validation.
 
 ### Agreed user-facing policy
 
