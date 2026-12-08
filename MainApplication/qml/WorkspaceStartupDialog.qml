@@ -15,9 +15,9 @@ Window {
     property alias folderDialogCurrentFolder: _folderDialog.currentFolder
 
     readonly property string presentationState: contentRoot.state
-    readonly property alias foundButtonVisible: _foundButton.visible
-    readonly property alias otherButtonVisible: _otherButton.visible
-    readonly property alias manualButtonVisible: _manualButton.visible
+    readonly property bool foundButtonVisible: contentRoot.state === "workspaceFound" && candidates.length === 1
+    readonly property bool otherButtonVisible: contentRoot.state === "workspaceFound"
+    readonly property bool manualButtonVisible: contentRoot.state === "workspaceNotFound"
 
     signal chooseFoundWorkspace(string rootPath)
     function openOtherWorkspace() {
@@ -35,6 +35,7 @@ Window {
     maximumHeight: 520
     visible: startupReady && UiCore.workspaceSelectionRequired
     modality: Qt.ApplicationModal
+    transientParent: null
     flags: Qt.Dialog
     title: qsTr("Workspace is not selected")
 
