@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
 **Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
-**Latest code integration:** [`eab047c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eab047c2c52c1508be09a066420ec566bfaea0bb)  
+**Latest code integration:** [`25c376d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/25c376dba27130e48cba33136bb680eddb885040)  
 **Previous documentation checkpoint:** [`d9e1672`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d9e1672701fc38d24e518f8f063c75442560f2b3)
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
@@ -57,7 +57,7 @@ The scope of item 4.1 has been clarified with the owner. Implementation is in pr
 - `UiCore` exposes `workspaceSelectionRequired`, initializes localization even while selection is pending, and clears the state only after a successful transactional manual selection. QML displays a workspace-selection prompt and disables the playlist and SD-content editors until a workspace is active.
 - Updated workspace architecture documentation to remove the obsolete default-workspace fallback description.
 - **Not yet implemented:** structural workspace validation of a candidate before activation, explicit candidate accept/decline state, persistent App Store security-scoped bookmark creation/restoration and scope lifetime, explicit Standalone/App Store runtime distinction, and manual macOS sandbox validation. The folder dialog is used to obtain user confirmation; do not treat volume discovery or a displayed candidate as authorization. WAV converter remains out of scope.
-- Root-only discovery and UiCore wiring CI run [48022468518](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48022468518) completed successfully across formatting, Linux Debug tests, Windows/macOS Debug builds/tests, and Linux/Windows Release builds. macOS sandbox behavior still requires manual validation; CI cannot establish runtime authorization correctness.
+- Root-only discovery baseline CI run [48022468518](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48022468518) completed successfully across formatting, Linux Debug tests, Windows/macOS Debug builds/tests, and Linux/Windows Release builds. The new UiCore wiring is awaiting its full CI rerun after formatter corrections. macOS sandbox behavior still requires manual validation; CI cannot establish runtime authorization correctness.
 
 ## Completed work: legacy SoX WAV converter hardening
 
