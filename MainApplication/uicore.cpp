@@ -88,6 +88,7 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
 void UiCore::initialize()
 {
     WorkspaceCoordinator::Result result;
+    QString accessError;
     const bool requiresPersistentAccess = workspaceAccessRequiresAuthorization();
 
     if (requiresPersistentAccess && !m_workspaceCoordinator->isInitialized())
@@ -100,7 +101,8 @@ void UiCore::initialize()
         else
         {
             const WorkspaceAccessResult accessResult = m_workspaceAccess->restoreBookmark(savedBookmark);
-            if (accessResult.outcome == WorkspaceAccessOutcome::Granted && !accessResult.workspacePath.isEmpty())
+            if (accessResult.outcome == WorkspaceAccessOutcome::Granted && !accessResult.workspacePath.isEmpty()
+                && !accessResult.bookmark.isEmpty())
             {
                 m_settingsStore.setValue(QStringLiteral("workspace_path"), accessResult.workspacePath);
                 if (!accessResult.bookmark.isEmpty())
@@ -115,6 +117,7 @@ void UiCore::initialize()
                     }
                     else
                     {
+                        accessError = result.error;
                         m_workspaceAccess->discardPendingAccess();
                         m_settingsStore.remove(QStringLiteral("workspace_path"));
                         m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
@@ -124,6 +127,7 @@ void UiCore::initialize()
                 }
                 else
                 {
+                    accessError = tr("Can't save the restored workspace bookmark.");
                     m_workspaceAccess->discardPendingAccess();
                     m_settingsStore.remove(QStringLiteral("workspace_path"));
                     m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
@@ -133,6 +137,7 @@ void UiCore::initialize()
             }
             else
             {
+                accessError = accessResult.error;
                 m_workspaceAccess->discardPendingAccess();
                 m_settingsStore.remove(QStringLiteral("workspace_path"));
                 m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
@@ -145,6 +150,9 @@ void UiCore::initialize()
     {
         result = m_workspaceCoordinator->initialize();
     }
+
+    if (!accessError.isEmpty())
+        result.error = accessError;
 
     if (!result.success)
     {
