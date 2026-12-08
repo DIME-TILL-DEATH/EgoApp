@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
 
@@ -11,6 +12,7 @@ Window {
     property bool startupReady: false
     property var candidates: UiCore.workspaceCandidates
     property bool workspaceFound: candidates.length > 0
+    property alias folderDialogCurrentFolder: _folderDialog.currentFolder
 
     readonly property string presentationState: contentRoot.state
     readonly property alias foundButtonVisible: _foundButton.visible
@@ -18,7 +20,12 @@ Window {
     readonly property alias manualButtonVisible: _manualButton.visible
 
     signal chooseFoundWorkspace(string rootPath)
-    signal chooseOtherWorkspace()
+    function openOtherWorkspace() {
+        if (UiCore.workspaceAccessRequiresAuthorization)
+            UiCore.requestWorkspaceSelection();
+        else
+            _folderDialog.open();
+    }
 
     width: 460
     height: candidates.length > 1 ? 250 + (candidates.length - 1) * 44 : 220
@@ -37,6 +44,11 @@ Window {
     onClosing: function (close) {
         if (UiCore.workspaceSelectionRequired)
             Qt.quit();
+    }
+
+    FolderDialog {
+        id: _folderDialog
+        onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
     }
 
     Item {
@@ -125,7 +137,7 @@ Window {
                 Button {
                     id: _otherButton
                     text: qsTr("Other…")
-                    onClicked: root.chooseOtherWorkspace()
+                    onClicked: root.openOtherWorkspace()
                 }
             }
 

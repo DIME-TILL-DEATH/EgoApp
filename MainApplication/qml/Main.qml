@@ -37,7 +37,7 @@ ApplicationWindow {
         property alias width: _mainWindow.width
         property alias height: _mainWindow.height
 
-        property alias workspacePath: _folderDialog.currentFolder
+        property alias workspacePath: _workspaceStartupDialog.folderDialogCurrentFolder
     }
 
     WorkspaceStartupDialog {
@@ -46,12 +46,6 @@ ApplicationWindow {
         startupReady: _mainWindow.startupReady
 
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
-        onChooseOtherWorkspace: {
-            if (UiCore.workspaceAccessRequiresAuthorization)
-                UiCore.requestWorkspaceSelection();
-            else
-                _folderDialog.open();
-        }
     }
 
     header: MainMenu {}
@@ -82,9 +76,7 @@ ApplicationWindow {
 
             FolderDialog {
                 id: _folderDialog
-
-                // currentFolder: UiCore.workspacePath
-
+                currentFolder: _workspaceStartupDialog.folderDialogCurrentFolder
                 onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
             }
         }
