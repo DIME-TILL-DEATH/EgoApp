@@ -97,7 +97,7 @@ WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspac
 }
 
 WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &workspaceFolderPath,
-                                                               const QByteArray &workspaceBookmark)
+                                                                const QByteArray &workspaceBookmark)
 {
     QString path = workspaceFolderPath.path();
 #ifdef Q_OS_WINDOWS
