@@ -413,6 +413,9 @@ if(APPLE)
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E rm -rf "${MAS_DIR}"
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory "${MAS_DIR}"
             COMMAND "$<$<CONFIG:Release>:ditto>" "${RELEASE_APP_PATH}" "${MAS_APP}"
+            COMMAND "$<$<CONFIG:Release>:/usr/libexec/PlistBuddy>"
+                -c "Set :EgoGIGDistribution AppStore"
+                "${MAS_APP}/Contents/Info.plist"
             VERBATIM
         )
 
