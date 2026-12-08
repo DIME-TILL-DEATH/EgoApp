@@ -37,6 +37,11 @@
         <translation>Не удалось проверить некоторые подключённые диски. Повторите поиск или выберите рабочую папку вручную.</translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="86"/>
+        <source>No workspace was found on the volumes that could be inspected. Other mounted volumes may contain a workspace.</source>
+        <translation>На доступных для проверки дисках рабочая папка не найдена. На других подключённых дисках она может находиться.</translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="77"/>
         <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
         <translation>В корне подключённых дисков рабочая папка не найдена. Выберите рабочую папку вручную.</translation>

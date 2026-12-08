@@ -78,8 +78,15 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                visible: UiCore.workspaceCandidates.length === 0
+                visible: UiCore.workspaceCandidates.length === 0 && !UiCore.workspaceDiscoveryIncomplete
                 text: qsTr("No workspace was found at the root of mounted volumes. Select a workspace folder manually.")
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: UiCore.workspaceCandidates.length === 0 && UiCore.workspaceDiscoveryIncomplete
+                text: qsTr("No workspace was found on the volumes that could be inspected. Other mounted volumes may contain a workspace.")
                 wrapMode: Text.WordWrap
             }
 

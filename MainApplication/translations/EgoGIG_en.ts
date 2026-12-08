@@ -37,6 +37,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="86"/>
+        <source>No workspace was found on the volumes that could be inspected. Other mounted volumes may contain a workspace.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="77"/>
         <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
         <translation type="unfinished"></translation>
