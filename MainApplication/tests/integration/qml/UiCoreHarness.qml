@@ -1,11 +1,18 @@
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Window
 import EgoApp
 
-Item {
+Window {
     id: root
-    visible: false
+    width: 320
+    height: 240
+    visible: true
 
     property var uiCore: UiCore
+    property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
+    property bool sdTreeHasModel: sdTree.model !== null
+    property bool sdTreeRootIndexValid: sdTree.rootIndex.valid
     property string observedWorkspace: UiCore.workspacePath
     property int availablePlaylistCount: UiCore.availablePlaylists.length
     property var mediaModel: UiCore.sdContentModel
@@ -13,9 +20,16 @@ Item {
     property int workspaceChangeCount: 0
     property int errorCount: 0
 
+    TreeView {
+        id: sdTree
+        objectName: "sdContentTreeView"
+        anchors.fill: parent
+        model: UiCore.workspaceSelectionRequired ? null : UiCore.sdContentModel.sdProxyModel
+        rootIndex: UiCore.sdContentModel.rootIndex
+    }
+
     Connections {
         target: UiCore
-
         function onWorkspaceChanged() {
             root.workspaceChangeCount += 1;
         }

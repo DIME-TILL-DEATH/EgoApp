@@ -58,6 +58,14 @@ The scope of item 4.1 has been clarified with the owner. The active branch imple
 - Earlier startup/discovery validation passed in [48027491925](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48027491925). The complete authorization implementation passed both the push CI run [48044393896](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48044393896) and the full PR CI run [48044405073](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48044405073), both on code commit `883dfc6`. The PR run passed repository formatting, Ubuntu/Windows/macOS Debug builds and tests, Windows ARM64 Debug tests and Release installer, and Ubuntu/Windows Release builds.
 - **Remaining external validation:** real App Store sandbox behavior with a signed App Store bundle: authorize through NSOpenPanel, quit/relaunch and restore the bookmark, remove/reinsert the SD card, and test an unavailable/stale bookmark. CI compiles and exercises the adapter through fakes but cannot prove those macOS runtime behaviors. Keep PR #48 open until that owner-side check is performed.
 
+## Active investigation: first-run SD TreeView crash
+
+- Owner reported a macOS hard fault on first launch after clearing preferences. Crash stack: Qt 6.7 `QSortFilterProxyModel::hasChildren()` called during `QQuickTreeView` initial population.
+- `SdContentEditor.qml` previously attached `sdProxyModel` unconditionally while `workspaceSelectionRequired` was true. `SdContentModel` also attached its `QFileSystemModel` source in its constructor, before any workspace root existed.
+- Regression coverage: the proxy must have no source model before `setWorkspace()` and attach after selection. A first-run QML integration test creates a real `TreeView`, verifies no model/root before selection, then verifies activation after `setWorkspace()`.
+- Fix: defer proxy source attachment until `SdContentModel::setWorkspace()`, bind the production TreeView model to null while workspace selection is required, and guard expansion against invalid root indexes.
+- This is a working diagnosis based on the crash stack and source lifecycle; CI results are pending and do not yet prove the exact Qt 6.7 fault path on the owner's Mac.
+
 ## Completed work: legacy SoX WAV converter hardening
 
 - PR [#43](https://github.com/DIME-TILL-DEATH/EgoApp/pull/43) was merged into `dev` on 2026-12-07 as commit [`840bc83`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/840bc830f7177aabb139614db71a56b55bdb57fe).

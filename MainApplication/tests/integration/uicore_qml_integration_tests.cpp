@@ -32,12 +32,56 @@ private:
         return settings.status() == QSettings::NoError;
     }
 
+    static bool configureEmptySettings(QTemporaryDir &settingsDirectory)
+    {
+        if (!settingsDirectory.isValid())
+            return false;
+        QCoreApplication::setOrganizationName(QStringLiteral("AMT electronics"));
+        QCoreApplication::setOrganizationDomain(QStringLiteral("amtelectronics.com"));
+        QCoreApplication::setApplicationName(QStringLiteral("EgoGig"));
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
+        QSettings settings;
+        settings.clear();
+        settings.setValue(QStringLiteral("application_language"), QStringLiteral("en"));
+        settings.sync();
+        return settings.status() == QSettings::NoError;
+    }
+
     static bool createWorkspace(const QString &path, const QString &playlistName)
     {
         return QDir().mkpath(QDir(path).filePath(QStringLiteral("PLAYLIST/") + playlistName));
     }
 
 private slots:
+    void firstRunKeepsSdTreeDisconnectedUntilWorkspaceSelection()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspacesDirectory(QDir::home().filePath(QStringLiteral("uicore_qml_startup_tests-XXXXXX")));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspacesDirectory.isValid());
+        const QString workspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("selected"));
+        QVERIFY(createWorkspace(workspace, QStringLiteral("Initial")));
+        QVERIFY(configureEmptySettings(settingsDirectory));
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+        QObject *const root = engine.rootObjects().constFirst();
+        QVERIFY(root);
+        QTRY_VERIFY(root->property("workspaceSelectionRequired").toBool());
+        QVERIFY(!root->property("sdTreeHasModel").toBool());
+        QVERIFY(!root->property("sdTreeRootIndexValid").toBool());
+
+        QObject *const uiCore = root->property("uiCore").value<QObject *>();
+        QVERIFY(uiCore);
+        QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(workspace))));
+        QTRY_VERIFY(!root->property("workspaceSelectionRequired").toBool());
+        QTRY_VERIFY(root->property("sdTreeHasModel").toBool());
+        QTRY_VERIFY(root->property("sdTreeRootIndexValid").toBool());
+    }
+
     void qmlEngineLoadsUiCoreSingletonAndTracksWorkspaceChanges()
     {
         QTemporaryDir settingsDirectory;
