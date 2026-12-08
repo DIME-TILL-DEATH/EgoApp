@@ -87,9 +87,11 @@ public:
             const QFileInfo suggested(suggestedPath);
             if (!suggestedPath.isEmpty() && suggested.exists() && suggested.isDir())
             {
-                const QByteArray suggestedUtf8 = suggested.absoluteFilePath().toUtf8();
-                NSString *suggestedString = [NSString stringWithUTF8String:suggestedUtf8.constData()];
-                panel.directoryURL = [NSURL fileURLWithPath:suggestedString isDirectory:YES];
+                // Start in the parent so the candidate itself can be selected
+                // and explicitly confirmed in the native panel.
+                const QByteArray parentUtf8 = suggested.dir().absolutePath().toUtf8();
+                NSString *parentString = [NSString stringWithUTF8String:parentUtf8.constData()];
+                panel.directoryURL = [NSURL fileURLWithPath:parentString isDirectory:YES];
             }
 
             const NSModalResponse response = [panel runModal];
