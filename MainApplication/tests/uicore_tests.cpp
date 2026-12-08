@@ -191,9 +191,11 @@ private slots:
         UiCore core(settings, fileSystem);
         core.initialize();
         QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(core.workspaceSelectionRequired());
 
         fileSystem.unreadablePaths.clear();
         core.initialize();
+        QVERIFY(!core.workspaceSelectionRequired());
         QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
     }
 
