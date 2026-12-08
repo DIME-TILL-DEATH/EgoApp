@@ -2,7 +2,6 @@
 #define UICOREDEPENDENCIES_H
 
 #include <QByteArray>
-#include <QDir>
 #include <QFileInfo>
 #include <QList>
 #include <QString>
@@ -89,8 +88,6 @@ class UiCoreWorkspaceFileSystem
 public:
     virtual ~UiCoreWorkspaceFileSystem() = default;
 
-    virtual QString defaultWorkspacePath() const = 0;
-    virtual bool createDirectory(const QString &path) = 0;
     virtual bool isDirectory(const QString &path) const { return QFileInfo(path).isDir(); }
     virtual bool isReadable(const QString &path) const { return QDir(path).isReadable(); }
 };
