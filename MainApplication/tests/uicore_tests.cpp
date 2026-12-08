@@ -193,8 +193,9 @@ private slots:
         FakeWorkspaceFileSystem fileSystem;
         FakeWorkspaceDiscovery discovery;
         FakeWorkspaceAccess access;
-        access.restoreResult = { WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("refreshed-bookmark"),
-                                 true, {} };
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("refreshed-bookmark"), true, {}
+        };
 
         UiCore core(settings, fileSystem, discovery, access);
         core.initialize();
@@ -225,8 +226,9 @@ private slots:
         FakeWorkspaceFileSystem fileSystem;
         FakeWorkspaceDiscovery discovery;
         FakeWorkspaceAccess access;
-        access.restoreResult = { WorkspaceAccessOutcome::Unavailable, {}, {}, false,
-                                 QStringLiteral("Bookmark unavailable") };
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Unavailable, {}, {}, false, QStringLiteral("Bookmark unavailable")
+        };
 
         UiCore core(settings, fileSystem, discovery, access);
         core.initialize();
@@ -252,7 +254,9 @@ private slots:
         FakeWorkspaceFileSystem fileSystem;
         FakeWorkspaceDiscovery discovery;
         FakeWorkspaceAccess access;
-        access.requestResult = { WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("new-bookmark"), false, {} };
+        access.requestResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("new-bookmark"), false, {}
+        };
 
         UiCore core(settings, fileSystem, discovery, access);
         core.initialize();
@@ -281,7 +285,9 @@ private slots:
         FakeWorkspaceFileSystem fileSystem;
         FakeWorkspaceDiscovery discovery;
         FakeWorkspaceAccess access;
-        access.restoreResult = { WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("saved-bookmark"), false, {} };
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("saved-bookmark"), false, {}
+        };
         access.requestResult = { WorkspaceAccessOutcome::Cancelled, {}, {}, false, {} };
 
         UiCore core(settings, fileSystem, discovery, access);
