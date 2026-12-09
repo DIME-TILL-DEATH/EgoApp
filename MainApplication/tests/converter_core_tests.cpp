@@ -31,9 +31,9 @@ private slots:
         QCoreApplication::setOrganizationName(QStringLiteral("AMT"));
         QCoreApplication::setApplicationName(QStringLiteral("WavConverter"));
 
-        const QString legacyApplicationName =
-                QString::fromLatin1(QByteArray::fromHex(QByteArrayLiteral("495220636f6e766572746f72")));
-        QSettings legacySettings(QStringLiteral("AMT"), legacyApplicationName);
+        // Legacy QSettings application name used by earlier converter releases.
+        constexpr auto legacyApplicationName = "IR convertor";
+        QSettings legacySettings(QStringLiteral("AMT"), QString::fromLatin1(legacyApplicationName));
         legacySettings.beginGroup(QStringLiteral("General"));
         legacySettings.setValue(QStringLiteral("chanels"), 1);
         legacySettings.endGroup();
