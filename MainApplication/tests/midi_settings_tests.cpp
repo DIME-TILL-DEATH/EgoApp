@@ -167,6 +167,53 @@ private slots:
         QVERIFY(!QFile::exists(QDir(m_workspace->path()).filePath(QStringLiteral("midi_map.ego"))));
     }
 
+    void reopeningReloadsDiskValuesAndDiscardsUnsavedEdits()
+    {
+        QByteArray control(32, '\\0');
+        QByteArray mappings(256, '\\0');
+        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), control));
+        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), mappings));
+
+        MidiSettingsController settings;
+        settings.setWorkspacePath(m_workspace->path());
+        QVERIFY(settings.load());
+        QVERIFY(settings.setMidiChannel(5));
+        QVERIFY(settings.setSongMapping(4, 1, 77));
+        QVERIFY(settings.controlDirty());
+        QVERIFY(settings.mappingsDirty());
+
+        control[1] = char(11);
+        mappings[8] = char(2);
+        mappings[9] = char(91);
+        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), control));
+        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), mappings));
+
+        QVERIFY(settings.load());
+        QCOMPARE(settings.midiChannel(), 12);
+        QCOMPARE(settings.songMappings().at(4).toMap().value(QStringLiteral("type")).toInt(), 2);
+        QCOMPARE(settings.songMappings().at(4).toMap().value(QStringLiteral("value")).toInt(), 91);
+        QVERIFY(!settings.controlDirty());
+        QVERIFY(!settings.mappingsDirty());
+    }
+
+    void failedReloadInvalidatesPreviousInMemorySettings()
+    {
+        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(32, '\\0')));
+        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), QByteArray(256, '\\0')));
+
+        MidiSettingsController settings;
+        settings.setWorkspacePath(m_workspace->path());
+        QVERIFY(settings.load());
+        QVERIFY(settings.setMidiChannel(8));
+        QVERIFY(settings.controlDirty());
+
+        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(31, char(0x55))));
+        QVERIFY(!settings.load());
+        QVERIFY(!settings.loaded());
+        QVERIFY(!settings.controlDirty());
+        QVERIFY(!settings.mappingsDirty());
+    }
+
     void rejectsTruncatedFilesWithoutReplacingExistingData()
     {
         const QByteArray truncated(31, char(0x33));
