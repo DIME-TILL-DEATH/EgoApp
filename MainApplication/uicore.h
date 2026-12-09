@@ -1,6 +1,7 @@
 #ifndef UICORE_H
 #define UICORE_H
 
+#include <QFutureWatcher>
 #include <QPointer>
 #include <QStandardItemModel>
 #include <QUrl>
@@ -117,6 +118,8 @@ private:
     QStandardItemModel m_playlistTreeModel;
     void rebuildPlaylistTree();
     void discoverWorkspaces();
+    void applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result);
+    void connectWorkspaceDiscoveryWatcher();
     void activateWorkspaceSelection(const QUrl &workspaceUrl, const QByteArray &bookmark = {});
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
@@ -128,6 +131,7 @@ private:
     int m_currentPlaylistIndex { 0 };
     bool m_workspaceSelectionRequired { true };
     bool m_workspaceDiscoveryInProgress { false };
+    QFutureWatcher<WorkspaceDiscoveryResult> m_workspaceDiscoveryWatcher;
 };
 
 #endif // UICORE_H
