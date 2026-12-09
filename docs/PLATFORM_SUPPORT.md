@@ -11,7 +11,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 
 | Target | Qt used in CI | Minimum / baseline OS | Status |
 |---|---:|---|---|
-| macOS | 6.7.3 | macOS 11 | Build/tests in CI; macOS 11 runtime and release packaging verified |
+| macOS | 6.7.3 | macOS 11 | Build/tests in CI; Standalone and App Store packaging paths |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
 | Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 16 Qt Test targets, and Release installer compilation pass in CI |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
