@@ -272,6 +272,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
@@ -312,6 +313,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
@@ -364,6 +366,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
@@ -558,3 +561,20 @@ foreach(workspace_access_test_target IN ITEMS
         )
     endif()
 endforeach()
+
+    add_executable(midi_settings_tests
+        midi_settings_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.h
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
+    )
+    target_include_directories(midi_settings_tests
+        PRIVATE
+            ${EGOGIG_MAINAPP_SOURCE_DIR}
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/midi
+    )
+    target_link_libraries(midi_settings_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+    )
+    add_test(NAME midi_settings_tests COMMAND midi_settings_tests)
