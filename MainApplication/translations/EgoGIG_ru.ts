@@ -197,6 +197,10 @@
     </message>
 <message><source>Tab: switch navigation context</source><translation>Tab: переключить контекст навигации</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: перемещение по активному списку</translation></message><message><source>Space: play/pause selected item</source><translation>Space: воспроизведение/пауза выбранного элемента</translation></message>
 
+    <message>
+        <source>Find EgoGIG4 SD card…</source>
+        <translation>Найти SD-карту EgoGIG4…</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -635,17 +639,74 @@
     <message><source>The saved workspace bookmark can't be restored.</source><translation>Не удалось восстановить закладку сохранённой рабочей папки.</translation></message>
 </context>
 
-<context>
-    <name>WorkspaceStartupDialog</name>
-    <message><source>Workspace is not selected</source><translation>Рабочая папка не выбрана</translation></message>
-    <message><source>An EgoGIG SD card containing system.ego was found: %1. You can use it or choose another workspace.</source><translation>Найдена SD-карта EgoGIG с файлом system.ego: %1. Вы можете использовать её или выбрать другую рабочую папку.</translation></message>
-    <message><source>EgoGIG SD cards containing system.ego were found. Choose one or select another workspace.</source><translation>Найдены SD-карты EgoGIG с файлом system.ego. Выберите одну из них или укажите другую рабочую папку.</translation></message>
-    <message><source>No usable EgoGIG SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.</source><translation>Среди проверенных дисков не найдена подходящая SD-карта EgoGIG. Некоторые диски не удалось проверить. Для продолжения выберите рабочую папку.</translation></message>
-    <message><source>No EgoGIG SD card containing system.ego was found. Choose a workspace folder to continue.</source><translation>Не найдена SD-карта EgoGIG с файлом system.ego. Для продолжения выберите рабочую папку.</translation></message>
-    <message><source>Choose found SD card</source><translation>Выбрать найденную SD-карту</translation></message>
-    <message><source>Use %1</source><translation>Использовать %1</translation></message>
-    <message><source>Other…</source><translation>Другое…</translation></message>
-    <message><source>Choose Workspace…</source><translation>Выбрать рабочую папку…</translation></message>
-</context>
 
+
+
+<context>
+    <name>WorkspaceDiscoveryDialog</name>
+    <message>
+        <source>Workspace discovery</source>
+        <translation>Поиск SD-карты EgoGIG4</translation>
+    </message>
+    <message>
+        <source>Searching for an EgoGIG4 SD card…</source>
+        <translation>Выполняется поиск SD-карты EgoGIG4…</translation>
+    </message>
+    <message>
+        <source>EgoGIG4 SD card found</source>
+        <translation>Найдена SD-карта EgoGIG4</translation>
+    </message>
+    <message>
+        <source>One or more EgoGIG4 SD cards containing system.ego were found. Choose a card or select another workspace.</source>
+        <translation>Найдена одна или несколько SD-карт EgoGIG4 с файлом system.ego. Выберите карту или укажите другую рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card found</source>
+        <translation>SD-карта EgoGIG4 не найдена</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found. Choose a workspace folder to continue.</source>
+        <translation>Не найдена SD-карта EgoGIG4 с файлом system.ego. Для продолжения выберите рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found.</source>
+        <translation>Не найдена SD-карта EgoGIG4 с файлом system.ego.</translation>
+    </message>
+    <message>
+        <source>SD card search was incomplete</source>
+        <translation>Поиск SD-карт завершён не полностью</translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.</source>
+        <translation>Среди проверенных дисков не найдена подходящая SD-карта EgoGIG4. Некоторые диски не удалось проверить. Для продолжения выберите рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected.</source>
+        <translation>Среди проверенных дисков не найдена подходящая SD-карта EgoGIG4. Некоторые диски не удалось проверить.</translation>
+    </message>
+    <message>
+        <source>Find an EgoGIG4 SD card</source>
+        <translation>Поиск SD-карты EgoGIG4</translation>
+    </message>
+    <message>
+        <source>Workspace is not selected</source>
+        <translation>Рабочая папка не выбрана</translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation>Использовать %1</translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation>Другое…</translation>
+    </message>
+    <message>
+        <source>Choose Workspace…</source>
+        <translation>Выбрать рабочую папку…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+</context>
 </TS>
