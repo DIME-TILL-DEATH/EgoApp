@@ -140,31 +140,11 @@
         <source>Hotkeys</source>
         <translation>Горячие клавиши</translation>
     </message>
-    <message>
-        <location filename="../MainMenu.qml" line="117"/>
-        <source>Add song: </source>
-        <translation>Добавить песню: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="118"/>
-        <source>Delete song: </source>
-        <translation>Удалить песню: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="119"/>
-        <source>Set track1 link: </source>
-        <translation>Установить трек 1: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="120"/>
-        <source>Set track2 link: </source>
-        <translation>Установить трек 2: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="121"/>
-        <source>Toggle play next: </source>
-        <translation>Проигрывать следующий трек: </translation>
-    </message>
+    
+    
+    
+    
+    
     <message>
         <location filename="../MainMenu.qml" line="122"/>
         <source>Play EGO song: </source>
@@ -180,22 +160,10 @@
         <source>AMT EgoGIG</source>
         <translation>AMT EgoGIG</translation>
     </message>
-    <message>
-        <location filename="../MainMenu.qml" line="131"/>
-        <source>Desktop application</source>
-        <translation>Приложение</translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="132"/>
-        <source>Version: </source>
-        <translation>Версия: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="133"/>
-        <source>(c) 2025</source>
-        <translation></translation>
-    </message>
-<message><source>Tab: switch navigation context</source><translation>Tab: переключить контекст навигации</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: перемещение по активному списку</translation></message><message><source>Space: play/pause selected item</source><translation>Space: воспроизведение/пауза выбранного элемента</translation></message>
+    
+    
+    
+
 
     <message>
         <source>Find EgoGIG4 SD card…</source>
