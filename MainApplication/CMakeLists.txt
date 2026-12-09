@@ -48,6 +48,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     QuickControls2
     Svg
     Multimedia
+    Concurrent
     LinguistTools
 )
 qt_policy(SET QTP0001 NEW)
@@ -199,6 +200,7 @@ target_link_libraries(${EGOGIG_APP_TARGET}
         Qt6::Qml
         Qt6::QuickControls2
         Qt6::Multimedia
+        Qt6::Concurrent
         WavHeader
 )
 
