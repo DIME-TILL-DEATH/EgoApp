@@ -9,7 +9,7 @@
 
 ## Current work
 
-- Main-app translations: explicit `egogig_mainapp_lupdate` CMake target, CI invocation, discoverable wrapper strings, and completed Russian entries for media-import/workspace errors.
+- Main-app translations: explicit `egogig_mainapp_lupdate` CMake target, CI invocation, discoverable wrapper strings, and Russian coverage for the current C++/QML sources.
 - Translated dynamic strings use `%1` placeholders instead of concatenation.
 - SoX cancellation interrupts the active effects flow through its callback; the unused blocking availability probe is removed.
 - Removed the unused `WavUtils` forwarding wrapper. Legacy settings migration now names the previous application identifier explicitly.
