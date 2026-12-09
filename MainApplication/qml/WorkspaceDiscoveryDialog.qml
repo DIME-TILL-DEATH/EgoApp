@@ -261,9 +261,8 @@ ApplicationWindow {
 
             Button {
                 id: _manualButton
-                text: qsTr("Choose Workspace…")
+                text: UiCore.workspaceSelectionRequired ? qsTr("Choose Workspace…") : qsTr("Choose another Workspace…")
                 onClicked: root.openOtherWorkspace()
-                visible: UiCore.workspaceSelectionRequired
             }
 
             Button {
