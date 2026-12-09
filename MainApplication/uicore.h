@@ -53,8 +53,6 @@ public:
     ~UiCore() override;
     UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            LocalizationService::TranslatorFactory translatorFactory, QObject *parent = nullptr);
-
-
     Q_INVOKABLE void initialize();
 
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
