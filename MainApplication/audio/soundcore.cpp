@@ -7,6 +7,88 @@
 #include <QDir>
 #include <utility>
 
+
+namespace
+{
+struct PlaylistPlaybackRequest
+{
+    const PlaylistModel *model { nullptr };
+    QString track1StoredPath;
+    QString track2StoredPath;
+    QString track1Path;
+    QString track2Path;
+    QString track1Name;
+    QString track2Name;
+};
+
+bool resolvePlaylistPlaybackRequest(const QModelIndex &contentIndex, PlaylistPlaybackRequest *request,
+                                    QString *errorString)
+{
+    const auto *model = qobject_cast<const PlaylistModel *>(contentIndex.model());
+    if (!model || !contentIndex.isValid() || contentIndex.row() < 0
+        || contentIndex.row() >= model->rowCount(QModelIndex()))
+    {
+        *errorString = QObject::tr("Can't play the selected playlist track.");
+        return false;
+    }
+
+    if (model->isCorrupted())
+    {
+        *errorString =
+                QObject::tr("Playback is disabled because the playlist contains invalid or unreadable .ego files.");
+        return false;
+    }
+
+    PlaylistPlaybackRequest resolved;
+    resolved.model = model;
+    resolved.track1StoredPath = model->data(contentIndex, PlaylistModel::T1PathRole).toString();
+    resolved.track2StoredPath = model->data(contentIndex, PlaylistModel::T2PathRole).toString();
+
+    const bool hasTrack1 = !resolved.track1StoredPath.isEmpty();
+    const bool hasTrack2 = !resolved.track2StoredPath.isEmpty();
+    if (!hasTrack1 && !hasTrack2)
+    {
+        *errorString = QObject::tr("The selected song has no linked audio tracks.");
+        return false;
+    }
+
+    if (hasTrack1)
+    {
+        if (!model->resolveMediaPath(resolved.track1StoredPath, &resolved.track1Path))
+        {
+            *errorString = QObject::tr("Track 1 has an invalid workspace path.");
+            return false;
+        }
+        const QFileInfo trackInfo(resolved.track1Path);
+        if (!trackInfo.exists() || !trackInfo.isFile())
+        {
+            *errorString = QObject::tr("Track 1 not found.");
+            return false;
+        }
+    }
+
+    if (hasTrack2)
+    {
+        if (!model->resolveMediaPath(resolved.track2StoredPath, &resolved.track2Path))
+        {
+            *errorString = QObject::tr("Track 2 has an invalid workspace path.");
+            return false;
+        }
+        const QFileInfo trackInfo(resolved.track2Path);
+        if (!trackInfo.exists() || !trackInfo.isFile())
+        {
+            *errorString = QObject::tr("Track 2 not found.");
+            return false;
+        }
+    }
+
+    resolved.track1Name = model->data(contentIndex, PlaylistModel::T1NameRole).toString();
+    resolved.track2Name = model->data(contentIndex, PlaylistModel::T2NameRole).toString();
+    *request = resolved;
+    return true;
+}
+} // namespace
+
 SoundCore::SoundCore(QObject *parent)
     : SoundCore(std::unique_ptr<AudioOutput> {}, parent)
 {
@@ -112,62 +194,12 @@ void SoundCore::playContent(const QModelIndex &contentIndex)
 
 void SoundCore::playEgo(const QModelIndex &contentIndex)
 {
-    const auto *plsModel = qobject_cast<const PlaylistModel *>(contentIndex.model());
-    if (!plsModel || !contentIndex.isValid() || contentIndex.row() < 0
-        || contentIndex.row() >= plsModel->rowCount(QModelIndex()))
+    PlaylistPlaybackRequest request;
+    QString errorString;
+    if (!resolvePlaylistPlaybackRequest(contentIndex, &request, &errorString))
     {
-        emit errorOccurred(QObject::tr("Can't play the selected playlist track."));
+        emit errorOccurred(errorString);
         return;
-    }
-
-    if (plsModel->isCorrupted())
-    {
-        emit errorOccurred(
-                QObject::tr("Playback is disabled because the playlist contains invalid or unreadable .ego files."));
-        return;
-    }
-
-    const QString t1StoredPath = plsModel->data(contentIndex, PlaylistModel::T1PathRole).toString();
-    const QString t2StoredPath = plsModel->data(contentIndex, PlaylistModel::T2PathRole).toString();
-
-    const bool hasTrack1 = !t1StoredPath.isEmpty();
-    const bool hasTrack2 = !t2StoredPath.isEmpty();
-    if (!hasTrack1 && !hasTrack2)
-    {
-        emit errorOccurred(QObject::tr("The selected song has no linked audio tracks."));
-        return;
-    }
-
-    QString t1Path;
-    if (hasTrack1)
-    {
-        if (!plsModel->resolveMediaPath(t1StoredPath, &t1Path))
-        {
-            emit errorOccurred(QObject::tr("Track 1 has an invalid workspace path."));
-            return;
-        }
-        const QFileInfo t1Info(t1Path);
-        if (!t1Info.exists() || !t1Info.isFile())
-        {
-            emit errorOccurred(QObject::tr("Track 1 not found."));
-            return;
-        }
-    }
-
-    QString t2Path;
-    if (hasTrack2)
-    {
-        if (!plsModel->resolveMediaPath(t2StoredPath, &t2Path))
-        {
-            emit errorOccurred(QObject::tr("Track 2 has an invalid workspace path."));
-            return;
-        }
-        const QFileInfo t2Info(t2Path);
-        if (!t2Info.exists() || !t2Info.isFile())
-        {
-            emit errorOccurred(QObject::tr("Track 2 not found."));
-            return;
-        }
     }
 
     m_egoTrackPosition = 0;
@@ -177,12 +209,13 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
     emit qmlTrackPositionChanged();
     emit qmlTrackDurationChanged();
 
-    const QString t1Name = plsModel->data(contentIndex, PlaylistModel::T1NameRole).toString();
-    const QString t2Name = plsModel->data(contentIndex, PlaylistModel::T2NameRole).toString();
-    m_egoSongPlaying = t1Name.isEmpty() ? t2Name : (t2Name.isEmpty() ? t1Name : t1Name + "|" + t2Name);
-    m_playingEgoTrack1Path = t1StoredPath;
-    m_playingEgoTrack2Path = t2StoredPath;
-    m_playingEgoModel = const_cast<PlaylistModel *>(plsModel);
+    m_egoSongPlaying = request.track1Name.isEmpty()
+            ? request.track2Name
+            : (request.track2Name.isEmpty() ? request.track1Name
+                                            : request.track1Name + "|" + request.track2Name);
+    m_playingEgoTrack1Path = request.track1StoredPath;
+    m_playingEgoTrack2Path = request.track2StoredPath;
+    m_playingEgoModel = const_cast<PlaylistModel *>(request.model);
     m_playingEgoIndex = QPersistentModelIndex(contentIndex);
     m_playingSdModel.clear();
     m_playingSdFilePath.clear();
@@ -192,7 +225,7 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
 
     // Publish the selection before starting asynchronous decoding: a decoder
     // may fail immediately, and its error handler must clear this selection.
-    if (!m_soundPlayer.play(SoundPlayer::PlayEgo, t1Path, t2Path))
+    if (!m_soundPlayer.play(SoundPlayer::PlayEgo, request.track1Path, request.track2Path))
     {
         stop();
         emit errorOccurred(QObject::tr("Unable to open the selected audio track."));
