@@ -16,9 +16,10 @@ ApplicationWindow {
     property var settings: UiCore.midiSettings
     property bool allowClose: false
     property int selectedSongNumber: 1
-    property var selectedSongMapping: settings.songMappings.length >= selectedSongNumber
-                                       ? settings.songMappings[selectedSongNumber - 1]
-                                       : ({ "type": 0, "value": 1 })
+    property var selectedSongMapping: settings.songMappings.length >= selectedSongNumber ? settings.songMappings[selectedSongNumber - 1] : ({
+            "type": 0,
+            "value": 1
+        })
     property bool hasUnsavedChanges: settings.controlDirty || settings.mappingsDirty
 
     function saveAllSettings() {
@@ -146,8 +147,7 @@ ApplicationWindow {
                             mappingValue.value = 1;
                         else if (currentIndex !== 0 && mappingValue.value > 127)
                             mappingValue.value = 127;
-                        midiSettingsWindow.settings.setSongMapping(
-                                    midiSettingsWindow.selectedSongNumber - 1, currentIndex, mappingValue.value);
+                        midiSettingsWindow.settings.setSongMapping(midiSettingsWindow.selectedSongNumber - 1, currentIndex, mappingValue.value);
                     }
                 }
 
@@ -159,8 +159,7 @@ ApplicationWindow {
                     value: midiSettingsWindow.selectedSongMapping.value
                     enabled: midiSettingsWindow.settings.loaded
 
-                    onValueModified: midiSettingsWindow.settings.setSongMapping(
-                                         midiSettingsWindow.selectedSongNumber - 1, mappingType.currentIndex, value)
+                    onValueModified: midiSettingsWindow.settings.setSongMapping(midiSettingsWindow.selectedSongNumber - 1, mappingType.currentIndex, value)
                 }
             }
         }
@@ -254,7 +253,7 @@ ApplicationWindow {
             settings.load();
     }
 
-    onClosing: function(close) {
+    onClosing: function (close) {
         if (allowClose) {
             allowClose = false;
             return;
