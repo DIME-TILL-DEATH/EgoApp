@@ -450,8 +450,8 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         if (!addEffect(chain.get(), "output", 1, outputArguments, &flowSignal, &outputSignal, &soxError))
             return failure(soxError);
 
-        const int flowResult = sox_flow_effects(
-                chain.get(), cancelRequested ? &cancelSoXFlow : nullptr, const_cast<std::atomic_bool *>(cancelRequested));
+        const int flowResult = sox_flow_effects(chain.get(), cancelRequested ? &cancelSoXFlow : nullptr,
+                                                const_cast<std::atomic_bool *>(cancelRequested));
         if (flowResult != SOX_SUCCESS)
         {
             if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
