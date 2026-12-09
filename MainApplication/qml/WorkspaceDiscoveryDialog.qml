@@ -16,7 +16,7 @@ ApplicationWindow {
     readonly property string presentationState: _presentationStateGroup.state
     readonly property bool foundButtonVisible: _presentationStateGroup.state === "workspaceFound" && candidates.length === 1
     readonly property bool otherButtonVisible: _presentationStateGroup.state === "workspaceFound"
-    readonly property bool manualButtonVisible: _presentationStateGroup.state !== "workspaceFound"
+    readonly property bool manualButtonVisible: _presentationStateGroup.state === "workspaceNotFound" || _presentationStateGroup.state === "workspaceDiscoveryIncomplete"
 
     signal chooseFoundWorkspace(string rootPath)
 
@@ -113,7 +113,7 @@ ApplicationWindow {
                 PropertyChanges {
                     target: _foundMessage
                     visible: true
-                    text: qsTr("EgoGIG4 SD card(s) containing system.ego were found. Choose a card or select another workspace.")
+                    text: qsTr("One or more EgoGIG4 SD cards containing system.ego were found. Choose a card or select another workspace.")
                 }
                 PropertyChanges {
                     target: _notFoundMessage
