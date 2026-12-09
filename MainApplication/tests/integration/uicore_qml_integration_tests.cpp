@@ -89,17 +89,17 @@ private slots:
         QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(
                 QStringLiteral("StateGroup")));
         QVERIFY(root->property("discoveryDialogHasThemedBackground").toBool());
-        QVERIFY(root->property("startupManualButtonVisible").toBool());
-        QVERIFY(!root->property("startupFoundButtonVisible").toBool());
-        QVERIFY(!root->property("startupOtherButtonVisible").toBool());
+        QVERIFY(root->property("discoveryManualButtonVisible").toBool());
+        QVERIFY(!root->property("discoveryFoundButtonVisible").toBool());
+        QVERIFY(!root->property("discoveryOtherButtonVisible").toBool());
 
         root->setProperty("candidateOverride",
                           QVariantList { QVariantMap { { QStringLiteral("displayName"), QStringLiteral("Test SD") },
                                                        { QStringLiteral("rootPath"), workspace } } });
         QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceFound"));
-        QVERIFY(root->property("startupFoundButtonVisible").toBool());
-        QVERIFY(root->property("startupOtherButtonVisible").toBool());
-        QVERIFY(!root->property("startupManualButtonVisible").toBool());
+        QVERIFY(root->property("discoveryFoundButtonVisible").toBool());
+        QVERIFY(root->property("discoveryOtherButtonVisible").toBool());
+        QVERIFY(!root->property("discoveryManualButtonVisible").toBool());
 
         QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(workspace))));
         QTRY_VERIFY(!root->property("workspaceSelectionRequired").toBool());
