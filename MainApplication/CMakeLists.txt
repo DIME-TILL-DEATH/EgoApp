@@ -98,6 +98,7 @@ qt_add_lrelease(
 )
 
 # Keep the tracked translation sources synchronized with the application's C++ and QML.
+# Objective-C++ is not parsed by lupdate; workspaceaccess_mac_lupdate.cpp mirrors those marked strings.
 # This target is explicit so ordinary builds never rewrite developer-maintained .ts files.
 file(GLOB_RECURSE EGOGIG_TRANSLATION_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
