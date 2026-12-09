@@ -102,7 +102,6 @@ qt_add_lrelease(
 file(GLOB_RECURSE EGOGIG_TRANSLATION_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/*.mm"
     "${CMAKE_CURRENT_SOURCE_DIR}/*.qml"
 )
 list(FILTER EGOGIG_TRANSLATION_SOURCES EXCLUDE REGEX "/tests/")
@@ -112,7 +111,7 @@ qt_add_lupdate(
         "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_ru.ts"
     SOURCES ${EGOGIG_TRANSLATION_SOURCES}
     LUPDATE_TARGET egogig_mainapp_lupdate
-    OPTIONS -no-obsolete -extensions c,c++,cc,cpp,cxx,h,h++,hh,hpp,hxx,mm,qml
+    OPTIONS -no-obsolete -extensions c,c++,cc,cpp,cxx,h,h++,hh,hpp,hxx,qml
 )
 
 foreach(translation_qm IN LISTS EGOGIG_TRANSLATION_QM_FILES)
