@@ -197,6 +197,10 @@
     </message>
 <message><source>Tab: switch navigation context</source><translation>Tab: switch navigation context</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: navigate the active list</translation></message><message><source>Space: play/pause selected item</source><translation>Space: play/pause selected item</translation></message>
 
+    <message>
+        <source>Find EgoGIG4 SD card…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -633,5 +637,73 @@
     <message><source>Can't save the restored workspace bookmark.</source><translation type="unfinished"></translation></message>
     <message><source>The saved workspace is unavailable.</source><translation type="unfinished"></translation></message>
     <message><source>The saved workspace bookmark can't be restored.</source><translation type="unfinished"></translation></message>
+</context>
+
+<context>
+    <name>WorkspaceDiscoveryDialog</name>
+    <message>
+        <source>Workspace discovery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Searching for an EgoGIG4 SD card…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EgoGIG4 SD card found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One or more EgoGIG4 SD cards containing system.ego were found. Choose a card or select another workspace.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found. Choose a workspace folder to continue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SD card search was incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find an EgoGIG4 SD card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workspace is not selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose Workspace…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>
