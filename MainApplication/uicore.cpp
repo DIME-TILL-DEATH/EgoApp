@@ -5,6 +5,7 @@
 #include <QQmlEngine>
 #include <QStandardItem>
 #include <QDir>
+#include <QTimer>
 
 #include <memory>
 #include <utility>
@@ -340,6 +341,11 @@ bool UiCore::workspaceDiscoveryIncomplete() const
     return m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete;
 }
 
+bool UiCore::workspaceDiscoveryInProgress() const
+{
+    return m_workspaceDiscoveryInProgress;
+}
+
 bool UiCore::workspaceDiscoveryHasInvalidCandidates() const
 {
     return !m_workspaceDiscoveryResult.invalidWorkspaceVolumes.isEmpty()
@@ -349,7 +355,27 @@ bool UiCore::workspaceDiscoveryHasInvalidCandidates() const
 void UiCore::retryWorkspaceDiscovery()
 {
     if (m_workspaceSelectionRequired)
+        startWorkspaceDiscovery();
+}
+
+void UiCore::startWorkspaceDiscovery()
+{
+    if (m_workspaceDiscoveryInProgress || !m_workspaceDiscovery)
+        return;
+
+    m_workspaceDiscoveryInProgress = true;
+    m_workspaceDiscoveryResult = {};
+    emit workspaceDiscoveryChanged();
+
+    // Let QML present the searching state before the synchronous volume scan starts.
+    QTimer::singleShot(50, this, [this] {
+        if (!m_workspaceDiscoveryInProgress)
+            return;
+
         discoverWorkspaces();
+        m_workspaceDiscoveryInProgress = false;
+        emit workspaceDiscoveryChanged();
+    });
 }
 
 void UiCore::discoverWorkspaces()
