@@ -34,8 +34,8 @@ ApplicationWindow {
         id: midiSettingsContent
         objectName: "midiSettingsContent"
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 12
+        anchors.margins: 12
+        spacing: 8
 
         Label {
             Layout.fillWidth: true
@@ -54,7 +54,7 @@ ApplicationWindow {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: 8
+                spacing: 4
 
                 RowLayout {
                     Label {
@@ -121,7 +121,7 @@ ApplicationWindow {
 
             RowLayout {
                 anchors.fill: parent
-                spacing: 12
+                spacing: 8
 
                 Label {
                     text: qsTr("Song number")
