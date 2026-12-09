@@ -98,7 +98,7 @@ qt_add_lrelease(
 )
 
 # Keep the tracked translation sources synchronized with the application's C++ and QML.
-# Objective-C++ is not parsed by lupdate; workspaceaccess_mac_lupdate.cpp mirrors those marked strings.
+# Objective-C++ is not parsed by lupdate; workspace/workspaceaccess_mac_lupdate.cpp mirrors those marked strings.
 # This target is explicit so ordinary builds never rewrite developer-maintained .ts files.
 file(GLOB_RECURSE EGOGIG_TRANSLATION_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
@@ -138,7 +138,7 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         audio/soundcore.h
         audio/soundplayer.h
         playlists/playlistmodel.h
-        sdcontentmodel.h
+        media/sdcontentmodel.h
         uicore.h
 )
 
@@ -162,18 +162,20 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/song.h
         playlists/song.cpp
         sdcontentmodel.cpp
-        mediaimportservice.h
-        mediaimportservice.cpp
-        wavimportqueue.h
-        wavimportqueue.cpp
+        media/mediaimportservice.h
+        media/mediaimportservice.cpp
+        media/wavimportqueue.h
+        media/wavimportqueue.cpp
         uicore.cpp
         uicoredependencies.h
         uicoredependencies_p.h
         uicoredependencies.cpp
-        workspacediscovery.h
-        workspacediscovery.cpp
-        workspacecoordinator.h
-        workspacecoordinator.cpp
+        workspace/workspacediscovery.h
+        workspace/workspacediscovery.cpp
+        workspace/workspacecoordinator.h
+        workspace/workspacecoordinator.cpp
+        workspace/workspacestartupcontroller.h
+        workspace/workspacestartupcontroller.cpp
         localizationservice.h
         localizationservice.cpp
         externaltoollauncher.h
@@ -183,7 +185,7 @@ target_sources(${EGOGIG_APP_TARGET}
 )
 
 if(APPLE AND NOT IOS)
-    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspaceaccess_mac.mm")
+    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspace/workspaceaccess_mac.mm")
     find_library(EGOGIG_APPKIT_FRAMEWORK AppKit REQUIRED)
     find_library(EGOGIG_FOUNDATION_FRAMEWORK Foundation REQUIRED)
     target_link_libraries(${EGOGIG_APP_TARGET} PRIVATE
@@ -191,7 +193,7 @@ if(APPLE AND NOT IOS)
         ${EGOGIG_FOUNDATION_FRAMEWORK}
     )
 else()
-    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspaceaccess_stub.cpp")
+    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspace/workspaceaccess_stub.cpp")
 endif()
 target_sources(${EGOGIG_APP_TARGET} PRIVATE ${EGOGIG_WORKSPACE_ACCESS_SOURCE})
 
@@ -199,6 +201,9 @@ target_include_directories(${EGOGIG_APP_TARGET}
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/playlists"
         "${CMAKE_CURRENT_SOURCE_DIR}/audio"
+        "${CMAKE_CURRENT_SOURCE_DIR}/media"
+        "${CMAKE_CURRENT_SOURCE_DIR}/workspace"
+        "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
 target_link_libraries(${EGOGIG_APP_TARGET}

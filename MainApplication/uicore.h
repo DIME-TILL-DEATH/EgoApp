@@ -1,7 +1,6 @@
 #ifndef UICORE_H
 #define UICORE_H
 
-#include <QFutureWatcher>
 #include <QPointer>
 #include <QStandardItemModel>
 #include <QUrl>
@@ -11,9 +10,9 @@
 #include "uicoredependencies.h"
 #include "localizationservice.h"
 #include "externaltoollauncher.h"
-#include "workspacecoordinator.h"
+#include "workspace/workspacestartupcontroller.h"
 
-#include "sdcontentmodel.h"
+#include "media/sdcontentmodel.h"
 #include "playlists/playlistservice.h"
 
 class UiCore : public QObject
@@ -108,17 +107,12 @@ private:
     SdContentModel m_sdContentModel { this };
     std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
     std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
-    std::unique_ptr<UiCoreWorkspaceDiscovery> m_ownedWorkspaceDiscovery;
-    std::unique_ptr<UiCoreWorkspaceAccess> m_ownedWorkspaceAccess;
-    UiCoreWorkspaceAccess *m_workspaceAccess { nullptr };
-    UiCoreWorkspaceDiscovery *m_workspaceDiscovery { nullptr };
-    WorkspaceDiscoveryResult m_workspaceDiscoveryResult;
     UiCoreSettingsStore &m_settingsStore;
     UiCoreWorkspaceFileSystem &m_workspaceFileSystem;
     PlaylistService m_playlistService;
     QStandardItemModel m_playlistTreeModel;
 
-    std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
+    std::unique_ptr<WorkspaceStartupController> m_workspaceStartupController;
     std::unique_ptr<LocalizationService> m_localizationService;
     std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;
     std::unique_ptr<ExternalToolLauncher> m_externalToolLauncher;
@@ -126,15 +120,12 @@ private:
     QPointer<PlaylistModel> m_currentPlaylist;
 
     int m_currentPlaylistIndex { 0 };
-    bool m_workspaceSelectionRequired { true };
-    bool m_workspaceDiscoveryInProgress { false };
-    QFutureWatcher<WorkspaceDiscoveryResult> m_workspaceDiscoveryWatcher;
 
     void rebuildPlaylistTree();
-    void discoverWorkspaces();
-    void applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result);
-    void connectWorkspaceDiscoveryWatcher();
-    void activateWorkspaceSelection(const QUrl &workspaceUrl, const QByteArray &bookmark = {});
+    void initializeServices(LocalizationService::TranslatorFactory translatorFactory = {});
+    void createWorkspaceStartupController(UiCoreWorkspaceDiscovery *discovery, UiCoreWorkspaceAccess *access);
+    void connectWorkspaceStartupController();
+    void handleWorkspaceActivated(const QStringList &loadIssues);
 };
 
 #endif // UICORE_H
