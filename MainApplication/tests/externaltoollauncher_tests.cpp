@@ -43,7 +43,7 @@ private slots:
         QVERIFY(result.error.contains(QStringLiteral("copy failed")));
     }
 
-    void externalLauncherUsesEvinceAndReportsMissingManualOrStartFailure()
+    void externalLauncherUsesSystemPdfViewerAndReportsMissingManualOrOpenFailure()
     {
         FakeExternalToolPlatform platform;
         platform.currentPlatform = ExternalToolPlatform::Platform::Linux;
@@ -51,13 +51,11 @@ private slots:
         ExternalToolLauncher launcher(platform);
         auto result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(result.success);
-        QCOMPARE(platform.startedProgram, QStringLiteral("evince"));
-        QCOMPARE(platform.startedArguments, QStringList({ QStringLiteral("/opt/EgoGIG/bin/../docs/Guide_ru.pdf") }));
-        QVERIFY(platform.removedLdLibraryPath);
-        platform.startResult = false;
+        QCOMPARE(platform.openedPath, QStringLiteral("/opt/EgoGIG/bin/../docs/Guide_ru.pdf"));
+        platform.openResult = false;
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains(QStringLiteral("start failed")));
+        QVERIFY(result.error.contains(QStringLiteral("open failed")));
         platform.existingFiles.clear();
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(!result.success);

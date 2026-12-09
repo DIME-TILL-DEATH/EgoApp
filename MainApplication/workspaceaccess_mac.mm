@@ -43,7 +43,7 @@ public:
             if (bookmark.isEmpty())
             {
                 return { WorkspaceAccessOutcome::Unavailable, {}, {}, false,
-                         translated("No workspace bookmark is saved.") };
+                         translated(QT_TRANSLATE_NOOP("UiCore", "No workspace bookmark is saved.")) };
             }
 
             NSData *data = [NSData dataWithBytes:bookmark.constData() length:static_cast<NSUInteger>(bookmark.size())];
@@ -56,11 +56,11 @@ public:
                                                      error:&error];
             if (!url)
                 return { WorkspaceAccessOutcome::Unavailable, {}, {}, stale != NO,
-                         errorMessage(error, translated("The saved workspace bookmark can't be resolved.")) };
+                         errorMessage(error, translated(QT_TRANSLATE_NOOP("UiCore", "The saved workspace bookmark can't be resolved."))) };
 
             if (![url startAccessingSecurityScopedResource])
                 return { WorkspaceAccessOutcome::Unavailable, {}, {}, stale != NO,
-                         translated("macOS denied access to the saved workspace.") };
+                         translated(QT_TRANSLATE_NOOP("UiCore", "macOS denied access to the saved workspace.")) };
 
             NSData *resolvedBookmark = data;
             if (stale)
@@ -73,7 +73,7 @@ public:
                 {
                     [url stopAccessingSecurityScopedResource];
                     return { WorkspaceAccessOutcome::Unavailable, {}, {}, true,
-                             errorMessage(error, translated("The stale workspace bookmark can't be refreshed.")) };
+                             errorMessage(error, translated(QT_TRANSLATE_NOOP("UiCore", "The stale workspace bookmark can't be refreshed."))) };
                 }
             }
 
@@ -94,7 +94,7 @@ public:
             panel.allowsMultipleSelection = NO;
             panel.canCreateDirectories = NO;
             panel.prompt = @"Select Workspace";
-            panel.message = nativeString(translated("Select the folder that represents the root of your EgoGIG SD card."));
+            panel.message = nativeString(translated(QT_TRANSLATE_NOOP("UiCore", "Select the folder that represents the root of your EgoGIG SD card.")));
 
             const QFileInfo suggested(suggestedPath);
             if (!suggestedPath.isEmpty() && suggested.exists() && suggested.isDir())
@@ -122,14 +122,14 @@ public:
             {
                 [url release];
                 return { WorkspaceAccessOutcome::Failed, {}, {}, false,
-                         errorMessage(error, translated("Can't create a persistent workspace bookmark.")) };
+                         errorMessage(error, translated(QT_TRANSLATE_NOOP("UiCore", "Can't create a persistent workspace bookmark."))) };
             }
 
             if (![url startAccessingSecurityScopedResource])
             {
                 [url release];
                 return { WorkspaceAccessOutcome::Unavailable, {}, {}, false,
-                         translated("macOS denied access to the selected workspace.") };
+                         translated(QT_TRANSLATE_NOOP("UiCore", "macOS denied access to the selected workspace.")) };
             }
 
             replacePendingUrl(url);

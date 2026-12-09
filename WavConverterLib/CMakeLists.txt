@@ -10,7 +10,6 @@ endif()
 
 qt_add_library(converter-lib SHARED
     resampler.cpp resampler.h
-    wavutils.cpp wavutils.h
     wavconverterlib_global.h
 )
 

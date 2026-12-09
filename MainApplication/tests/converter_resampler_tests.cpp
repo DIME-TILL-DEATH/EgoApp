@@ -1,8 +1,13 @@
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <thread>
 
 #include "resampler.h"
 #include "wavheader.h"
@@ -42,12 +47,6 @@ class ConverterResamplerTests final : public QObject
     Q_OBJECT
 
 private slots:
-    void initTestCase()
-    {
-        if (!Resampler::isAvailable())
-            QSKIP("The SoX runtime library is not available in this environment");
-    }
-
     void convertsMono22050ToStereo44100()
     {
         QTemporaryDir directory;
@@ -260,6 +259,46 @@ private slots:
         QVERIFY2(overwriteResult.ok, qPrintable(overwriteResult.error));
         QVERIFY(existing.open(QIODevice::ReadOnly));
         QCOMPARE(existing.read(4), QByteArrayLiteral("RIFF"));
+    }
+
+    void cancelsSoXFlowBeforeTheEntireInputIsProcessed()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+
+        const QString input = directory.filePath(QStringLiteral("long.wav"));
+        const QString output = directory.filePath(QStringLiteral("cancelled.wav"));
+        constexpr quint32 dataSize = 256U * 1024U * 1024U;
+        QFile inputFile(input);
+        QVERIFY(inputFile.open(QIODevice::WriteOnly));
+        const QByteArray header = WavHeader::makePcmHeader(2, 44100, 16, dataSize);
+        QCOMPARE(inputFile.write(header), qint64(header.size()));
+        QVERIFY(inputFile.resize(static_cast<qint64>(header.size()) + dataSize));
+        inputFile.close();
+
+        std::atomic_bool cancelRequested { false };
+        std::thread cancellation(
+                [&cancelRequested]
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                    cancelRequested.store(true);
+                });
+
+        Resampler resampler;
+        QElapsedTimer elapsed;
+        elapsed.start();
+        const ResampleResult result = resampler.convertFile(input, output, false, &cancelRequested);
+        cancellation.join();
+
+        QVERIFY(result.cancelled);
+        QVERIFY(!result.ok);
+        QVERIFY2(elapsed.elapsed() < 2000, "SoX cancellation did not interrupt the active effects flow promptly");
+        QVERIFY(!QFileInfo::exists(output));
+        QCOMPARE(QDir(directory.path())
+                         .entryList({ QStringLiteral(".wavconverter-*") },
+                                    QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot)
+                         .size(),
+                 0);
     }
 
     void supportsUnicodePaths()

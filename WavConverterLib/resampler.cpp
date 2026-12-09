@@ -29,6 +29,12 @@ std::mutex &soxMutex()
     return mutex;
 }
 
+int cancelSoXFlow(sox_bool, void *clientData)
+{
+    const auto *cancelRequested = static_cast<const std::atomic_bool *>(clientData);
+    return cancelRequested && cancelRequested->load(std::memory_order_relaxed) ? SOX_EOF : SOX_SUCCESS;
+}
+
 class SoxRuntime final
 {
 public:
@@ -292,13 +298,6 @@ const WavFormat &Resampler::wavOutputFormat() const
     return m_wavOutputFormat;
 }
 
-bool Resampler::isAvailable()
-{
-    SoxRuntime &runtime = soxRuntime();
-    std::lock_guard<std::mutex> lock(soxMutex());
-    return runtime.initialized();
-}
-
 QString Resampler::validateFormat(const WavFormat &format)
 {
     static const int supportedRates[] = { 44100, 48000 };
@@ -451,8 +450,14 @@ ResampleResult Resampler::convertFile(const QString &inputFilePath, const QStrin
         if (!addEffect(chain.get(), "output", 1, outputArguments, &flowSignal, &outputSignal, &soxError))
             return failure(soxError);
 
-        if (sox_flow_effects(chain.get(), nullptr, nullptr) != SOX_SUCCESS)
+        const int flowResult = sox_flow_effects(chain.get(), cancelRequested ? &cancelSoXFlow : nullptr,
+                                                const_cast<std::atomic_bool *>(cancelRequested));
+        if (flowResult != SOX_SUCCESS)
+        {
+            if (cancelRequested && cancelRequested->load(std::memory_order_relaxed))
+                return cancelled();
             return failure(translated("SoX failed while converting the audio stream"));
+        }
 
         chain.reset();
         const int outputCloseResult = sox_close(output.get());

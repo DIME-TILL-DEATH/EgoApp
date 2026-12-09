@@ -11,16 +11,16 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 
 | Target | Qt used in CI | Minimum / baseline OS | Status |
 |---|---:|---|---|
-| macOS | 6.7.3 | macOS 11 | Build/tests in CI; minimum-OS runtime and release-signing validation are owner-side |
+| macOS | 6.7.3 | macOS 11 | Build/tests in CI; Standalone and App Store packaging paths |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native SoX build, all 16 Qt Test targets, and Release installer compilation pass in CI; owner-side device validation is not claimed |
+| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 16 Qt Test targets, and Release installer compilation pass in CI |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
 
 ## Windows
 
 - Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are out of scope.
 - Windows x64 minimum remains Windows 10 1809.
-- ARM64 targets Windows 11 ARM64 and remains experimental. Validation scope is native compilation, automated tests, and installer compilation in CI; no owner-side physical-device test is planned.
+- ARM64 targets Windows 11 ARM64 and remains experimental. Native compilation, automated tests, and installer compilation are covered by CI.
 - ARM64 CI uses the native `windows-11-arm` runner, Qt `win64_msvc2022_arm64`, and the MSVC v143 toolset.
 - The x64 and ARM64 VC++ redistributables are tracked under `deploy_windows/release/`; their signatures, versions, and hashes are verified in CI. The matching redistributable is staged into each installer payload.
 
@@ -30,7 +30,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 - Keep `CMAKE_OSX_DEPLOYMENT_TARGET`, `LSMinimumSystemVersion`, and binary verification aligned.
 - App Store and Standalone packaging have different signing identities and entitlements. Do not place certificates, provisioning profiles, or notarization credentials in CI.
 - The App Store bundle is explicitly marked with `EgoGIGDistribution=AppStore` before signing; the Standalone bundle retains `Standalone`. The App Store entitlement set includes `com.apple.security.files.bookmarks.app-scope`.
-- App Store workspace selection uses a native `NSOpenPanel`, app-scoped security bookmarks, stale-bookmark refresh, and a scope retained for the active workspace. CI compiles/tests the adapter through injected access fakes; it does not validate real sandbox authorization, bookmark persistence after relaunch, or removable-volume reinsertion.
+- App Store workspace selection uses a native `NSOpenPanel`, app-scoped security bookmarks, stale-bookmark refresh, and a scope retained for the active workspace.
 - Standalone uses ordinary filesystem access and does not require security-scoped bookmarks.
 - Standalone notarization is a manual owner workflow documented in `deploy_mac/Standalone/manual_notarization.md`.
 
@@ -54,8 +54,9 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 The source of truth is `.github/workflows/ci.yml`.
 
 - A dedicated Ubuntu 22.04 job verifies repository formatting with clang-format 18.1.8 and Qt 6.7.3 `qmlformat`; the source scope and exclusions are defined by `scripts/format_code.py`.
+- The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
 
 - The Debug test matrix runs sixteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
-- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 16 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. Owner-side physical-device validation remains outside CI.
+- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 16 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
 - macOS signing/package generation remains owner-local.

@@ -69,7 +69,8 @@ void WavImportQueue::processNext(quint64 generation)
     if (destinationInfo.exists() || destinationInfo.isSymLink())
     {
         completeCurrent(WavImportResult::Status::Skipped,
-                        translated("File already exists: ") + destinationInfo.fileName());
+                        translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1"))
+                                .arg(destinationInfo.fileName()));
         scheduleNext(generation);
         return;
     }
@@ -77,9 +78,12 @@ void WavImportQueue::processNext(quint64 generation)
     m_wavOutputFile = m_mediaImportService.createWavOutputFile(m_currentItem.destinationPath);
     if (!m_wavOutputFile || !m_wavOutputFile->open())
     {
-        const QString writerError =
-                m_wavOutputFile ? m_wavOutputFile->errorString() : translated("WAV output factory returned no writer");
-        completeCurrent(WavImportResult::Status::Failed, translated("Can't create temporary WAV file: ") + writerError);
+        const QString writerError = m_wavOutputFile
+                ? m_wavOutputFile->errorString()
+                : translated(QT_TRANSLATE_NOOP("SdContentModel", "WAV output factory returned no writer"));
+        completeCurrent(WavImportResult::Status::Failed,
+                        translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't create temporary WAV file: %1"))
+                                .arg(writerError));
         scheduleNext(generation);
         return;
     }
@@ -87,7 +91,8 @@ void WavImportQueue::processNext(quint64 generation)
     const QByteArray placeholderHeader(MediaImportService::wavHeaderSize, '\0');
     if (m_wavOutputFile->write(placeholderHeader.constData(), placeholderHeader.size()) != placeholderHeader.size())
     {
-        const QString error = translated("Can't initialize temporary WAV file: ") + m_wavOutputFile->errorString();
+        const QString error = translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't initialize temporary WAV file: %1"))
+                                      .arg(m_wavOutputFile->errorString());
         completeCurrent(WavImportResult::Status::Failed, error);
         scheduleNext(generation);
         return;
@@ -133,34 +138,37 @@ bool WavImportQueue::finalizeCurrent(QString *errorMessage)
     };
 
     if (!m_wavOutputFile || !m_wavOutputFile->isOpen())
-        return fail(translated("WAV output file is not available"));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "WAV output file is not available")));
 
     const qint64 fileSize = m_wavOutputFile->size();
     if (fileSize <= MediaImportService::wavHeaderSize)
-        return fail(translated("Decoded WAV contains no audio data"));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Decoded WAV contains no audio data")));
 
     const quint64 pcmDataSize = static_cast<quint64>(fileSize - MediaImportService::wavHeaderSize);
     if (pcmDataSize % MediaImportService::wavBlockAlign != 0)
-        return fail(translated("Decoded WAV data has an invalid PCM block size"));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Decoded WAV data has an invalid PCM block size")));
 
     const quint64 maxPcmDataSize =
             static_cast<quint64>(std::numeric_limits<quint32>::max()) - MediaImportService::wavHeaderOverhead;
     if (pcmDataSize > maxPcmDataSize)
-        return fail(translated("Decoded WAV exceeds the RIFF file size limit"));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Decoded WAV exceeds the RIFF file size limit")));
 
     const QByteArray header = m_mediaImportService.makePcmWavHeader(static_cast<quint32>(pcmDataSize));
     if (header.size() != MediaImportService::wavHeaderSize || !m_wavOutputFile->seek(0)
         || m_wavOutputFile->write(header.constData(), header.size()) != header.size() || !m_wavOutputFile->flush())
     {
-        return fail(translated("Can't finalize WAV header: ") + m_wavOutputFile->errorString());
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't finalize WAV header: %1"))
+                            .arg(m_wavOutputFile->errorString()));
     }
 
     const QFileInfo destinationInfo(m_currentItem.destinationPath);
     if (destinationInfo.exists() || destinationInfo.isSymLink())
-        return fail(translated("File already exists: ") + destinationInfo.fileName());
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1"))
+                            .arg(destinationInfo.fileName()));
 
     if (!m_wavOutputFile->commit())
-        return fail(translated("Can't commit WAV file: ") + m_wavOutputFile->errorString());
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't commit WAV file: %1"))
+                            .arg(m_wavOutputFile->errorString()));
 
     return true;
 }
@@ -192,13 +200,14 @@ void WavImportQueue::handleBufferReady()
     const QAudioBuffer buffer = m_decoder.read();
     if (!buffer.isValid() || buffer.byteCount() <= 0)
     {
-        failCurrent(translated("Decoder produced an invalid audio buffer"));
+        failCurrent(translated(QT_TRANSLATE_NOOP("SdContentModel", "Decoder produced an invalid audio buffer")));
         return;
     }
 
     if (m_wavOutputFile->write(buffer.constData<char>(), buffer.byteCount()) != buffer.byteCount())
     {
-        failCurrent(translated("Can't write decoded audio data: ") + m_wavOutputFile->errorString());
+        failCurrent(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't write decoded audio data: %1"))
+                            .arg(m_wavOutputFile->errorString()));
         return;
     }
 
@@ -228,7 +237,7 @@ void WavImportQueue::handleDecodingChanged(bool isDecoding)
     {
         QString error = m_decoder.errorString();
         if (error.isEmpty())
-            error = translated("WAV decoding failed");
+            error = translated(QT_TRANSLATE_NOOP("SdContentModel", "WAV decoding failed"));
         failCurrent(error);
         return;
     }
@@ -252,7 +261,7 @@ void WavImportQueue::handleDecodingError(QAudioDecoder::Error error)
 
     QString message = m_decoder.errorString();
     if (message.isEmpty())
-        message = translated("WAV decoding failed");
+        message = translated(QT_TRANSLATE_NOOP("SdContentModel", "WAV decoding failed"));
     failCurrent(message);
 }
 

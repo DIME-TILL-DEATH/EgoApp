@@ -53,8 +53,6 @@ public:
     ~UiCore() override;
     UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            LocalizationService::TranslatorFactory translatorFactory, QObject *parent = nullptr);
-
-
     Q_INVOKABLE void initialize();
 
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
@@ -70,7 +68,6 @@ public:
     bool workspaceDiscoveryIncomplete() const;
     bool workspaceDiscoveryInProgress() const;
     bool workspaceDiscoveryHasInvalidCandidates() const;
-
 
     Q_INVOKABLE void addPlaylist(QString playlistPath);
     Q_INVOKABLE bool createPlaylist(const QString &parentPath, const QString &name);
