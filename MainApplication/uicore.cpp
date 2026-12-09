@@ -5,7 +5,7 @@
 #include <QQmlEngine>
 #include <QStandardItem>
 #include <QDir>
-#include <QTimer>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include <memory>
 #include <utility>
@@ -30,6 +30,7 @@ UiCore::UiCore(QObject *parent)
                                                                     m_playlistService, m_sdContentModel);
     m_ownedWorkspaceDiscovery = createQtWorkspaceDiscovery(m_workspaceFileSystem);
     m_workspaceDiscovery = m_ownedWorkspaceDiscovery.get();
+    connectWorkspaceDiscoveryWatcher();
     m_ownedWorkspaceAccess = createPlatformWorkspaceAccess();
     m_workspaceAccess = m_ownedWorkspaceAccess.get();
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore);
@@ -60,6 +61,9 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
 
 UiCore::~UiCore()
 {
+    disconnect(&m_workspaceDiscoveryWatcher, nullptr, this, nullptr);
+    m_workspaceDiscoveryWatcher.waitForFinished();
+
     if (m_workspaceAccess)
         m_workspaceAccess->releaseCurrentAccess();
 }
@@ -81,6 +85,7 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
             [this] { m_playlistService.refreshMediaValidity(); });
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_workspaceFileSystem,
                                                                     m_playlistService, m_sdContentModel);
+    connectWorkspaceDiscoveryWatcher();
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore, std::move(translatorFactory));
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
@@ -367,12 +372,17 @@ void UiCore::startWorkspaceDiscovery()
     m_workspaceDiscoveryResult = {};
     emit workspaceDiscoveryChanged();
 
-    // Let QML present the searching state before the synchronous volume scan starts.
-    QTimer::singleShot(50, this, [this] {
+    UiCoreWorkspaceDiscovery *const discovery = m_workspaceDiscovery;
+    m_workspaceDiscoveryWatcher.setFuture(QtConcurrent::run([discovery] { return discovery->discover(); }));
+}
+
+void UiCore::connectWorkspaceDiscoveryWatcher()
+{
+    connect(&m_workspaceDiscoveryWatcher, &QFutureWatcher<WorkspaceDiscoveryResult>::finished, this, [this] {
         if (!m_workspaceDiscoveryInProgress)
             return;
 
-        discoverWorkspaces();
+        applyWorkspaceDiscoveryResult(m_workspaceDiscoveryWatcher.result());
         m_workspaceDiscoveryInProgress = false;
         emit workspaceDiscoveryChanged();
     });
@@ -383,7 +393,12 @@ void UiCore::discoverWorkspaces()
     if (!m_workspaceDiscovery)
         return;
 
-    m_workspaceDiscoveryResult = m_workspaceDiscovery->discover();
+    applyWorkspaceDiscoveryResult(m_workspaceDiscovery->discover());
+}
+
+void UiCore::applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result)
+{
+    m_workspaceDiscoveryResult = std::move(result);
 
     QList<MountedWorkspaceVolume> validCandidates;
     for (const MountedWorkspaceVolume &candidate : m_workspaceDiscoveryResult.candidates)
