@@ -23,9 +23,9 @@ Window {
     property var candidateOverride: null
     property bool discoveryDialogVisible: discoveryDialog.visible
     property string discoveryDialogState: discoveryDialog.presentationState
-    property bool startupFoundButtonVisible: discoveryDialog.foundButtonVisible
-    property bool startupOtherButtonVisible: discoveryDialog.otherButtonVisible
-    property bool startupManualButtonVisible: discoveryDialog.manualButtonVisible
+    property bool discoveryFoundButtonVisible: discoveryDialog.foundButtonVisible
+    property bool discoveryOtherButtonVisible: discoveryDialog.otherButtonVisible
+    property bool discoveryManualButtonVisible: discoveryDialog.manualButtonVisible
     property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
     property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
