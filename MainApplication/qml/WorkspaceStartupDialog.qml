@@ -61,68 +61,67 @@ ApplicationWindow {
         state: root.candidates.length > 0 ? "workspaceFound" : UiCore.workspaceDiscoveryIncomplete ? "workspaceDiscoveryIncomplete" : "workspaceNotFound"
 
         states: [
-        State {
-            name: "workspaceFound"
-            PropertyChanges {
-                target: _foundMessage
-                visible: true
-                text: qsTr("EgoGIG SD card(s) containing system.ego were found. Choose a card or select another workspace.")
+            State {
+                name: "workspaceFound"
+                PropertyChanges {
+                    target: _foundMessage
+                    visible: true
+                    text: qsTr("EgoGIG SD card(s) containing system.ego were found. Choose a card or select another workspace.")
+                }
+                PropertyChanges {
+                    target: _notFoundMessage
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _foundActions
+                    visible: true
+                }
+                PropertyChanges {
+                    target: _manualActions
+                    visible: false
+                }
+            },
+            State {
+                name: "workspaceNotFound"
+                PropertyChanges {
+                    target: _foundMessage
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _notFoundMessage
+                    visible: true
+                    text: qsTr("No EgoGIG SD card containing system.ego was found. Choose a workspace folder to continue.")
+                }
+                PropertyChanges {
+                    target: _foundActions
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _manualActions
+                    visible: true
+                }
+            },
+            State {
+                name: "workspaceDiscoveryIncomplete"
+                PropertyChanges {
+                    target: _foundMessage
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _notFoundMessage
+                    visible: true
+                    text: qsTr("No usable EgoGIG SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.")
+                }
+                PropertyChanges {
+                    target: _foundActions
+                    visible: false
+                }
+                PropertyChanges {
+                    target: _manualActions
+                    visible: true
+                }
             }
-            PropertyChanges {
-                target: _notFoundMessage
-                visible: false
-            }
-            PropertyChanges {
-                target: _foundActions
-                visible: true
-            }
-            PropertyChanges {
-                target: _manualActions
-                visible: false
-            }
-        },
-        State {
-            name: "workspaceNotFound"
-            PropertyChanges {
-                target: _foundMessage
-                visible: false
-            }
-            PropertyChanges {
-                target: _notFoundMessage
-                visible: true
-                text: qsTr("No EgoGIG SD card containing system.ego was found. Choose a workspace folder to continue.")
-            }
-            PropertyChanges {
-                target: _foundActions
-                visible: false
-            }
-            PropertyChanges {
-                target: _manualActions
-                visible: true
-            }
-        },
-        State {
-            name: "workspaceDiscoveryIncomplete"
-            PropertyChanges {
-                target: _foundMessage
-                visible: false
-            }
-            PropertyChanges {
-                target: _notFoundMessage
-                visible: true
-                text: qsTr("No usable EgoGIG SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.")
-            }
-            PropertyChanges {
-                target: _foundActions
-                visible: false
-            }
-            PropertyChanges {
-                target: _manualActions
-                visible: true
-            }
-        }
-    ]
-
+        ]
     }
 
     ColumnLayout {
