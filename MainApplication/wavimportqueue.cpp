@@ -69,7 +69,8 @@ void WavImportQueue::processNext(quint64 generation)
     if (destinationInfo.exists() || destinationInfo.isSymLink())
     {
         completeCurrent(WavImportResult::Status::Skipped,
-                        translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1")).arg(destinationInfo.fileName()));
+                        translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1"))
+                                .arg(destinationInfo.fileName()));
         scheduleNext(generation);
         return;
     }
@@ -77,9 +78,12 @@ void WavImportQueue::processNext(quint64 generation)
     m_wavOutputFile = m_mediaImportService.createWavOutputFile(m_currentItem.destinationPath);
     if (!m_wavOutputFile || !m_wavOutputFile->open())
     {
-        const QString writerError =
-                m_wavOutputFile ? m_wavOutputFile->errorString() : translated(QT_TRANSLATE_NOOP("SdContentModel", "WAV output factory returned no writer"));
-        completeCurrent(WavImportResult::Status::Failed, translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't create temporary WAV file: %1")).arg(writerError));
+        const QString writerError = m_wavOutputFile
+                ? m_wavOutputFile->errorString()
+                : translated(QT_TRANSLATE_NOOP("SdContentModel", "WAV output factory returned no writer"));
+        completeCurrent(WavImportResult::Status::Failed,
+                        translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't create temporary WAV file: %1"))
+                                .arg(writerError));
         scheduleNext(generation);
         return;
     }
@@ -87,7 +91,8 @@ void WavImportQueue::processNext(quint64 generation)
     const QByteArray placeholderHeader(MediaImportService::wavHeaderSize, '\0');
     if (m_wavOutputFile->write(placeholderHeader.constData(), placeholderHeader.size()) != placeholderHeader.size())
     {
-        const QString error = translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't initialize temporary WAV file: %1")).arg(m_wavOutputFile->errorString());
+        const QString error = translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't initialize temporary WAV file: %1"))
+                                      .arg(m_wavOutputFile->errorString());
         completeCurrent(WavImportResult::Status::Failed, error);
         scheduleNext(generation);
         return;
@@ -152,15 +157,18 @@ bool WavImportQueue::finalizeCurrent(QString *errorMessage)
     if (header.size() != MediaImportService::wavHeaderSize || !m_wavOutputFile->seek(0)
         || m_wavOutputFile->write(header.constData(), header.size()) != header.size() || !m_wavOutputFile->flush())
     {
-        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't finalize WAV header: %1")).arg(m_wavOutputFile->errorString()));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't finalize WAV header: %1"))
+                            .arg(m_wavOutputFile->errorString()));
     }
 
     const QFileInfo destinationInfo(m_currentItem.destinationPath);
     if (destinationInfo.exists() || destinationInfo.isSymLink())
-        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1")).arg(destinationInfo.fileName()));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1"))
+                            .arg(destinationInfo.fileName()));
 
     if (!m_wavOutputFile->commit())
-        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't commit WAV file: %1")).arg(m_wavOutputFile->errorString()));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't commit WAV file: %1"))
+                            .arg(m_wavOutputFile->errorString()));
 
     return true;
 }
@@ -198,7 +206,8 @@ void WavImportQueue::handleBufferReady()
 
     if (m_wavOutputFile->write(buffer.constData<char>(), buffer.byteCount()) != buffer.byteCount())
     {
-        failCurrent(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't write decoded audio data: %1")).arg(m_wavOutputFile->errorString()));
+        failCurrent(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't write decoded audio data: %1"))
+                            .arg(m_wavOutputFile->errorString()));
         return;
     }
 
