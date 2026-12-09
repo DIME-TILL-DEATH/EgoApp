@@ -86,8 +86,7 @@ private slots:
         QObject *const stateGroup =
                 discoveryDialog->findChild<QObject *>(QStringLiteral("workspaceDiscoveryPresentationStates"));
         QVERIFY(stateGroup);
-        QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(
-                QStringLiteral("StateGroup")));
+        QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(QStringLiteral("StateGroup")));
         QVERIFY(root->property("discoveryDialogHasThemedBackground").toBool());
         QVERIFY(root->property("discoveryManualButtonVisible").toBool());
         QVERIFY(!root->property("discoveryFoundButtonVisible").toBool());
@@ -146,18 +145,15 @@ private slots:
         QObject *const currentPlaylist = root->property("currentPlaylist").value<QObject *>();
         QVERIFY(currentPlaylist);
 
-        QObject *const discoveryDialog =
-                root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
+        QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
         QVERIFY(discoveryDialog);
         QVERIFY(!discoveryDialog->property("visible").toBool());
         QVERIFY(QMetaObject::invokeMethod(discoveryDialog, "openForDiscovery"));
         QTRY_VERIFY(root->property("workspaceDiscoveryInProgress").toBool());
-        QTRY_COMPARE(root->property("discoveryDialogState").toString(),
-                     QStringLiteral("workspaceDiscoveryInProgress"));
+        QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceDiscoveryInProgress"));
         QVERIFY(discoveryDialog->property("visible").toBool());
         QTRY_VERIFY(!root->property("workspaceDiscoveryInProgress").toBool());
-        QVERIFY(root->property("discoveryDialogState").toString()
-                != QStringLiteral("workspaceDiscoveryInProgress"));
+        QVERIFY(root->property("discoveryDialogState").toString() != QStringLiteral("workspaceDiscoveryInProgress"));
         QCOMPARE(root->property("observedWorkspace").toString(), firstPath);
         QVERIFY(discoveryDialog->property("visible").toBool());
         discoveryDialog->setProperty("discoveryDialogRequested", false);
