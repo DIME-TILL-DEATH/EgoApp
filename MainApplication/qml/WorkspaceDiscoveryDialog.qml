@@ -73,7 +73,7 @@ ApplicationWindow {
 
     StateGroup {
         id: _presentationStateGroup
-        objectName: "workspaceStartupPresentationStates"
+        objectName: "workspaceDiscoveryPresentationStates"
         state: UiCore.workspaceDiscoveryInProgress ? "workspaceDiscoveryInProgress" : root.candidates.length > 0 ? "workspaceFound" : UiCore.workspaceDiscoveryIncomplete ? "workspaceDiscoveryIncomplete" : "workspaceNotFound"
 
         states: [
