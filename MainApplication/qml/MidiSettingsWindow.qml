@@ -69,6 +69,7 @@ ApplicationWindow {
                 }
 
                 Repeater {
+                    objectName: "midiCommandRepeater"
                     model: midiSettingsWindow.settings.commands
 
                     delegate: RowLayout {
@@ -91,7 +92,7 @@ ApplicationWindow {
                             currentIndex: modelData.type
                             enabled: midiSettingsWindow.settings.loaded
 
-                            onActivated: function(activatedIndex) {
+                            onActivated: function (activatedIndex) {
                                 if (activatedIndex === 0 && commandValue.value === 0)
                                     commandValue.value = 1;
                                 else if (activatedIndex !== 0 && commandValue.value > 127)
@@ -145,7 +146,7 @@ ApplicationWindow {
                     currentIndex: midiSettingsWindow.selectedSongMapping.type
                     enabled: midiSettingsWindow.settings.loaded
 
-                    onActivated: function(activatedIndex) {
+                    onActivated: function (activatedIndex) {
                         if (activatedIndex === 0 && mappingValue.value === 0)
                             mappingValue.value = 1;
                         else if (activatedIndex !== 0 && mappingValue.value > 127)
