@@ -22,6 +22,46 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="55"/>
+        <source>Select workspace...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="75"/>
+        <source>Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="83"/>
+        <source>Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="86"/>
+        <source>No workspace was found on the volumes that could be inspected. Other mounted volumes may contain a workspace.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="92"/>
+        <source>Some volumes contain an invalid workspace marker or unsupported folder structure.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="77"/>
+        <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="96"/>
+        <source>Use workspace on %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="105"/>
+        <source>Retry disk discovery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="196"/>
         <source>Converting and uploading. Files left: </source>
         <translation type="unfinished"></translation>
@@ -157,6 +197,10 @@
     </message>
 <message><source>Tab: switch navigation context</source><translation>Tab: switch navigation context</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: navigate the active list</translation></message><message><source>Space: play/pause selected item</source><translation>Space: play/pause selected item</translation></message>
 
+    <message>
+        <source>Find EgoGIG4 SD card…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -568,4 +612,102 @@
             <translation>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</translation>
         </message>
     </context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>This folder can't be used as a workspace</source><translation type="unfinished"></translation></message>
+    <message><source>The workspace directory is unavailable or unreadable.</source><translation type="unfinished"></translation></message>
+    <message><source>The PLAYLIST path is not a supported directory.</source><translation type="unfinished"></translation></message>
+    <message><source>The PLAYLIST directory is unavailable or unreadable.</source><translation type="unfinished"></translation></message>
+    <message><source>Can't prepare the selected workspace</source><translation type="unfinished"></translation></message>
+    <message><source>Can't save the workspace preference</source><translation type="unfinished"></translation></message>
+    <message><source>; unable to confirm restoration of the previous preference</source><translation type="unfinished"></translation></message>
+    <message><source>Can't obtain persistent access to the selected workspace.</source><translation type="unfinished"></translation></message>
+    <message><source>No workspace bookmark is saved.</source><translation type="unfinished"></translation></message>
+    <message><source>The saved workspace bookmark can't be resolved.</source><translation type="unfinished"></translation></message>
+    <message><source>macOS denied access to the saved workspace.</source><translation type="unfinished"></translation></message>
+    <message><source>The stale workspace bookmark can't be refreshed.</source><translation type="unfinished"></translation></message>
+    <message><source>Select the folder that represents the root of your EgoGIG SD card.</source><translation type="unfinished"></translation></message>
+    <message><source>Can't create a persistent workspace bookmark.</source><translation type="unfinished"></translation></message>
+    <message><source>macOS denied access to the selected workspace.</source><translation type="unfinished"></translation></message>
+</context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>Can't save the restored workspace bookmark.</source><translation type="unfinished"></translation></message>
+    <message><source>The saved workspace is unavailable.</source><translation type="unfinished"></translation></message>
+    <message><source>The saved workspace bookmark can't be restored.</source><translation type="unfinished"></translation></message>
+</context>
+
+<context>
+    <name>WorkspaceDiscoveryDialog</name>
+    <message>
+        <source>Workspace discovery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Searching for an EgoGIG4 SD card…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EgoGIG4 SD card found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One or more EgoGIG4 SD cards containing system.ego were found. Choose a card or select another workspace.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found. Choose a workspace folder to continue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SD card search was incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find an EgoGIG4 SD card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workspace is not selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose Workspace…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose another Workspace…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

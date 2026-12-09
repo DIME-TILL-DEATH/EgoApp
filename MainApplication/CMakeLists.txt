@@ -48,6 +48,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     QuickControls2
     Svg
     Multimedia
+    Concurrent
     LinguistTools
 )
 qt_policy(SET QTP0001 NEW)
@@ -159,6 +160,8 @@ target_sources(${EGOGIG_APP_TARGET}
         uicoredependencies.h
         uicoredependencies_p.h
         uicoredependencies.cpp
+        workspacediscovery.h
+        workspacediscovery.cpp
         workspacecoordinator.h
         workspacecoordinator.cpp
         localizationservice.h
@@ -168,6 +171,19 @@ target_sources(${EGOGIG_APP_TARGET}
         externaltoolplatform.cpp
         ${RCC_FILES}
 )
+
+if(APPLE AND NOT IOS)
+    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspaceaccess_mac.mm")
+    find_library(EGOGIG_APPKIT_FRAMEWORK AppKit REQUIRED)
+    find_library(EGOGIG_FOUNDATION_FRAMEWORK Foundation REQUIRED)
+    target_link_libraries(${EGOGIG_APP_TARGET} PRIVATE
+        ${EGOGIG_APPKIT_FRAMEWORK}
+        ${EGOGIG_FOUNDATION_FRAMEWORK}
+    )
+else()
+    set(EGOGIG_WORKSPACE_ACCESS_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/workspaceaccess_stub.cpp")
+endif()
+target_sources(${EGOGIG_APP_TARGET} PRIVATE ${EGOGIG_WORKSPACE_ACCESS_SOURCE})
 
 target_include_directories(${EGOGIG_APP_TARGET}
     PRIVATE
@@ -184,6 +200,7 @@ target_link_libraries(${EGOGIG_APP_TARGET}
         Qt6::Qml
         Qt6::QuickControls2
         Qt6::Multimedia
+        Qt6::Concurrent
         WavHeader
 )
 
@@ -399,6 +416,9 @@ if(APPLE)
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E rm -rf "${MAS_DIR}"
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory "${MAS_DIR}"
             COMMAND "$<$<CONFIG:Release>:ditto>" "${RELEASE_APP_PATH}" "${MAS_APP}"
+            COMMAND "$<$<CONFIG:Release>:/usr/libexec/PlistBuddy>"
+                -c "Set :EgoGIGDistribution AppStore"
+                "${MAS_APP}/Contents/Info.plist"
             VERBATIM
         )
 

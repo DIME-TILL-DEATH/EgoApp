@@ -9,6 +9,8 @@ import QtQml
 ApplicationWindow {
     id: _mainWindow
 
+    property bool startupReady: false
+
     width: 800
     height: 400
 
@@ -17,23 +19,38 @@ ApplicationWindow {
     minimumHeight: 400
     maximumHeight: 1000
 
-    visible: true
+    visible: false
 
     // Modal dialogs dim the application window with an almost opaque black overlay.
     Overlay.modal: Rectangle {
         color: "#E6000000"
     }
-    Component.onCompleted: UiCore.initialize()
+    Component.onCompleted: {
+        UiCore.initialize();
+        startupReady = true;
+        if (!UiCore.workspaceSelectionRequired)
+            _mainWindow.show();
+    }
     title: "EgoGig" + " v." + Qt.application.version
 
     Settings {
         property alias width: _mainWindow.width
         property alias height: _mainWindow.height
 
-        property alias workspacePath: _folderDialog.currentFolder
+        property alias workspacePath: _workspaceDiscoveryDialog.folderDialogCurrentFolder
     }
 
-    header: MainMenu {}
+    WorkspaceDiscoveryDialog {
+        id: _workspaceDiscoveryDialog
+
+        startupReady: _mainWindow.startupReady
+
+        onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
+    }
+
+    header: MainMenu {
+        onFindEgoGigSdCardRequested: _workspaceDiscoveryDialog.openForDiscovery()
+    }
 
     GridLayout {
         id: _contentLayout
@@ -51,15 +68,17 @@ ApplicationWindow {
             Layout.columnSpan: 3
             Layout.fillWidth: true
 
-            text: UiCore.workspacePath
-
-            onClicked: _folderDialog.open()
+            text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
+            onClicked: {
+                if (UiCore.workspaceAccessRequiresAuthorization)
+                    UiCore.requestWorkspaceSelection();
+                else
+                    _folderDialog.open();
+            }
 
             FolderDialog {
                 id: _folderDialog
-
-                // currentFolder: UiCore.workspacePath
-
+                currentFolder: _workspaceDiscoveryDialog.folderDialogCurrentFolder
                 onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
             }
         }
@@ -122,6 +141,7 @@ ApplicationWindow {
 
         PlaylistEditor {
             id: _playlistEditor
+            enabled: !UiCore.workspaceSelectionRequired
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -129,6 +149,7 @@ ApplicationWindow {
 
         SdContentEditor {
             id: _sdContentEditor
+            enabled: !UiCore.workspaceSelectionRequired
             Layout.fillWidth: true
             Layout.fillHeight: true
         }
@@ -276,6 +297,11 @@ ApplicationWindow {
 
     Connections {
         target: UiCore
+
+        function onWorkspaceChanged() {
+            if (!UiCore.workspaceSelectionRequired)
+                _mainWindow.show();
+        }
 
         function onErrorOccurred(description) {
             _errorDialog.informativeText = description;

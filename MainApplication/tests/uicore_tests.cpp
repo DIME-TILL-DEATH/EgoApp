@@ -1,9 +1,12 @@
 #include "uicore.h"
 #include "support/fake_settings_store.h"
 #include "support/fake_workspace_file_system.h"
+#include "support/fake_workspace_access.h"
 #include "support/fake_localization_translator.h"
 
 #include <QCoreApplication>
+
+#include <atomic>
 #include <QDir>
 #include <QFile>
 #include <QPointer>
@@ -15,7 +18,21 @@
 
 using TestSupport::FakeLocalizationFactory;
 using TestSupport::FakeSettingsStore;
+using TestSupport::FakeWorkspaceAccess;
 using TestSupport::FakeWorkspaceFileSystem;
+
+class FakeWorkspaceDiscovery final : public UiCoreWorkspaceDiscovery
+{
+public:
+    WorkspaceDiscoveryResult discover() override
+    {
+        ++calls;
+        return result;
+    }
+
+    WorkspaceDiscoveryResult result;
+    std::atomic_int calls { 0 };
+};
 
 class UiCoreTests final : public QObject
 {
@@ -39,6 +56,488 @@ private:
     }
 
 private slots:
+
+    void initializeLeavesWorkspaceUnselectedWhenNoPreferenceExists()
+    {
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+
+        UiCore core(settings, fileSystem);
+        core.initialize();
+
+        QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(core.workspaceSelectionRequired());
+        QVERIFY(core.availablePlaylists().isEmpty());
+        QVERIFY(core.sdContentModel()->workspacePath().isEmpty());
+        QVERIFY(!core.sdContentModel()->rootIndex().isValid());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
+    }
+
+    void initializeDiscoversCandidatesWhenWorkspaceSelectionIsRequired()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCandidates-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString sdCardPath = temporaryRoot.filePath(QStringLiteral("SD Card"));
+        const QString backupPath = temporaryRoot.filePath(QStringLiteral("Backup"));
+        QVERIFY(QDir().mkpath(sdCardPath));
+        QVERIFY(QDir().mkpath(backupPath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("SD Card"), sdCardPath, true },
+                                        { QStringLiteral("Backup"), backupPath, true } };
+        discovery.result.completeness = WorkspaceDiscoveryCompleteness::Partial;
+        discovery.result.inaccessibleVolumes.append(QStringLiteral("External Drive"));
+
+        UiCore core(settings, fileSystem, discovery);
+        QSignalSpy discoveryChanges(&core, &UiCore::workspaceDiscoveryChanged);
+        QVERIFY(discoveryChanges.isValid());
+        core.initialize();
+
+        QTRY_COMPARE(discovery.calls.load(), 1);
+        QVERIFY(core.workspaceSelectionRequired());
+        QCOMPARE(core.workspaceCandidates().size(), 2);
+        QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("displayName")).toString(),
+                 QStringLiteral("SD Card"));
+        QVERIFY(core.workspaceDiscoveryIncomplete());
+        QCOMPARE(discoveryChanges.count(), 1);
+
+        core.retryWorkspaceDiscovery();
+        QVERIFY(core.workspaceDiscoveryInProgress());
+        QTRY_COMPARE(discovery.calls.load(), 2);
+        QTRY_VERIFY(!core.workspaceDiscoveryInProgress());
+        QVERIFY(discoveryChanges.count() >= 3);
+    }
+
+    void discoverWorkspacesCanRunWithoutChangingTheActiveWorkspace()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppManualDiscovery-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString activeWorkspace = temporaryRoot.filePath(QStringLiteral("Active"));
+        const QString discoveredWorkspace = temporaryRoot.filePath(QStringLiteral("Discovered SD"));
+        QVERIFY(QDir().mkpath(activeWorkspace));
+        QVERIFY(QDir().mkpath(discoveredWorkspace));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), activeWorkspace);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("EgoGIG SD"), discoveredWorkspace, true } };
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QCOMPARE(discovery.calls.load(), 0);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(activeWorkspace).absolutePath());
+
+        QSignalSpy discoveryChanges(&core, &UiCore::workspaceDiscoveryChanged);
+        QVERIFY(discoveryChanges.isValid());
+        core.startWorkspaceDiscovery();
+
+        QVERIFY(core.workspaceDiscoveryInProgress());
+        QTRY_VERIFY(!core.workspaceDiscoveryInProgress());
+
+        QCOMPARE(discovery.calls.load(), 1);
+        QCOMPARE(core.workspaceCandidates().size(), 1);
+        QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("rootPath")).toString(),
+                 discoveredWorkspace);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(activeWorkspace).absolutePath());
+        QVERIFY(discoveryChanges.count() >= 2);
+    }
+
+    void standaloneCanActivateDiscoveredWorkspaceWithoutFolderDialog()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppStandaloneCandidate-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("EgoGIG SD"), workspacePath, true } };
+        FakeWorkspaceAccess access;
+        access.required = false;
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QVERIFY(core.workspaceSelectionRequired());
+        QCOMPARE(core.workspaceCandidates().size(), 1);
+
+        core.selectDiscoveredWorkspace(workspacePath);
+
+        QCOMPARE(access.requestCalls, 0);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
+    }
+
+    void appStoreDiscoveredWorkspaceStillRequestsSystemAuthorization()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppAppStoreCandidate-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString discoveredPath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        const QString authorizedPath = temporaryRoot.filePath(QStringLiteral("AuthorizedWorkspace"));
+        QVERIFY(QDir().mkpath(discoveredPath));
+        QVERIFY(QDir().mkpath(authorizedPath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("EgoGIG SD"), discoveredPath, true } };
+        FakeWorkspaceAccess access;
+        access.requestResult = {
+            WorkspaceAccessOutcome::Granted, authorizedPath, QByteArray("app-store-bookmark"), false, {}
+        };
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QVERIFY(core.workspaceSelectionRequired());
+
+        core.selectDiscoveredWorkspace(discoveredPath);
+
+        QCOMPARE(access.requestCalls, 1);
+        QCOMPARE(access.lastSuggestedPath, discoveredPath);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(authorizedPath).absolutePath());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(),
+                 QByteArray("app-store-bookmark"));
+    }
+
+    void initializeDoesNotOfferCandidateWithInvalidPlaylistStructure()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppInvalidCandidate-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+        QFile invalidPlaylistRoot(QDir(workspacePath).filePath(QStringLiteral("PLAYLIST")));
+        QVERIFY(invalidPlaylistRoot.open(QIODevice::WriteOnly));
+        QVERIFY(invalidPlaylistRoot.write("not a directory") > 0);
+        invalidPlaylistRoot.close();
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = {
+            { QStringLiteral("Malformed SD"), workspacePath, true },
+        };
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QVERIFY(core.workspaceSelectionRequired());
+        QVERIFY(core.workspaceCandidates().isEmpty());
+        QVERIFY(core.workspaceDiscoveryHasInvalidCandidates());
+    }
+
+    void initializeClassifiesStructurallyUnreadableCandidateAsInaccessible()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppUnreadableCandidate-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.unreadablePaths.append(QDir::cleanPath(workspacePath));
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("Locked SD"), workspacePath, true } };
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QVERIFY(core.workspaceCandidates().isEmpty());
+        QVERIFY(core.workspaceDiscoveryIncomplete());
+        QVERIFY(!core.workspaceDiscoveryHasInvalidCandidates());
+    }
+
+    void initializeClassifiesUnreadablePlaylistDirectoryAsInaccessible()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppUnreadablePlaylist-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        const QString playlistPath = QDir(workspacePath).filePath(QStringLiteral("PLAYLIST"));
+        QVERIFY(QDir().mkpath(playlistPath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        fileSystem.unreadablePaths.append(QDir::cleanPath(playlistPath));
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("Locked SD"), workspacePath, true } };
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QVERIFY(core.workspaceCandidates().isEmpty());
+        QVERIFY(core.workspaceDiscoveryIncomplete());
+        QVERIFY(!core.workspaceDiscoveryHasInvalidCandidates());
+    }
+
+    void initializeDoesNotDiscoverWhenSavedWorkspaceIsAvailable()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppSavedWorkspace-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.path() + QStringLiteral("/Workspace");
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspacePath);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QCOMPARE(discovery.calls.load(), 0);
+        QVERIFY(core.workspaceCandidates().isEmpty());
+        QVERIFY(!core.workspaceDiscoveryIncomplete());
+        QVERIFY(!core.workspaceSelectionRequired());
+    }
+
+    void initializeRestoresWorkspaceFromSecurityScopedBookmark()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppBookmarkRestore-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), QStringLiteral("/old/untrusted/path"));
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("saved-bookmark"));
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("refreshed-bookmark"), true, {}
+        };
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+
+        QCOMPARE(access.restoreCalls, 1);
+        QCOMPARE(access.lastRestoredBookmark, QByteArray("saved-bookmark"));
+        QCOMPARE(access.commitCalls, 1);
+        QCOMPARE(discovery.calls.load(), 0);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(),
+                 QDir(workspacePath).absolutePath());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(),
+                 QByteArray("refreshed-bookmark"));
+    }
+
+    void initializeDoesNotTrustSavedPathWhenSecurityBookmarkCannotBeRestored()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppBookmarkFailure-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString legacyPath = temporaryRoot.filePath(QStringLiteral("LegacyWorkspace"));
+        QVERIFY(QDir().mkpath(legacyPath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), legacyPath);
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("unresolvable"));
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Unavailable, {}, {}, false, QStringLiteral("Bookmark unavailable")
+        };
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+
+        QCOMPARE(access.restoreCalls, 1);
+        QCOMPARE(access.discardCalls, 1);
+        QCOMPARE(discovery.calls.load(), 1);
+        QVERIFY(core.workspaceSelectionRequired());
+        QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_bookmark")));
+    }
+
+    void appStoreSelectionPersistsBookmarkOnlyAfterWorkspacePreparation()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppBookmarkSelection-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.requestResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("new-bookmark"), false, {}
+        };
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QVERIFY(core.workspaceSelectionRequired());
+        QVERIFY(core.workspaceAccessRequiresAuthorization());
+
+        core.requestWorkspaceSelection(QStringLiteral("/Volumes/SD Card"));
+
+        QCOMPARE(access.requestCalls, 1);
+        QCOMPARE(access.lastSuggestedPath, QStringLiteral("/Volumes/SD Card"));
+        QCOMPARE(access.commitCalls, 1);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(), QByteArray("new-bookmark"));
+    }
+
+    void cancelledAppStoreSelectionPreservesCurrentWorkspaceAndAccess()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppBookmarkCancel-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("saved-bookmark"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("saved-bookmark"), false, {}
+        };
+        access.requestResult = { WorkspaceAccessOutcome::Cancelled, {}, {}, false, {} };
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QCOMPARE(access.commitCalls, 1);
+        const QString activePath = core.workspacePath();
+
+        core.requestWorkspaceSelection(QStringLiteral("/Volumes/Another Card"));
+
+        QCOMPARE(access.requestCalls, 1);
+        QCOMPARE(access.discardCalls, 0);
+        QCOMPARE(core.workspacePath(), activePath);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(),
+                 QByteArray("saved-bookmark"));
+    }
+
+    void appStoreReleasesRestoredSecurityScopeWhenUiCoreIsDestroyed()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppBookmarkLifetime-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("saved-bookmark"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.restoreResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("saved-bookmark"), false, {}
+        };
+
+        {
+            UiCore core(settings, fileSystem, discovery, access);
+            core.initialize();
+            QCOMPARE(access.commitCalls, 1);
+            QCOMPARE(access.releaseCalls, 0);
+        }
+
+        QCOMPARE(access.releaseCalls, 1);
+    }
+
+    void appStoreIgnoresLegacySavedPathWithoutBookmark()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppUnbookmarkedPath-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspacePath);
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+
+        QVERIFY(core.workspaceSelectionRequired());
+        QVERIFY(core.workspacePath().isEmpty());
+        QCOMPARE(discovery.calls.load(), 1);
+        QCOMPARE(access.restoreCalls, 0);
+    }
+
+    void failedAppStoreWorkspaceCommitDiscardsPendingSecurityScope()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppBookmarkCommitFailure-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.syncResult = false;
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.requestResult = {
+            WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("pending-bookmark"), false, {}
+        };
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QSignalSpy errors(&core, &UiCore::errorOccurred);
+        QVERIFY(errors.isValid());
+
+        core.requestWorkspaceSelection();
+
+        QCOMPARE(access.commitCalls, 0);
+        QCOMPARE(access.discardCalls, 1);
+        QVERIFY(core.workspaceSelectionRequired());
+        QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_bookmark")));
+        QCOMPARE(errors.count(), 1);
+    }
+
+    void standaloneWorkspaceSelectionUsesOrdinaryFilesystemAccess()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppStandaloneWorkspace-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString workspacePath = temporaryRoot.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(workspacePath));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("obsolete-bookmark"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        FakeWorkspaceAccess access;
+        access.required = false;
+
+        UiCore core(settings, fileSystem, discovery, access);
+        core.initialize();
+        QVERIFY(!core.workspaceAccessRequiresAuthorization());
+
+        core.setWorkspace(QUrl::fromLocalFile(workspacePath));
+
+        QCOMPARE(access.requestCalls, 0);
+        QCOMPARE(access.commitCalls, 0);
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_bookmark")));
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
+    }
+
     void publicApiUsesCorrectQtMetaObjectNames()
     {
         FakeSettingsStore settings;
@@ -47,6 +546,13 @@ private slots:
 
         const QMetaObject *const uiMetaObject = core.metaObject();
         QVERIFY(uiMetaObject->indexOfProperty("availablePlaylists") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceSelectionRequired") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceAccessRequiresAuthorization") >= 0);
+        QVERIFY(uiMetaObject->indexOfMethod("requestWorkspaceSelection(QString)") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceCandidates") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceDiscoveryIncomplete") >= 0);
+        QVERIFY(uiMetaObject->indexOfProperty("workspaceDiscoveryHasInvalidCandidates") >= 0);
+        QVERIFY(uiMetaObject->indexOfMethod("retryWorkspaceDiscovery()") >= 0);
         QCOMPARE(uiMetaObject->indexOfProperty("avaliablePlaylists"), -1);
         QVERIFY(uiMetaObject->indexOfMethod("runWavConverter()") >= 0);
         QCOMPARE(uiMetaObject->indexOfMethod("runWavConvertor()"), -1);
@@ -111,7 +617,6 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
 
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
 
         UiCore core(settings, fileSystem);
         core.initialize();
@@ -121,55 +626,34 @@ private slots:
         QVERIFY(settings.readKeys.contains(QStringLiteral("application_language")));
         QVERIFY(settings.writtenKeys.contains(QStringLiteral("application_language")));
         QCOMPARE(settings.syncCalls, 1);
-        QVERIFY(fileSystem.createdPaths.isEmpty());
     }
 
-    void initializeCreatesDefaultWorkspaceThroughInjectedFileSystem()
+    void initializeRequiresExplicitSelectionAndCanRetryAfterManualChoice()
     {
-        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppDefaultWorkspace-XXXXXX"));
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppExplicitWorkspace-XXXXXX"));
         QVERIFY(temporaryRoot.isValid());
+        const QString selectedWorkspace = temporaryRoot.path() + QStringLiteral("/SelectedWorkspace");
+        QVERIFY(QDir().mkpath(selectedWorkspace));
 
         FakeSettingsStore settings;
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
-
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
 
         UiCore core(settings, fileSystem);
-        core.initialize();
-
-        QCOMPARE(fileSystem.createdPaths, QStringList({ fileSystem.defaultPath }));
-        QVERIFY(QDir(fileSystem.defaultPath).exists());
-        QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
-    }
-
-    void initializeFailsAndCanRetryWhenDefaultWorkspaceCannotBeCreated()
-    {
-        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppDefaultRetry-XXXXXX"));
-        QVERIFY(temporaryRoot.isValid());
-
-        FakeSettingsStore settings;
-        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
-
-        FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
-        fileSystem.createDirectoryResult = false;
-
-        UiCore core(settings, fileSystem);
-        QSignalSpy errors(&core, &UiCore::errorOccurred);
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
-        QVERIFY(errors.isValid());
         QVERIFY(workspaceChanges.isValid());
 
         core.initialize();
+        QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
-        QCOMPARE(workspaceChanges.count(), 0);
-        QVERIFY(errors.count() >= 1);
+        QVERIFY(core.sdContentModel()->workspacePath().isEmpty());
+        QVERIFY(!core.sdContentModel()->rootIndex().isValid());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
 
-        fileSystem.createDirectoryResult = true;
-        core.initialize();
-
-        QCOMPARE(core.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
+        core.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(selectedWorkspace).absolutePath());
+        QCOMPARE(core.sdContentModel()->workspacePath(), QDir(selectedWorkspace).absolutePath());
         QCOMPARE(workspaceChanges.count(), 1);
     }
 
@@ -190,9 +674,11 @@ private slots:
         UiCore core(settings, fileSystem);
         core.initialize();
         QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(core.workspaceSelectionRequired());
 
         fileSystem.unreadablePaths.clear();
         core.initialize();
+        QVERIFY(!core.workspaceSelectionRequired());
         QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
     }
 

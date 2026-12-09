@@ -160,12 +160,15 @@ private slots:
         QVERIFY(errors.isValid());
 
         // The persisted location is temporarily unavailable. Initialization
-        // must fail without selecting a default workspace or publishing models.
+        // requires a new selection but must not publish or configure a workspace.
         core.initialize();
 
-        QCOMPARE(errors.count(), 1);
+        QCOMPARE(errors.count(), 0);
         QCOMPARE(workspaceChanges.count(), 0);
+        QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
+        QVERIFY(core.sdContentModel()->workspacePath().isEmpty());
+        QVERIFY(!core.sdContentModel()->rootIndex().isValid());
         QVERIFY(core.availablePlaylists().isEmpty());
         QVERIFY(!core.currentPlaylist());
 
@@ -175,7 +178,8 @@ private slots:
         core.initialize();
 
         const QString recoveredPath = QDir(workspacePath).absolutePath();
-        QCOMPARE(errors.count(), 1);
+        QCOMPARE(errors.count(), 0);
+        QVERIFY(!core.workspaceSelectionRequired());
         QCOMPARE(workspaceChanges.count(), 1);
         QCOMPARE(core.workspacePath(), recoveredPath);
         QCOMPARE(core.sdContentModel()->rootPath(), recoveredPath);

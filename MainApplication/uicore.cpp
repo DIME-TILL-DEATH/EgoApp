@@ -1,9 +1,12 @@
 #include "uicore.h"
 #include "uicoredependencies_p.h"
+#include "workspacediscovery.h"
 
 #include <QQmlEngine>
 #include <QStandardItem>
 #include <QDir>
+#include <QTimer>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include <memory>
 #include <utility>
@@ -26,6 +29,11 @@ UiCore::UiCore(QObject *parent)
             [this] { m_playlistService.refreshMediaValidity(); });
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_workspaceFileSystem,
                                                                     m_playlistService, m_sdContentModel);
+    m_ownedWorkspaceDiscovery = createQtWorkspaceDiscovery(m_workspaceFileSystem);
+    m_workspaceDiscovery = m_ownedWorkspaceDiscovery.get();
+    connectWorkspaceDiscoveryWatcher();
+    m_ownedWorkspaceAccess = createPlatformWorkspaceAccess();
+    m_workspaceAccess = m_ownedWorkspaceAccess.get();
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore);
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
@@ -34,6 +42,31 @@ UiCore::UiCore(QObject *parent)
 UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem, QObject *parent)
     : UiCore(settingsStore, workspaceFileSystem, LocalizationService::TranslatorFactory {}, parent)
 {
+}
+
+UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               UiCoreWorkspaceDiscovery &workspaceDiscovery, QObject *parent)
+    : UiCore(settingsStore, workspaceFileSystem, LocalizationService::TranslatorFactory {}, parent)
+{
+    m_workspaceDiscovery = &workspaceDiscovery;
+    m_ownedWorkspaceDiscovery.reset();
+}
+
+UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
+               UiCoreWorkspaceDiscovery &workspaceDiscovery, UiCoreWorkspaceAccess &workspaceAccess, QObject *parent)
+    : UiCore(settingsStore, workspaceFileSystem, workspaceDiscovery, parent)
+{
+    m_workspaceAccess = &workspaceAccess;
+    m_ownedWorkspaceAccess.reset();
+}
+
+UiCore::~UiCore()
+{
+    disconnect(&m_workspaceDiscoveryWatcher, nullptr, this, nullptr);
+    m_workspaceDiscoveryWatcher.waitForFinished();
+
+    if (m_workspaceAccess)
+        m_workspaceAccess->releaseCurrentAccess();
 }
 
 UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
@@ -53,6 +86,7 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
             [this] { m_playlistService.refreshMediaValidity(); });
     m_workspaceCoordinator = std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_workspaceFileSystem,
                                                                     m_playlistService, m_sdContentModel);
+    connectWorkspaceDiscoveryWatcher();
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore, std::move(translatorFactory));
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
@@ -60,12 +94,100 @@ UiCore::UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &wo
 
 void UiCore::initialize()
 {
-    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->initialize();
+    WorkspaceCoordinator::Result result;
+    QString accessError;
+    const bool requiresPersistentAccess = workspaceAccessRequiresAuthorization();
+
+    if (requiresPersistentAccess && !m_workspaceCoordinator->isInitialized())
+    {
+        const QByteArray savedBookmark = m_settingsStore.value(QStringLiteral("workspace_bookmark")).toByteArray();
+        if (savedBookmark.isEmpty())
+        {
+            result = m_workspaceCoordinator->initialize(true);
+        }
+        else
+        {
+            const WorkspaceAccessResult accessResult = m_workspaceAccess->restoreBookmark(savedBookmark);
+            if (accessResult.outcome == WorkspaceAccessOutcome::Granted && !accessResult.workspacePath.isEmpty()
+                && !accessResult.bookmark.isEmpty())
+            {
+                m_settingsStore.setValue(QStringLiteral("workspace_path"), accessResult.workspacePath);
+                if (!accessResult.bookmark.isEmpty())
+                    m_settingsStore.setValue(QStringLiteral("workspace_bookmark"), accessResult.bookmark);
+
+                if (m_settingsStore.sync())
+                {
+                    result = m_workspaceCoordinator->initialize();
+                    if (result.success && !result.selectionRequired && result.changed)
+                    {
+                        m_workspaceAccess->commitPendingAccess();
+                    }
+                    else
+                    {
+                        accessError = result.error.isEmpty() ? tr("The saved workspace is unavailable.") : result.error;
+                        m_workspaceAccess->discardPendingAccess();
+                        m_settingsStore.remove(QStringLiteral("workspace_path"));
+                        m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+                        m_settingsStore.sync();
+                        result = m_workspaceCoordinator->initialize(true);
+                    }
+                }
+                else
+                {
+                    accessError = tr("Can't save the restored workspace bookmark.");
+                    m_workspaceAccess->discardPendingAccess();
+                    m_settingsStore.remove(QStringLiteral("workspace_path"));
+                    m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+                    m_settingsStore.sync();
+                    result = m_workspaceCoordinator->initialize(true);
+                }
+            }
+            else
+            {
+                accessError = accessResult.error;
+                m_workspaceAccess->discardPendingAccess();
+                m_settingsStore.remove(QStringLiteral("workspace_path"));
+                m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+                m_settingsStore.sync();
+                result = m_workspaceCoordinator->initialize(true);
+            }
+        }
+    }
+    else
+    {
+        result = m_workspaceCoordinator->initialize();
+    }
+
+    if (!accessError.isEmpty())
+        result.error = accessError;
+
     if (!result.success)
     {
         emit errorOccurred(result.error);
         return;
     }
+
+    const bool selectionRequired = result.selectionRequired;
+    const bool selectionStateChanged = m_workspaceSelectionRequired != selectionRequired;
+    m_workspaceSelectionRequired = selectionRequired;
+
+    if (selectionRequired)
+        discoverWorkspaces();
+    else if (!m_workspaceDiscoveryResult.candidates.isEmpty()
+             || !m_workspaceDiscoveryResult.invalidWorkspaceVolumes.isEmpty()
+             || !m_workspaceDiscoveryResult.invalidMarkerVolumes.isEmpty()
+             || m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete)
+    {
+        m_workspaceDiscoveryResult = {};
+        emit workspaceDiscoveryChanged();
+    }
+
+    setLanguage(m_localizationService->preferredLanguageCode());
+
+    if (!result.error.isEmpty())
+        emit errorOccurred(result.error);
+    if (selectionStateChanged && !result.changed)
+        emit workspaceChanged();
     if (!result.changed)
         return;
 
@@ -73,21 +195,77 @@ void UiCore::initialize()
     if (!result.loadIssues.isEmpty())
         emit playlistLoadIssuesFound(result.loadIssues);
 
-    setLanguage(m_localizationService->preferredLanguageCode());
     rebuildPlaylistTree();
     emit workspaceChanged();
 }
 
 void UiCore::setWorkspace(QUrl workspaceFolderPath)
 {
-    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->setWorkspace(workspaceFolderPath);
+    if (workspaceAccessRequiresAuthorization())
+    {
+        requestWorkspaceSelection(workspaceFolderPath.toLocalFile());
+        return;
+    }
+
+    activateWorkspaceSelection(workspaceFolderPath);
+}
+
+void UiCore::selectDiscoveredWorkspace(const QString &rootPath)
+{
+    if (rootPath.isEmpty())
+        return;
+
+    if (workspaceAccessRequiresAuthorization())
+        requestWorkspaceSelection(rootPath);
+    else
+        activateWorkspaceSelection(QUrl::fromLocalFile(rootPath));
+}
+
+void UiCore::requestWorkspaceSelection(const QString &suggestedPath)
+{
+    if (!workspaceAccessRequiresAuthorization())
+        return;
+
+    const WorkspaceAccessResult accessResult = m_workspaceAccess->requestFolderAccess(suggestedPath);
+    if (accessResult.outcome == WorkspaceAccessOutcome::Cancelled)
+        return;
+    if (accessResult.outcome != WorkspaceAccessOutcome::Granted || accessResult.workspacePath.isEmpty()
+        || accessResult.bookmark.isEmpty())
+    {
+        m_workspaceAccess->discardPendingAccess();
+        emit errorOccurred(accessResult.error.isEmpty()
+                                   ? tr("Can't obtain persistent access to the selected workspace.")
+                                   : accessResult.error);
+        return;
+    }
+
+    activateWorkspaceSelection(QUrl::fromLocalFile(accessResult.workspacePath), accessResult.bookmark);
+}
+
+void UiCore::activateWorkspaceSelection(const QUrl &workspaceUrl, const QByteArray &bookmark)
+{
+    const WorkspaceCoordinator::Result result = m_workspaceCoordinator->setWorkspace(workspaceUrl, bookmark);
     if (!result.success)
     {
+        if (workspaceAccessRequiresAuthorization())
+            m_workspaceAccess->discardPendingAccess();
         emit errorOccurred(result.error);
         return;
     }
+    if (workspaceAccessRequiresAuthorization())
+        m_workspaceAccess->commitPendingAccess();
     if (!result.changed)
         return;
+
+    m_workspaceSelectionRequired = false;
+    if (!m_workspaceDiscoveryResult.candidates.isEmpty()
+        || !m_workspaceDiscoveryResult.invalidWorkspaceVolumes.isEmpty()
+        || !m_workspaceDiscoveryResult.invalidMarkerVolumes.isEmpty()
+        || m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete)
+    {
+        m_workspaceDiscoveryResult = {};
+        emit workspaceDiscoveryChanged();
+    }
 
     // PlaylistService has already destroyed the previous models, so QPointer
     // has been cleared automatically. Keep the previous index until the setter
@@ -140,6 +318,121 @@ void UiCore::deletePlaylist(quint16 index)
 QString UiCore::workspacePath() const
 {
     return m_playlistService.workspacePath();
+}
+
+bool UiCore::workspaceSelectionRequired() const
+{
+    return m_workspaceSelectionRequired;
+}
+
+bool UiCore::workspaceAccessRequiresAuthorization() const
+{
+    return m_workspaceAccess && m_workspaceAccess->requiresPersistentAccess();
+}
+
+QVariantList UiCore::workspaceCandidates() const
+{
+    QVariantList candidates;
+    candidates.reserve(m_workspaceDiscoveryResult.candidates.size());
+    for (const MountedWorkspaceVolume &candidate : m_workspaceDiscoveryResult.candidates)
+    {
+        candidates.append(QVariantMap { { QStringLiteral("displayName"), candidate.displayName },
+                                        { QStringLiteral("rootPath"), candidate.rootPath } });
+    }
+    return candidates;
+}
+
+bool UiCore::workspaceDiscoveryIncomplete() const
+{
+    return m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete;
+}
+
+bool UiCore::workspaceDiscoveryInProgress() const
+{
+    return m_workspaceDiscoveryInProgress;
+}
+
+bool UiCore::workspaceDiscoveryHasInvalidCandidates() const
+{
+    return !m_workspaceDiscoveryResult.invalidWorkspaceVolumes.isEmpty()
+            || !m_workspaceDiscoveryResult.invalidMarkerVolumes.isEmpty();
+}
+
+void UiCore::retryWorkspaceDiscovery()
+{
+    if (m_workspaceSelectionRequired)
+        startWorkspaceDiscovery();
+}
+
+void UiCore::startWorkspaceDiscovery()
+{
+    if (m_workspaceDiscoveryInProgress || !m_workspaceDiscovery)
+        return;
+
+    m_workspaceDiscoveryInProgress = true;
+    m_workspaceDiscoveryResult = {};
+    emit workspaceDiscoveryChanged();
+
+    QTimer::singleShot(50, this,
+                       [this]
+                       {
+                           if (!m_workspaceDiscoveryInProgress)
+                               return;
+
+                           UiCoreWorkspaceDiscovery *const discovery = m_workspaceDiscovery;
+                           m_workspaceDiscoveryWatcher.setFuture(
+                                   QtConcurrent::run([discovery] { return discovery->discover(); }));
+                       });
+}
+
+void UiCore::connectWorkspaceDiscoveryWatcher()
+{
+    connect(&m_workspaceDiscoveryWatcher, &QFutureWatcher<WorkspaceDiscoveryResult>::finished, this,
+            [this]
+            {
+                if (!m_workspaceDiscoveryInProgress)
+                    return;
+
+                applyWorkspaceDiscoveryResult(m_workspaceDiscoveryWatcher.result());
+                m_workspaceDiscoveryInProgress = false;
+                emit workspaceDiscoveryChanged();
+            });
+}
+
+void UiCore::discoverWorkspaces()
+{
+    if (!m_workspaceDiscovery)
+        return;
+
+    applyWorkspaceDiscoveryResult(m_workspaceDiscovery->discover());
+}
+
+void UiCore::applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result)
+{
+    m_workspaceDiscoveryResult = std::move(result);
+
+    QList<MountedWorkspaceVolume> validCandidates;
+    for (const MountedWorkspaceVolume &candidate : m_workspaceDiscoveryResult.candidates)
+    {
+        const WorkspaceCoordinator::WorkspaceValidation validation =
+                m_workspaceCoordinator->validateWorkspace(candidate.rootPath);
+        if (validation.status == WorkspaceCoordinator::WorkspaceValidationStatus::Valid)
+        {
+            validCandidates.append(candidate);
+        }
+        else if (validation.status == WorkspaceCoordinator::WorkspaceValidationStatus::Invalid)
+        {
+            m_workspaceDiscoveryResult.invalidWorkspaceVolumes.append(candidate.displayName);
+        }
+        else
+        {
+            m_workspaceDiscoveryResult.inaccessibleVolumes.append(candidate.displayName);
+            if (m_workspaceDiscoveryResult.completeness != WorkspaceDiscoveryCompleteness::Unavailable)
+                m_workspaceDiscoveryResult.completeness = WorkspaceDiscoveryCompleteness::Partial;
+        }
+    }
+    m_workspaceDiscoveryResult.candidates = std::move(validCandidates);
+    emit workspaceDiscoveryChanged();
 }
 
 QStringList UiCore::availablePlaylists() const

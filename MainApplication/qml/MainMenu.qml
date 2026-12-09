@@ -5,8 +5,17 @@ import QtQuick.Dialogs
 MenuBar {
     id: mainMenu
 
+    signal findEgoGigSdCardRequested
+
     Menu {
         title: qsTr("File")
+
+        MenuItem {
+            objectName: "findEgoGigSdCardAction"
+            text: qsTr("Find EgoGIG4 SD card…")
+            enabled: !UiCore.workspaceDiscoveryInProgress
+            onTriggered: mainMenu.findEgoGigSdCardRequested()
+        }
 
         MenuSeparator {}
         MenuItem {

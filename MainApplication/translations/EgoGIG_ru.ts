@@ -22,6 +22,46 @@
         <translation></translation>
     </message>
     <message>
+        <location filename="../Main.qml" line="55"/>
+        <source>Select workspace...</source>
+        <translation>Выбрать рабочую папку...</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="75"/>
+        <source>Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:</source>
+        <translation>На следующих дисках обнаружены возможные рабочие папки. Выберите диск и подтвердите папку в системном диалоге:</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="83"/>
+        <source>Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.</source>
+        <translation>Не удалось проверить некоторые подключённые диски. Повторите поиск или выберите рабочую папку вручную.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="86"/>
+        <source>No workspace was found on the volumes that could be inspected. Other mounted volumes may contain a workspace.</source>
+        <translation>На доступных для проверки дисках рабочая папка не найдена. На других подключённых дисках она может находиться.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="92"/>
+        <source>Some volumes contain an invalid workspace marker or unsupported folder structure.</source>
+        <translation>На некоторых дисках найден некорректный маркер рабочей папки или неподдерживаемая структура каталогов.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="77"/>
+        <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
+        <translation>В корне подключённых дисков рабочая папка не найдена. Выберите рабочую папку вручную.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="96"/>
+        <source>Use workspace on %1…</source>
+        <translation>Использовать рабочую папку на диске %1…</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="105"/>
+        <source>Retry disk discovery</source>
+        <translation>Повторить поиск дисков</translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="196"/>
         <source>Converting and uploading. Files left: </source>
         <translation>Конвертирование и загрузка файлов. осталось: </translation>
@@ -157,6 +197,10 @@
     </message>
 <message><source>Tab: switch navigation context</source><translation>Tab: переключить контекст навигации</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: перемещение по активному списку</translation></message><message><source>Space: play/pause selected item</source><translation>Space: воспроизведение/пауза выбранного элемента</translation></message>
 
+    <message>
+        <source>Find EgoGIG4 SD card…</source>
+        <translation>Найти SD-карту EgoGIG4…</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -568,4 +612,105 @@
             <translation>Итоги импорта: импортировано — %1, пропущено — %2, ошибок — %3, отменено — %4.</translation>
         </message>
     </context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>This folder can't be used as a workspace</source><translation>Эту папку нельзя использовать в качестве рабочей.</translation></message>
+    <message><source>The workspace directory is unavailable or unreadable.</source><translation>Рабочая папка недоступна или не может быть прочитана.</translation></message>
+    <message><source>The PLAYLIST path is not a supported directory.</source><translation>Путь PLAYLIST не является поддерживаемой папкой.</translation></message>
+    <message><source>The PLAYLIST directory is unavailable or unreadable.</source><translation>Папка PLAYLIST недоступна или не может быть прочитана.</translation></message>
+    <message><source>Can't prepare the selected workspace</source><translation>Не удалось подготовить выбранную рабочую папку.</translation></message>
+    <message><source>Can't save the workspace preference</source><translation>Не удалось сохранить настройки рабочей папки.</translation></message>
+    <message><source>; unable to confirm restoration of the previous preference</source><translation>; не удалось подтвердить восстановление предыдущих настроек.</translation></message>
+    <message><source>Can't obtain persistent access to the selected workspace.</source><translation>Не удалось получить постоянный доступ к выбранной рабочей папке.</translation></message>
+    <message><source>No workspace bookmark is saved.</source><translation>Закладка рабочей папки не сохранена.</translation></message>
+    <message><source>The saved workspace bookmark can't be resolved.</source><translation>Не удалось восстановить закладку рабочей папки.</translation></message>
+    <message><source>macOS denied access to the saved workspace.</source><translation>macOS не предоставила доступ к сохранённой рабочей папке.</translation></message>
+    <message><source>The stale workspace bookmark can't be refreshed.</source><translation>Не удалось обновить устаревшую закладку рабочей папки.</translation></message>
+    <message><source>Select the folder that represents the root of your EgoGIG SD card.</source><translation>Выберите папку, которая является корнем SD-карты EgoGIG.</translation></message>
+    <message><source>Can't create a persistent workspace bookmark.</source><translation>Не удалось создать постоянную закладку рабочей папки.</translation></message>
+    <message><source>macOS denied access to the selected workspace.</source><translation>macOS не предоставила доступ к выбранной рабочей папке.</translation></message>
+</context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>Can't save the restored workspace bookmark.</source><translation>Не удалось сохранить восстановленную закладку рабочей папки.</translation></message>
+    <message><source>The saved workspace is unavailable.</source><translation>Сохранённая рабочая папка недоступна.</translation></message>
+    <message><source>The saved workspace bookmark can't be restored.</source><translation>Не удалось восстановить закладку сохранённой рабочей папки.</translation></message>
+</context>
+
+
+
+
+<context>
+    <name>WorkspaceDiscoveryDialog</name>
+    <message>
+        <source>Workspace discovery</source>
+        <translation>Поиск SD-карты EgoGIG4</translation>
+    </message>
+    <message>
+        <source>Searching for an EgoGIG4 SD card…</source>
+        <translation>Выполняется поиск SD-карты EgoGIG4…</translation>
+    </message>
+    <message>
+        <source>EgoGIG4 SD card found</source>
+        <translation>Найдена SD-карта EgoGIG4</translation>
+    </message>
+    <message>
+        <source>One or more EgoGIG4 SD cards containing system.ego were found. Choose a card or select another workspace.</source>
+        <translation>Найдена одна или несколько SD-карт EgoGIG4 с файлом system.ego. Выберите карту или укажите другую рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card found</source>
+        <translation>SD-карта EgoGIG4 не найдена</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found. Choose a workspace folder to continue.</source>
+        <translation>Не найдена SD-карта EgoGIG4 с файлом system.ego. Для продолжения выберите рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found.</source>
+        <translation>Не найдена SD-карта EgoGIG4 с файлом system.ego.</translation>
+    </message>
+    <message>
+        <source>SD card search was incomplete</source>
+        <translation>Поиск SD-карт завершён не полностью</translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.</source>
+        <translation>Среди проверенных дисков не найдена подходящая SD-карта EgoGIG4. Некоторые диски не удалось проверить. Для продолжения выберите рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected.</source>
+        <translation>Среди проверенных дисков не найдена подходящая SD-карта EgoGIG4. Некоторые диски не удалось проверить.</translation>
+    </message>
+    <message>
+        <source>Find an EgoGIG4 SD card</source>
+        <translation>Поиск SD-карты EgoGIG4</translation>
+    </message>
+    <message>
+        <source>Workspace is not selected</source>
+        <translation>Рабочая папка не выбрана</translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation>Использовать %1</translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation>Другое…</translation>
+    </message>
+    <message>
+        <source>Choose Workspace…</source>
+        <translation>Выбрать рабочую папку…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Choose another Workspace…</source>
+        <translation>Выбрать другую рабочую папку…</translation>
+    </message>
+</context>
 </TS>

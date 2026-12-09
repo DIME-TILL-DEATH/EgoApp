@@ -32,12 +32,82 @@ private:
         return settings.status() == QSettings::NoError;
     }
 
+    static bool configureEmptySettings(QTemporaryDir &settingsDirectory)
+    {
+        if (!settingsDirectory.isValid())
+            return false;
+        QCoreApplication::setOrganizationName(QStringLiteral("AMT electronics"));
+        QCoreApplication::setOrganizationDomain(QStringLiteral("amtelectronics.com"));
+        QCoreApplication::setApplicationName(QStringLiteral("EgoGig"));
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
+        QSettings settings;
+        settings.clear();
+        settings.setValue(QStringLiteral("application_language"), QStringLiteral("en"));
+        settings.sync();
+        return settings.status() == QSettings::NoError;
+    }
+
     static bool createWorkspace(const QString &path, const QString &playlistName)
     {
         return QDir().mkpath(QDir(path).filePath(QStringLiteral("PLAYLIST/") + playlistName));
     }
 
 private slots:
+    void firstRunKeepsSdTreeDisconnectedUntilWorkspaceSelection()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspacesDirectory(QDir::home().filePath(QStringLiteral("uicore_qml_startup_tests-XXXXXX")));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspacesDirectory.isValid());
+        const QString workspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("selected"));
+        QVERIFY(createWorkspace(workspace, QStringLiteral("Initial")));
+        QVERIFY(configureEmptySettings(settingsDirectory));
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+        QObject *const root = engine.rootObjects().constFirst();
+        QVERIFY(root);
+        QTRY_VERIFY(root->property("workspaceSelectionRequired").toBool());
+        QVERIFY(!root->property("sdTreeHasModel").toBool());
+        QVERIFY(!root->property("sdTreeRootIndexValid").toBool());
+
+        QObject *const uiCore = root->property("uiCore").value<QObject *>();
+        QVERIFY(uiCore);
+
+        root->setProperty("candidateOverride", QVariantList {});
+        QTRY_VERIFY(root->property("discoveryDialogState").toString() == QStringLiteral("workspaceNotFound")
+                    || root->property("discoveryDialogState").toString()
+                            == QStringLiteral("workspaceDiscoveryIncomplete"));
+        QVERIFY(root->property("discoveryDialogVisible").toBool());
+        QVERIFY(root->property("discoveryDialogIsApplicationWindow").toBool());
+        QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
+        QVERIFY(discoveryDialog);
+        QObject *const stateGroup =
+                discoveryDialog->findChild<QObject *>(QStringLiteral("workspaceDiscoveryPresentationStates"));
+        QVERIFY(stateGroup);
+        QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(QStringLiteral("StateGroup")));
+        QVERIFY(root->property("discoveryDialogHasThemedBackground").toBool());
+        QVERIFY(root->property("discoveryManualButtonVisible").toBool());
+        QVERIFY(!root->property("discoveryFoundButtonVisible").toBool());
+        QVERIFY(!root->property("discoveryOtherButtonVisible").toBool());
+
+        root->setProperty("candidateOverride",
+                          QVariantList { QVariantMap { { QStringLiteral("displayName"), QStringLiteral("Test SD") },
+                                                       { QStringLiteral("rootPath"), workspace } } });
+        QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceFound"));
+        QVERIFY(root->property("discoveryFoundButtonVisible").toBool());
+        QVERIFY(root->property("discoveryOtherButtonVisible").toBool());
+        QVERIFY(!root->property("discoveryManualButtonVisible").toBool());
+
+        QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(workspace))));
+        QTRY_VERIFY(!root->property("workspaceSelectionRequired").toBool());
+        QTRY_VERIFY(root->property("sdTreeHasModel").toBool());
+        QTRY_VERIFY(root->property("sdTreeRootIndexValid").toBool());
+    }
+
     void qmlEngineLoadsUiCoreSingletonAndTracksWorkspaceChanges()
     {
         QTemporaryDir settingsDirectory;
@@ -76,6 +146,20 @@ private slots:
 
         QObject *const currentPlaylist = root->property("currentPlaylist").value<QObject *>();
         QVERIFY(currentPlaylist);
+
+        QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
+        QVERIFY(discoveryDialog);
+        QVERIFY(!discoveryDialog->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(discoveryDialog, "openForDiscovery"));
+        QTRY_VERIFY(root->property("workspaceDiscoveryInProgress").toBool());
+        QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceDiscoveryInProgress"));
+        QVERIFY(discoveryDialog->property("visible").toBool());
+        QTRY_VERIFY(!root->property("workspaceDiscoveryInProgress").toBool());
+        QVERIFY(root->property("discoveryDialogState").toString() != QStringLiteral("workspaceDiscoveryInProgress"));
+        QCOMPARE(root->property("observedWorkspace").toString(), firstPath);
+        QVERIFY(discoveryDialog->property("visible").toBool());
+        discoveryDialog->setProperty("discoveryDialogRequested", false);
+        QTRY_VERIFY(!discoveryDialog->property("visible").toBool());
 
         const QString secondPath = QDir(secondWorkspace).absolutePath();
         QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(secondWorkspace))));

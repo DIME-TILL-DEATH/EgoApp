@@ -46,6 +46,7 @@ public:
     SdProxyModel *sdProxyModel() { return &m_sdProxyModel; }
     QModelIndex rootIndex() const;
     void setWorkspace(const QDir &workspaceDir);
+    QString workspacePath() const { return m_workspacePath; }
 
     Q_INVOKABLE void currentSelectionChanged(QModelIndex currentIndex);
     Q_INVOKABLE void addContent(QModelIndex parentIndex, QList<QUrl> filesPathList);

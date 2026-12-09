@@ -53,7 +53,8 @@ The diagram is conceptual, not a complete call graph.
 | Component | Responsibility |
 |---|---|
 | UiCore | QML facade, collaborator composition, high-level workflows, QML-facing signals |
-| WorkspaceCoordinator | Retryable workspace initialization and transactional workspace switching |
+| WorkspaceCoordinator | Saved-workspace restoration, selection-required startup state, structural validation, and transactional workspace switching (including path/bookmark persistence) |
+| Platform workspace-access adapter | macOS App Store native folder authorization, security-scoped bookmark restore/refresh, and scope lifetime; isolated from domain logic |
 | PlaylistService | Playlist lifecycle, model ownership, media-validity refresh |
 | PlaylistRepository | Playlist directory discovery and safe create/remove operations |
 | PlaylistStorage | Numbered `.ego` persistence and format compatibility |

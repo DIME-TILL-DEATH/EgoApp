@@ -86,7 +86,12 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             rootIndex: UiCore.sdContentModel.rootIndex
 
-            model: UiCore.sdContentModel.sdProxyModel
+            model: UiCore.workspaceSelectionRequired ? null : UiCore.sdContentModel.sdProxyModel
+
+            onModelChanged: {
+                if (model && rootIndex.valid)
+                    expandToIndex(rootIndex);
+            }
 
             selectionModel: ItemSelectionModel {
                 id: _itemSelectionModel
@@ -161,7 +166,8 @@ Item {
                 target: UiCore.sdContentModel
 
                 function onRootIndexChanged() {
-                    _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
+                    if (_treeView.model && UiCore.sdContentModel.rootIndex.valid)
+                        _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
                 }
             }
 
