@@ -20,7 +20,7 @@ Window {
     property int workspaceChangeCount: 0
     property int errorCount: 0
     property var candidateOverride: null
-    property bool startupDialogVisible: startupDialog.visible
+    property bool discoveryDialogVisible: startupDialog.visible
     property string startupDialogState: startupDialog.presentationState
     property bool startupFoundButtonVisible: startupDialog.foundButtonVisible
     property bool startupOtherButtonVisible: startupDialog.otherButtonVisible
@@ -28,9 +28,9 @@ Window {
     property bool startupDialogIsApplicationWindow: startupDialog instanceof ApplicationWindow
     property bool startupDialogHasThemedBackground: startupDialog.background !== null && startupDialog.background.color === startupDialog.palette.window
 
-    WorkspaceStartupDialog {
+    WorkspaceDiscoveryDialog {
         id: startupDialog
-        objectName: "workspaceStartupDialog"
+        objectName: "workspaceDiscoveryDialog"
         startupReady: true
         modal: false
         candidates: root.candidateOverride === null ? UiCore.workspaceCandidates : root.candidateOverride
