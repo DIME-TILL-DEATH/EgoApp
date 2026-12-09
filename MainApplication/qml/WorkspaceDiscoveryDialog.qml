@@ -80,13 +80,16 @@ ApplicationWindow {
             State {
                 name: "workspaceDiscoveryInProgress"
                 PropertyChanges {
+                    target: _dialogTitle
+                    text: qsTr("Searching for an EgoGIG4 SD card…")
+                }
+                PropertyChanges {
                     target: _foundMessage
                     visible: false
                 }
                 PropertyChanges {
                     target: _notFoundMessage
-                    visible: true
-                    text: qsTr("Searching connected drives for an EgoGIG4 SD card…")
+                    visible: false
                 }
                 PropertyChanges {
                     target: _foundActions
@@ -103,6 +106,10 @@ ApplicationWindow {
             },
             State {
                 name: "workspaceFound"
+                PropertyChanges {
+                    target: _dialogTitle
+                    text: qsTr("EgoGIG4 SD card found")
+                }
                 PropertyChanges {
                     target: _foundMessage
                     visible: true
@@ -124,6 +131,10 @@ ApplicationWindow {
             State {
                 name: "workspaceNotFound"
                 PropertyChanges {
+                    target: _dialogTitle
+                    text: qsTr("No EgoGIG4 SD card found")
+                }
+                PropertyChanges {
                     target: _foundMessage
                     visible: false
                 }
@@ -143,6 +154,10 @@ ApplicationWindow {
             },
             State {
                 name: "workspaceDiscoveryIncomplete"
+                PropertyChanges {
+                    target: _dialogTitle
+                    text: qsTr("SD card search was incomplete")
+                }
                 PropertyChanges {
                     target: _foundMessage
                     visible: false
@@ -170,9 +185,10 @@ ApplicationWindow {
         spacing: 18
 
         Label {
+            id: _dialogTitle
             Layout.fillWidth: true
             color: root.palette.windowText
-            text: qsTr("Workspace is not selected")
+            text: UiCore.workspaceSelectionRequired ? qsTr("Workspace is not selected") : qsTr("Find an EgoGIG4 SD card")
             font.bold: true
             font.pixelSize: 18
             wrapMode: Text.WordWrap
@@ -225,6 +241,12 @@ ApplicationWindow {
                 id: _otherButton
                 text: qsTr("Other…")
                 onClicked: root.openOtherWorkspace()
+            }
+
+            Button {
+                text: qsTr("Close")
+                visible: !UiCore.workspaceSelectionRequired
+                onClicked: root.close()
             }
         }
 
