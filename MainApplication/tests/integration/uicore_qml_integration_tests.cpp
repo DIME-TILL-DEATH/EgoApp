@@ -81,7 +81,7 @@ private slots:
         QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceNotFound"));
         QVERIFY(root->property("discoveryDialogVisible").toBool());
         QVERIFY(root->property("discoveryDialogIsApplicationWindow").toBool());
-        QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceStartupDialog"));
+        QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
         QVERIFY(discoveryDialog);
         QObject *const stateGroup =
                 discoveryDialog->findChild<QObject *>(QStringLiteral("workspaceDiscoveryPresentationStates"));
@@ -145,6 +145,23 @@ private slots:
 
         QObject *const currentPlaylist = root->property("currentPlaylist").value<QObject *>();
         QVERIFY(currentPlaylist);
+
+        QObject *const discoveryDialog =
+                root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
+        QVERIFY(discoveryDialog);
+        QVERIFY(!discoveryDialog->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(discoveryDialog, "openForDiscovery"));
+        QTRY_VERIFY(root->property("workspaceDiscoveryInProgress").toBool());
+        QTRY_COMPARE(root->property("discoveryDialogState").toString(),
+                     QStringLiteral("workspaceDiscoveryInProgress"));
+        QVERIFY(discoveryDialog->property("visible").toBool());
+        QTRY_VERIFY(!root->property("workspaceDiscoveryInProgress").toBool());
+        QVERIFY(root->property("discoveryDialogState").toString()
+                != QStringLiteral("workspaceDiscoveryInProgress"));
+        QCOMPARE(root->property("observedWorkspace").toString(), firstPath);
+        QVERIFY(discoveryDialog->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(discoveryDialog, "close"));
+        QTRY_VERIFY(!discoveryDialog->property("visible").toBool());
 
         const QString secondPath = QDir(secondWorkspace).absolutePath();
         QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(secondWorkspace))));
