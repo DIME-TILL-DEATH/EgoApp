@@ -157,7 +157,7 @@ bool WavImportQueue::finalizeCurrent(QString *errorMessage)
 
     const QFileInfo destinationInfo(m_currentItem.destinationPath);
     if (destinationInfo.exists() || destinationInfo.isSymLink())
-        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: ")) + destinationInfo.fileName());
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1")).arg(destinationInfo.fileName()));
 
     if (!m_wavOutputFile->commit())
         return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't commit WAV file: %1")).arg(m_wavOutputFile->errorString()));
