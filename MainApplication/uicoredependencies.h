@@ -51,6 +51,8 @@ enum class WorkspaceMarkerInspection
 
 // Discovery is deliberately independent of WorkspaceCoordinator: it only
 // enumerates mounted volumes and inspects their roots for the workspace marker.
+// discover() may run on a worker thread; implementations and collaborators must
+// therefore be safe for read-only use from a background thread.
 class UiCoreWorkspaceDiscovery
 {
 public:
