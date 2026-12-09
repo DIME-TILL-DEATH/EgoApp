@@ -723,6 +723,7 @@
         <source>Invalid SONGS folder</source>
         <translation>Некорректная папка SONGS</translation>
     </message>
+    <message><source>File already exists: %1</source><translation>Файл уже существует: %1</translation></message>
     </context>
 
 <context>
