@@ -170,8 +170,8 @@ private slots:
         QVERIFY(commandRepeater);
         QQuickItem *commandDelegate = nullptr;
         QTRY_VERIFY(QMetaObject::invokeMethod(commandRepeater, "itemAt", Qt::DirectConnection,
-                                              Q_RETURN_ARG(QQuickItem *, commandDelegate), Q_ARG(int, 0)));
-        QVERIFY(commandDelegate);
+                                              Q_RETURN_ARG(QQuickItem *, commandDelegate), Q_ARG(int, 0))
+                    && commandDelegate);
         QObject *const firstCommandType = commandDelegate->findChild<QObject *>(QStringLiteral("midiCommandType0"));
         QVERIFY(firstCommandType);
         firstCommandType->setProperty("currentIndex", 1);
