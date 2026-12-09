@@ -30,6 +30,7 @@ Window {
 
     WorkspaceStartupDialog {
         id: startupDialog
+        objectName: "workspaceStartupDialog"
         startupReady: true
         modal: false
         candidates: root.candidateOverride === null ? UiCore.workspaceCandidates : root.candidateOverride
