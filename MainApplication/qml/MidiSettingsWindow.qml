@@ -4,31 +4,54 @@ import QtQuick.Layouts
 
 ApplicationWindow {
     id: midiSettingsWindow
+
     width: 760
-    height: 720
+    height: 560
     minimumWidth: 620
-    minimumHeight: 520
+    minimumHeight: 480
     visible: false
     modality: Qt.NonModal
     title: qsTr("MIDI settings")
+
     property var settings: UiCore.midiSettings
+    property bool allowClose: false
+    property int selectedSongNumber: 1
+    property var selectedSongMapping: settings.songMappings.length >= selectedSongNumber
+                                       ? settings.songMappings[selectedSongNumber - 1]
+                                       : ({ "type": 0, "value": 1 })
+    property bool hasUnsavedChanges: settings.controlDirty || settings.mappingsDirty
+
+    function saveAllSettings() {
+        if (settings.controlDirty && !settings.saveControlSettings())
+            return false;
+        if (settings.mappingsDirty && !settings.saveSongMappings())
+            return false;
+        return true;
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16
         spacing: 12
+
         Label {
             Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.bold: true
+            font.pointSize: 14
             color: palette.text
             text: qsTr("Configured MIDI commands are executed only on EgoGIG firmware version 1.04.01 and newer.")
         }
+
         GroupBox {
             Layout.fillWidth: true
             title: qsTr("MIDI channel and transport commands")
+
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 8
+
                 RowLayout {
                     Label {
                         text: qsTr("MIDI channel")
@@ -41,22 +64,28 @@ ApplicationWindow {
                         onValueModified: midiSettingsWindow.settings.setMidiChannel(value)
                     }
                 }
+
                 Repeater {
                     model: midiSettingsWindow.settings.commands
+
                     delegate: RowLayout {
                         required property int index
                         required property var modelData
+
                         Layout.fillWidth: true
+
                         Label {
                             Layout.preferredWidth: 120
                             text: modelData.name
                         }
+
                         ComboBox {
                             id: commandType
                             Layout.fillWidth: true
                             model: [qsTr("Program Change"), qsTr("Control Change"), qsTr("Note")]
                             currentIndex: modelData.type
                             enabled: midiSettingsWindow.settings.loaded
+
                             onActivated: {
                                 if (currentIndex === 0 && commandValue.value === 0)
                                     commandValue.value = 1;
@@ -65,6 +94,7 @@ ApplicationWindow {
                                 midiSettingsWindow.settings.setCommand(index, currentIndex, commandValue.value);
                             }
                         }
+
                         SpinBox {
                             id: commandValue
                             from: commandType.currentIndex === 0 ? 1 : 0
@@ -75,66 +105,62 @@ ApplicationWindow {
                         }
                     }
                 }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Item {
-                        Layout.fillWidth: true
-                    }
-                    Button {
-                        text: qsTr("Save commands")
-                        enabled: midiSettingsWindow.settings.loaded && midiSettingsWindow.settings.controlDirty
-                        onClicked: midiSettingsWindow.settings.saveControlSettings()
-                    }
-                }
             }
         }
+
         GroupBox {
             Layout.fillWidth: true
-            Layout.fillHeight: true
             title: qsTr("Song number mappings")
-            ScrollView {
+
+            RowLayout {
                 anchors.fill: parent
-                clip: true
-                ColumnLayout {
-                    width: parent.width
-                    spacing: 4
-                    Repeater {
-                        model: midiSettingsWindow.settings.songMappings
-                        delegate: RowLayout {
-                            required property int index
-                            required property var modelData
-                            Layout.fillWidth: true
-                            Label {
-                                Layout.preferredWidth: 90
-                                text: qsTr("Song %1").arg(modelData.songNumber)
-                            }
-                            ComboBox {
-                                id: mappingType
-                                Layout.fillWidth: true
-                                model: [qsTr("Program Change"), qsTr("Control Change"), qsTr("Note")]
-                                currentIndex: modelData.type
-                                enabled: midiSettingsWindow.settings.loaded
-                                onActivated: {
-                                    if (currentIndex === 0 && mappingValue.value === 0)
-                                        mappingValue.value = 1;
-                                    else if (currentIndex !== 0 && mappingValue.value > 127)
-                                        mappingValue.value = 127;
-                                    midiSettingsWindow.settings.setSongMapping(index, currentIndex, mappingValue.value);
-                                }
-                            }
-                            SpinBox {
-                                id: mappingValue
-                                from: mappingType.currentIndex === 0 ? 1 : 0
-                                to: mappingType.currentIndex === 0 ? 128 : 127
-                                value: modelData.value
-                                enabled: midiSettingsWindow.settings.loaded
-                                onValueModified: midiSettingsWindow.settings.setSongMapping(index, mappingType.currentIndex, value)
-                            }
-                        }
+                spacing: 12
+
+                Label {
+                    text: qsTr("Song number")
+                }
+
+                SpinBox {
+                    id: selectedSongNumber
+                    from: 1
+                    to: 99
+                    editable: true
+                    value: midiSettingsWindow.selectedSongNumber
+                    enabled: midiSettingsWindow.settings.loaded
+
+                    onValueModified: midiSettingsWindow.selectedSongNumber = value
+                }
+
+                ComboBox {
+                    id: mappingType
+                    Layout.fillWidth: true
+                    model: [qsTr("Program Change"), qsTr("Control Change"), qsTr("Note")]
+                    currentIndex: midiSettingsWindow.selectedSongMapping.type
+                    enabled: midiSettingsWindow.settings.loaded
+
+                    onActivated: {
+                        if (currentIndex === 0 && mappingValue.value === 0)
+                            mappingValue.value = 1;
+                        else if (currentIndex !== 0 && mappingValue.value > 127)
+                            mappingValue.value = 127;
+                        midiSettingsWindow.settings.setSongMapping(
+                                    midiSettingsWindow.selectedSongNumber - 1, currentIndex, mappingValue.value);
                     }
+                }
+
+                SpinBox {
+                    id: mappingValue
+                    from: mappingType.currentIndex === 0 ? 1 : 0
+                    to: mappingType.currentIndex === 0 ? 128 : 127
+                    value: midiSettingsWindow.selectedSongMapping.value
+                    enabled: midiSettingsWindow.settings.loaded
+
+                    onValueModified: midiSettingsWindow.settings.setSongMapping(
+                                         midiSettingsWindow.selectedSongNumber - 1, mappingType.currentIndex, value)
                 }
             }
         }
+
         Label {
             Layout.fillWidth: true
             visible: midiSettingsWindow.settings.errorMessage.length > 0
@@ -142,24 +168,92 @@ ApplicationWindow {
             color: palette.text
             text: midiSettingsWindow.settings.errorMessage
         }
+
+        Item {
+            Layout.fillHeight: true
+        }
+
         RowLayout {
             Layout.fillWidth: true
+
             Item {
                 Layout.fillWidth: true
             }
+
             Button {
-                text: qsTr("Save song mappings")
-                enabled: midiSettingsWindow.settings.loaded && midiSettingsWindow.settings.mappingsDirty
-                onClicked: midiSettingsWindow.settings.saveSongMappings()
+                text: qsTr("Save")
+                enabled: midiSettingsWindow.settings.loaded && midiSettingsWindow.hasUnsavedChanges
+                onClicked: midiSettingsWindow.saveAllSettings()
             }
+
             Button {
                 text: qsTr("Close")
                 onClicked: midiSettingsWindow.close()
             }
         }
     }
+
+    Dialog {
+        id: unsavedChangesDialog
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("Unsaved changes")
+        standardButtons: Dialog.NoButton
+
+        contentItem: Label {
+            width: Math.min(420, midiSettingsWindow.width - 80)
+            wrapMode: Text.WordWrap
+            text: qsTr("You have unsaved MIDI settings. Do you want to save them before closing?")
+        }
+
+        footer: RowLayout {
+            spacing: 8
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            Button {
+                text: qsTr("Save")
+                onClicked: {
+                    if (midiSettingsWindow.saveAllSettings()) {
+                        unsavedChangesDialog.close();
+                        midiSettingsWindow.allowClose = true;
+                        midiSettingsWindow.close();
+                    }
+                }
+            }
+
+            Button {
+                text: qsTr("Discard")
+                onClicked: {
+                    unsavedChangesDialog.close();
+                    midiSettingsWindow.allowClose = true;
+                    midiSettingsWindow.close();
+                }
+            }
+
+            Button {
+                text: qsTr("Cancel")
+                onClicked: unsavedChangesDialog.close()
+            }
+        }
+    }
+
     onVisibleChanged: {
-        if (visible && !settings.loaded)
+        if (visible)
             settings.load();
+    }
+
+    onClosing: function(close) {
+        if (allowClose) {
+            allowClose = false;
+            return;
+        }
+        if (hasUnsavedChanges) {
+            close.accepted = false;
+            unsavedChangesDialog.open();
+        }
     }
 }

@@ -117,6 +117,18 @@ QString MidiSettingsController::errorMessage() const
 }
 bool MidiSettingsController::load()
 {
+    const bool wasLoaded = m_loaded;
+    m_loaded = false;
+    m_controlData.fill('\\0');
+    m_mappingData.fill('\\0');
+    setControlDirty(false);
+    setMappingsDirty(false);
+    if (wasLoaded)
+        emit loadedChanged();
+    emit midiChannelChanged();
+    emit commandsChanged();
+    emit songMappingsChanged();
+
     if (m_workspacePath.isEmpty() || !QDir(m_workspacePath).exists() || !QDir(m_workspacePath).isReadable())
     {
         setErrorMessage(tr("Select an active workspace before loading MIDI settings."));
@@ -135,8 +147,6 @@ bool MidiSettingsController::load()
     m_controlData = std::move(controlData);
     m_mappingData = std::move(mappingData);
     m_loaded = true;
-    setControlDirty(false);
-    setMappingsDirty(false);
     setErrorMessage({});
     emit loadedChanged();
     emit midiChannelChanged();
