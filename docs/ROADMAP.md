@@ -4,7 +4,7 @@ This document contains approved future work only. It is intentionally ordered to
 
 ## 1 Onboarding and release communication
 
-### 2.1 Informational application tour and changelog
+### 1.1 Informational application tour and changelog
 
 **Goal:** Introduce the application to new users and communicate changes after upgrades without changing user data or application state.
 
