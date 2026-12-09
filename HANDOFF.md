@@ -9,6 +9,8 @@
 
 ## Current state
 
+- PR [#50](https://github.com/DIME-TILL-DEATH/EgoApp/pull/50) — workspace startup controller extraction and source-domain layout refactor — is open; CI validation is pending.
+
 - PR [#49](https://github.com/DIME-TILL-DEATH/EgoApp/pull/49) — localization and converter maintenance — was squash-merged into `dev`.
 - Main-app translations use the explicit `egogig_mainapp_lupdate` CMake target, with CI invocation, discoverable wrapper strings, and Russian coverage for the current C++/QML sources.
 - Translated dynamic strings use `%1` placeholders instead of concatenation.
@@ -35,4 +37,4 @@
 
 ## Next action
 
-Choose the next approved item from `docs/ROADMAP.md`, create a short-lived topic branch from the updated `dev`, and follow TDD.
+Complete review and CI validation for PR #50. After it is integrated, choose the next approved item from `docs/ROADMAP.md`; settings abstraction and adapter organization is now item 3 and remains future work.

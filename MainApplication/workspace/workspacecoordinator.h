@@ -7,8 +7,9 @@
 #include "sdcontentmodel.h"
 #include "playlists/playlistservice.h"
 
-// Owns workspace startup policy and the transaction that coordinates the
-// playlist and SD-content collaborators. It deliberately has no QML API.
+// Validates and transactionally activates a workspace across the playlist and
+// SD-content collaborators. Startup orchestration and platform access live in
+// WorkspaceStartupController; this class deliberately has no QML API.
 class WorkspaceCoordinator
 {
 public:
