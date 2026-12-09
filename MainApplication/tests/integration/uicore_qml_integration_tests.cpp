@@ -160,7 +160,7 @@ private slots:
                 != QStringLiteral("workspaceDiscoveryInProgress"));
         QCOMPARE(root->property("observedWorkspace").toString(), firstPath);
         QVERIFY(discoveryDialog->property("visible").toBool());
-        QVERIFY(QMetaObject::invokeMethod(discoveryDialog, "close"));
+        discoveryDialog->setProperty("discoveryDialogRequested", false);
         QTRY_VERIFY(!discoveryDialog->property("visible").toBool());
 
         const QString secondPath = QDir(secondWorkspace).absolutePath();
