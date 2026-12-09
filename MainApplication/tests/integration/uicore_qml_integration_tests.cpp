@@ -79,16 +79,16 @@ private slots:
 
         root->setProperty("candidateOverride", QVariantList {});
         QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceNotFound"));
-        QVERIFY(root->property("startupDialogVisible").toBool());
-        QVERIFY(root->property("startupDialogIsApplicationWindow").toBool());
-        QObject *const startupDialog = root->findChild<QObject *>(QStringLiteral("workspaceStartupDialog"));
-        QVERIFY(startupDialog);
+        QVERIFY(root->property("discoveryDialogVisible").toBool());
+        QVERIFY(root->property("discoveryDialogIsApplicationWindow").toBool());
+        QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceStartupDialog"));
+        QVERIFY(discoveryDialog);
         QObject *const stateGroup =
-                startupDialog->findChild<QObject *>(QStringLiteral("workspaceDiscoveryPresentationStates"));
+                discoveryDialog->findChild<QObject *>(QStringLiteral("workspaceDiscoveryPresentationStates"));
         QVERIFY(stateGroup);
         QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(
                 QStringLiteral("StateGroup")));
-        QVERIFY(root->property("startupDialogHasThemedBackground").toBool());
+        QVERIFY(root->property("discoveryDialogHasThemedBackground").toBool());
         QVERIFY(root->property("startupManualButtonVisible").toBool());
         QVERIFY(!root->property("startupFoundButtonVisible").toBool());
         QVERIFY(!root->property("startupOtherButtonVisible").toBool());
@@ -96,7 +96,7 @@ private slots:
         root->setProperty("candidateOverride",
                           QVariantList { QVariantMap { { QStringLiteral("displayName"), QStringLiteral("Test SD") },
                                                        { QStringLiteral("rootPath"), workspace } } });
-        QTRY_COMPARE(root->property("startupDialogState").toString(), QStringLiteral("workspaceFound"));
+        QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceFound"));
         QVERIFY(root->property("startupFoundButtonVisible").toBool());
         QVERIFY(root->property("startupOtherButtonVisible").toBool());
         QVERIFY(!root->property("startupManualButtonVisible").toBool());
