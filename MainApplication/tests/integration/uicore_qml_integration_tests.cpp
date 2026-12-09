@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QQmlApplicationEngine>
+#include <QQuickItem>
 #include <QQmlError>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -136,10 +137,12 @@ private slots:
 
         QQmlApplicationEngine engine;
         QStringList qmlWarnings;
-        connect(&engine, &QQmlEngine::warnings, &engine, [&qmlWarnings](const QList<QQmlError> &warnings) {
-            for (const QQmlError &warning : warnings)
-                qmlWarnings.append(warning.toString());
-        });
+        connect(&engine, &QQmlEngine::warnings, &engine,
+                [&qmlWarnings](const QList<QQmlError> &warnings)
+                {
+                    for (const QQmlError &warning : warnings)
+                        qmlWarnings.append(warning.toString());
+                });
         engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
         engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
         QCOMPARE(engine.rootObjects().size(), 1);
@@ -156,12 +159,20 @@ private slots:
         midiWindow->setProperty("visible", true);
         QTRY_VERIFY(settings->property("loaded").toBool());
         QCOMPARE(settings->property("midiChannel").toInt(), 10);
-        for (const QString &warningMessage : qmlWarnings) {
-            QVERIFY2(!warningMessage.contains(QStringLiteral("Injection of parameters into signal handlers is deprecated")),
+        for (const QString &warningMessage : qmlWarnings)
+        {
+            QVERIFY2(!warningMessage.contains(
+                             QStringLiteral("Injection of parameters into signal handlers is deprecated")),
                      qPrintable(warningMessage));
         }
 
-        QObject *const firstCommandType = midiWindow->findChild<QObject *>(QStringLiteral("midiCommandType0"));
+        QObject *const commandRepeater = midiWindow->findChild<QObject *>(QStringLiteral("midiCommandRepeater"));
+        QVERIFY(commandRepeater);
+        QQuickItem *commandDelegate = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(commandRepeater, "itemAt", Qt::DirectConnection,
+                                              Q_RETURN_ARG(QQuickItem *, commandDelegate), Q_ARG(int, 0)));
+        QVERIFY(commandDelegate);
+        QObject *const firstCommandType = commandDelegate->findChild<QObject *>(QStringLiteral("midiCommandType0"));
         QVERIFY(firstCommandType);
         firstCommandType->setProperty("currentIndex", 1);
         QVERIFY(QMetaObject::invokeMethod(firstCommandType, "activated", Qt::DirectConnection, Q_ARG(int, 1)));
