@@ -57,7 +57,6 @@ For every work package:
 - Successful writes are reflected only after the device confirms them.
 - Automated tests cover the defined behavior, and relevant user documentation is updated.
 
-## 3. Media import reliability
 
 ## 4. macOS workspace discovery and authorization
 

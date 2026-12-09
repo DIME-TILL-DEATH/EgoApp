@@ -2,10 +2,10 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; subsystem contracts live in `docs/`.
 
-**Updated:** 2026-12-07  
+**Updated:** 2026-12-09  
 **Integration branch:** `dev`  
 **Latest code integration:** [`eab047c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eab047c2c52c1508be09a066420ec566bfaea0bb)  
-**Previous documentation checkpoint:** [`d9e1672`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/d9e1672701fc38d24e518f8f063c75442560f2b3)
+**Previous documentation checkpoint:** [`c402939`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/c402939d00edc3454b93837c2a996b424c46ef9d)
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
 
