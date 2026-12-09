@@ -118,9 +118,9 @@ private slots:
         const QString workspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("workspace"));
         QVERIFY(createWorkspace(workspace, QStringLiteral("Initial")));
 
-        QByteArray control(32, '\\0');
+        QByteArray control(32, '\0');
         control[1] = char(9);
-        QByteArray mappings(256, '\\0');
+        QByteArray mappings(256, '\0');
         mappings[82] = char(2);
         mappings[83] = char(66);
         QFile controlFile(QDir(workspace).filePath(QStringLiteral("ctrl.ego")));

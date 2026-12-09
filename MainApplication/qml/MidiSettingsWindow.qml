@@ -39,6 +39,7 @@ ApplicationWindow {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.bold: true
+            objectName: "midiFirmwareWarning"
             font.pointSize: 14
             color: palette.text
             text: qsTr("Configured MIDI commands are executed only on EgoGIG firmware version 1.04.01 and newer.")
@@ -122,6 +123,7 @@ ApplicationWindow {
 
                 SpinBox {
                     id: songNumberSpinBox
+                    objectName: "midiSongNumberSpinBox"
                     from: 1
                     to: 99
                     editable: true
@@ -133,6 +135,7 @@ ApplicationWindow {
 
                 ComboBox {
                     id: mappingType
+                    objectName: "midiSongMappingType"
                     Layout.fillWidth: true
                     model: [qsTr("Program Change"), qsTr("Control Change"), qsTr("Note")]
                     currentIndex: midiSettingsWindow.selectedSongMapping.type
@@ -150,6 +153,7 @@ ApplicationWindow {
 
                 SpinBox {
                     id: mappingValue
+                    objectName: "midiSongMappingValue"
                     from: mappingType.currentIndex === 0 ? 1 : 0
                     to: mappingType.currentIndex === 0 ? 128 : 127
                     value: midiSettingsWindow.selectedSongMapping.value
@@ -181,6 +185,7 @@ ApplicationWindow {
             }
 
             Button {
+                objectName: "midiSettingsSaveButton"
                 text: qsTr("Save")
                 enabled: midiSettingsWindow.settings.loaded && midiSettingsWindow.hasUnsavedChanges
                 onClicked: midiSettingsWindow.saveAllSettings()
@@ -195,6 +200,7 @@ ApplicationWindow {
 
     Dialog {
         id: unsavedChangesDialog
+        objectName: "unsavedChangesDialog"
         width: Math.min(480, midiSettingsWindow.width - 80)
         parent: Overlay.overlay
         anchors.centerIn: parent
@@ -226,6 +232,7 @@ ApplicationWindow {
             }
 
             Button {
+                objectName: "unsavedDiscardButton"
                 text: qsTr("Discard")
                 onClicked: {
                     unsavedChangesDialog.close();
@@ -235,6 +242,7 @@ ApplicationWindow {
             }
 
             Button {
+                objectName: "unsavedCancelButton"
                 text: qsTr("Cancel")
                 onClicked: unsavedChangesDialog.close()
             }
