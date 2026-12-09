@@ -20,16 +20,16 @@ Window {
     property int workspaceChangeCount: 0
     property int errorCount: 0
     property var candidateOverride: null
-    property bool discoveryDialogVisible: startupDialog.visible
-    property string startupDialogState: startupDialog.presentationState
-    property bool startupFoundButtonVisible: startupDialog.foundButtonVisible
-    property bool startupOtherButtonVisible: startupDialog.otherButtonVisible
-    property bool startupManualButtonVisible: startupDialog.manualButtonVisible
-    property bool startupDialogIsApplicationWindow: startupDialog instanceof ApplicationWindow
-    property bool startupDialogHasThemedBackground: startupDialog.background !== null && startupDialog.background.color === startupDialog.palette.window
+    property bool discoveryDialogVisible: discoveryDialog.visible
+    property string discoveryDialogState: discoveryDialog.presentationState
+    property bool startupFoundButtonVisible: discoveryDialog.foundButtonVisible
+    property bool startupOtherButtonVisible: discoveryDialog.otherButtonVisible
+    property bool startupManualButtonVisible: discoveryDialog.manualButtonVisible
+    property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
+    property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
     WorkspaceDiscoveryDialog {
-        id: startupDialog
+        id: discoveryDialog
         objectName: "workspaceDiscoveryDialog"
         startupReady: true
         modal: false
