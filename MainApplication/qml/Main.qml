@@ -41,7 +41,7 @@ ApplicationWindow {
     }
 
     WorkspaceDiscoveryDialog {
-        id: _workspaceStartupDialog
+        id: _workspaceDiscoveryDialog
 
         startupReady: _mainWindow.startupReady
 
