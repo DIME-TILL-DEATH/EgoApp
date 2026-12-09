@@ -375,7 +375,7 @@
     add_test(NAME uicore_qml_integration_tests
              COMMAND uicore_qml_integration_tests)
     set_tests_properties(uicore_qml_integration_tests PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
     )
 
     # Exercise the production WAV import -> media proxy -> SoundCore playback
