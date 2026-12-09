@@ -96,7 +96,7 @@ MenuBar {
             text: qsTr("AMT web site")
 
             onTriggered: {
-                if (Qt.locale().name === "ru_RU")
+                if (Qt.locale().name.split("_")[0] === "ru")
                     Qt.openUrlExternally("http://www.amtelectronics.ru/");
                 else
                     Qt.openUrlExternally("https://media.amtelectronics.com/");
@@ -107,7 +107,7 @@ MenuBar {
             text: qsTr("EgoGig web page")
 
             onTriggered: {
-                if (Qt.locale().name === "ru_RU")
+                if (Qt.locale().name.split("_")[0] === "ru")
                     Qt.openUrlExternally("https://media.amtelectronics.ru/amt-egogig-eg-4/");
                 else
                     Qt.openUrlExternally("https://media.amtelectronics.com/amt-egogig-eg-4/");
@@ -137,7 +137,12 @@ MenuBar {
 
         title: qsTr("Hotkeys")
 
-        text: qsTr("Add song: ") + AppGlobals.addSongShortcut + "\n" + qsTr("Delete song: ") + AppGlobals.deleteSongShortcut + "\n" + qsTr("Set track1 link: ") + AppGlobals.setLink1Shortcut + "\n" + qsTr("Set track2 link: ") + AppGlobals.setLink2Shortcut + "\n" + qsTr("Toggle play next: ") + AppGlobals.togglePlayNextShortcut + "\n" + qsTr("Tab: switch navigation context") + "\n" + qsTr("Up/Down: navigate the active list") + "\n" + qsTr("Space: play/pause selected item")
+        text: qsTr("Add song: %1\nDelete song: %2\nSet track1 link: %3\nSet track2 link: %4\nToggle play next: %5\nTab: switch navigation context\nUp/Down: navigate the active list\nSpace: play/pause selected item")
+                    .arg(AppGlobals.addSongShortcut)
+                    .arg(AppGlobals.deleteSongShortcut)
+                    .arg(AppGlobals.setLink1Shortcut)
+                    .arg(AppGlobals.setLink2Shortcut)
+                    .arg(AppGlobals.togglePlayNextShortcut)
     }
 
     MessageDialog {
@@ -145,6 +150,8 @@ MenuBar {
 
         title: qsTr("About...")
         text: qsTr("AMT EgoGIG")
-        informativeText: qsTr("Desktop application") + "\n" + qsTr("Version: ") + Qt.application.version + "\n" + qsTr("(c) 2025")
+        informativeText: qsTr("Desktop application\nVersion: %1\n© %2")
+                .arg(Qt.application.version)
+                .arg(new Date().getFullYear())
     }
 }
