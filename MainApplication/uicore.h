@@ -56,6 +56,7 @@ public:
     Q_INVOKABLE void initialize();
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
     Q_INVOKABLE void retryWorkspaceDiscovery();
+    Q_INVOKABLE void startWorkspaceDiscovery();
     Q_INVOKABLE void requestWorkspaceSelection(const QString &suggestedPath = QString());
     Q_INVOKABLE void selectDiscoveredWorkspace(const QString &rootPath);
 
@@ -70,6 +71,7 @@ public:
     bool workspaceAccessRequiresAuthorization() const;
     QVariantList workspaceCandidates() const;
     bool workspaceDiscoveryIncomplete() const;
+    bool workspaceDiscoveryInProgress() const;
     bool workspaceDiscoveryHasInvalidCandidates() const;
     QStringList availablePlaylists() const;
     QAbstractItemModel *playlistTreeModel();
@@ -125,6 +127,7 @@ private:
 
     int m_currentPlaylistIndex { 0 };
     bool m_workspaceSelectionRequired { true };
+    bool m_workspaceDiscoveryInProgress { false };
 };
 
 #endif // UICORE_H
