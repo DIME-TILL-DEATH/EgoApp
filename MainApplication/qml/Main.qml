@@ -37,10 +37,10 @@ ApplicationWindow {
         property alias width: _mainWindow.width
         property alias height: _mainWindow.height
 
-        property alias workspacePath: _workspaceStartupDialog.folderDialogCurrentFolder
+        property alias workspacePath: _workspaceDiscoveryDialog.folderDialogCurrentFolder
     }
 
-    WorkspaceStartupDialog {
+    WorkspaceDiscoveryDialog {
         id: _workspaceStartupDialog
 
         startupReady: _mainWindow.startupReady
@@ -48,7 +48,9 @@ ApplicationWindow {
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
 
-    header: MainMenu {}
+    header: MainMenu {
+        onFindEgoGigSdCardRequested: _workspaceDiscoveryDialog.openForDiscovery()
+    }
 
     GridLayout {
         id: _contentLayout
