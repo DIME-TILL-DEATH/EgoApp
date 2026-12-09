@@ -51,9 +51,9 @@ bool sameDirectory(const QString &left, const QString &right)
 void Core::migrateLegacySettings()
 {
     QSettings currentSettings;
-    const QString legacyApplicationName =
-            QString::fromLatin1(QByteArray::fromHex(QByteArrayLiteral("495220636f6e766572746f72")));
-    QSettings legacySettings(QStringLiteral("AMT"), legacyApplicationName);
+    // Legacy QSettings application name; retain it to migrate existing user preferences.
+    constexpr auto legacyApplicationName = "IR convertor";
+    QSettings legacySettings(QStringLiteral("AMT"), QString::fromLatin1(legacyApplicationName));
     const QStringList keys = { QStringLiteral("x"),          QStringLiteral("y"),          QStringLiteral("width"),
                                QStringLiteral("height"),     QStringLiteral("fileFolder"), QStringLiteral("destFolder"),
                                QStringLiteral("filePrefix"), QStringLiteral("fileSuffix"), QStringLiteral("sampleRate"),
