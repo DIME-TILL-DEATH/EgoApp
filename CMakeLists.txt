@@ -59,7 +59,6 @@ if(NOT ANDROID AND NOT IOS
         "or disable EGOGIG_ENABLE_RELEASE_PACKAGING.")
 endif()
 
-# Shared, SoX-independent PCM WAV header implementation.
 add_subdirectory(WavHeader)
 
 if(EGOGIG_BUILD_CONVERTER OR ANDROID OR IOS)

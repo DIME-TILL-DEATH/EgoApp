@@ -17,7 +17,6 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle("Fusion");
 
     QQmlApplicationEngine engine;
-    // QML is compiled into the EgoApp module's Qt resource collection.
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
 
     QObject::connect(

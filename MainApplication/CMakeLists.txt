@@ -1,6 +1,6 @@
 set(MY_PRODUCT_NUMBER 1)
-set(MY_PRODUCT_VERSION 1)
-set(MY_BUILD_NUMBER 14)
+set(MY_PRODUCT_VERSION 2)
+set(MY_BUILD_NUMBER 0)
 set(EGOGIG_APP_VERSION "${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}")
 
 if(WIN32)
@@ -35,9 +35,6 @@ elseif(APPLE)
 
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(EGOGIG_APP_TARGET EgoGig)
-elseif(ANDROID)
-    # Android previously inherited the root project name; preserve it explicitly.
-    set(EGOGIG_APP_TARGET EgoGIG)
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS
@@ -92,8 +89,6 @@ qt6_add_resources(RCC_FILES
     icons.qrc
 )
 
-# Generate binary catalogs from the tracked translation sources on every
-# clean build and whenever an individual .ts file changes.
 qt_add_lrelease(
     LRELEASE_TARGET egogig_mainapp_lrelease
     TS_FILES
@@ -114,9 +109,6 @@ qt_add_resources(${EGOGIG_APP_TARGET} "translations"
     FILES ${EGOGIG_TRANSLATION_QM_FILES}
 )
 
-# Keep only QML-registered C++ types in the QML module so Qt can
-# generate their registration metadata. Their implementation files and
-# the rest of the application sources belong to the executable target.
 qt_add_qml_module(${EGOGIG_APP_TARGET}
     URI EgoApp
     VERSION 1.0
@@ -259,16 +251,12 @@ if(WIN32)
             message(FATAL_ERROR "Missing tracked Windows installer resources: ${DEPLOY_SOURCE_PATH}/resources")
         endif()
 
-        # Place Release runtime artifacts directly in the repository deployment
-        # directory; keep Debug and all intermediate files in the build tree.
         file(MAKE_DIRECTORY "${DEPLOY_PATH}/release" "${DEPLOY_PATH}/bin")
         set_target_properties(${EGOGIG_APP_TARGET} PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
             PDB_OUTPUT_DIRECTORY_RELEASE "${DEPLOY_PATH}/release"
         )
 
-        # The Inno Setup script consumes the converter, its library, and
-        # installer resources from this shared staging directory.
         add_dependencies(${EGOGIG_APP_TARGET} WavConverter)
 
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
@@ -460,8 +448,6 @@ if(APPLE)
             VERBATIM
         )
 
-        # Keep the signed App Store installer in the source-tree release
-        # handoff directory, matching the Standalone package workflow.
         set(APPSTORE_DEPLOY_DIR "${MAC_DEPLOY_DIR}/AppStore")
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory
@@ -534,8 +520,6 @@ if(APPLE)
             VERBATIM
         )
 
-        # Keep the signed, pre-notarization package beside the manual release
-        # instructions. Notarization itself remains an explicit owner-operated step.
         set(STANDALONE_DEPLOY_DIR "${MAC_DEPLOY_DIR}/Standalone")
         add_custom_command(TARGET ${EGOGIG_APP_TARGET} POST_BUILD
             COMMAND "$<$<CONFIG:Release>:${CMAKE_COMMAND}>" -E make_directory
@@ -646,7 +630,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGOGIG_ENABLE_RELEASE_PACKAGING AND (C
 endif()
 
 
-# Keep test-only targets out of ordinary application builds.
 if(BUILD_TESTING)
     set(EGOGIG_MAINAPP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
     set(EGOGIG_MAINAPP_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}")

@@ -54,20 +54,14 @@ public:
     UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
            LocalizationService::TranslatorFactory translatorFactory, QObject *parent = nullptr);
 
-    SdContentModel *sdContentModel() { return &m_sdContentModel; };
 
     Q_INVOKABLE void initialize();
+
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
     Q_INVOKABLE void retryWorkspaceDiscovery();
     Q_INVOKABLE void startWorkspaceDiscovery();
     Q_INVOKABLE void requestWorkspaceSelection(const QString &suggestedPath = QString());
     Q_INVOKABLE void selectDiscoveredWorkspace(const QString &rootPath);
-
-    // Accepts a slash-separated path relative to PLAYLIST, e.g. "Collections/Rock".
-    Q_INVOKABLE void addPlaylist(QString playlistPath);
-    Q_INVOKABLE bool createPlaylist(const QString &parentPath, const QString &name);
-    Q_INVOKABLE bool removePlaylist(const QString &relativePath);
-    Q_INVOKABLE void deletePlaylist(quint16 index);
 
     QString workspacePath() const;
     bool workspaceSelectionRequired() const;
@@ -76,6 +70,14 @@ public:
     bool workspaceDiscoveryIncomplete() const;
     bool workspaceDiscoveryInProgress() const;
     bool workspaceDiscoveryHasInvalidCandidates() const;
+
+
+    Q_INVOKABLE void addPlaylist(QString playlistPath);
+    Q_INVOKABLE bool createPlaylist(const QString &parentPath, const QString &name);
+    Q_INVOKABLE bool removePlaylist(const QString &relativePath);
+    Q_INVOKABLE void deletePlaylist(quint16 index);
+    Q_INVOKABLE void checkPlaylist(const QString &playlistPath);
+
     QStringList availablePlaylists() const;
     QAbstractItemModel *playlistTreeModel();
     PlaylistModel *currentPlaylist() const;
@@ -83,25 +85,25 @@ public:
     int currentPlaylistIndex() const;
     void setCurrentPlaylistIndex(int newCurrentPlaylistIndex);
 
+    SdContentModel *sdContentModel() { return &m_sdContentModel; };
+
     Q_INVOKABLE void openManualExternally(QString fileName);
     Q_INVOKABLE void runWavConverter();
-
-    Q_INVOKABLE void checkPlaylist(const QString &playlistPath);
-
     Q_INVOKABLE void setLanguage(QString languageCode);
+
     QString appLanguageCode() const;
     QString appLanguagePreference() const;
 
 signals:
     void workspaceChanged();
     void workspaceDiscoveryChanged();
-    void errorOccurred(QString errorString);
 
     void currentPlaylistChanged();
     void currentPlaylistIndexChanged();
-
     void checkingPlaylistsFinished(QStringList result);
     void playlistLoadIssuesFound(const QStringList &issues);
+
+    void errorOccurred(QString errorString);
 
     void translatorChanged(QString langaugeCode);
 
@@ -118,11 +120,7 @@ private:
     UiCoreWorkspaceFileSystem &m_workspaceFileSystem;
     PlaylistService m_playlistService;
     QStandardItemModel m_playlistTreeModel;
-    void rebuildPlaylistTree();
-    void discoverWorkspaces();
-    void applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result);
-    void connectWorkspaceDiscoveryWatcher();
-    void activateWorkspaceSelection(const QUrl &workspaceUrl, const QByteArray &bookmark = {});
+
     std::unique_ptr<WorkspaceCoordinator> m_workspaceCoordinator;
     std::unique_ptr<LocalizationService> m_localizationService;
     std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;
@@ -134,6 +132,12 @@ private:
     bool m_workspaceSelectionRequired { true };
     bool m_workspaceDiscoveryInProgress { false };
     QFutureWatcher<WorkspaceDiscoveryResult> m_workspaceDiscoveryWatcher;
+
+    void rebuildPlaylistTree();
+    void discoverWorkspaces();
+    void applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result);
+    void connectWorkspaceDiscoveryWatcher();
+    void activateWorkspaceSelection(const QUrl &workspaceUrl, const QByteArray &bookmark = {});
 };
 
 #endif // UICORE_H

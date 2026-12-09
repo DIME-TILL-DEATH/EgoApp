@@ -13,8 +13,6 @@ Keep each fact in one primary document. Other documents should link to it rather
 | [architecture/MEDIA_IMPORT.md](architecture/MEDIA_IMPORT.md) | Media browser, filesystem safety, import/delete transaction behavior |
 | [architecture/AUDIO.md](architecture/AUDIO.md) | Playback components, decoder/mixer/output lifecycle |
 | [PLATFORM_SUPPORT.md](PLATFORM_SUPPORT.md) | OS/Qt targets, CI matrix, packaging and support evidence |
-| [ROADMAP.md](ROADMAP.md) | Approved next workstream and unscheduled product candidates |
-| [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md) | Third-party SoX/libSoX license texts, known build provenance, and unresolved codec configuration |
 
 ## Ownership rule
 
