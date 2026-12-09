@@ -73,6 +73,7 @@ ApplicationWindow {
 
                     delegate: RowLayout {
                         required property int index
+                        readonly property int commandIndex: index
                         required property var modelData
 
                         Layout.fillWidth: true
@@ -84,17 +85,18 @@ ApplicationWindow {
 
                         ComboBox {
                             id: commandType
+                            objectName: "midiCommandType" + commandIndex
                             Layout.fillWidth: true
                             model: [qsTr("Program Change"), qsTr("Control Change"), qsTr("Note")]
                             currentIndex: modelData.type
                             enabled: midiSettingsWindow.settings.loaded
 
-                            onActivated: {
-                                if (currentIndex === 0 && commandValue.value === 0)
+                            onActivated: function(activatedIndex) {
+                                if (activatedIndex === 0 && commandValue.value === 0)
                                     commandValue.value = 1;
-                                else if (currentIndex !== 0 && commandValue.value > 127)
+                                else if (activatedIndex !== 0 && commandValue.value > 127)
                                     commandValue.value = 127;
-                                midiSettingsWindow.settings.setCommand(index, currentIndex, commandValue.value);
+                                midiSettingsWindow.settings.setCommand(commandIndex, activatedIndex, commandValue.value);
                             }
                         }
 
@@ -104,7 +106,7 @@ ApplicationWindow {
                             to: commandType.currentIndex === 0 ? 128 : 127
                             value: modelData.value
                             enabled: midiSettingsWindow.settings.loaded
-                            onValueModified: midiSettingsWindow.settings.setCommand(index, commandType.currentIndex, value)
+                            onValueModified: midiSettingsWindow.settings.setCommand(commandIndex, commandType.currentIndex, value)
                         }
                     }
                 }
@@ -143,12 +145,12 @@ ApplicationWindow {
                     currentIndex: midiSettingsWindow.selectedSongMapping.type
                     enabled: midiSettingsWindow.settings.loaded
 
-                    onActivated: {
-                        if (currentIndex === 0 && mappingValue.value === 0)
+                    onActivated: function(activatedIndex) {
+                        if (activatedIndex === 0 && mappingValue.value === 0)
                             mappingValue.value = 1;
-                        else if (currentIndex !== 0 && mappingValue.value > 127)
+                        else if (activatedIndex !== 0 && mappingValue.value > 127)
                             mappingValue.value = 127;
-                        midiSettingsWindow.settings.setSongMapping(midiSettingsWindow.selectedSongNumber - 1, currentIndex, mappingValue.value);
+                        midiSettingsWindow.settings.setSongMapping(midiSettingsWindow.selectedSongNumber - 1, activatedIndex, mappingValue.value);
                     }
                 }
 

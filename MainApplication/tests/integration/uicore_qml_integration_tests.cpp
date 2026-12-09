@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QQmlApplicationEngine>
+#include <QQmlError>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QUrl>
@@ -134,6 +135,11 @@ private slots:
         QVERIFY(configureSettings(settingsDirectory, workspace));
 
         QQmlApplicationEngine engine;
+        QStringList qmlWarnings;
+        connect(&engine, &QQmlEngine::warnings, &engine, [&qmlWarnings](const QList<QQmlError> &warnings) {
+            for (const QQmlError &warning : warnings)
+                qmlWarnings.append(warning.toString());
+        });
         engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
         engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
         QCOMPARE(engine.rootObjects().size(), 1);
@@ -150,6 +156,18 @@ private slots:
         midiWindow->setProperty("visible", true);
         QTRY_VERIFY(settings->property("loaded").toBool());
         QCOMPARE(settings->property("midiChannel").toInt(), 10);
+        for (const QString &warningMessage : qmlWarnings) {
+            QVERIFY2(!warningMessage.contains(QStringLiteral("Injection of parameters into signal handlers is deprecated")),
+                     qPrintable(warningMessage));
+        }
+
+        QObject *const firstCommandType = midiWindow->findChild<QObject *>(QStringLiteral("midiCommandType0"));
+        QVERIFY(firstCommandType);
+        firstCommandType->setProperty("currentIndex", 1);
+        QVERIFY(QMetaObject::invokeMethod(firstCommandType, "activated", Qt::DirectConnection, Q_ARG(int, 1)));
+        const QVariantList commandSettings = settings->property("commands").toList();
+        QCOMPARE(commandSettings.size(), 5);
+        QCOMPARE(commandSettings.at(0).toMap().value(QStringLiteral("type")).toInt(), 1);
 
         QObject *const songNumber = midiWindow->findChild<QObject *>(QStringLiteral("midiSongNumberSpinBox"));
         QObject *const mappingType = midiWindow->findChild<QObject *>(QStringLiteral("midiSongMappingType"));
