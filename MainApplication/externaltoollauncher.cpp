@@ -58,8 +58,8 @@ ExternalToolLauncher::Result ExternalToolLauncher::openManual(const QString &bas
         if (!m_platform.fileExists(path))
             return Result::failure(QStringLiteral("Manual document not found: %1").arg(path));
         QString error;
-        if (!m_platform.startDetached(QStringLiteral("evince"), { path }, {}, true, &error))
-            return Result::failure(QStringLiteral("Cannot start PDF viewer: %1").arg(error));
+        if (!m_platform.openLocalFile(path, &error))
+            return Result::failure(QStringLiteral("Cannot open PDF document: %1").arg(error));
         return Result::ok();
     }
     case ExternalToolPlatform::Platform::MacOS:
