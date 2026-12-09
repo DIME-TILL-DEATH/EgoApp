@@ -2,18 +2,6 @@
 
 This document contains approved future work and the execution sequence. It is intentionally ordered to reduce dependencies and keep each change independently reviewable; the order is a working sequence, not a priority ranking.
 
-## Execution workflow
-
-For every work package:
-
-1. Start from the latest `dev` and create a short-lived topic branch. Integrate through a pull request targeting `dev`, using squash merge by default.
-2. Read `AGENTS.md`, `HANDOFF.md`, and the relevant subsystem documentation. Verify the described behavior against current source and tests before editing.
-3. Write down the observable behavior, invariants, compatibility constraints, and acceptance criteria before implementation. If investigation changes the scope, update this roadmap first.
-4. Follow TDD: add a failing regression test for the behavior or failure mode, implement the smallest coherent change, then run focused tests and the applicable CI/build matrix.
-5. Update the relevant documentation in the same change. Refresh `HANDOFF.md` with the new baseline, evidence, remaining risks, and next action.
-6. Do not mark work complete until tests, formatting, supported build configurations, and any required manual/platform validation have been recorded accurately.
-7. Use online repository and CI. You have acces to it. Don't need local git clone.
-
 ### 1 MIDI settings window
 
 **Goal:** Provide a dedicated window for configuring MIDI settings supported by the device.
@@ -71,14 +59,3 @@ For every work package:
 - Geometry/visibility behavior is tested where reliable; remaining layout behavior is manually checked at supported window sizes.
 - Tour and changelog do not modify workspace, playlist, or media data.
 - Help/documentation describes the final user-facing behavior.
-
-## Out of scope
-
-- Do not refactor `UiCore` constructors/dependency composition as part of this roadmap. That direction was explicitly deferred.
-- Do not duplicate or rework the shared `WavHeader` implementation; it is already used by the main application and legacy converter.
-- Do not broaden `MediaImportService` solely for code-size or abstraction symmetry.
-- Do not modify third-party SoX internals.
-
-## Completion policy
-
-When a work package is completed, remove its implementation checklist from this active roadmap and record the completed change, CI evidence, remaining limitations, and next action in `HANDOFF.md`. Keep this document focused on work that is still planned.
