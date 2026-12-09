@@ -5,7 +5,7 @@
 // The runtime call sites in workspaceaccess_mac.mm also use QT_TRANSLATE_NOOP.
 namespace
 {
-[[maybe_unused]] const char *const workspaceAccessMessages[] = {
+const char *const workspaceAccessMessages[] = {
     QT_TRANSLATE_NOOP("UiCore", "No workspace bookmark is saved."),
     QT_TRANSLATE_NOOP("UiCore", "The saved workspace bookmark can't be resolved."),
     QT_TRANSLATE_NOOP("UiCore", "macOS denied access to the saved workspace."),
