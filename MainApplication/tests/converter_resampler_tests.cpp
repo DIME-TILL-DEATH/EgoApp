@@ -277,11 +277,12 @@ private slots:
         inputFile.close();
 
         std::atomic_bool cancelRequested { false };
-        std::thread cancellation([&cancelRequested]
-                                 {
-                                     std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                                     cancelRequested.store(true);
-                                 });
+        std::thread cancellation(
+                [&cancelRequested]
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                    cancelRequested.store(true);
+                });
 
         Resampler resampler;
         QElapsedTimer elapsed;
@@ -293,8 +294,10 @@ private slots:
         QVERIFY(!result.ok);
         QVERIFY2(elapsed.elapsed() < 2000, "SoX cancellation did not interrupt the active effects flow promptly");
         QVERIFY(!QFileInfo::exists(output));
-        QCOMPARE(QDir(directory.path()).entryList({ QStringLiteral(".wavconverter-*") },
-                                                  QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot).size(),
+        QCOMPARE(QDir(directory.path())
+                         .entryList({ QStringLiteral(".wavconverter-*") },
+                                    QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot)
+                         .size(),
                  0);
     }
 
