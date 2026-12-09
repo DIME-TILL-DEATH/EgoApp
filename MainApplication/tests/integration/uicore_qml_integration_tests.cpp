@@ -80,6 +80,8 @@ private slots:
         root->setProperty("candidateOverride", QVariantList {});
         QTRY_COMPARE(root->property("startupDialogState").toString(), QStringLiteral("workspaceNotFound"));
         QVERIFY(root->property("startupDialogVisible").toBool());
+        QVERIFY(root->property("startupDialogIsApplicationWindow").toBool());
+        QVERIFY(root->property("startupDialogHasThemedBackground").toBool());
         QVERIFY(root->property("startupManualButtonVisible").toBool());
         QVERIFY(!root->property("startupFoundButtonVisible").toBool());
         QVERIFY(!root->property("startupOtherButtonVisible").toBool());
