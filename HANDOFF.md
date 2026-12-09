@@ -7,6 +7,8 @@
 **Active topic branch:** none — implementation completed in PR #48  
 **Active PR:** PR #48 — ready for squash merge  
 **PR #48:** implementation and validation complete; squash merge pending  
+**Latest code integration:** [`eab047c`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/eab047c2c52c1508be09a066420ec566bfaea0bb)  
+**Previous documentation checkpoint:** [`13293d4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/13293d40db05d8c536372e3cfee8e1d1b75ccc96)  
 **PR base:** [`c402939`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/c402939d00edc3454b93837c2a996b424c46ef9d)  
 
 ## Completed work: workspace startup selection and EgoGIG4 SD discovery
