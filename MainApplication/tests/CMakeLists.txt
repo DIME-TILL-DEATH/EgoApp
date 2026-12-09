@@ -516,6 +516,7 @@ foreach(workspace_access_test_target IN ITEMS
         uicore_tests
         workspace_application_integration_tests
         uicore_qml_integration_tests)
+    target_link_libraries(${workspace_access_test_target} PRIVATE Qt6::Concurrent)
     target_sources(${workspace_access_test_target} PRIVATE ${EGOGIG_WORKSPACE_ACCESS_SOURCE})
     if(APPLE AND NOT IOS)
         target_link_libraries(${workspace_access_test_target} PRIVATE
