@@ -11,6 +11,7 @@ Window {
 
     property var uiCore: UiCore
     property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
+    property bool workspaceDiscoveryInProgress: UiCore.workspaceDiscoveryInProgress
     property bool sdTreeHasModel: sdTree.model !== null
     property bool sdTreeRootIndexValid: sdTree.rootIndex.valid
     property string observedWorkspace: UiCore.workspacePath
