@@ -32,6 +32,7 @@ ApplicationWindow {
 
     ColumnLayout {
         id: midiSettingsContent
+        objectName: "midiSettingsContent"
         anchors.fill: parent
         anchors.margins: 16
         spacing: 12
