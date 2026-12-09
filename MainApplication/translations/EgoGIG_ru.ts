@@ -453,7 +453,40 @@
         <source>Playlist directory does not exist: %1</source>
         <translation>Папка плейлиста не существует: %1</translation>
     </message>
-</context>
+
+    <message><source>Another media import is already in progress</source><translation>Импорт другого медиафайла уже выполняется</translation></message>
+    <message><source>Workspace folder is not available</source><translation>Рабочая папка недоступна</translation></message>
+    <message><source>Invalid folder selection</source><translation>Выбрана недопустимая папка</translation></message>
+    <message><source>Invalid content destination</source><translation>Недопустимое место назначения</translation></message>
+    <message><source>Folder selection is no longer valid</source><translation>Выбранная папка больше недоступна</translation></message>
+    <message><source>Content destination is no longer valid</source><translation>Место назначения больше недоступно</translation></message>
+    <message><source>Selected item is not a folder</source><translation>Выбранный элемент не является папкой</translation></message>
+    <message><source>Can't access target folder</source><translation>Не удалось получить доступ к целевой папке</translation></message>
+    <message><source>Can't access content destination</source><translation>Не удалось получить доступ к месту назначения</translation></message>
+    <message><source>Refusing to create a folder outside of SONGS</source><translation>Создание папки за пределами SONGS запрещено</translation></message>
+    <message><source>Refusing to import outside of the SONGS folder</source><translation>Импорт за пределами папки SONGS запрещён</translation></message>
+    <message><source>Invalid folder name</source><translation>Недопустимое имя папки</translation></message>
+    <message><source>Can't create folder</source><translation>Не удалось создать папку</translation></message>
+    <message><source>Media import was cancelled because the workspace changed</source><translation>Импорт медиа отменён из-за смены рабочей папки</translation></message>
+    <message><source>Refusing to copy media outside of the SONGS folder</source><translation>Копирование медиа за пределами папки SONGS запрещено</translation></message>
+    <message><source>Can't copy MIDI file: </source><translation>Не удалось скопировать MIDI-файл: </translation></message>
+    <message><source>Invalid content selection</source><translation>Выбран недопустимый элемент</translation></message>
+    <message><source>Content selection is no longer valid</source><translation>Выбранный элемент больше недоступен</translation></message>
+    <message><source>Refusing to delete an item outside of the SONGS folder</source><translation>Удаление элементов за пределами папки SONGS запрещено</translation></message>
+    <message><source>Can't delete: </source><translation>Не удалось удалить: </translation></message>
+    <message><source>Can't play the selected audio track.</source><translation>Не удалось воспроизвести выбранную аудиодорожку.</translation></message>
+    <message><source>Can't insert song: playlist numbering limit reached</source><translation>Не удалось добавить песню: достигнут предел нумерации плейлиста</translation></message>
+    <message><source>Playlist directory became unavailable while listing .ego files: </source><translation>Папка плейлиста стала недоступна при просмотре файлов .ego: </translation></message>
+    <message><source>: invalid .ego filename (expected a number from 0 to 65535)</source><translation>: недопустимое имя файла .ego (ожидался номер от 0 до 65535)</translation></message>
+    <message><source>: duplicate .ego file number</source><translation>: повторяющийся номер файла .ego</translation></message>
+    <message><source>: file became unavailable after directory listing</source><translation>: файл стал недоступен после просмотра каталога</translation></message>
+    <message><source>: file disappeared or changed type while being read</source><translation>: файл исчез или изменил тип во время чтения</translation></message>
+    <message><source>: file changed while being read</source><translation>: файл изменился во время чтения</translation></message>
+    <message><source>: empty file</source><translation>: пустой файл</translation></message>
+    <message><source>: incomplete first line (missing newline)</source><translation>: неполная первая строка (отсутствует символ новой строки)</translation></message>
+    <message><source>: invalid UTF-8 in first line</source><translation>: неверная кодировка UTF-8 в первой строке</translation></message>
+    <message><source>: invalid UTF-8 in second line</source><translation>: неверная кодировка UTF-8 во второй строке</translation></message>
+    <message><source>: unexpected data after second line</source><translation>: неожиданные данные после второй строки</translation></message></context>
 <context>
     <name>SdContentEditor</name>
     <message>
