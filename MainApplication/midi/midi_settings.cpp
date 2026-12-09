@@ -179,7 +179,6 @@ bool MidiSettingsController::setCommand(int commandIndex, int type, int value)
     m_controlData[offset] = static_cast<char>(type);
     m_controlData[offset + 1] = static_cast<char>(storedValue);
     setControlDirty(true);
-    emit commandsChanged();
     return true;
 }
 bool MidiSettingsController::setSongMapping(int songIndex, int type, int value)

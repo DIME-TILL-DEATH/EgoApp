@@ -200,7 +200,6 @@ ApplicationWindow {
         anchors.centerIn: parent
         modal: true
         title: qsTr("Unsaved changes")
-        standardButtons: Dialog.NoButton
 
         contentItem: Label {
             width: Math.min(420, midiSettingsWindow.width - 80)
