@@ -83,9 +83,11 @@ private slots:
         QVERIFY(root->property("startupDialogIsApplicationWindow").toBool());
         QObject *const startupDialog = root->findChild<QObject *>(QStringLiteral("workspaceStartupDialog"));
         QVERIFY(startupDialog);
-        QObject *const stateGroup = startupDialog->findChild<QObject *>(QStringLiteral("workspaceStartupPresentationStates"));
+        QObject *const stateGroup =
+                startupDialog->findChild<QObject *>(QStringLiteral("workspaceStartupPresentationStates"));
         QVERIFY(stateGroup);
-        QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(QStringLiteral("StateGroup")));
+        QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(
+                QStringLiteral("StateGroup")));
         QVERIFY(root->property("startupDialogHasThemedBackground").toBool());
         QVERIFY(root->property("startupManualButtonVisible").toBool());
         QVERIFY(!root->property("startupFoundButtonVisible").toBool());
