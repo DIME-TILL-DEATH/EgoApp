@@ -12,10 +12,10 @@ ApplicationWindow {
     property var candidates: UiCore.workspaceCandidates
     property alias folderDialogCurrentFolder: _folderDialog.currentFolder
 
-    readonly property string presentationState: state
-    readonly property bool foundButtonVisible: state === "workspaceFound" && candidates.length === 1
-    readonly property bool otherButtonVisible: state === "workspaceFound"
-    readonly property bool manualButtonVisible: state !== "workspaceFound"
+    readonly property string presentationState: _presentationStateGroup.state
+    readonly property bool foundButtonVisible: _presentationStateGroup.state === "workspaceFound" && candidates.length === 1
+    readonly property bool otherButtonVisible: _presentationStateGroup.state === "workspaceFound"
+    readonly property bool manualButtonVisible: _presentationStateGroup.state !== "workspaceFound"
 
     signal chooseFoundWorkspace(string rootPath)
 
@@ -38,8 +38,6 @@ ApplicationWindow {
     flags: Qt.Dialog
     title: qsTr("Workspace is not selected")
 
-    state: candidates.length > 0 ? "workspaceFound" : UiCore.workspaceDiscoveryIncomplete ? "workspaceDiscoveryIncomplete" : "workspaceNotFound"
-
     background: Rectangle {
         color: root.palette.window
     }
@@ -57,7 +55,12 @@ ApplicationWindow {
         onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
     }
 
-    states: [
+    StateGroup {
+        id: _presentationStateGroup
+        objectName: "workspaceStartupPresentationStates"
+        state: root.candidates.length > 0 ? "workspaceFound" : UiCore.workspaceDiscoveryIncomplete ? "workspaceDiscoveryIncomplete" : "workspaceNotFound"
+
+        states: [
         State {
             name: "workspaceFound"
             PropertyChanges {
@@ -119,6 +122,8 @@ ApplicationWindow {
             }
         }
     ]
+
+    }
 
     ColumnLayout {
         anchors.fill: parent
