@@ -137,12 +137,7 @@ MenuBar {
 
         title: qsTr("Hotkeys")
 
-        text: qsTr("Add song: %1\nDelete song: %2\nSet track1 link: %3\nSet track2 link: %4\nToggle play next: %5\nTab: switch navigation context\nUp/Down: navigate the active list\nSpace: play/pause selected item")
-                    .arg(AppGlobals.addSongShortcut)
-                    .arg(AppGlobals.deleteSongShortcut)
-                    .arg(AppGlobals.setLink1Shortcut)
-                    .arg(AppGlobals.setLink2Shortcut)
-                    .arg(AppGlobals.togglePlayNextShortcut)
+        text: qsTr("Add song: %1\nDelete song: %2\nSet track1 link: %3\nSet track2 link: %4\nToggle play next: %5\nTab: switch navigation context\nUp/Down: navigate the active list\nSpace: play/pause selected item").arg(AppGlobals.addSongShortcut).arg(AppGlobals.deleteSongShortcut).arg(AppGlobals.setLink1Shortcut).arg(AppGlobals.setLink2Shortcut).arg(AppGlobals.togglePlayNextShortcut)
     }
 
     MessageDialog {
@@ -150,7 +145,7 @@ MenuBar {
 
         title: qsTr("About...")
         text: qsTr("AMT EgoGIG")
-        informativeText: qsTr("Desktop application\nVersion: %1\n© %2")
+        informativeText: qsTr("Desktop application\nVersion: %1\n© %2").arg(Qt.application.version).arg(new Date().getFullYear())
                 .arg(Qt.application.version)
                 .arg(new Date().getFullYear())
     }
