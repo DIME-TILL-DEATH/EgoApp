@@ -34,6 +34,7 @@ signals:
     void workspaceDiscoveryChanged();
     void workspaceActivated(const QStringList &loadIssues);
     void errorOccurred(const QString &errorString);
+
 private:
     UiCoreSettingsStore &m_settingsStore;
     UiCoreWorkspaceFileSystem &m_fileSystem;

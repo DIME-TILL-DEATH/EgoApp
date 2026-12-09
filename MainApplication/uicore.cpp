@@ -10,73 +10,114 @@
 #include <utility>
 
 UiCore::UiCore(QObject *parent)
-    : QObject { parent }, m_ownedSettingsStore(UiCoreDefaultAdapters::createSettingsStore()),
-      m_ownedWorkspaceFileSystem(UiCoreDefaultAdapters::createWorkspaceFileSystem()),
-      m_settingsStore(*m_ownedSettingsStore), m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
+    : QObject { parent }
+    , m_ownedSettingsStore(UiCoreDefaultAdapters::createSettingsStore())
+    , m_ownedWorkspaceFileSystem(UiCoreDefaultAdapters::createWorkspaceFileSystem())
+    , m_settingsStore(*m_ownedSettingsStore)
+    , m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
 {
     initializeServices();
     m_workspaceStartupController = std::make_unique<WorkspaceStartupController>(
-        m_settingsStore,m_workspaceFileSystem,m_playlistService,m_sdContentModel,
-        createQtWorkspaceDiscovery(m_workspaceFileSystem),createPlatformWorkspaceAccess());
+            m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel,
+            createQtWorkspaceDiscovery(m_workspaceFileSystem), createPlatformWorkspaceAccess());
     connectWorkspaceStartupController();
 }
-UiCore::UiCore(UiCoreSettingsStore &s,UiCoreWorkspaceFileSystem &f,QObject *p)
-    : UiCore(s,f,LocalizationService::TranslatorFactory{},p) {}
-UiCore::UiCore(UiCoreSettingsStore &s,UiCoreWorkspaceFileSystem &f,UiCoreWorkspaceDiscovery &d,QObject *p)
-    : UiCore(s,f,LocalizationService::TranslatorFactory{},p) { createWorkspaceStartupController(&d,nullptr); }
-UiCore::UiCore(UiCoreSettingsStore &s,UiCoreWorkspaceFileSystem &f,UiCoreWorkspaceDiscovery &d,UiCoreWorkspaceAccess &a,QObject *p)
-    : UiCore(s,f,d,p) { createWorkspaceStartupController(&d,&a); }
-UiCore::~UiCore() = default;
-UiCore::UiCore(UiCoreSettingsStore &s,UiCoreWorkspaceFileSystem &f,LocalizationService::TranslatorFactory factory,QObject *p)
-    : QObject { p },m_settingsStore(s),m_workspaceFileSystem(f)
+UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, QObject *p)
+    : UiCore(s, f, LocalizationService::TranslatorFactory {}, p)
 {
-    initializeServices(std::move(factory)); createWorkspaceStartupController(nullptr,nullptr);
+}
+UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, UiCoreWorkspaceDiscovery &d, QObject *p)
+    : UiCore(s, f, LocalizationService::TranslatorFactory {}, p)
+{
+    createWorkspaceStartupController(&d, nullptr);
+}
+UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, UiCoreWorkspaceDiscovery &d,
+               UiCoreWorkspaceAccess &a, QObject *p)
+    : UiCore(s, f, d, p)
+{
+    createWorkspaceStartupController(&d, &a);
+}
+UiCore::~UiCore() = default;
+UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, LocalizationService::TranslatorFactory factory,
+               QObject *p)
+    : QObject { p }
+    , m_settingsStore(s)
+    , m_workspaceFileSystem(f)
+{
+    initializeServices(std::move(factory));
+    createWorkspaceStartupController(nullptr, nullptr);
 }
 void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
 {
-    m_playlistTreeModel.setItemRoleNames({{Qt::DisplayRole,"display"},{Qt::UserRole+1,"playlistPath"},
-                                          {Qt::UserRole+2,"playlistIndex"},{Qt::UserRole+3,"playlistName"}});
-    connect(&m_sdContentModel,&SdContentModel::errorOccurred,this,&UiCore::errorOccurred);
-    connect(&m_playlistService,&PlaylistService::errorOccurred,this,&UiCore::errorOccurred);
-    connect(&m_playlistService,&PlaylistService::loadIssuesFound,this,&UiCore::playlistLoadIssuesFound);
-    connect(&m_sdContentModel,&SdContentModel::mediaFilesystemChanged,this,[this]{m_playlistService.refreshMediaValidity();});
-    m_localizationService=std::make_unique<LocalizationService>(m_settingsStore,std::move(factory));
-    m_ownedExternalToolPlatform=createQtExternalToolPlatform();
-    m_externalToolLauncher=std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
+    m_playlistTreeModel.setItemRoleNames({ { Qt::DisplayRole, "display" },
+                                           { Qt::UserRole + 1, "playlistPath" },
+                                           { Qt::UserRole + 2, "playlistIndex" },
+                                           { Qt::UserRole + 3, "playlistName" } });
+    connect(&m_sdContentModel, &SdContentModel::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,
+            [this] { m_playlistService.refreshMediaValidity(); });
+    m_localizationService = std::make_unique<LocalizationService>(m_settingsStore, std::move(factory));
+    m_ownedExternalToolPlatform = createQtExternalToolPlatform();
+    m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
-void UiCore::createWorkspaceStartupController(UiCoreWorkspaceDiscovery *d,UiCoreWorkspaceAccess *a)
+void UiCore::createWorkspaceStartupController(UiCoreWorkspaceDiscovery *d, UiCoreWorkspaceAccess *a)
 {
-    m_workspaceStartupController=std::make_unique<WorkspaceStartupController>(m_settingsStore,m_workspaceFileSystem,
-        m_playlistService,m_sdContentModel,d,a);
+    m_workspaceStartupController = std::make_unique<WorkspaceStartupController>(
+            m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel, d, a);
     connectWorkspaceStartupController();
 }
 void UiCore::connectWorkspaceStartupController()
 {
-    connect(m_workspaceStartupController.get(),&WorkspaceStartupController::workspaceDiscoveryChanged,this,&UiCore::workspaceDiscoveryChanged);
-    connect(m_workspaceStartupController.get(),&WorkspaceStartupController::workspaceActivated,this,&UiCore::handleWorkspaceActivated);
-    connect(m_workspaceStartupController.get(),&WorkspaceStartupController::errorOccurred,this,&UiCore::errorOccurred);
+    connect(m_workspaceStartupController.get(), &WorkspaceStartupController::workspaceDiscoveryChanged, this,
+            &UiCore::workspaceDiscoveryChanged);
+    connect(m_workspaceStartupController.get(), &WorkspaceStartupController::workspaceActivated, this,
+            &UiCore::handleWorkspaceActivated);
+    connect(m_workspaceStartupController.get(), &WorkspaceStartupController::errorOccurred, this,
+            &UiCore::errorOccurred);
 }
 void UiCore::initialize()
 {
-    const bool previousSelectionRequired=m_workspaceStartupController->workspaceSelectionRequired();
-    const auto result=m_workspaceStartupController->initialize();
-    if(!result.success){emit errorOccurred(result.error);return;}
+    const bool previousSelectionRequired = m_workspaceStartupController->workspaceSelectionRequired();
+    const auto result = m_workspaceStartupController->initialize();
+    if (!result.success)
+    {
+        emit errorOccurred(result.error);
+        return;
+    }
     setLanguage(m_localizationService->preferredLanguageCode());
-    if(!result.error.isEmpty()) emit errorOccurred(result.error);
-    if(previousSelectionRequired!=result.selectionRequired&&!result.changed) emit workspaceChanged();
-    if(!result.changed) return;
+    if (!result.error.isEmpty())
+        emit errorOccurred(result.error);
+    if (previousSelectionRequired != result.selectionRequired && !result.changed)
+        emit workspaceChanged();
+    if (!result.changed)
+        return;
     setCurrentPlaylistIndex(0);
-    if(!result.loadIssues.isEmpty()) emit playlistLoadIssuesFound(result.loadIssues);
-    rebuildPlaylistTree(); emit workspaceChanged();
+    if (!result.loadIssues.isEmpty())
+        emit playlistLoadIssuesFound(result.loadIssues);
+    rebuildPlaylistTree();
+    emit workspaceChanged();
 }
-void UiCore::setWorkspace(QUrl url){m_workspaceStartupController->setWorkspace(url);}
-void UiCore::selectDiscoveredWorkspace(const QString &path){m_workspaceStartupController->selectDiscoveredWorkspace(path);}
-void UiCore::requestWorkspaceSelection(const QString &path){m_workspaceStartupController->requestWorkspaceSelection(path);}
+void UiCore::setWorkspace(QUrl url)
+{
+    m_workspaceStartupController->setWorkspace(url);
+}
+void UiCore::selectDiscoveredWorkspace(const QString &path)
+{
+    m_workspaceStartupController->selectDiscoveredWorkspace(path);
+}
+void UiCore::requestWorkspaceSelection(const QString &path)
+{
+    m_workspaceStartupController->requestWorkspaceSelection(path);
+}
 void UiCore::handleWorkspaceActivated(const QStringList &issues)
 {
     setCurrentPlaylistIndex(0);
-    if(!issues.isEmpty()) emit playlistLoadIssuesFound(issues);
-    rebuildPlaylistTree(); emit workspaceChanged();
+    if (!issues.isEmpty())
+        emit playlistLoadIssuesFound(issues);
+    rebuildPlaylistTree();
+    emit workspaceChanged();
 }
 void UiCore::addPlaylist(QString playlistPath)
 {
@@ -114,16 +155,43 @@ void UiCore::deletePlaylist(quint16 index)
     setCurrentPlaylistIndex(0);
 }
 
-QString UiCore::workspacePath() const{return m_workspaceStartupController->workspacePath();}
-bool UiCore::workspaceSelectionRequired() const{return m_workspaceStartupController->workspaceSelectionRequired();}
-bool UiCore::workspaceAccessRequiresAuthorization() const{return m_workspaceStartupController->workspaceAccessRequiresAuthorization();}
-QVariantList UiCore::workspaceCandidates() const{return m_workspaceStartupController->workspaceCandidates();}
-bool UiCore::workspaceDiscoveryIncomplete() const{return m_workspaceStartupController->workspaceDiscoveryIncomplete();}
-bool UiCore::workspaceDiscoveryInProgress() const{return m_workspaceStartupController->workspaceDiscoveryInProgress();}
-bool UiCore::workspaceDiscoveryHasInvalidCandidates() const{return m_workspaceStartupController->workspaceDiscoveryHasInvalidCandidates();}
+QString UiCore::workspacePath() const
+{
+    return m_workspaceStartupController->workspacePath();
+}
+bool UiCore::workspaceSelectionRequired() const
+{
+    return m_workspaceStartupController->workspaceSelectionRequired();
+}
+bool UiCore::workspaceAccessRequiresAuthorization() const
+{
+    return m_workspaceStartupController->workspaceAccessRequiresAuthorization();
+}
+QVariantList UiCore::workspaceCandidates() const
+{
+    return m_workspaceStartupController->workspaceCandidates();
+}
+bool UiCore::workspaceDiscoveryIncomplete() const
+{
+    return m_workspaceStartupController->workspaceDiscoveryIncomplete();
+}
+bool UiCore::workspaceDiscoveryInProgress() const
+{
+    return m_workspaceStartupController->workspaceDiscoveryInProgress();
+}
+bool UiCore::workspaceDiscoveryHasInvalidCandidates() const
+{
+    return m_workspaceStartupController->workspaceDiscoveryHasInvalidCandidates();
+}
 
-void UiCore::retryWorkspaceDiscovery(){m_workspaceStartupController->retryWorkspaceDiscovery();}
-void UiCore::startWorkspaceDiscovery(){m_workspaceStartupController->startWorkspaceDiscovery();}
+void UiCore::retryWorkspaceDiscovery()
+{
+    m_workspaceStartupController->retryWorkspaceDiscovery();
+}
+void UiCore::startWorkspaceDiscovery()
+{
+    m_workspaceStartupController->startWorkspaceDiscovery();
+}
 
 QStringList UiCore::availablePlaylists() const
 {
