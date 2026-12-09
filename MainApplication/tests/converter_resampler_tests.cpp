@@ -47,12 +47,6 @@ class ConverterResamplerTests final : public QObject
     Q_OBJECT
 
 private slots:
-    void initTestCase()
-    {
-        if (!Resampler::isAvailable())
-            QSKIP("The SoX runtime library is not available in this environment");
-    }
-
     void convertsMono22050ToStereo44100()
     {
         QTemporaryDir directory;
