@@ -1,6 +1,6 @@
 # Roadmap
 
-This document contains approved future work and the execution sequence. It is intentionally ordered to reduce dependencies and keep each change independently reviewable; the order is a working sequence, not a priority ranking.
+This document contains approved future work only. It is intentionally ordered to reduce dependencies and keep each change independently reviewable; the order is a working sequence, not a priority ranking.
 
 ### 1 MIDI settings window
 
