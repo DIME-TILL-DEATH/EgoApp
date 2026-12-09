@@ -708,5 +708,9 @@
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
+    <message>
+        <source>Choose another Workspace…</source>
+        <translation>Выбрать другую рабочую папку…</translation>
+    </message>
 </context>
 </TS>
