@@ -5,7 +5,7 @@ import QtQuick.Dialogs
 MenuBar {
     id: mainMenu
 
-    signal findEgoGigSdCardRequested()
+    signal findEgoGigSdCardRequested
 
     Menu {
         title: qsTr("File")
