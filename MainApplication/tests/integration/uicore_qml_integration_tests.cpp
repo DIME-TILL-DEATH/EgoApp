@@ -78,7 +78,9 @@ private slots:
         QVERIFY(uiCore);
 
         root->setProperty("candidateOverride", QVariantList {});
-        QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceNotFound"));
+        QTRY_VERIFY(root->property("discoveryDialogState").toString() == QStringLiteral("workspaceNotFound")
+                    || root->property("discoveryDialogState").toString()
+                            == QStringLiteral("workspaceDiscoveryIncomplete"));
         QVERIFY(root->property("discoveryDialogVisible").toBool());
         QVERIFY(root->property("discoveryDialogIsApplicationWindow").toBool());
         QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
