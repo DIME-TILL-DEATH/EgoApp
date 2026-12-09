@@ -78,13 +78,13 @@ private slots:
         QVERIFY(uiCore);
 
         root->setProperty("candidateOverride", QVariantList {});
-        QTRY_COMPARE(root->property("startupDialogState").toString(), QStringLiteral("workspaceNotFound"));
+        QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceNotFound"));
         QVERIFY(root->property("startupDialogVisible").toBool());
         QVERIFY(root->property("startupDialogIsApplicationWindow").toBool());
         QObject *const startupDialog = root->findChild<QObject *>(QStringLiteral("workspaceStartupDialog"));
         QVERIFY(startupDialog);
         QObject *const stateGroup =
-                startupDialog->findChild<QObject *>(QStringLiteral("workspaceStartupPresentationStates"));
+                startupDialog->findChild<QObject *>(QStringLiteral("workspaceDiscoveryPresentationStates"));
         QVERIFY(stateGroup);
         QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(
                 QStringLiteral("StateGroup")));
