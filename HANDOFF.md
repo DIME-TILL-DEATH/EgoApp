@@ -4,10 +4,10 @@
 
 **Updated:** 2026-12-09  
 **Integration branch:** `dev`  
-**Active topic branch:** none — PR #48 completed  
-**Active PR:** none  
-**Merged PR #48:** pending merge  
-**Previous documentation checkpoint:** [`97a7827`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/97a7827310d5f29ae09363b6c6bfcccb16ca0066)  
+**Active topic branch:** none — implementation completed in PR #48  
+**Active PR:** PR #48 — ready for squash merge  
+**PR #48:** implementation and validation complete; squash merge pending  
+**PR base:** [`c402939`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/c402939d00edc3454b93837c2a996b424c46ef9d)  
 
 ## Completed work: workspace startup selection and EgoGIG4 SD discovery
 
@@ -18,7 +18,7 @@
 - Standalone uses ordinary filesystem access. App Store uses the per-bundle `EgoGIGDistribution=AppStore` marker, native `NSOpenPanel` authorization, app-scoped security bookmarks, stale-bookmark refresh, and a security scope retained for the active Workspace.
 - The App Store Release packaging signs the staged bundle with `deploy_mac/entitlements_egoapp.xml`, which enables `com.apple.security.app-sandbox`, user-selected read/write access, and app-scoped bookmarks. The bundled converter has its separate sandbox/inherit entitlements.
 - Regression and QML integration tests cover startup selection, discovery outcomes, rediscovery while a Workspace is active, preservation of the active Workspace, and the `StateGroup`-driven dialog states. The owner confirmed the implemented behavior works in manual use.
-- CI run [48272136694](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48272136694) passed repository formatting, Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, Windows Server 2022 / Qt 6.12.1, Windows 11 ARM64 / Qt 6.12.1, and Ubuntu/Windows Release builds. The preceding macOS run exposed an offscreen test crash in the native macOS Qt Quick Controls style; the QML integration test now explicitly uses the Basic style under the offscreen platform, and the rerun passed. Automated tests do not replace a separately documented real-device macOS App Store sandbox/bookmark lifecycle check if that check has not yet been performed.
+- Latest CI run [48275024905](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48275024905) passed repository formatting and the Ubuntu 22.04 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, Windows Server 2022 / Qt 6.12.1, and Windows 11 ARM64 / Qt 6.12.1 jobs. The Release-build job was skipped by this workflow run. The preceding macOS run exposed an offscreen test crash in the native macOS Qt Quick Controls style; the QML integration test now explicitly uses the Basic style under the offscreen platform, and the rerun passed. Automated tests do not replace a separately documented real-device macOS App Store sandbox/bookmark lifecycle check if that check has not yet been performed.
 
 ## Completed work: legacy SoX WAV converter hardening
 
@@ -72,7 +72,7 @@
 
 ## Current baseline
 
-- PR #48 completes first-run Workspace selection, mounted-root EgoGIG4 SD discovery, manual rediscovery, and macOS App Store sandbox authorization integration.
+- PR #48 implements first-run Workspace selection, mounted-root EgoGIG4 SD discovery, manual rediscovery, and macOS App Store sandbox authorization integration; implementation and CI validation are complete, pending squash merge into `dev`.
 - The App Store Release packaging path explicitly signs the staged app with sandbox and app-scoped bookmark entitlements; standalone packaging remains separate.
 - Remaining roadmap work starts with item 2.1, firmware-aware naming and capabilities. See `docs/ROADMAP.md`.
 

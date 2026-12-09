@@ -13,6 +13,10 @@ For every work package:
 5. Update the relevant documentation in the same change. Refresh `HANDOFF.md` with the new baseline, evidence, remaining risks, and next action.
 6. Do not mark work complete until tests, formatting, supported build configurations, and any required manual/platform validation have been recorded accurately.
 
+## Recently completed
+
+- **4.1 — First-run Workspace selection, EgoGIG4 SD discovery, and macOS App Store access:** implementation and automated validation completed in [PR #48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48); squash merge into `dev` is pending. The startup flow requires explicit Workspace selection, mounted-volume discovery is root-only and distinguishes inaccessible volumes from empty results, manual rediscovery preserves the active Workspace, and App Store access uses native folder authorization with app-scoped bookmarks. See the completed-work record and validation limitations in [HANDOFF.md](../HANDOFF.md).
+
 ## 1. Build and API maintenance
 
 ## 2. Device compatibility and MIDI capabilities
