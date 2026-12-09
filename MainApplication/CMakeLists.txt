@@ -161,7 +161,7 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/playliststorage.cpp
         playlists/song.h
         playlists/song.cpp
-        sdcontentmodel.cpp
+        media/sdcontentmodel.cpp
         media/mediaimportservice.h
         media/mediaimportservice.cpp
         media/wavimportqueue.h

@@ -20,7 +20,7 @@ App-owned deletion is synchronous: SdContentModel emits `mediaFilesystemChanged`
 ## C++ ownership
 
 - `std::unique_ptr<T>` owns objects whose lifetime is controlled by their containing class. PlaylistService owns parentless PlaylistModel instances this way; DecodeStream owns its PCM spool.
-- `T&` represents mandatory borrowed dependencies. Injected UiCore settings, filesystem, discovery, and workspace-access dependencies must outlive UiCore. Production-owned platform adapters are released by UiCore.
+- `T&` represents mandatory borrowed dependencies. Injected UiCore settings, filesystem, discovery, and workspace-access dependencies must outlive UiCore. Production-owned platform adapters are owned and released by WorkspaceStartupController.
 - `QPointer<T>` observes QObjects that may be independently or asynchronously destroyed, such as the selected PlaylistModel and DecodeStream decoder/source handles.
 - Raw pointers are suitable for short-lived borrowed API parameters/returns, not long-lived ownership.
 - Never combine QObject parent ownership with a second RAII owner.
@@ -32,7 +32,7 @@ UiCore and WorkspaceStartupController accept narrow settings-store and workspace
 ## Mounted-volume discovery
 
 - `WorkspaceRootDiscovery` is separate from `WorkspaceCoordinator`: it enumerates mounted-volume roots and inspects only the root-level `system.ego` marker. It never searches child directories and never activates a workspace.
-- The Qt provider uses `QStorageInfo::mountedVolumes()`. Manual rediscovery executes the read-only discovery provider on a worker thread; provider implementations and their filesystem collaborators must be safe for background read-only use. Candidate structural validation and all workspace activation remain on the UiCore thread. Tests inject a deterministic mounted-volume provider and filesystem marker inspector.
+- The Qt provider uses `QStorageInfo::mountedVolumes()`. Manual rediscovery executes the read-only discovery provider on a worker thread; provider implementations and their filesystem collaborators must be safe for background read-only use. Candidate structural validation and all workspace activation remain on the WorkspaceStartupController thread. Tests inject a deterministic mounted-volume provider and filesystem marker inspector.
 - A regular root-level marker produces a discovery candidate. A missing marker is a readable non-candidate; a non-file/symlink marker is reported as invalid; an unreadable or not-ready volume is reported as inaccessible/unknown.
 - Discovery completeness is `Complete` when every listed volume was inspected, `Partial` when some were inspected and some were inaccessible, and `Unavailable` when no listed volume could be inspected. An empty mounted-volume list is a complete empty result.
 - Before a candidate is exposed to QML, `WorkspaceCoordinator` performs non-mutating structural validation using the same playlist preparation path as activation. The workspace root must be safe, existing, and readable. A missing `PLAYLIST` directory is valid for an empty workspace; if present, it must be a readable, non-symlink directory. A malformed `PLAYLIST` entry rejects the candidate. A root or playlist directory that becomes unreadable is classified as inaccessible/unknown, not as malformed.
