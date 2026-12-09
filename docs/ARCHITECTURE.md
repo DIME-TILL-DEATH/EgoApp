@@ -4,9 +4,12 @@ This document describes the current high-level structure. Detailed contracts are
 
 ```mermaid
 flowchart TD
- QML[QML UI] --> CORE[UiCore]
+ QML[QML UI] --> CORE[UiCore facade]
  QML --> SOUNDCORE[SoundCore]
- COORD --> SERVICE[PlaylistService]
+ CORE --> STARTUP[WorkspaceStartupController]
+ STARTUP --> COORD[WorkspaceCoordinator]
+ CORE --> SERVICE[PlaylistService]
+ COORD --> SERVICE
  COORD --> SD[SdContentModel]
  SERVICE --> REPO[PlaylistRepository]
  SERVICE --> PL[PlaylistModel]
