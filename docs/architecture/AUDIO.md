@@ -26,6 +26,10 @@
 
 Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer transitions including no-device wait and disconnect/reconnect, and SoundCore integration without physical audio output. These tests simulate availability transitions; OS notification timing, real QAudioSink recreation, hardware buffering, codecs, and platform-specific playback still require runtime validation.
 
+## Playlist playback request flow
+
+`SoundCore::playEgo()` keeps playback-state mutation separate from request validation. A focused resolver validates the playlist model/index, corruption state, linked-track presence, workspace-rooted paths, and regular-file existence, then returns the resolved paths and display names as one request value. Only a fully resolved request may replace the active playback selection or reset progress metadata. A rejected request emits its validation error and leaves the current playback session and selection intact.
+
 ## Selection-aware playback
 
 - SoundCore owns playback target identity. A playlist target is identified by its playlist model, persistent song index, and linked workspace paths; an SD audio target is identified by its source model and resolved absolute file path.
