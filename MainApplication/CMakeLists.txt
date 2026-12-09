@@ -97,6 +97,24 @@ qt_add_lrelease(
     QM_FILES_OUTPUT_VARIABLE EGOGIG_TRANSLATION_QM_FILES
 )
 
+# Keep the tracked translation sources synchronized with the application's C++ and QML.
+# This target is explicit so ordinary builds never rewrite developer-maintained .ts files.
+file(GLOB_RECURSE EGOGIG_TRANSLATION_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.mm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/qml/*.qml"
+)
+list(FILTER EGOGIG_TRANSLATION_SOURCES EXCLUDE REGEX "/tests/")
+qt_add_lupdate(
+    TS_FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_en.ts"
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_ru.ts"
+    SOURCES ${EGOGIG_TRANSLATION_SOURCES}
+    LUPDATE_TARGET egogig_mainapp_lupdate
+    OPTIONS -no-obsolete -extensions c,c++,cc,cpp,cxx,h,h++,hh,hpp,hxx,mm,qml
+)
+
 foreach(translation_qm IN LISTS EGOGIG_TRANSLATION_QM_FILES)
     get_filename_component(translation_qm_name "${translation_qm}" NAME)
     set_source_files_properties("${translation_qm}"
