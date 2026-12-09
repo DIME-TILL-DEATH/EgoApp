@@ -11,7 +11,7 @@
     <message>
         <location filename="../CheckResultWindow.qml" line="44"/>
         <source>Ok</source>
-        <translation></translation>
+        <translation>ОК</translation>
     </message>
 </context>
 <context>
@@ -19,7 +19,7 @@
     <message>
         <location filename="../Main.qml" line="42"/>
         <source>Workspace:</source>
-        <translation></translation>
+        <translation>Рабочая папка:</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="55"/>
@@ -63,8 +63,8 @@
     </message>
     <message>
         <location filename="../Main.qml" line="196"/>
-        <source>Converting and uploading. Files left: </source>
-        <translation>Конвертирование и загрузка файлов. осталось: </translation>
+        <source>Converting and uploading. Files left: %1</source>
+        <translation>Конвертирование и загрузка файлов. Осталось: %1</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="234"/>
@@ -178,7 +178,7 @@
     <message>
         <location filename="../MainMenu.qml" line="130"/>
         <source>AMT EgoGIG</source>
-        <translation></translation>
+        <translation>AMT EgoGIG</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="131"/>
@@ -200,6 +200,14 @@
     <message>
         <source>Find EgoGIG4 SD card…</source>
         <translation>Найти SD-карту EgoGIG4…</translation>
+    </message>
+    <message>
+        <source>Add song: %1\nDelete song: %2\nSet track1 link: %3\nSet track2 link: %4\nToggle play next: %5\nTab: switch navigation context\nUp/Down: navigate the active list\nSpace: play/pause selected item</source>
+        <translation>Добавить песню: %1\nУдалить песню: %2\nНазначить ссылку трека 1: %3\nНазначить ссылку трека 2: %4\nВоспроизводить следующий трек: %5\nTab: переключить контекст навигации\nСтрелки вверх/вниз: перемещение по активному списку\nПробел: воспроизвести/приостановить выбранный элемент</translation>
+    </message>
+    <message>
+        <source>Desktop application\nVersion: %1\n© %2</source>
+        <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
     </message>
 </context>
 <context>
@@ -449,6 +457,34 @@
     <message><source>Track 2 not found.</source><translation>Трек 2 не найден.</translation></message>
     <message><source>Unable to open the selected audio track.</source><translation>Не удалось открыть выбранную аудиодорожку.</translation></message>
     <message><source>Audio decoding failed: %1</source><translation>Не удалось декодировать аудио: %1</translation></message>
+    <message>
+        <source>Can't read selected file: %1</source>
+        <translation>Не удалось прочитать выбранный файл: %1</translation>
+    </message>
+    <message>
+        <source>Can't read selected MIDI file: %1</source>
+        <translation>Не удалось прочитать выбранный MIDI-файл: %1</translation>
+    </message>
+    <message>
+        <source>File already exists: %1</source>
+        <translation>Файл уже существует: %1</translation>
+    </message>
+    <message>
+        <source>Can't read playlist directory: %1</source>
+        <translation>Не удалось прочитать папку плейлиста: %1</translation>
+    </message>
+    <message>
+        <source>%1: can't open file: %2</source>
+        <translation>%1: не удалось открыть файл: %2</translation>
+    </message>
+    <message>
+        <source>%1: read error: %2</source>
+        <translation>%1: ошибка чтения: %2</translation>
+    </message>
+    <message>
+        <source>Playlist directory does not exist: %1</source>
+        <translation>Папка плейлиста не существует: %1</translation>
+    </message>
 </context>
 <context>
     <name>SdContentEditor</name>
@@ -555,6 +591,10 @@
     <message><source>Song %1 (%2) contains non-Latin characters.</source><translation>Песня %1 (%2): путь содержит нелатинские символы.</translation></message>
     <message><source>track 1</source><translation>дорожка 1</translation></message>
     <message><source>track 2</source><translation>дорожка 2</translation></message>
+    <message>
+        <source>Can't initialize the workspace</source>
+        <translation>Не удалось инициализировать рабочую папку</translation>
+    </message>
 </context>
 
 <context>
@@ -611,6 +651,78 @@
             <source>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</source>
             <translation>Итоги импорта: импортировано — %1, пропущено — %2, ошибок — %3, отменено — %4.</translation>
         </message>
+    <message>
+        <source>WAV output factory returned no writer</source>
+        <translation>Не удалось создать средство записи WAV-файла</translation>
+    </message>
+    <message>
+        <source>Can't create temporary WAV file: %1</source>
+        <translation>Не удалось создать временный WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>Can't initialize temporary WAV file: %1</source>
+        <translation>Не удалось инициализировать временный WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>WAV output file is not available</source>
+        <translation>Выходной WAV-файл недоступен</translation>
+    </message>
+    <message>
+        <source>Decoded WAV contains no audio data</source>
+        <translation>В декодированном WAV-файле нет аудиоданных</translation>
+    </message>
+    <message>
+        <source>Decoded WAV data has an invalid PCM block size</source>
+        <translation>Данные декодированного WAV-файла имеют некорректный размер блока PCM</translation>
+    </message>
+    <message>
+        <source>Decoded WAV exceeds the RIFF file size limit</source>
+        <translation>Размер декодированного WAV-файла превышает ограничение RIFF</translation>
+    </message>
+    <message>
+        <source>Can't finalize WAV header: %1</source>
+        <translation>Не удалось завершить запись заголовка WAV: %1</translation>
+    </message>
+    <message>
+        <source>Can't commit WAV file: %1</source>
+        <translation>Не удалось сохранить WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>Decoder produced an invalid audio buffer</source>
+        <translation>Декодер создал некорректный аудиобуфер</translation>
+    </message>
+    <message>
+        <source>Can't write decoded audio data: %1</source>
+        <translation>Не удалось записать декодированные аудиоданные: %1</translation>
+    </message>
+    <message>
+        <source>WAV decoding failed</source>
+        <translation>Не удалось декодировать WAV-файл</translation>
+    </message>
+    <message>
+        <source>MIDI input factory returned no reader</source>
+        <translation>Не удалось создать средство чтения MIDI-файла</translation>
+    </message>
+    <message>
+        <source>MIDI output factory returned no writer</source>
+        <translation>Не удалось создать средство записи MIDI-файла</translation>
+    </message>
+    <message>
+        <source>Destination already exists</source>
+        <translation>Файл назначения уже существует</translation>
+    </message>
+    <message>
+        <source>Workspace folder is not available</source>
+        <translation>Рабочая папка недоступна</translation>
+    </message>
+    <message>
+        <source>Can't create SONGS folder</source>
+        <translation>Не удалось создать папку SONGS</translation>
+    </message>
+    <message>
+        <source>Invalid SONGS folder</source>
+        <translation>Некорректная папка SONGS</translation>
+    </message>
     </context>
 
 <context>
