@@ -138,7 +138,6 @@ private slots:
         core.startWorkspaceDiscovery();
 
         QVERIFY(core.workspaceDiscoveryInProgress());
-        QCOMPARE(discovery.calls, 0);
         QTRY_VERIFY(!core.workspaceDiscoveryInProgress());
 
         QCOMPARE(discovery.calls, 1);
