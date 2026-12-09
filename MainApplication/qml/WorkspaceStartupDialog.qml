@@ -38,11 +38,7 @@ ApplicationWindow {
     flags: Qt.Dialog
     title: qsTr("Workspace is not selected")
 
-    state: candidates.length > 0
-           ? "workspaceFound"
-           : UiCore.workspaceDiscoveryIncomplete
-             ? "workspaceDiscoveryIncomplete"
-             : "workspaceNotFound"
+    state: candidates.length > 0 ? "workspaceFound" : UiCore.workspaceDiscoveryIncomplete ? "workspaceDiscoveryIncomplete" : "workspaceNotFound"
 
     background: Rectangle {
         color: root.palette.window
