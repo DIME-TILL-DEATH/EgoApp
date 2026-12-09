@@ -7,7 +7,6 @@
 #include <QDir>
 #include <utility>
 
-
 namespace
 {
 struct PlaylistPlaybackRequest
@@ -211,8 +210,7 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
 
     m_egoSongPlaying = request.track1Name.isEmpty()
             ? request.track2Name
-            : (request.track2Name.isEmpty() ? request.track1Name
-                                            : request.track1Name + "|" + request.track2Name);
+            : (request.track2Name.isEmpty() ? request.track1Name : request.track1Name + "|" + request.track2Name);
     m_playingEgoTrack1Path = request.track1StoredPath;
     m_playingEgoTrack2Path = request.track2StoredPath;
     m_playingEgoModel = const_cast<PlaylistModel *>(request.model);
