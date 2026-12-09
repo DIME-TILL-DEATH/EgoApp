@@ -146,7 +146,5 @@ MenuBar {
         title: qsTr("About...")
         text: qsTr("AMT EgoGIG")
         informativeText: qsTr("Desktop application\nVersion: %1\n© %2").arg(Qt.application.version).arg(new Date().getFullYear())
-                .arg(Qt.application.version)
-                .arg(new Date().getFullYear())
     }
 }
