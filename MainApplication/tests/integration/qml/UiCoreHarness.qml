@@ -26,8 +26,7 @@ Window {
     property bool startupOtherButtonVisible: startupDialog.otherButtonVisible
     property bool startupManualButtonVisible: startupDialog.manualButtonVisible
     property bool startupDialogIsApplicationWindow: startupDialog instanceof ApplicationWindow
-    property bool startupDialogHasThemedBackground: startupDialog.background !== null
-            && startupDialog.background.color === startupDialog.palette.window
+    property bool startupDialogHasThemedBackground: startupDialog.background !== null && startupDialog.background.color === startupDialog.palette.window
 
     WorkspaceStartupDialog {
         id: startupDialog
