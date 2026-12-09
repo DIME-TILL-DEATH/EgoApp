@@ -125,6 +125,12 @@ jobs:
             -DEGOGIG_ENABLE_RELEASE_PACKAGING=OFF \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" 2>&1 | tee configure.log
 
+      - name: Synchronize translation catalogs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build build-tests --target egogig_mainapp_lupdate --parallel 2
+
       - name: Build test targets
         shell: bash
         run: |
