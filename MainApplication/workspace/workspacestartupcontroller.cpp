@@ -11,13 +11,9 @@ WorkspaceStartupController::WorkspaceStartupController(UiCoreSettingsStore &sett
                                                        UiCoreWorkspaceAccess *access, QObject *parent)
     : QObject(parent)
     , m_settingsStore(settings)
-    , m_fileSystem(fs)
-    , m_playlistService(playlists)
-    , m_sdContentModel(sd)
     , m_discovery(discovery)
     , m_access(access)
-    , m_coordinator(std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_fileSystem, m_playlistService,
-                                                           m_sdContentModel))
+    , m_coordinator(std::make_unique<WorkspaceCoordinator>(settings, fs, playlists, sd))
 {
     connectDiscoveryWatcher();
 }
@@ -27,15 +23,11 @@ WorkspaceStartupController::WorkspaceStartupController(UiCoreSettingsStore &sett
                                                        std::unique_ptr<UiCoreWorkspaceAccess> access, QObject *parent)
     : QObject(parent)
     , m_settingsStore(settings)
-    , m_fileSystem(fs)
-    , m_playlistService(playlists)
-    , m_sdContentModel(sd)
     , m_ownedDiscovery(std::move(discovery))
     , m_ownedAccess(std::move(access))
     , m_discovery(m_ownedDiscovery.get())
     , m_access(m_ownedAccess.get())
-    , m_coordinator(std::make_unique<WorkspaceCoordinator>(m_settingsStore, m_fileSystem, m_playlistService,
-                                                           m_sdContentModel))
+    , m_coordinator(std::make_unique<WorkspaceCoordinator>(settings, fs, playlists, sd))
 {
     connectDiscoveryWatcher();
 }

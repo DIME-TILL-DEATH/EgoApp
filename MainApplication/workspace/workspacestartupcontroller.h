@@ -37,9 +37,6 @@ signals:
 
 private:
     UiCoreSettingsStore &m_settingsStore;
-    UiCoreWorkspaceFileSystem &m_fileSystem;
-    PlaylistService &m_playlistService;
-    SdContentModel &m_sdContentModel;
     std::unique_ptr<UiCoreWorkspaceDiscovery> m_ownedDiscovery;
     std::unique_ptr<UiCoreWorkspaceAccess> m_ownedAccess;
     UiCoreWorkspaceDiscovery *m_discovery { nullptr };
