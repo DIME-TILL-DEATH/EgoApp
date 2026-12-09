@@ -705,5 +705,9 @@
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Choose another Workspace…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>
