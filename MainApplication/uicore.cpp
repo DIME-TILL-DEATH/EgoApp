@@ -5,6 +5,7 @@
 #include <QQmlEngine>
 #include <QStandardItem>
 #include <QDir>
+#include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <memory>
@@ -372,8 +373,13 @@ void UiCore::startWorkspaceDiscovery()
     m_workspaceDiscoveryResult = {};
     emit workspaceDiscoveryChanged();
 
-    UiCoreWorkspaceDiscovery *const discovery = m_workspaceDiscovery;
-    m_workspaceDiscoveryWatcher.setFuture(QtConcurrent::run([discovery] { return discovery->discover(); }));
+    QTimer::singleShot(50, this, [this] {
+        if (!m_workspaceDiscoveryInProgress)
+            return;
+
+        UiCoreWorkspaceDiscovery *const discovery = m_workspaceDiscovery;
+        m_workspaceDiscoveryWatcher.setFuture(QtConcurrent::run([discovery] { return discovery->discover(); }));
+    });
 }
 
 void UiCore::connectWorkspaceDiscoveryWatcher()
