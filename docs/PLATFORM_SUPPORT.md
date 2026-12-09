@@ -54,6 +54,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 The source of truth is `.github/workflows/ci.yml`.
 
 - A dedicated Ubuntu 22.04 job verifies repository formatting with clang-format 18.1.8 and Qt 6.7.3 `qmlformat`; the source scope and exclusions are defined by `scripts/format_code.py`.
+- The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
 
 - The Debug test matrix runs sixteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
 - The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 16 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
