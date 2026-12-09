@@ -5,7 +5,7 @@ Keep each fact in one primary document. Other documents should link to it rather
 | Document | Owns |
 |---|---|
 | [AGENTS.md](../AGENTS.md) | Mandatory repository rules, safety invariants, TDD, Git workflow |
-| [HANDOFF.md](../HANDOFF.md) | Current branch/HEAD, active work, CI evidence, risks, owner-side pending checks, next action |
+| [HANDOFF.md](../HANDOFF.md) | Current branch/HEAD, active work, CI evidence, risks, next action |
 | [AI_CONTEXT.md](AI_CONTEXT.md) | Short agent entry point and non-negotiable project invariants |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | High-level component map and runtime/QML boundaries |
 | [architecture/WORKSPACES.md](architecture/WORKSPACES.md) | Workspace initialization/switching, watcher behavior, ownership, dependency seams |
