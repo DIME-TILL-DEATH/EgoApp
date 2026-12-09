@@ -71,7 +71,6 @@ public:
     bool workspaceDiscoveryInProgress() const;
     bool workspaceDiscoveryHasInvalidCandidates() const;
 
-
     Q_INVOKABLE void addPlaylist(QString playlistPath);
     Q_INVOKABLE bool createPlaylist(const QString &parentPath, const QString &name);
     Q_INVOKABLE bool removePlaylist(const QString &relativePath);
