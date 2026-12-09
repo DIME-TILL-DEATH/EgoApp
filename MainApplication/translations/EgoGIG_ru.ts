@@ -13,6 +13,7 @@
         <source>Ok</source>
         <translation>ОК</translation>
     </message>
+    <message><source>Playlist check / loading results</source><translation>Результаты проверки / загрузки плейлиста</translation></message>
 </context>
 <context>
     <name>Main</name>
@@ -177,6 +178,7 @@
         <source>Desktop application\nVersion: %1\n© %2</source>
         <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
     </message>
+    <message><source>System default</source><translation>Системный по умолчанию</translation></message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -559,6 +561,7 @@
         <source>Do you really want to delete object?</source>
         <translation>Вы точно хотите удалить объект?</translation>
     </message>
+    <message><source>Delete object: %1?</source><translation>Удалить объект: %1?</translation></message>
 </context>
 <context>
     <name>PlaylistService</name>
