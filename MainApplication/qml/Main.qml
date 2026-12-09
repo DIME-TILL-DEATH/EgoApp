@@ -78,7 +78,7 @@ ApplicationWindow {
 
             FolderDialog {
                 id: _folderDialog
-                currentFolder: _workspaceStartupDialog.folderDialogCurrentFolder
+                currentFolder: _workspaceDiscoveryDialog.folderDialogCurrentFolder
                 onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
             }
         }
