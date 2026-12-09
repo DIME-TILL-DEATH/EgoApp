@@ -35,6 +35,7 @@ The diagram is conceptual, not a complete call graph.
 - `MainApplication/` — application entry point and QML-facing facade.
 - `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
 - `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation.
+- `MainApplication/midi/` — MIDI settings controller and safe persistence for firmware `ctrl.ego` and `midi_map.ego` files.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
 - `MainApplication/tests/` — isolated Qt Test targets and shared test support.
@@ -79,3 +80,15 @@ The diagram is conceptual, not a complete call graph.
 - [Audio playback lifecycle](architecture/AUDIO.md)
 
 Update this document when component boundaries or runtime loading change. Put implementation details in the corresponding subsystem document rather than expanding this overview.
+
+
+## MIDI settings persistence
+
+`MidiSettingsController` is owned by `UiCore` and uses the active workspace directory as the SD-card root. It reads the firmware's `ctrl.ego` (32 bytes) and `midi_map.ego` (256 bytes) files directly; no USB settings protocol is assumed.
+
+- `ctrl.ego`: byte 1 is the MIDI channel; bytes 2–11 contain five message-type/value pairs in Play, Pause, Stop, Next song, Previous song order. Byte 0 and bytes 12–31 are preserved.
+- `midi_map.ego`: bytes 0–197 contain 99 message-type/value pairs for song numbers 1–99. Bytes 198–255 are preserved.
+- Message types are Program Change (0), Control Change (1), and Note (2). The binary channel and Program Change values are zero-based; the UI presents them one-based to match the firmware menu (channels 1–16 and Program Change values 1–128). Control Change and Note values remain 0–127.
+- A missing file is represented by the firmware's zero-initialized defaults in memory and is not created until its own Save action. Existing files must have exact lengths and valid defined fields; reserved bytes are retained unchanged.
+- Each file is saved independently using a sibling `QSaveFile` with direct-write fallback disabled. A successful save means that file's replacement committed. The two files are intentionally separate transactions, not a cross-file atomic pair.
+- The window always shows the compatibility notice for EgoGIG firmware 1.04.01 and newer; it is not gated by firmware discovery.

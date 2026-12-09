@@ -4,10 +4,17 @@
 
 **Updated:** 2026-12-09  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
-**Active PR:** none
+**Active topic branch:** `feature/midi-settings-window` (created from `dev` at `0c50b90bb773214f39646b4e2de2c3f9ff431e8b`)  
+**Active PR:** [#51 — feat: add MIDI settings window](https://github.com/DIME-TILL-DEATH/EgoApp/pull/51) (draft; target `dev`)
 
 ## Current state
+
+- Current task: implement the approved MIDI settings window on `feature/midi-settings-window`; work directly in the remote GitHub repository, open a PR to `dev`, and validate/fix through GitHub Actions CI. Do not request a local checkout or archive when remote repository and CI tools are available. This workflow is mandatory in `AGENTS.md`.
+- User-confirmed requirements: place the entry in the top-level main menu alongside File/Interface/Tools/Help; open a separate `MidiSettingsWindow`; always show the warning: “Настроенные MIDI-команды выполняются только на прошивках EgoGIG версии 1.04.01 и новее.” Firmware compatibility 1.04.01+ is confirmed by the firmware author; do not reopen this question.
+- Implementation is now present on the topic branch: `MainApplication/midi/midi_settings.{h,cpp}`, a separate `MidiSettingsWindow.qml`, top-level MIDI menu integration, UiCore workspace wiring, translations, tests, and architecture/roadmap updates.
+- The controller reads the two firmware files from the active workspace root. Missing files use in-memory zero defaults and are only created when their respective Save action is used. Existing files must be exact-size valid regular files; reserved bytes are retained. Channel and Program Change values are stored zero-based but presented one-based to match the firmware UI (channels 1–16; Program Change 1–128). Each file is written independently with sibling `QSaveFile`; the two-file pair is not cross-file atomic.
+- Added `midi_settings_tests` for the binary layouts, reserved-byte preservation, defaults, malformed/truncated data, one-based UI conversion, setter ranges, dirty-state handling, and non-file save destination. The target is included in the CI build target list.
+- The PR is intentionally still draft until formatting, configure/build, test, translation, and platform CI results are inspected and failures fixed. Do not claim any checks passed until they finish on the current head.
 
 - PR [#50](https://github.com/DIME-TILL-DEATH/EgoApp/pull/50) — workspace startup controller extraction and source-domain layout refactor — was squash-merged into `dev`; CI passed.
 - PR [#49](https://github.com/DIME-TILL-DEATH/EgoApp/pull/49) — localization and converter maintenance — was squash-merged into `dev`.
@@ -37,4 +44,4 @@
 
 ## Next action
 
-Choose the next approved item from `docs/ROADMAP.md` and create a short-lived topic branch from the updated `dev`. The next planned refactor is item 4: `PlaylistStorage::loadSongs`, `PlaylistModel::insertRows`, and `SoundCore::playEgo`, in that order. Item 5 is automatic playlist-model refresh when directories are created externally under the workspace playlist root, following the event-driven filesystem-watch approach used by `SdContentModel`. Settings abstraction and adapter organization remains item 3; external-tool and localization source layout remains unchanged for now.
+Continue the remote CI loop for PR #51: inspect the latest workflow run on the current branch head, fix formatting/build/test/translation issues, and rerun until required checks are green. Keep the PR draft until validation is complete; do not merge without explicit owner approval. After the MIDI PR is merged, resume the deferred refactors. The next planned refactor is item 4: `PlaylistStorage::loadSongs`, `PlaylistModel::insertRows`, and `SoundCore::playEgo`, in that order. Item 5 is automatic playlist-model refresh when directories are created externally under the workspace playlist root, following the event-driven filesystem-watch approach used by `SdContentModel`. Settings abstraction and adapter organization remains item 3; external-tool and localization source layout remains unchanged for now.

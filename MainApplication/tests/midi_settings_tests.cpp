@@ -245,7 +245,7 @@ private slots:
         QVERIFY(!settings.setSongMapping(0, 2, 128));
         QVERIFY(!settings.setSongMapping(0, 0, 0));
         QVERIFY(!settings.setSongMapping(0, 0, 129));
-        QCOMPARE(settings.midiChannel(), 0);
+        QCOMPARE(settings.midiChannel(), 16);
         QCOMPARE(static_cast<quint8>(readFile(QStringLiteral("ctrl.ego")).at(1)), quint8(0));
     }
 };

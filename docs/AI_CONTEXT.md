@@ -7,6 +7,8 @@ This file is a short entry point for coding agents, not a second architecture ma
 1. [`AGENTS.md`](../AGENTS.md) — mandatory engineering, safety, testing, and Git rules.
 2. [`HANDOFF.md`](../HANDOFF.md) — current branch baseline, active work, CI evidence, risks, and next action.
 3. [Documentation index](README.md) — select the relevant architecture or platform document.
+
+Repository work is performed remote-first through GitHub: edit the topic branch, open a PR to `dev`, and use GitHub Actions CI as the validation loop. A local checkout/archive is not required when remote GitHub write and Actions tools are available. Follow the mandatory remote workflow in `AGENTS.md`; never stop and ask for an archive in that situation.
 4. Source code and tests — authoritative for current implementation.
 
 ## Project summary
