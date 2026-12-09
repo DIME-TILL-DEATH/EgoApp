@@ -9,8 +9,7 @@
 
 ## Current state
 
-- PR [#50](https://github.com/DIME-TILL-DEATH/EgoApp/pull/50) — workspace startup controller extraction and source-domain layout refactor — is open; CI validation is pending.
-
+- PR [#50](https://github.com/DIME-TILL-DEATH/EgoApp/pull/50) — workspace startup controller extraction and source-domain layout refactor — was squash-merged into `dev`; CI passed.
 - PR [#49](https://github.com/DIME-TILL-DEATH/EgoApp/pull/49) — localization and converter maintenance — was squash-merged into `dev`.
 - Main-app translations use the explicit `egogig_mainapp_lupdate` CMake target, with CI invocation, discoverable wrapper strings, and Russian coverage for the current C++/QML sources.
 - Translated dynamic strings use `%1` placeholders instead of concatenation.
@@ -21,6 +20,7 @@
 
 ## Validation
 
+- PR #50 CI passed (run `48304707334`); squash merge commit: `b9ddf7ae01996bd4068307f2075f396941225c72`.
 - PR #49 CI passed: repository formatting, translation catalog synchronization/`lupdate`, Debug/test matrix (Ubuntu, Windows x64, Windows ARM64, macOS), and Release build checks.
 - Merge commit: `067f08d10dd21697f2a9f3ee6c640f7ce7ef2747`.
 
@@ -37,4 +37,4 @@
 
 ## Next action
 
-Complete review and CI validation for PR #50. After it is integrated, choose the next approved item from `docs/ROADMAP.md`; settings abstraction and adapter organization is now item 3 and remains future work.
+Choose the next approved item from `docs/ROADMAP.md` and create a short-lived topic branch from the updated `dev`. The next planned refactor is item 4: `PlaylistStorage::loadSongs`, `PlaylistModel::insertRows`, and `SoundCore::playEgo`, in that order. Item 5 is automatic playlist-model refresh when directories are created externally under the workspace playlist root, following the event-driven filesystem-watch approach used by `SdContentModel`. Settings abstraction and adapter organization remains item 3; external-tool and localization source layout remains unchanged for now.

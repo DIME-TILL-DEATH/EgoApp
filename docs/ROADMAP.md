@@ -77,3 +77,50 @@ This document contains approved future work only. It is intentionally ordered to
 - No user settings are renamed, migrated, or discarded by the structural refactor.
 - Workspace and localization depend on a narrow settings abstraction rather than UI composition internals.
 - Tests cover persistence failure and rollback behavior; normal startup and language-preference behavior remain unchanged.
+
+## 4 Refactor long playlist and playback functions
+
+**Goal:** Reduce the responsibilities of three long functions while preserving existing behavior, persistence guarantees, and playback state semantics.
+
+**Implementation order:**
+1. **`PlaylistStorage::loadSongs`** — extract focused private helpers for enumerating `.ego` files, parsing numeric filenames, reading file contents, and parsing song data. Keep `loadSongs()` as the orchestration layer.
+2. **`PlaylistModel::insertRows`** — extract construction of the updated song list into a helper that operates on temporary data and reports failure without mutating the model. Keep Qt row notifications and the final model replacement in `insertRows()`.
+3. **`SoundCore::playEgo`** — separate playback-request/path resolution from applying the selected playback state, avoiding artificial one-line helpers.
+
+**TDD and regression coverage:**
+- For loading: malformed and out-of-range filenames, duplicate numbers, empty/corrupt files, invalid UTF-8, missing required lines, unexpected extra data, files disappearing/changing during reads, and ordering.
+- For row insertion: insertion at the beginning/middle/end, multiple rows, available numbers, renumbering, maximum number boundaries, and persistence failure leaving the model unchanged.
+- For playback: preserve current playback state when validation or resolution of a new request fails; retain existing successful playback behavior.
+
+**Acceptance criteria:**
+- Public APIs, file format, ordering, and user-visible behavior remain unchanged.
+- Failed persistence never partially mutates the playlist model or stored data.
+- Failed playback requests do not reset or replace the current playback selection.
+- Tests are written first for the extracted behavior and all affected documentation is updated.
+## 5 Refresh playlist model when directories are created externally
+
+**Problem:** The playlist list/model does not refresh when a playlist directory is created outside EgoApp under the workspace playlist root or inside an existing nested playlist directory. The SD-content model already reacts efficiently to filesystem changes; playlist discovery should provide equivalent behavior.
+
+**Goal:** Keep the playlist model synchronized with externally created playlist directories without requiring an application restart or manual refresh.
+
+**Implementation plan:**
+- Trace the existing SdContentModel filesystem-watch strategy and the playlist discovery/ownership flow in PlaylistRepository, PlaylistService, and PlaylistModel; reuse the proven approach where the responsibilities align rather than duplicating unrelated media-model logic.
+- Add efficient filesystem monitoring for the playlist root and its nested directories. Ensure newly created directories are themselves watched so subsequent changes at deeper levels are detected.
+- Coalesce bursts of filesystem notifications (for example, with a short debounce) and refresh playlist discovery on the model-owning thread.
+- Handle watcher limitations and lifecycle correctly: re-arm watches when directories are added or removed, recover from invalidated paths, and avoid duplicate connections or stale watched paths.
+- Keep externally created directories read-only from the refresh perspective: discovering them must not rewrite, rename, or otherwise mutate user files.
+- Preserve existing playlist selection/current-playlist behavior when the discovered model changes, and avoid unnecessary model resets when the discovered set is unchanged.
+
+**TDD and regression coverage:**
+- Creating a playlist directory under the root becomes visible without restarting the application.
+- Creating a nested directory under an already watched directory becomes visible; creating another directory inside that new directory is also detected.
+- Multiple rapid filesystem notifications result in a coherent refresh without duplicate playlist entries or excessive repeated scans.
+- Removing/renaming directories and recreating watched paths restores monitoring correctly.
+- Existing playlist selection and model indexes/notifications remain valid across discovery updates.
+- Filesystem access failures do not corrupt the current model or alter playlist contents.
+
+**Acceptance criteria:**
+- External directory creation is reflected automatically at every supported nesting level.
+- Monitoring is event-driven and efficient, following the established SdContentModel approach; no continuous polling loop is introduced.
+- Model updates obey Qt Model/View notification contracts and preserve current selection where possible.
+- Automated tests cover watcher behavior and lifecycle edge cases; architecture documentation is updated with the final ownership and refresh responsibilities.
