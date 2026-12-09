@@ -2,11 +2,11 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; subsystem contracts live in `docs/`.
 
-**Updated:** 2026-12-08  
+**Updated:** 2026-12-09  
 **Integration branch:** `dev`  
 **Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
 **Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
-**Latest code integration:** [`883dfc6`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/883dfc6ac8aa38e47004d2b1ed31179dadfb8132)  
+**Latest branch head:** [`91774ad`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/91774adbb84dc6a20907d71847de282dbbd2c321)  
 **Previous documentation checkpoint:** [`97a7827`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/97a7827310d5f29ae09363b6c6bfcccb16ca0066)  
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
