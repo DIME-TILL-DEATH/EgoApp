@@ -239,19 +239,18 @@ bool readEgoFileContents(const QDir &directory, const EgoFile &egoFile, QByteArr
     return true;
 }
 
-bool parseSongData(const QByteArray &contents, quint16 fileNumber, Song *song, QString *error)
+bool parseSongData(const QByteArray &contents, const QString &fileName, quint16 fileNumber, Song *song, QString *error)
 {
     if (contents.isEmpty())
     {
-        *error = QString::number(fileNumber) + QStringLiteral(".ego") + QObject::tr(": empty file");
+        *error = fileName + QObject::tr(": empty file");
         return false;
     }
 
     const qsizetype firstLineEnd = contents.indexOf('\n');
     if (firstLineEnd < 0)
     {
-        *error = QString::number(fileNumber) + QStringLiteral(".ego")
-                + QObject::tr(": incomplete first line (missing newline)");
+        *error = fileName + QObject::tr(": incomplete first line (missing newline)");
         return false;
     }
 
@@ -296,26 +295,25 @@ bool parseSongData(const QByteArray &contents, quint16 fileNumber, Song *song, Q
     Song parsedSong;
     if (!decodeLine(track1Bytes, &parsedSong.t1Path))
     {
-        *error = QString::number(fileNumber) + QStringLiteral(".ego") + QObject::tr(": invalid UTF-8 in first line");
+        *error = fileName + QObject::tr(": invalid UTF-8 in first line");
         return false;
     }
 
     if (!secondLine.isEmpty() && !decodeLine(secondLine, &parsedSong.t2Path))
     {
-        *error = QString::number(fileNumber) + QStringLiteral(".ego") + QObject::tr(": invalid UTF-8 in second line");
+        *error = fileName + QObject::tr(": invalid UTF-8 in second line");
         return false;
     }
 
     if (hasTrailingData)
     {
-        *error = QString::number(fileNumber) + QStringLiteral(".ego")
-                + QObject::tr(": unexpected data after second line");
+        *error = fileName + QObject::tr(": unexpected data after second line");
         return false;
     }
 
     parsedSong.playNext = playNext;
     parsedSong.fileNum = fileNumber;
-    *song = std::move(parsedSong);
+    *song = parsedSong;
     return true;
 }
 } // namespace
@@ -383,7 +381,7 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
 
         Song song;
         QString parseError;
-        if (!parseSongData(contents, egoFile.number, &song, &parseError))
+        if (!parseSongData(contents, egoFile.name, egoFile.number, &song, &parseError))
         {
             result.errors.append(parseError);
             continue;
