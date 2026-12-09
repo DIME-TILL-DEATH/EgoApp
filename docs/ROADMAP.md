@@ -13,18 +13,18 @@ This document contains approved future work only. It is intentionally ordered to
 - No USB configuration protocol is assumed. Read/write the firmware files in the active SD-card workspace root.
 - Firmware source defines `ctrl.ego` as 32 bytes (MIDI channel at byte 1; five type/value command pairs at bytes 2–11) and `midi_map.ego` as 256 bytes (99 type/value song mappings in bytes 0–197). Preserve all reserved bytes.
 
-**Implementation plan:**
-- Add a separate QML window and a C++ controller/store; keep binary parsing, validation, and filesystem operations out of QML.
-- Read `ctrl.ego` and `midi_map.ego` from the selected workspace root. Missing files use firmware zero-initialized defaults in memory and are created only after the user explicitly saves that section.
-- Require exact file sizes and validate all defined MIDI fields. Preserve unknown/reserved bytes. Reject symlinks and malformed files without overwriting them.
-- Save each file independently through a sibling `QSaveFile` transaction; the two files are not one crash-atomic transaction.
-- Test binary layout, defaults, reserved-byte preservation, invalid/truncated files, range validation, and write failures.
+**Implementation status (PR #51, pending CI):**
+- Added a separate QML window and a C++ controller/store; binary parsing, validation, and filesystem operations remain in C++.
+- Reads `ctrl.ego` and `midi_map.ego` from the selected workspace root. Missing files use firmware zero-initialized defaults in memory and are created only after the corresponding data is explicitly saved.
+- Requires exact file sizes and validates all defined MIDI fields. Preserves unknown/reserved bytes. Rejects symlinks and malformed files without overwriting them.
+- Saves each file independently through a sibling `QSaveFile` transaction; the two files are not one crash-atomic transaction.
+- The window has one main Save action for both dirty files. Song mappings use an editable song-number spin box (1–99) and show only the selected song's message type/value controls.
+- Every time the window is opened, both files are reloaded. Closing with unsaved edits presents Save / Discard / Cancel. The permanent firmware notice is centered and enlarged.
+- Controller tests cover binary layout, defaults, reserved-byte preservation, invalid/truncated files, range validation, write failures, and reload/discard semantics.
 
-**Acceptance criteria:**
-- The top-level menu opens a separate MIDI settings window with the permanent compatibility warning.
-- Both files round-trip in their exact firmware layouts without changing reserved bytes.
-- Missing/corrupt files and failed writes are handled without destroying existing data.
-- Automated tests cover parsing, validation, persistence, and UI wiring; relevant developer documentation is updated.
+**Remaining validation:**
+- Confirm current-head formatting, translation synchronization, configure/build, controller tests, and platform CI in PR #51.
+- Verify QML runtime behavior through CI/build evidence and owner review before merging.
 
 ## 2 Onboarding and release communication
 
