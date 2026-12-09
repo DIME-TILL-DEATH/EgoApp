@@ -218,6 +218,7 @@
 
     add_executable(workspace_startup_controller_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/workspace_startup_controller_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
@@ -268,6 +269,7 @@
 
     add_executable(uicore_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
@@ -306,6 +308,7 @@
     # real workspace, playlist, and media-model collaborators.
     add_executable(workspace_application_integration_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
@@ -356,6 +359,7 @@
     )
     add_executable(uicore_qml_integration_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
