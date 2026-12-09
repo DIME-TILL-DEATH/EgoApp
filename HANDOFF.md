@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
 **Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
-**Latest branch head:** [`3a6c3e4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/3a6c3e43233451b929bd61b3f185311476de2e03)  
+**Latest branch head:** [`12052ab`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/12052abc6837bee31f86fe8dea95c256c014306b)  
 **Previous documentation checkpoint:** [`97a7827`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/97a7827310d5f29ae09363b6c6bfcccb16ca0066)  
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
@@ -51,7 +51,7 @@ The scope of item 4.1 has been clarified with the owner. The active branch imple
 - Manual rediscovery runs the root scan on a Qt Concurrent worker after yielding briefly so the progress state can render. Candidate structural validation and selection remain on the UiCore thread. A progress state and busy indicator are shown while the scan runs; UiCore waits for an outstanding scan to finish before destruction.
 - Rediscovery clears stale candidates, reports found/not-found/partial results, and does not change the active workspace. A candidate is activated only after an explicit user choice through the existing transactional workspace-switch path.
 - Added UiCore coverage for rediscovery with an active workspace and QML integration coverage for the visible progress state and preservation of the active workspace. English/Russian translation sources and workspace architecture documentation were updated.
-- CI for this extension is pending; verify formatting, all UiCore tests, QML integration tests, and platform build matrix before treating it as validated.
+- CI run [48266760479](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48266760479) passed repository formatting; Ubuntu, Windows, macOS, and Release build jobs were still running at this checkpoint. Do not treat the extension as CI-validated until those jobs complete.
 
 ## Active implementation: workspace selection startup (Roadmap item 4.1)
 
