@@ -95,7 +95,7 @@ private slots:
         QVERIFY(discoveryChanges.isValid());
         core.initialize();
 
-        QCOMPARE(discovery.calls, 1);
+        QTRY_COMPARE(discovery.calls, 1);
         QVERIFY(core.workspaceSelectionRequired());
         QCOMPARE(core.workspaceCandidates().size(), 2);
         QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("displayName")).toString(),
@@ -104,8 +104,10 @@ private slots:
         QCOMPARE(discoveryChanges.count(), 1);
 
         core.retryWorkspaceDiscovery();
-        QCOMPARE(discovery.calls, 2);
-        QCOMPARE(discoveryChanges.count(), 2);
+        QVERIFY(core.workspaceDiscoveryInProgress());
+        QTRY_COMPARE(discovery.calls, 2);
+        QTRY_VERIFY(!core.workspaceDiscoveryInProgress());
+        QVERIFY(discoveryChanges.count() >= 3);
     }
 
     void discoverWorkspacesCanRunWithoutChangingTheActiveWorkspace()
