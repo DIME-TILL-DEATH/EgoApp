@@ -73,25 +73,25 @@ WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspac
 {
     const QString path = QDir::cleanPath(QDir(workspacePath).absolutePath());
     if (!isSafeWorkspace(path))
-        return { WorkspaceValidationStatus::Invalid, translated("This folder can't be used as a workspace") };
+        return { WorkspaceValidationStatus::Invalid, translated(QT_TRANSLATE_NOOP("UiCore", "This folder can't be used as a workspace")) };
 
     if (!m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
         return { WorkspaceValidationStatus::Unavailable,
-                 translated("The workspace directory is unavailable or unreadable.") };
+                 translated(QT_TRANSLATE_NOOP("UiCore", "The workspace directory is unavailable or unreadable.")) };
 
     const QFileInfo playlistInfo(QDir(path).filePath(QStringLiteral("PLAYLIST")));
     if (playlistInfo.isSymLink() || (playlistInfo.exists() && !playlistInfo.isDir()))
-        return { WorkspaceValidationStatus::Invalid, translated("The PLAYLIST path is not a supported directory.") };
+        return { WorkspaceValidationStatus::Invalid, translated(QT_TRANSLATE_NOOP("UiCore", "The PLAYLIST path is not a supported directory.")) };
 
     if (playlistInfo.exists() && !m_fileSystem.isReadable(playlistInfo.absoluteFilePath()))
         return { WorkspaceValidationStatus::Unavailable,
-                 translated("The PLAYLIST directory is unavailable or unreadable.") };
+                 translated(QT_TRANSLATE_NOOP("UiCore", "The PLAYLIST directory is unavailable or unreadable.")) };
 
     PlaylistService::PreparedWorkspace preparedWorkspace;
     QString playlistError;
     if (!m_playlistService.prepareWorkspacePath(path, &preparedWorkspace, &playlistError))
         return { WorkspaceValidationStatus::Unavailable,
-                 playlistError.isEmpty() ? translated("Can't prepare the selected workspace") : playlistError };
+                 playlistError.isEmpty() ? translated(QT_TRANSLATE_NOOP("UiCore", "Can't prepare the selected workspace")) : playlistError };
 
     return { WorkspaceValidationStatus::Valid, {} };
 }
@@ -108,7 +108,7 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &work
 
     if (!isSafeWorkspace(path) || !m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
     {
-        return { false, false, translated("This folder can't be used as a workspace"), {} };
+        return { false, false, translated(QT_TRANSLATE_NOOP("UiCore", "This folder can't be used as a workspace")), {} };
     }
 
     PlaylistService::PreparedWorkspace preparedWorkspace;
@@ -117,7 +117,7 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &work
     {
         return { false,
                  false,
-                 playlistError.isEmpty() ? translated("Can't prepare the selected workspace") : playlistError,
+                 playlistError.isEmpty() ? translated(QT_TRANSLATE_NOOP("UiCore", "Can't prepare the selected workspace")) : playlistError,
                  {} };
     }
 
@@ -140,9 +140,9 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &work
             m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
 
         const bool restored = m_settingsStore.sync();
-        QString error = translated("Can't save the workspace preference");
+        QString error = translated(QT_TRANSLATE_NOOP("UiCore", "Can't save the workspace preference"));
         if (!restored)
-            error += translated("; unable to confirm restoration of the previous preference");
+            error += translated(QT_TRANSLATE_NOOP("UiCore", "; unable to confirm restoration of the previous preference"));
         return { false, false, error, {} };
     }
 
@@ -159,7 +159,7 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::prepareAndCommit(const QStrin
     if (!m_playlistService.prepareWorkspacePath(workspacePath, &preparedWorkspace, &playlistError))
     {
         return {
-            false, false, playlistError.isEmpty() ? translated("Can't initialize the workspace") : playlistError, {}
+            false, false, playlistError.isEmpty() ? translated(QT_TRANSLATE_NOOP("UiCore", "Can't initialize the workspace")) : playlistError, {}
         };
     }
 
