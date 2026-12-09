@@ -5,6 +5,8 @@
 #include "support/fake_localization_translator.h"
 
 #include <QCoreApplication>
+
+#include <atomic>
 #include <QDir>
 #include <QFile>
 #include <QPointer>
@@ -29,7 +31,7 @@ public:
     }
 
     WorkspaceDiscoveryResult result;
-    int calls { 0 };
+    std::atomic_int calls { 0 };
 };
 
 class UiCoreTests final : public QObject
@@ -95,7 +97,7 @@ private slots:
         QVERIFY(discoveryChanges.isValid());
         core.initialize();
 
-        QTRY_COMPARE(discovery.calls, 1);
+        QTRY_COMPARE(discovery.calls.load(), 1);
         QVERIFY(core.workspaceSelectionRequired());
         QCOMPARE(core.workspaceCandidates().size(), 2);
         QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("displayName")).toString(),
@@ -105,7 +107,7 @@ private slots:
 
         core.retryWorkspaceDiscovery();
         QVERIFY(core.workspaceDiscoveryInProgress());
-        QTRY_COMPARE(discovery.calls, 2);
+        QTRY_COMPARE(discovery.calls.load(), 2);
         QTRY_VERIFY(!core.workspaceDiscoveryInProgress());
         QVERIFY(discoveryChanges.count() >= 3);
     }
@@ -129,7 +131,7 @@ private slots:
         UiCore core(settings, fileSystem, discovery);
         core.initialize();
 
-        QCOMPARE(discovery.calls, 0);
+        QCOMPARE(discovery.calls.load(), 0);
         QVERIFY(!core.workspaceSelectionRequired());
         QCOMPARE(core.workspacePath(), QDir(activeWorkspace).absolutePath());
 
@@ -140,7 +142,7 @@ private slots:
         QVERIFY(core.workspaceDiscoveryInProgress());
         QTRY_VERIFY(!core.workspaceDiscoveryInProgress());
 
-        QCOMPARE(discovery.calls, 1);
+        QCOMPARE(discovery.calls.load(), 1);
         QCOMPARE(core.workspaceCandidates().size(), 1);
         QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("rootPath")).toString(),
                  discoveredWorkspace);
@@ -297,7 +299,7 @@ private slots:
         UiCore core(settings, fileSystem, discovery);
         core.initialize();
 
-        QCOMPARE(discovery.calls, 0);
+        QCOMPARE(discovery.calls.load(), 0);
         QVERIFY(core.workspaceCandidates().isEmpty());
         QVERIFY(!core.workspaceDiscoveryIncomplete());
         QVERIFY(!core.workspaceSelectionRequired());
@@ -327,7 +329,7 @@ private slots:
         QCOMPARE(access.restoreCalls, 1);
         QCOMPARE(access.lastRestoredBookmark, QByteArray("saved-bookmark"));
         QCOMPARE(access.commitCalls, 1);
-        QCOMPARE(discovery.calls, 0);
+        QCOMPARE(discovery.calls.load(), 0);
         QVERIFY(!core.workspaceSelectionRequired());
         QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(),
@@ -359,7 +361,7 @@ private slots:
 
         QCOMPARE(access.restoreCalls, 1);
         QCOMPARE(access.discardCalls, 1);
-        QCOMPARE(discovery.calls, 1);
+        QCOMPARE(discovery.calls.load(), 1);
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
@@ -473,7 +475,7 @@ private slots:
 
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
-        QCOMPARE(discovery.calls, 1);
+        QCOMPARE(discovery.calls.load(), 1);
         QCOMPARE(access.restoreCalls, 0);
     }
 
