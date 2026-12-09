@@ -373,25 +373,30 @@ void UiCore::startWorkspaceDiscovery()
     m_workspaceDiscoveryResult = {};
     emit workspaceDiscoveryChanged();
 
-    QTimer::singleShot(50, this, [this] {
-        if (!m_workspaceDiscoveryInProgress)
-            return;
+    QTimer::singleShot(50, this,
+                       [this]
+                       {
+                           if (!m_workspaceDiscoveryInProgress)
+                               return;
 
-        UiCoreWorkspaceDiscovery *const discovery = m_workspaceDiscovery;
-        m_workspaceDiscoveryWatcher.setFuture(QtConcurrent::run([discovery] { return discovery->discover(); }));
-    });
+                           UiCoreWorkspaceDiscovery *const discovery = m_workspaceDiscovery;
+                           m_workspaceDiscoveryWatcher.setFuture(
+                                   QtConcurrent::run([discovery] { return discovery->discover(); }));
+                       });
 }
 
 void UiCore::connectWorkspaceDiscoveryWatcher()
 {
-    connect(&m_workspaceDiscoveryWatcher, &QFutureWatcher<WorkspaceDiscoveryResult>::finished, this, [this] {
-        if (!m_workspaceDiscoveryInProgress)
-            return;
+    connect(&m_workspaceDiscoveryWatcher, &QFutureWatcher<WorkspaceDiscoveryResult>::finished, this,
+            [this]
+            {
+                if (!m_workspaceDiscoveryInProgress)
+                    return;
 
-        applyWorkspaceDiscoveryResult(m_workspaceDiscoveryWatcher.result());
-        m_workspaceDiscoveryInProgress = false;
-        emit workspaceDiscoveryChanged();
-    });
+                applyWorkspaceDiscoveryResult(m_workspaceDiscoveryWatcher.result());
+                m_workspaceDiscoveryInProgress = false;
+                emit workspaceDiscoveryChanged();
+            });
 }
 
 void UiCore::discoverWorkspaces()
