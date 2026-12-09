@@ -59,59 +59,6 @@ For every work package:
 
 ## 3. Media import reliability
 
-## 4. macOS workspace discovery and authorization
-
-### 4.1 First-run workspace selection, disk discovery, and persistent access
-
-**Goal:** Give both Standalone and App Store builds a predictable first-run workspace setup. Never create an implicit default workspace inside the application sandbox or another application-controlled location. The selected workspace is the actual SD-card root used by the target device.
-
-**Shared startup policy:**
-- If a previously selected workspace is saved and is currently accessible, open it directly without scanning disks or prompting.
-- If no workspace has been selected yet, or the saved workspace is missing/unavailable/inaccessible, run the discovery flow below.
-- Do not silently fall back to a different workspace when a saved workspace cannot be opened.
-- Apply this first-run selection policy to both Standalone and App Store builds. Their difference is the authorization mechanism, not the user-facing workspace concept.
-
-**Best-effort mounted-volume discovery:**
-- Enumerate mounted volumes and inspect only the root directory of each volume. Do not recurse into subdirectories.
-- A root containing `system.ego` is a workspace candidate. Validate the workspace structure before offering it; the marker alone is not sufficient proof that the workspace is usable.
-- There is at most one workspace at the root of any individual SD card, but multiple mounted volumes may produce multiple candidates.
-- If exactly one candidate is found, tell the user that a workspace was found on the named volume and ask whether to open it.
-- If multiple candidates are found, present the candidate volumes and let the user choose which one to open.
-- If the user declines, or no usable candidate is found, offer manual folder selection.
-- Discovery is best effort. A volume whose root cannot be read is **unknown**, not an empty/non-workspace volume. Do not treat sandbox denial, permission errors, or transient I/O errors as proof that no workspace exists.
-- Do not repeatedly scan on every launch when a saved workspace is accessible. Discovery is a recovery/initial-setup path only.
-
-**App Store sandbox authorization:**
-- The App Store build cannot assume that seeing a mounted volume or constructing its path grants permission to read it or retain access.
-- If a candidate is detected, the user's in-app confirmation expresses intent but does not itself grant macOS sandbox access. Before opening it, obtain user-selected folder authorization through the system folder-selection panel (for example, open the panel at the detected volume/workspace so the user confirms that folder).
-- Persist a security-scoped bookmark for the selected workspace. Resolve it on later launches and keep security-scoped access active for the period in which workspace files are used.
-- If bookmark resolution fails, the bookmark is stale and cannot be refreshed, or scope activation fails, return to discovery/manual selection. Never fall back to an internal sandbox workspace.
-- When the user manually selects a workspace, use the same bookmark and access-lifetime rules.
-- Keep bookmark handling in a narrow macOS platform adapter; do not leak Apple APIs into workspace/domain logic.
-
-**Standalone behavior:**
-- Standalone uses ordinary filesystem access and does not need security-scoped bookmarks.
-- It follows the same saved-workspace-first, discovery, confirmation, and manual-selection policy.
-- Do not retain the old automatic default-workspace creation behavior for first-run setup.
-
-**Implementation plan:**
-- Trace the current application startup sequence, `WorkspaceCoordinator`, `UiCore`, QML folder selection, settings persistence, mounted-volume APIs, and both macOS packaging configurations before editing.
-- Keep volume enumeration/root-marker inspection separate from `WorkspaceCoordinator`; discovery returns candidate roots and access/validation outcomes, while the coordinator remains responsible for workspace initialization and transactional switching.
-- Test seams for mounted-volume discovery and bookmark/access operations are implemented. Root-only discovery and non-mutating candidate structure validation are implemented and tested; UiCore invokes discovery only when selection is required and reports invalid versus inaccessible candidates separately.
-- App Store authorization is implemented with a native NSOpenPanel, app-scoped bookmark creation/restoration/refresh, transactional bookmark persistence, and a security-scope lifetime tied to the active Workspace. Standalone keeps ordinary folder selection and filesystem access. The App Store/Standalone distinction is an explicit per-bundle Info.plist marker, not a filesystem heuristic.
-- Automated tests cover discovery, structure validation, bookmark restoration/failure, authorized selection/cancellation, and path/bookmark rollback. Remaining acceptance work is owner-side macOS runtime validation of NSOpenPanel sandbox grants, bookmark restoration after relaunch, and SD-card removal/reinsertion; do not treat CI as evidence for those behaviors.
-- Implement the startup state flow so application models/services are not initialized against a fabricated default workspace while selection/authorization is pending.
-- Preserve the existing transactional guarantees when a candidate is accepted or the user selects another workspace.
-- Keep the WAV converter's independent source/destination dialogs and file access out of this work package unless a concrete shared-workspace dependency is demonstrated.
-
-**Acceptance criteria:**
-- TDD covers: no saved workspace; accessible saved workspace; missing/inaccessible saved workspace; no candidates; one candidate accepted/declined; multiple candidates; unreadable mounted volumes; invalid `system.ego` candidate; manual selection; and retry/cancel behavior.
-- Tests verify that only volume roots are inspected and no recursive search occurs.
-- Tests verify that first-run initialization never creates a default workspace and never silently switches to an internal path.
-- App Store tests cover bookmark creation, persistence, resolution, stale bookmark handling, scope activation failure, and access lifetime. Standalone tests verify no bookmark dependency and the same selection policy.
-- macOS manual validation checks real system folder-panel authorization, bookmark restoration after relaunch, SD-card removal/reinsertion, and behavior when the selected volume is unavailable. CI compilation alone is not described as sandbox runtime validation.
-- Relevant workspace architecture/user documentation and `HANDOFF.md` are updated with verified behavior and remaining platform limitations.
-
 ## 5. Onboarding and release communication
 
 ### 5.1 Informational application tour and changelog
