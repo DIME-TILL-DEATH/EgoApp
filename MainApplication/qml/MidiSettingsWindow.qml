@@ -121,7 +121,7 @@ ApplicationWindow {
                 }
 
                 SpinBox {
-                    id: selectedSongNumber
+                    id: songNumberSpinBox
                     from: 1
                     to: 99
                     editable: true
@@ -195,6 +195,7 @@ ApplicationWindow {
 
     Dialog {
         id: unsavedChangesDialog
+        width: Math.min(480, midiSettingsWindow.width - 80)
         parent: Overlay.overlay
         anchors.centerIn: parent
         modal: true

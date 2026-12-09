@@ -119,8 +119,8 @@ bool MidiSettingsController::load()
 {
     const bool wasLoaded = m_loaded;
     m_loaded = false;
-    m_controlData.fill('\\0');
-    m_mappingData.fill('\\0');
+    m_controlData.fill('\0');
+    m_mappingData.fill('\0');
     setControlDirty(false);
     setMappingsDirty(false);
     if (wasLoaded)
@@ -179,7 +179,7 @@ bool MidiSettingsController::setCommand(int commandIndex, int type, int value)
     m_controlData[offset] = static_cast<char>(type);
     m_controlData[offset + 1] = static_cast<char>(storedValue);
     setControlDirty(true);
-
+    emit commandsChanged();
     return true;
 }
 bool MidiSettingsController::setSongMapping(int songIndex, int type, int value)
@@ -195,6 +195,7 @@ bool MidiSettingsController::setSongMapping(int songIndex, int type, int value)
     m_mappingData[offset] = static_cast<char>(type);
     m_mappingData[offset + 1] = static_cast<char>(storedValue);
     setMappingsDirty(true);
+    emit songMappingsChanged();
     return true;
 }
 bool MidiSettingsController::saveControlSettings()

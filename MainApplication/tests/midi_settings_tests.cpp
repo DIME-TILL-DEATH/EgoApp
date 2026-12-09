@@ -131,8 +131,8 @@ private slots:
 
     void persistsOneBasedProgramChangeValuesAsZeroBasedBytes()
     {
-        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(32, '\\0')));
-        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), QByteArray(256, '\\0')));
+        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(32, '\0')));
+        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), QByteArray(256, '\0')));
 
         MidiSettingsController settings;
         settings.setWorkspacePath(m_workspace->path());
@@ -169,8 +169,8 @@ private slots:
 
     void reopeningReloadsDiskValuesAndDiscardsUnsavedEdits()
     {
-        QByteArray control(32, '\\0');
-        QByteArray mappings(256, '\\0');
+        QByteArray control(32, '\0');
+        QByteArray mappings(256, '\0');
         QVERIFY(writeFile(QStringLiteral("ctrl.ego"), control));
         QVERIFY(writeFile(QStringLiteral("midi_map.ego"), mappings));
 
@@ -198,8 +198,8 @@ private slots:
 
     void failedReloadInvalidatesPreviousInMemorySettings()
     {
-        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(32, '\\0')));
-        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), QByteArray(256, '\\0')));
+        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(32, '\0')));
+        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), QByteArray(256, '\0')));
 
         MidiSettingsController settings;
         settings.setWorkspacePath(m_workspace->path());
@@ -229,8 +229,8 @@ private slots:
 
     void rejectsInvalidFirmwareFieldValuesWithoutChangingFiles()
     {
-        QByteArray control(32, '\\0');
-        QByteArray mappings(256, '\\0');
+        QByteArray control(32, '\0');
+        QByteArray mappings(256, '\0');
         control[1] = char(16);
         QVERIFY(writeFile(QStringLiteral("ctrl.ego"), control));
         QVERIFY(writeFile(QStringLiteral("midi_map.ego"), mappings));
@@ -256,8 +256,8 @@ private slots:
 
     void refusesToReplaceNonFileDestinationOnSave()
     {
-        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(32, '\\0')));
-        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), QByteArray(256, '\\0')));
+        QVERIFY(writeFile(QStringLiteral("ctrl.ego"), QByteArray(32, '\0')));
+        QVERIFY(writeFile(QStringLiteral("midi_map.ego"), QByteArray(256, '\0')));
 
         MidiSettingsController settings;
         settings.setWorkspacePath(m_workspace->path());
