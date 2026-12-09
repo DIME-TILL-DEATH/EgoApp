@@ -108,6 +108,46 @@ private slots:
         QCOMPARE(discoveryChanges.count(), 2);
     }
 
+    void discoverWorkspacesCanRunWithoutChangingTheActiveWorkspace()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppManualDiscovery-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString activeWorkspace = temporaryRoot.filePath(QStringLiteral("Active"));
+        const QString discoveredWorkspace = temporaryRoot.filePath(QStringLiteral("Discovered SD"));
+        QVERIFY(QDir().mkpath(activeWorkspace));
+        QVERIFY(QDir().mkpath(discoveredWorkspace));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), activeWorkspace);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("EgoGIG SD"), discoveredWorkspace, true } };
+
+        UiCore core(settings, fileSystem, discovery);
+        core.initialize();
+
+        QCOMPARE(discovery.calls, 0);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(activeWorkspace).absolutePath());
+
+        QSignalSpy discoveryChanges(&core, &UiCore::workspaceDiscoveryChanged);
+        QVERIFY(discoveryChanges.isValid());
+        core.startWorkspaceDiscovery();
+
+        QVERIFY(core.workspaceDiscoveryInProgress());
+        QCOMPARE(discovery.calls, 0);
+        QTRY_VERIFY(!core.workspaceDiscoveryInProgress());
+
+        QCOMPARE(discovery.calls, 1);
+        QCOMPARE(core.workspaceCandidates().size(), 1);
+        QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("rootPath")).toString(),
+                 discoveredWorkspace);
+        QVERIFY(!core.workspaceSelectionRequired());
+        QCOMPARE(core.workspacePath(), QDir(activeWorkspace).absolutePath());
+        QVERIFY(discoveryChanges.count() >= 2);
+    }
+
     void standaloneCanActivateDiscoveredWorkspaceWithoutFolderDialog()
     {
         QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppStandaloneCandidate-XXXXXX"));
