@@ -6,9 +6,9 @@ ApplicationWindow {
     id: midiSettingsWindow
 
     width: 760
-    height: 560
+    height: Math.max(minimumHeight, midiSettingsContent.implicitHeight + 32)
     minimumWidth: 620
-    minimumHeight: 480
+    minimumHeight: 420
     visible: false
     modality: Qt.NonModal
     title: qsTr("MIDI settings")
@@ -31,6 +31,7 @@ ApplicationWindow {
     }
 
     ColumnLayout {
+        id: midiSettingsContent
         anchors.fill: parent
         anchors.margins: 16
         spacing: 12
@@ -170,10 +171,6 @@ ApplicationWindow {
             wrapMode: Text.WordWrap
             color: palette.text
             text: midiSettingsWindow.settings.errorMessage
-        }
-
-        Item {
-            Layout.fillHeight: true
         }
 
         RowLayout {

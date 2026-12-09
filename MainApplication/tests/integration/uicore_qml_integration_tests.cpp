@@ -161,6 +161,9 @@ private slots:
         QVERIFY(mappingValue);
         QVERIFY(saveButton);
         QVERIFY(warning);
+        QObject *const content = midiWindow->findChild<QObject *>(QStringLiteral("midiSettingsContent"));
+        QVERIFY(content);
+        QVERIFY(midiWindow->property("height").toReal() <= 520.0);
         QCOMPARE(songNumber->property("to").toInt(), 99);
         QVERIFY(saveButton->property("visible").toBool());
         QVERIFY(warning->property("horizontalAlignment").toInt() == Qt::AlignHCenter);
@@ -201,13 +204,13 @@ private slots:
 
         QVERIFY(QMetaObject::invokeMethod(midiWindow, "close"));
         QTRY_VERIFY(confirmation->property("visible").toBool());
-        QVERIFY(QMetaObject::invokeMethod(cancelButton, "click"));
+        QVERIFY(QMetaObject::invokeMethod(cancelButton, "clicked", Qt::DirectConnection));
         QTRY_VERIFY(!confirmation->property("visible").toBool());
         QVERIFY(midiWindow->property("visible").toBool());
 
         QVERIFY(QMetaObject::invokeMethod(midiWindow, "close"));
         QTRY_VERIFY(confirmation->property("visible").toBool());
-        QVERIFY(QMetaObject::invokeMethod(discardButton, "click"));
+        QVERIFY(QMetaObject::invokeMethod(discardButton, "clicked", Qt::DirectConnection));
         QTRY_VERIFY(!midiWindow->property("visible").toBool());
 
         midiWindow->setProperty("visible", true);

@@ -17,6 +17,7 @@
 - UI follow-up requested by the owner: one main-window Save action for both files; replace the 99-row song list with an editable song-number spin box (1–99) and a single reactive mapping editor; reload both files on every open; prompt Save/Discard/Cancel on close when dirty; center and enlarge the permanent compatibility notice.
 - Implemented that UI follow-up on the same PR. Added controller reload tests for externally changed files, discarding unsaved in-memory edits on reopen, and invalidating stale state when a reload fails. The window now saves all dirty files from one main Save button; the close confirmation is a separate standard dialog.
 - The PR remains draft until formatting, configure/build, test, translation synchronization, and platform CI results are inspected on the latest head. Do not claim checks passed until they finish.
+- Latest UI follow-up: size `MidiSettingsWindow` from the content's implicit height, remove the expanding bottom spacer, and keep a regression assertion that the window stays compact. The macOS Qt 6.7.3 integration-test failure is caused by invoking a nonexistent `Button.click()` method; tests now invoke the `clicked` signal directly.
 
 - PR [#50](https://github.com/DIME-TILL-DEATH/EgoApp/pull/50) — workspace startup controller extraction and source-domain layout refactor — was squash-merged into `dev`; CI passed.
 - PR [#49](https://github.com/DIME-TILL-DEATH/EgoApp/pull/49) — localization and converter maintenance — was squash-merged into `dev`.
@@ -29,6 +30,7 @@
 
 ## Validation
 
+- PR #51 run `48327063011` (head `8d5ec7d`) completed with one failure: macOS 15 / Qt 6.7.3 `uicore_qml_integration_tests` could not invoke `Button.click()` at test line 204. The other 19 macOS tests passed; the dedicated MIDI controller tests passed. Ubuntu Qt 6.12, Windows x64, Windows ARM64 (including Release installer), both Release build jobs, and repository formatting passed.
 - PR #50 CI passed (run `48304707334`); squash merge commit: `b9ddf7ae01996bd4068307f2075f396941225c72`.
 - PR #49 CI passed: repository formatting, translation catalog synchronization/`lupdate`, Debug/test matrix (Ubuntu, Windows x64, Windows ARM64, macOS), and Release build checks.
 - Merge commit: `067f08d10dd21697f2a9f3ee6c640f7ce7ef2747`.
@@ -46,4 +48,4 @@
 
 ## Next action
 
-Continue the remote CI loop for PR #51 after the latest UI follow-up: inspect the latest workflow run on the current branch head, fix formatting/build/test/translation issues, and rerun until required checks are green. Keep the PR draft until validation is complete; do not merge without explicit owner approval. After the MIDI PR is merged, resume the deferred refactors. The next planned refactor is item 4: `PlaylistStorage::loadSongs`, `PlaylistModel::insertRows`, and `SoundCore::playEgo`, in that order. Item 5 is automatic playlist-model refresh when directories are created externally under the workspace playlist root, following the event-driven filesystem-watch approach used by `SdContentModel`. Settings abstraction and adapter organization remains item 3; external-tool and localization source layout remains unchanged for now.
+Continue the remote CI loop for PR #51 after the compact-window and Qt 6.7-compatible integration-test fix: inspect the new workflow run on the current branch head, fix any remaining formatting/build/test/translation issues, and rerun until required checks are green. Keep the PR draft until validation is complete; do not merge without explicit owner approval. After the MIDI PR is merged, resume the deferred refactors. The next planned refactor is item 4: `PlaylistStorage::loadSongs`, `PlaylistModel::insertRows`, and `SoundCore::playEgo`, in that order. Item 5 is automatic playlist-model refresh when directories are created externally under the workspace playlist root, following the event-driven filesystem-watch approach used by `SdContentModel`. Settings abstraction and adapter organization remains item 3; external-tool and localization source layout remains unchanged for now.
