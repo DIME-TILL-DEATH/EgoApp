@@ -100,3 +100,13 @@ Before continuing planned work, read the root `HANDOFF.md` and verify its status
 - When validating media paths, validate components and reject traversal (especially `.` and `..`) before joining them to the workspace. Do not silently normalize malformed paths into accepted ones.
 - The application currently creates media paths with forward slashes. Do not introduce host-root or drive-root semantics for .ego media paths. Symbolic links on the target device are not a supported scenario; do not add a separate symlink-resolution feature unless explicitly requested.
 - Keep playlist-directory identifiers separate from media paths: playlist identifiers are slash-separated paths relative to `PLAYLIST/`, while media paths are rooted at the workspace.
+
+
+## Remote repository execution workflow (mandatory)
+- This project is worked on directly in the remote GitHub repository. A local checkout is not a prerequisite and its absence is never a reason to stop, ask the owner for an archive, or claim that repository writes are unavailable.
+- Use the GitHub repository tools to inspect the current branch/tree, create or reuse the approved topic branch, write source/tests/docs to that branch, and group related changes into coherent commits. Prefer Git Trees/Blobs/Commits for multi-file changes so one logical change is one commit; do not create a commit per file or per implementation step.
+- Open a pull request from the topic branch to `dev` when the implementation is ready for review. Do not merge unless the owner explicitly asks.
+- CI is the validation environment for remote-only work. After opening/updating the PR, inspect the checks/workflow runs and their jobs/logs, fix failures on the same topic branch, and repeat until the relevant required checks pass. Do not report CI as passed until the run is completed successfully.
+- Distinguish evidence precisely: source inspection is not a test; a PR being created is not a passing build; pending/running CI is not green CI. Report the PR URL, commit(s), check names/statuses, and any checks that cannot run.
+- Never ask the owner to provide a repository archive or local environment merely because no local shell/checkout is exposed when GitHub write, PR, and Actions tools are available. Use those remote capabilities.
+- Before any write, verify the target branch and its base. Keep all feature changes on the topic branch; never write implementation commits directly to `dev` or `master`.

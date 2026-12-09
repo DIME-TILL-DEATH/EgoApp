@@ -50,6 +50,15 @@ ApplicationWindow {
 
     header: MainMenu {
         onFindEgoGigSdCardRequested: _workspaceDiscoveryDialog.openForDiscovery()
+        onMidiSettingsRequested: {
+            _midiSettingsWindow.show();
+            _midiSettingsWindow.raise();
+            _midiSettingsWindow.requestActivate();
+        }
+    }
+
+    MidiSettingsWindow {
+        id: _midiSettingsWindow
     }
 
     GridLayout {

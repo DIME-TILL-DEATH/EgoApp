@@ -13,6 +13,7 @@
 #include "workspace/workspacestartupcontroller.h"
 
 #include "media/sdcontentmodel.h"
+#include "midi/midi_settings.h"
 #include "playlists/playlistservice.h"
 
 class UiCore : public QObject
@@ -22,6 +23,7 @@ class UiCore : public QObject
     QML_SINGLETON
 
     Q_PROPERTY(SdContentModel *sdContentModel READ sdContentModel CONSTANT)
+    Q_PROPERTY(MidiSettingsController *midiSettings READ midiSettings CONSTANT)
     Q_PROPERTY(QAbstractItemModel *playlistTreeModel READ playlistTreeModel CONSTANT)
     Q_PROPERTY(PlaylistModel *currentPlaylist READ currentPlaylist NOTIFY currentPlaylistChanged FINAL)
     Q_PROPERTY(QStringList availablePlaylists READ availablePlaylists NOTIFY workspaceChanged FINAL)
@@ -81,7 +83,8 @@ public:
     int currentPlaylistIndex() const;
     void setCurrentPlaylistIndex(int newCurrentPlaylistIndex);
 
-    SdContentModel *sdContentModel() { return &m_sdContentModel; };
+    SdContentModel *sdContentModel() { return &m_sdContentModel; }
+    MidiSettingsController *midiSettings() { return &m_midiSettingsController; }
 
     Q_INVOKABLE void openManualExternally(QString fileName);
     Q_INVOKABLE void runWavConverter();
@@ -105,6 +108,7 @@ signals:
 
 private:
     SdContentModel m_sdContentModel { this };
+    MidiSettingsController m_midiSettingsController { this };
     std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
     std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
     UiCoreSettingsStore &m_settingsStore;
