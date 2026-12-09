@@ -6,7 +6,7 @@
 **Integration branch:** `dev`  
 **Active topic branch:** [`feature/workspace-startup-selection`](https://github.com/DIME-TILL-DEATH/EgoApp/tree/feature/workspace-startup-selection)  
 **Active PR:** [#48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48)  
-**Latest branch head:** [`9714f8a`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/9714f8ab97d8a2ecadc10ec7ab7d909e6d9e041e)  
+**Latest branch head:** [`3a6c3e4`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/3a6c3e43233451b929bd61b3f185311476de2e03)  
 **Previous documentation checkpoint:** [`97a7827`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/97a7827310d5f29ae09363b6c6bfcccb16ca0066)  
 
 ## Active design clarification: first-run workspace selection (Roadmap item 4.1)
@@ -48,7 +48,7 @@ The scope of item 4.1 has been clarified with the owner. The active branch imple
 
 - The startup window is now named `WorkspaceDiscoveryDialog` and is also reusable after a workspace has been selected.
 - File → **Find EgoGIG4 SD card…** opens the dialog and starts a fresh mounted-root scan. The command is available with an active workspace.
-- Manual rediscovery runs the root scan on a Qt Concurrent worker. Candidate structural validation and selection remain on the UiCore thread. A progress state and busy indicator are shown while the scan runs.
+- Manual rediscovery runs the root scan on a Qt Concurrent worker after yielding briefly so the progress state can render. Candidate structural validation and selection remain on the UiCore thread. A progress state and busy indicator are shown while the scan runs; UiCore waits for an outstanding scan to finish before destruction.
 - Rediscovery clears stale candidates, reports found/not-found/partial results, and does not change the active workspace. A candidate is activated only after an explicit user choice through the existing transactional workspace-switch path.
 - Added UiCore coverage for rediscovery with an active workspace and QML integration coverage for the visible progress state and preservation of the active workspace. English/Russian translation sources and workspace architecture documentation were updated.
 - CI for this extension is pending; verify formatting, all UiCore tests, QML integration tests, and platform build matrix before treating it as validated.
