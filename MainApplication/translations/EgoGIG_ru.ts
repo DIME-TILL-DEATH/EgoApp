@@ -830,4 +830,19 @@
         <translation>Выбрать другую рабочую папку…</translation>
     </message>
 </context>
+
+<context>
+    <name>DecodeStream</name>
+    <message><source>Decoded audio exceeds the one-hour per-track limit.</source><translation>Декодированный аудиофайл превышает ограничение в один час на дорожку.</translation></message>
+    <message><source>Unable to store decoded audio data.</source><translation>Не удалось сохранить декодированные аудиоданные.</translation></message>
+    <message><source>Unable to restore the decoded audio read position.</source><translation>Не удалось восстановить позицию чтения декодированного аудио.</translation></message>
+    <message><source>Audio decoder failed.</source><translation>Ошибка аудиодекодера.</translation></message>
+</context>
+
+<context>
+    <name>SoundPlayer</name>
+    <message><source>Audio decoding failed: %1</source><translation>Не удалось декодировать аудио: %1</translation></message>
+    <message><source>Unable to open the audio output device.</source><translation>Не удалось открыть устройство вывода аудио.</translation></message>
+    <message><source>Audio output failed.</source><translation>Ошибка вывода аудио.</translation></message>
+</context>
 </TS>
