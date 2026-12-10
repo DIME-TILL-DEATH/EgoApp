@@ -63,6 +63,14 @@
         <translation>Повторить поиск дисков</translation>
     </message>
     <message>
+        <source>Converting audio</source>
+        <translation>Преобразование аудио</translation>
+    </message>
+    <message>
+        <source>Saving file</source>
+        <translation>Сохранение файла</translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="196"/>
         <source>Converting and uploading. Files left: %1</source>
         <translation>Конвертирование и загрузка файлов. Осталось: %1</translation>

@@ -62,6 +62,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Converting audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../Main.qml" line="196"/>
         <source>Converting and uploading. Files left: </source>
         <translation type="unfinished"></translation>

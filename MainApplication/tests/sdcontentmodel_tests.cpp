@@ -954,6 +954,8 @@ private slots:
 
         QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        QSignalSpy writingStarted(&model, &SdContentModel::writingStarted);
+        QSignalSpy writingFinished(&model, &SdContentModel::writingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_VERIFY_WITH_TIMEOUT(!errors.isEmpty(), 10000);
@@ -961,6 +963,8 @@ private slots:
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("track.wav")));
 
         QTRY_VERIFY_WITH_TIMEOUT(!finished.isEmpty(), 10000);
+        QVERIFY(writingStarted.isEmpty());
+        QVERIFY(writingFinished.isEmpty());
 
         QFile preservedSource(sourcePath);
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
@@ -1162,9 +1166,14 @@ private slots:
 
         QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        QSignalSpy writingStarted(&model, &SdContentModel::writingStarted);
+        QSignalSpy writingFinished(&model, &SdContentModel::writingFinished);
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
+        QCOMPARE(writingStarted.count(), 1);
+        QCOMPARE(writingFinished.count(), 1);
+        QCOMPARE(writingFinished.first().first().toBool(), false);
         QCOMPARE(writerState->commitCalls, 1);
         QVERIFY(writerState->cancelled);
         QVERIFY(!writerState->committed);
@@ -1177,7 +1186,7 @@ private slots:
         QCOMPARE(preservedSource.readAll(), sourceBytes);
     }
 
-    void wavImportOpensOneWriterAndReusesItForAllDecoderBuffers()
+    void wavImportUsesOneWriterAndReportsTheSavePhase()
     {
         QTemporaryDir workspace;
         QTemporaryDir sourceDirectory;
@@ -1210,10 +1219,24 @@ private slots:
 
         QSignalSpy errors(&model, &SdContentModel::errorOccurred);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        QSignalSpy writingStarted(&model, &SdContentModel::writingStarted);
+        QSignalSpy writingFinished(&model, &SdContentModel::writingFinished);
+        bool savePhaseStartedBeforeCommit = false;
+        bool savePhaseFinishedAfterCommit = false;
+        connect(&model, &SdContentModel::writingStarted, &model, [&savePhaseStartedBeforeCommit, writerState]()
+                { savePhaseStartedBeforeCommit = writerState->commitCalls == 0; });
+        connect(&model, &SdContentModel::writingFinished, &model,
+                [&savePhaseFinishedAfterCommit, writerState](bool success)
+                { savePhaseFinishedAfterCommit = success && writerState->committed; });
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QVERIFY2(errors.isEmpty(), qPrintable(errors.isEmpty() ? QString() : errors.first().first().toString()));
+        QVERIFY(savePhaseStartedBeforeCommit);
+        QVERIFY(savePhaseFinishedAfterCommit);
+        QCOMPARE(writingStarted.count(), 1);
+        QCOMPARE(writingFinished.count(), 1);
+        QCOMPARE(writingFinished.first().first().toBool(), true);
 
         QCOMPARE(writerFactoryCalls, 1);
         QCOMPARE(writerState->openCalls, 1);

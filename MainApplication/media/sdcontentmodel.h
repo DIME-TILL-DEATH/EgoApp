@@ -64,6 +64,8 @@ signals:
     void rootIndexChanged();
     void decodingStarted(quint16 filesLeft);
     void decodingUpdated(quint64 durationProcessed, quint64 fileDuration);
+    void writingStarted();
+    void writingFinished(bool success);
     void decodingFinished();
     void errorOccurred(QString errorDescription);
     void mediaFilesystemChanged();

@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
-**Active topic branch:** `feat/playlist-manager-double-click-selection`  
-**Active PR:** [#55](https://github.com/DIME-TILL-DEATH/EgoApp/pull/55)
+**Active topic branch:** `feat/wav-import-phase-progress`  
+**Active PR:** [#56](https://github.com/DIME-TILL-DEATH/EgoApp/pull/56)
 
 ## Current state
 
@@ -23,17 +23,21 @@
 - PR #53 follow-up fixes restored full reload for app-owned creation and ensured playlist creation does not implicitly activate a playlist. The PR is closed and merged; its earlier failing CI runs were followed by the fixes.
 - PR #54 CI run [48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951) passed macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51 CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483) passed all four platform test matrices (20/20 tests each), formatting, and both Release build jobs.
-- The current follow-up is playlist-manager double-click activation. Single-click remains a pending selection; double-click and the Select button share the same activation path. The QML integration regression now resolves the virtualized TreeView delegate through `TreeView.itemAtIndex()` rather than searching QObject descendants.
+- Playlist-manager double-click activation is complete and merged via [PR #55](https://github.com/DIME-TILL-DEATH/EgoApp/pull/55). Single-click remains a pending selection; double-click and the Select button share the same activation path. The QML integration regression resolves the virtualized TreeView delegate through `TreeView.itemAtIndex()`.
+- The current feature is built-in WAV import phase progress: one real decode progress bar and switches its status text to file saving during synchronous WAV header finalization/flush/atomic commit. The extra save progress bar and worker-thread/QObject-affinity machinery were removed because QSaveFile exposes no meaningful save percentage. A slow filesystem commit may briefly block the UI. PR #56 is under CI validation.
 
 ## Validation
 
 - PR #53 initial CI run [48494815349](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48494815349): formatting and both Release builds passed; all four test matrices exposed a regression in `playlistReloadClearsBorrowedSelectionBeforePublishingWorkspaceChange()`. Commit `8d53cf63` restored full reload for app-owned creation while keeping external watcher discovery additive.
-- PR #53 follow-up CI run [48509305351](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48509305351): formatting passed; all four platform test matrices exposed the create-without-selection regression. The fix removed the implicit selection change and strengthened the test to assert the current index remains -1.\n- PR #54 CI run [48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951): macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and formatting passed; optional Release build matrix skipped.
+- PR #53 follow-up CI run [48509305351](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48509305351): formatting passed; all four platform test matrices exposed the create-without-selection regression. The fix removed the implicit selection change and strengthened the test to assert the current index remains -1.
+- PR #54 CI run [48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951): macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and formatting passed; optional Release build matrix skipped.
 - PR #53 was subsequently merged as [`8a20c6f`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/8a20c6f2dd91a24d8635fc9f12d06a71f1f2abbf). Its merge commit contained unresolved conflict markers in this handoff; those markers have been removed and the status reconciled here.
 - PR #52: CI run [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860) passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483).
 
-- PR #55 CI run [48564156893](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48564156893): formatting and both Release builds passed, but all four platform test matrices failed only in `playlistManagerActivatesPlaylistOnDoubleClick()`. The test incorrectly searched QObject descendants for virtualized TreeView delegates; Qt does not guarantee those delegates are QObject children. The test is being changed to retrieve the row delegate with the public `TreeView.itemAtIndex()` API.\n\n## Project invariants
+- PR #55 CI run [48576406507](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48576406507) passed after the QML integration test was changed to retrieve the virtualized delegate through `TreeView.itemAtIndex()`.
+
+## Project invariants
 
 - Preserve user data and the existing numbered `.ego` format.
 - `.ego` media paths are rooted at the selected workspace; a leading slash is a workspace-root marker, never a host-filesystem root.
@@ -46,4 +50,4 @@
 
 ## Next action
 
-Re-run PR #55 CI after replacing QObject-descendant delegate lookup with `TreeView.itemAtIndex()`; confirm the double-click integration test on all four platform matrices before merging. Afterward resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
+Validate the revised PR #56 CI across the platform test matrices, formatting, and Release builds; fix any failures on this same topic branch. Do not merge until the owner explicitly asks. After this feature is merged, resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
