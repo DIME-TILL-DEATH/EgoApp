@@ -1,8 +1,6 @@
 #include "uicoredependencies_p.h"
 
-#include <QDir>
 #include <QSettings>
-#include <QStandardPaths>
 
 namespace
 {
@@ -31,18 +29,6 @@ private:
 class QtWorkspaceFileSystem final : public UiCoreWorkspaceFileSystem
 {
 public:
-    QString defaultWorkspacePath() const override
-    {
-#ifdef Q_OS_MACOS
-        QString path = QDir::homePath() + "/Documents";
-#else
-        QString path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-#endif
-        path += "/AMT/EgoGIG/Default_workspace/";
-        return path;
-    }
-
-    bool createDirectory(const QString &path) override { return QDir().mkpath(path); }
 };
 }
 

@@ -1,21 +1,52 @@
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Window
 import EgoApp
 
-Item {
+Window {
     id: root
-    visible: false
+    width: 320
+    height: 240
+    visible: true
 
     property var uiCore: UiCore
+    property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
+    property bool workspaceDiscoveryInProgress: UiCore.workspaceDiscoveryInProgress
+    property bool sdTreeHasModel: sdTree.model !== null
+    property bool sdTreeRootIndexValid: sdTree.rootIndex.valid
     property string observedWorkspace: UiCore.workspacePath
     property int availablePlaylistCount: UiCore.availablePlaylists.length
     property var mediaModel: UiCore.sdContentModel
     property var currentPlaylist: UiCore.currentPlaylist
     property int workspaceChangeCount: 0
     property int errorCount: 0
+    property var candidateOverride: null
+    property bool discoveryDialogVisible: discoveryDialog.visible
+    property string discoveryDialogState: discoveryDialog.presentationState
+    property bool discoveryFoundButtonVisible: discoveryDialog.foundButtonVisible
+    property bool discoveryOtherButtonVisible: discoveryDialog.otherButtonVisible
+    property bool discoveryManualButtonVisible: discoveryDialog.manualButtonVisible
+    property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
+    property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
+
+    WorkspaceDiscoveryDialog {
+        id: discoveryDialog
+        objectName: "workspaceDiscoveryDialog"
+        startupReady: true
+        modal: false
+        candidates: root.candidateOverride === null ? UiCore.workspaceCandidates : root.candidateOverride
+    }
+
+    TreeView {
+        id: sdTree
+        objectName: "sdContentTreeView"
+        anchors.fill: parent
+        model: UiCore.workspaceSelectionRequired ? null : UiCore.sdContentModel.sdProxyModel
+        rootIndex: UiCore.sdContentModel.rootIndex
+    }
 
     Connections {
         target: UiCore
-
         function onWorkspaceChanged() {
             root.workspaceChangeCount += 1;
         }

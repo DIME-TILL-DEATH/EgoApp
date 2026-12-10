@@ -196,6 +196,21 @@
     )
     add_test(NAME localizationservice_tests COMMAND localizationservice_tests)
 
+    add_executable(workspace_discovery_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/workspace_discovery_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
+    )
+    target_include_directories(workspace_discovery_tests
+        PRIVATE
+            ${EGOGIG_MAINAPP_SOURCE_DIR}
+    )
+    target_link_libraries(workspace_discovery_tests
+        PRIVATE
+            Qt6::Core
+            Qt6::Test
+    )
+    add_test(NAME workspace_discovery_tests COMMAND workspace_discovery_tests)
+
     add_executable(workspacecoordinator_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/workspacecoordinator_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
@@ -229,6 +244,7 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
@@ -266,6 +282,7 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
@@ -307,10 +324,15 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/qml/UiCoreHarness.qml
         PROPERTIES QT_RESOURCE_ALIAS UiCoreHarness.qml
     )
+    set_source_files_properties(
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceDiscoveryDialog.qml
+        PROPERTIES QT_RESOURCE_ALIAS WorkspaceDiscoveryDialog.qml
+    )
     add_executable(uicore_qml_integration_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
@@ -331,6 +353,7 @@
         OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml-integration/EgoApp"
         QML_FILES
             integration/qml/UiCoreHarness.qml
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceDiscoveryDialog.qml
         SOURCES
             ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.h
     )
@@ -352,7 +375,7 @@
     add_test(NAME uicore_qml_integration_tests
              COMMAND uicore_qml_integration_tests)
     set_tests_properties(uicore_qml_integration_tests PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
     )
 
     # Exercise the production WAV import -> media proxy -> SoundCore playback
@@ -488,3 +511,17 @@
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
         )
     endif()
+
+foreach(workspace_access_test_target IN ITEMS
+        uicore_tests
+        workspace_application_integration_tests
+        uicore_qml_integration_tests)
+    target_link_libraries(${workspace_access_test_target} PRIVATE Qt6::Concurrent)
+    target_sources(${workspace_access_test_target} PRIVATE ${EGOGIG_WORKSPACE_ACCESS_SOURCE})
+    if(APPLE AND NOT IOS)
+        target_link_libraries(${workspace_access_test_target} PRIVATE
+            ${EGOGIG_APPKIT_FRAMEWORK}
+            ${EGOGIG_FOUNDATION_FRAMEWORK}
+        )
+    endif()
+endforeach()

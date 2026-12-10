@@ -47,32 +47,57 @@ WorkspaceCoordinator::WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, U
 {
 }
 
-WorkspaceCoordinator::Result WorkspaceCoordinator::initialize()
+WorkspaceCoordinator::Result WorkspaceCoordinator::initialize(bool ignoreSavedPreference)
 {
     if (m_initialized)
         return { true, false, {}, {} };
 
-    QString path = m_settingsStore.value(QStringLiteral("workspace_path")).toString();
-    if (!path.isEmpty() && !isSafeWorkspace(path))
-        path.clear();
+    if (ignoreSavedPreference)
+        return { true, false, {}, {}, true };
 
-    if (path.isEmpty())
-    {
-        path = m_fileSystem.defaultWorkspacePath();
-        if (!m_fileSystem.createDirectory(path))
-            return { false, false, translated("Can't create the default workspace folder"), {} };
-    }
+    const QString savedPath = m_settingsStore.value(QStringLiteral("workspace_path")).toString();
+    if (savedPath.isEmpty())
+        return { true, false, {}, {}, true };
 
-    path = QDir::cleanPath(QDir(path).absolutePath());
+    const QString path = QDir::cleanPath(QDir(savedPath).absolutePath());
     if (!isSafeWorkspace(path) || !m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
-    {
-        return { false, false, translated("The workspace folder is unavailable or unreadable"), {} };
-    }
+        return { true, false, {}, {}, true };
 
-    return prepareAndCommit(path);
+    const Result result = prepareAndCommit(path);
+    if (!result.success)
+        return { true, false, result.error, {}, true };
+    return result;
 }
 
-WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &workspaceFolderPath)
+WorkspaceCoordinator::WorkspaceValidation WorkspaceCoordinator::validateWorkspace(const QString &workspacePath) const
+{
+    const QString path = QDir::cleanPath(QDir(workspacePath).absolutePath());
+    if (!isSafeWorkspace(path))
+        return { WorkspaceValidationStatus::Invalid, translated("This folder can't be used as a workspace") };
+
+    if (!m_fileSystem.isDirectory(path) || !m_fileSystem.isReadable(path))
+        return { WorkspaceValidationStatus::Unavailable,
+                 translated("The workspace directory is unavailable or unreadable.") };
+
+    const QFileInfo playlistInfo(QDir(path).filePath(QStringLiteral("PLAYLIST")));
+    if (playlistInfo.isSymLink() || (playlistInfo.exists() && !playlistInfo.isDir()))
+        return { WorkspaceValidationStatus::Invalid, translated("The PLAYLIST path is not a supported directory.") };
+
+    if (playlistInfo.exists() && !m_fileSystem.isReadable(playlistInfo.absoluteFilePath()))
+        return { WorkspaceValidationStatus::Unavailable,
+                 translated("The PLAYLIST directory is unavailable or unreadable.") };
+
+    PlaylistService::PreparedWorkspace preparedWorkspace;
+    QString playlistError;
+    if (!m_playlistService.prepareWorkspacePath(path, &preparedWorkspace, &playlistError))
+        return { WorkspaceValidationStatus::Unavailable,
+                 playlistError.isEmpty() ? translated("Can't prepare the selected workspace") : playlistError };
+
+    return { WorkspaceValidationStatus::Valid, {} };
+}
+
+WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &workspaceFolderPath,
+                                                                const QByteArray &workspaceBookmark)
 {
     QString path = workspaceFolderPath.path();
 #ifdef Q_OS_WINDOWS
@@ -96,14 +121,23 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &work
                  {} };
     }
 
-    const QVariant previousPreference = m_settingsStore.value(QStringLiteral("workspace_path"));
+    const QVariant previousPathPreference = m_settingsStore.value(QStringLiteral("workspace_path"));
+    const QVariant previousBookmarkPreference = m_settingsStore.value(QStringLiteral("workspace_bookmark"));
     m_settingsStore.setValue(QStringLiteral("workspace_path"), path);
+    if (workspaceBookmark.isEmpty())
+        m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+    else
+        m_settingsStore.setValue(QStringLiteral("workspace_bookmark"), workspaceBookmark);
     if (!m_settingsStore.sync())
     {
-        if (previousPreference.isValid())
-            m_settingsStore.setValue(QStringLiteral("workspace_path"), previousPreference);
+        if (previousPathPreference.isValid())
+            m_settingsStore.setValue(QStringLiteral("workspace_path"), previousPathPreference);
         else
             m_settingsStore.remove(QStringLiteral("workspace_path"));
+        if (previousBookmarkPreference.isValid())
+            m_settingsStore.setValue(QStringLiteral("workspace_bookmark"), previousBookmarkPreference);
+        else
+            m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
 
         const bool restored = m_settingsStore.sync();
         QString error = translated("Can't save the workspace preference");
@@ -114,6 +148,7 @@ WorkspaceCoordinator::Result WorkspaceCoordinator::setWorkspace(const QUrl &work
 
     const QStringList loadIssues = m_playlistService.commitWorkspace(std::move(preparedWorkspace));
     m_sdContentModel.setWorkspace(QDir(path));
+    m_initialized = true;
     return { true, true, {}, loadIssues };
 }
 

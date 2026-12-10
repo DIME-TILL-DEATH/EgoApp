@@ -248,6 +248,21 @@ private:
     }
 
 private slots:
+    void proxyModelIsDetachedUntilWorkspaceIsConfigured()
+    {
+        SdContentModel model;
+
+        QVERIFY(!model.sdProxyModel()->sourceModel());
+        QVERIFY(!model.rootIndex().isValid());
+
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        model.setWorkspace(QDir(workspace.path()));
+
+        QCOMPARE(model.sdProxyModel()->sourceModel(), static_cast<QAbstractItemModel *>(&model));
+        QTRY_VERIFY_WITH_TIMEOUT(model.rootIndex().isValid(), 5000);
+    }
+
     void deleteObjectRefusesTargetsOutsideWorkspaceWhenSongsRootIsSymlink()
     {
 #ifdef Q_OS_WIN

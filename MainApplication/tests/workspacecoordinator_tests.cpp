@@ -18,32 +18,54 @@ class WorkspaceCoordinatorTests final : public QObject
     Q_OBJECT
 
 private slots:
-    void coordinatorInitializationFailureRemainsRetryable()
-    {
-        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorRetry-XXXXXX"));
-        QVERIFY(temporaryRoot.isValid());
 
+    void coordinatorDoesNotCreateAnImplicitWorkspaceWhenNoPreferenceExists()
+    {
         FakeSettingsStore settings;
         FakeWorkspaceFileSystem fileSystem;
-        fileSystem.defaultPath = temporaryRoot.path() + QStringLiteral("/DefaultWorkspace");
-        fileSystem.createDirectoryResult = false;
         PlaylistService playlists;
         SdContentModel sdModel;
         WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
 
-        const auto failed = coordinator.initialize();
-        QVERIFY(!failed.success);
-        QVERIFY(!coordinator.isInitialized());
-        QVERIFY(!failed.error.isEmpty());
-        QVERIFY(playlists.workspacePath().isEmpty());
+        const auto result = coordinator.initialize();
 
-        fileSystem.createDirectoryResult = true;
-        const auto initialized = coordinator.initialize();
-        QVERIFY(initialized.success);
-        QVERIFY(initialized.changed);
+        QVERIFY(result.success);
+        QVERIFY(result.selectionRequired);
+        QVERIFY(!coordinator.isInitialized());
+        QVERIFY(playlists.workspacePath().isEmpty());
+        QVERIFY(sdModel.workspacePath().isEmpty());
+        QVERIFY(!sdModel.rootIndex().isValid());
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
+    }
+
+    void coordinatorRequiresExplicitSelectionAndCanAcceptManualWorkspace()
+    {
+        QTemporaryDir temporaryRoot(QDir::homePath() + QStringLiteral("/EgoAppCoordinatorSelection-XXXXXX"));
+        QVERIFY(temporaryRoot.isValid());
+        const QString selectedWorkspace = temporaryRoot.path() + QStringLiteral("/SelectedWorkspace");
+        QVERIFY(QDir().mkpath(selectedWorkspace));
+
+        FakeSettingsStore settings;
+        FakeWorkspaceFileSystem fileSystem;
+        PlaylistService playlists;
+        SdContentModel sdModel;
+        WorkspaceCoordinator coordinator(settings, fileSystem, playlists, sdModel);
+
+        const auto pending = coordinator.initialize();
+        QVERIFY(pending.success);
+        QVERIFY(pending.selectionRequired);
+        QVERIFY(!coordinator.isInitialized());
+        QVERIFY(playlists.workspacePath().isEmpty());
+        QVERIFY(sdModel.workspacePath().isEmpty());
+        QVERIFY(!sdModel.rootIndex().isValid());
+
+        const auto selected = coordinator.setWorkspace(QUrl::fromLocalFile(selectedWorkspace));
+        QVERIFY(selected.success);
+        QVERIFY(selected.changed);
+        QVERIFY(!selected.selectionRequired);
         QVERIFY(coordinator.isInitialized());
-        QCOMPARE(playlists.workspacePath(), QDir(fileSystem.defaultPath).absolutePath());
-        QCOMPARE(sdModel.rootPath(), QDir(fileSystem.defaultPath).absolutePath());
+        QCOMPARE(playlists.workspacePath(), QDir(selectedWorkspace).absolutePath());
+        QCOMPARE(sdModel.rootPath(), QDir(selectedWorkspace).absolutePath());
     }
 
     void coordinatorPreparesBeforePersistingAndPreservesActiveStateOnRepositoryFailure()
@@ -97,6 +119,7 @@ private slots:
 
         FakeSettingsStore settings;
         settings.values.insert(QStringLiteral("workspace_path"), oldWorkspace);
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("old-bookmark"));
         FakeWorkspaceFileSystem fileSystem;
         PlaylistService playlists;
         SdContentModel sdModel;
@@ -107,21 +130,23 @@ private slots:
         PlaylistModel *const oldPlaylist = playlists.playlistAt(0);
 
         settings.syncResult = false;
-        const auto failed = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+        const auto failed = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace), QByteArray("new-bookmark"));
         QVERIFY(!failed.success);
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), oldWorkspace);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(), QByteArray("old-bookmark"));
         QCOMPARE(playlists.workspacePath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(sdModel.rootPath(), QDir(oldWorkspace).absolutePath());
         QCOMPARE(playlists.playlistAt(0), oldPlaylist);
 
         settings.syncResult = true;
-        const auto switched = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace));
+        const auto switched = coordinator.setWorkspace(QUrl::fromLocalFile(newWorkspace), QByteArray("new-bookmark"));
         QVERIFY(switched.success);
         QVERIFY(switched.changed);
         QCOMPARE(playlists.workspacePath(), QDir(newWorkspace).absolutePath());
         QCOMPARE(sdModel.rootPath(), QDir(newWorkspace).absolutePath());
         QCOMPARE(playlists.playlistPaths(), QStringList({ QStringLiteral("Beta") }));
         QCOMPARE(settings.values.value(QStringLiteral("workspace_path")).toString(), newWorkspace);
+        QCOMPARE(settings.values.value(QStringLiteral("workspace_bookmark")).toByteArray(), QByteArray("new-bookmark"));
     }
 };
 
