@@ -41,7 +41,7 @@ Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, 
 - Keep QML presentation files in `MainApplication/qml/`, separate from C++.
 - Preserve QML file basenames through `QT_RESOURCE_ALIAS` and register `AppGlobals.qml` as a singleton.
 - Load with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`; never switch to source-relative runtime loading.
-- Keep C++ files in their current location until focused module boundaries are defined.
+- Group C++ sources by stable domain boundaries once defined (for example `workspace/`, `media/`, `playlists/`, and `audio/`); keep QML presentation in `MainApplication/qml/`.
 
 ## Documentation maintenance (mandatory)
 - Treat documentation as part of the implementation, not as optional follow-up work. Keep it accurate in the same coherent change as the code/configuration it describes.

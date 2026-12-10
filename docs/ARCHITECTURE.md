@@ -4,10 +4,12 @@ This document describes the current high-level structure. Detailed contracts are
 
 ```mermaid
 flowchart TD
- QML[QML UI] --> CORE[UiCore]
+ QML[QML UI] --> CORE[UiCore facade]
  QML --> SOUNDCORE[SoundCore]
- CORE --> COORD[WorkspaceCoordinator]
- COORD --> SERVICE[PlaylistService]
+ CORE --> STARTUP[WorkspaceStartupController]
+ STARTUP --> COORD[WorkspaceCoordinator]
+ CORE --> SERVICE[PlaylistService]
+ COORD --> SERVICE
  COORD --> SD[SdContentModel]
  SERVICE --> REPO[PlaylistRepository]
  SERVICE --> PL[PlaylistModel]
@@ -30,9 +32,9 @@ The diagram is conceptual, not a complete call graph.
 ## Source layout
 
 - `MainApplication/qml/` — QML presentation, compiled into the `EgoApp` module; `EditorNavigationController` centralizes playlist/audio-tree context and key routing. Selection remains independent from playback; the active delegate shows a separate keyboard-focus outline.
-- `MainApplication/` — entry point, QML-facing types, application services, and media model.
-- `MainApplication/mediaimportservice.*` — media output transactions, streaming MIDI copies, and shared SONGS directory preparation.
-- `MainApplication/wavimportqueue.*` — sequential asynchronous WAV decoding, writer lifecycle, cancellation, and per-file outcomes.
+- `MainApplication/` — application entry point and QML-facing facade.
+- `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
+- `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
 - `MainApplication/tests/` — isolated Qt Test targets and shared test support.
@@ -44,7 +46,7 @@ The diagram is conceptual, not a complete call graph.
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.
 - QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.
-- UiCore is the application facade and composition root. It owns the QML-facing models and coordinates `WorkspaceCoordinator`, `PlaylistService`, localization, and external-tool workflows; keep internal services and filesystem policy in C++ rather than exposing them to QML merely to remove short delegations. Settings and workspace filesystem adapters remain injectable for deterministic tests.
+- UiCore is the QML-facing application facade and composition root. It owns the QML-facing models and delegates workspace startup, discovery, and platform access to `WorkspaceStartupController`; playlist operations remain coordinated through `PlaylistService`. Localization and external-tool workflows remain separate collaborators. Keep internal services and filesystem policy in C++ rather than exposing them to QML merely to remove short delegations.
 - The primary audio path uses Qt Multimedia. SoX-based conversion remains an isolated legacy path.
 - Both `MediaImportService` and the legacy converter use `WavHeader`; WAV header serialization does not depend on SoX.
 
@@ -52,8 +54,9 @@ The diagram is conceptual, not a complete call graph.
 
 | Component | Responsibility |
 |---|---|
-| UiCore | QML facade, collaborator composition, high-level workflows, QML-facing signals |
-| WorkspaceCoordinator | Saved-workspace restoration, selection-required startup state, structural validation, and transactional workspace switching (including path/bookmark persistence) |
+| UiCore | QML facade, collaborator composition, playlist presentation, high-level QML-facing signals |
+| WorkspaceStartupController | Saved-workspace startup, security-bookmark lifecycle, asynchronous discovery, candidate validation, selection flow, and coordination of activation |
+| WorkspaceCoordinator | Structural validation and transactional workspace switching (including path/bookmark persistence) |
 | Platform workspace-access adapter | macOS App Store native folder authorization, security-scoped bookmark restore/refresh, and scope lifetime; isolated from domain logic |
 | PlaylistService | Playlist lifecycle, model ownership, media-validity refresh |
 | PlaylistRepository | Playlist directory discovery and safe create/remove operations |

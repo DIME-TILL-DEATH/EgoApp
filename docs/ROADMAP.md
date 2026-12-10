@@ -59,3 +59,21 @@ This document contains approved future work only. It is intentionally ordered to
 - Geometry/visibility behavior is tested where reliable; remaining layout behavior is manually checked at supported window sizes.
 - Tour and changelog do not modify workspace, playlist, or media data.
 - Help/documentation describes the final user-facing behavior.
+
+
+## 3 Settings abstraction and adapter organization
+
+**Goal:** Isolate application settings persistence from workspace and UI composition without changing stored keys, values, or startup behavior.
+
+**Implementation plan:**
+- Audit every settings consumer and distinguish the shared settings-store abstraction from workspace-specific persistence policy.
+- Move the settings-store interface and Qt-backed adapter into a dedicated `settings/` module only after its dependency boundary is clear.
+- Keep workspace path/bookmark transaction policy in the workspace subsystem; keep localization preference behavior in localization.
+- Preserve injectable settings storage for deterministic tests and retain the existing QSettings organization/application identifiers and keys.
+- Add or adapt tests for read defaults, writes/removals, sync failures, and workspace preference rollback.
+- Update architecture and developer documentation with the final dependency direction.
+
+**Acceptance criteria:**
+- No user settings are renamed, migrated, or discarded by the structural refactor.
+- Workspace and localization depend on a narrow settings abstraction rather than UI composition internals.
+- Tests cover persistence failure and rollback behavior; normal startup and language-preference behavior remain unchanged.
