@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QQmlError>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -56,6 +57,66 @@ private:
     }
 
 private slots:
+    void playlistManagerActivatesPlaylistOnDoubleClick()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspacesDirectory(QDir::home().filePath(QStringLiteral("playlist_manager_double_click-XXXXXX")));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspacesDirectory.isValid());
+
+        const QString workspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("workspace"));
+        QVERIFY(createWorkspace(workspace, QStringLiteral("First")));
+        QVERIFY(createWorkspace(workspace, QStringLiteral("Second")));
+        QVERIFY(configureSettings(settingsDirectory, workspace));
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+        auto *const window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        QVERIFY(window);
+        window->resize(640, 520);
+
+        QObject *const manager = window->findChild<QObject *>(QStringLiteral("playlistManagerDialog"));
+        QVERIFY(manager);
+        QVERIFY(QMetaObject::invokeMethod(manager, "open"));
+        QTRY_VERIFY(manager->property("visible").toBool());
+
+        QQuickItem *secondPlaylistDelegate = nullptr;
+        QTRY_VERIFY(([&]
+        {
+            const auto delegates =
+                    manager->findChildren<QQuickItem *>(QStringLiteral("playlistManagerTreeDelegate"));
+            for (QQuickItem *delegate : delegates)
+            {
+                if (delegate->property("playlistPath").toString() == QStringLiteral("Second"))
+                {
+                    secondPlaylistDelegate = delegate;
+                    return true;
+                }
+            }
+            return false;
+        })());
+        QVERIFY(secondPlaylistDelegate);
+        QVERIFY(secondPlaylistDelegate->isVisible());
+
+        const QPointF scenePosition =
+                secondPlaylistDelegate->mapToScene(QPointF(secondPlaylistDelegate->width() / 2.0,
+                                                           secondPlaylistDelegate->height() / 2.0));
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier,
+                           QPoint(qRound(scenePosition.x()), qRound(scenePosition.y())));
+        QTRY_VERIFY(!manager->property("visible").toBool());
+
+        QObject *const uiCore = window->property("uiCore").value<QObject *>();
+        QVERIFY(uiCore);
+        QObject *const activePlaylist = uiCore->property("currentPlaylist").value<QObject *>();
+        QVERIFY(activePlaylist);
+        QCOMPARE(activePlaylist->property("playlistPath").toString(), QStringLiteral("Second"));
+
+        // The explicit Select button remains available as an alternative.
+        QVERIFY(manager->findChild<QObject *>(QStringLiteral("playlistManagerSelectButton")));
+    }
+
     void firstRunKeepsSdTreeDisconnectedUntilWorkspaceSelection()
     {
         QTemporaryDir settingsDirectory;
