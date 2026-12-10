@@ -33,6 +33,7 @@ Dialog {
 
             TreeView {
                 id: playlistTree
+                objectName: "playlistManagerTreeView"
 
                 width: parent.width
                 height: parent.height - selectedRow.height - actionRow.height - 20
