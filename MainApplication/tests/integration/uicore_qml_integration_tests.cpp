@@ -60,7 +60,8 @@ private slots:
     void playlistManagerActivatesPlaylistOnDoubleClick()
     {
         QTemporaryDir settingsDirectory;
-        QTemporaryDir workspacesDirectory(QDir::home().filePath(QStringLiteral("playlist_manager_double_click-XXXXXX")));
+        QTemporaryDir workspacesDirectory(
+                QDir::home().filePath(QStringLiteral("playlist_manager_double_click-XXXXXX")));
         QVERIFY(settingsDirectory.isValid());
         QVERIFY(workspacesDirectory.isValid());
 
@@ -82,11 +83,22 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(manager, "open"));
         QTRY_VERIFY(manager->property("visible").toBool());
 
+        QObject *const uiCore = window->property("uiCore").value<QObject *>();
+        QVERIFY(uiCore);
+        QTRY_COMPARE(uiCore->property("availablePlaylists").toStringList().size(), 2);
+
+        auto *const tree = manager->findChild<QQuickItem *>(QStringLiteral("playlistManagerTreeView"));
+        QVERIFY(tree);
+        auto *const playlistModel =
+                qobject_cast<QAbstractItemModel *>(uiCore->property("playlistTreeModel").value<QObject *>());
+        QVERIFY(playlistModel);
+        QCOMPARE(playlistModel->rowCount(), 2);
+
         QQuickItem *secondPlaylistDelegate = nullptr;
         QTRY_VERIFY(([&]
         {
-            const auto delegates =
-                    manager->findChildren<QQuickItem *>(QStringLiteral("playlistManagerTreeDelegate"));
+            const auto delegates = tree->findChildren<QQuickItem *>(
+                    QStringLiteral("playlistManagerTreeDelegate"));
             for (QQuickItem *delegate : delegates)
             {
                 if (delegate->property("playlistPath").toString() == QStringLiteral("Second"))
@@ -100,15 +112,12 @@ private slots:
         QVERIFY(secondPlaylistDelegate);
         QVERIFY(secondPlaylistDelegate->isVisible());
 
-        const QPointF scenePosition =
-                secondPlaylistDelegate->mapToScene(QPointF(secondPlaylistDelegate->width() / 2.0,
-                                                           secondPlaylistDelegate->height() / 2.0));
+        const QPointF scenePosition = secondPlaylistDelegate->mapToScene(
+                QPointF(secondPlaylistDelegate->width() / 2.0, secondPlaylistDelegate->height() / 2.0));
         QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier,
                            QPoint(qRound(scenePosition.x()), qRound(scenePosition.y())));
         QTRY_VERIFY(!manager->property("visible").toBool());
 
-        QObject *const uiCore = window->property("uiCore").value<QObject *>();
-        QVERIFY(uiCore);
         QObject *const activePlaylist = uiCore->property("currentPlaylist").value<QObject *>();
         QVERIFY(activePlaylist);
         QCOMPARE(activePlaylist->property("playlistPath").toString(), QStringLiteral("Second"));
