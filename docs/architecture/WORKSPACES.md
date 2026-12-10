@@ -13,7 +13,7 @@
 
 ## Media validity refresh
 
-PlaylistService owns a workspace-scoped QFileSystemWatcher for the workspace root and directories under `SONGS`. It debounces notifications, reconciles watches as directories appear/disappear, and refreshes missing-media/MIDI roles on open playlist models. A 2-second fallback reconciliation retries watch registration and refreshes validity when a platform refuses one or more watches.
+PlaylistService owns separate workspace-scoped QFileSystemWatchers for media validity under `SONGS` and playlist discovery under `PLAYLIST`. Both include the workspace root so missing root directories can be detected, recursively watch non-symlink descendants, debounce notifications, and reconcile watch paths as directories appear/disappear. The playlist watcher discovers externally created directories without replacing existing PlaylistModel instances; UiCore updates the tree while preserving the active playlist identity and selection. This identity-preserving additive refresh is specific to external filesystem events. App-owned playlist creation/deletion continues to use the established full-reload lifecycle, with UiCore rebuilding the tree and updating selection explicitly. Each watcher uses a 2-second retry only when the platform refuses one or more watch registrations. Media notifications refresh missing-media/MIDI roles on open playlist models.
 
 App-owned deletion is synchronous: SdContentModel emits `mediaFilesystemChanged` after successful removal, and UiCore forwards it to PlaylistService. Do not rely on asynchronous watcher notifications for operations initiated by the application. Workspace commits remove old watches before registering the new root. Missing media does not alter playlist records.
 

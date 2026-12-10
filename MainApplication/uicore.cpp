@@ -56,6 +56,16 @@ void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
     connect(&m_sdContentModel, &SdContentModel::errorOccurred, this, &UiCore::errorOccurred);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccurred);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+    connect(&m_playlistService, &PlaylistService::playlistsChanged, this,
+            [this]
+            {
+                const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
+                rebuildPlaylistTree();
+                const int activeIndex = activePath.isEmpty() ? -1 : m_playlistService.indexOfPath(activePath);
+                if (activeIndex >= 0 && m_playlistService.playlistAt(activeIndex) == m_currentPlaylist.data())
+                    setCurrentPlaylistIndex(activeIndex);
+                emit workspaceChanged();
+            });
     connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,
             [this] { m_playlistService.refreshMediaValidity(); });
     m_localizationService = std::make_unique<LocalizationService>(m_settingsStore, std::move(factory));

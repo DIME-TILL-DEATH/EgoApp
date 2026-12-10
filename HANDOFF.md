@@ -12,19 +12,26 @@
 - Playlist refactor (roadmap item 3) is complete and squash-merged via [PR #52](https://github.com/DIME-TILL-DEATH/EgoApp/pull/52) into `dev`.
 - MIDI Settings Window is complete and squash-merged via [PR #51](https://github.com/DIME-TILL-DEATH/EgoApp/pull/51) into `dev`.
 - Squash merge commit: `47952324ddabc5ad3419f5174d0882f06e028c37` (`feat: add MIDI settings window (#51)`).
-- The feature adds a top-level MIDI menu and dedicated `MidiSettingsWindow`; it reads/writes firmware `ctrl.ego` (32 bytes) and `midi_map.ego` (256 bytes) in the active workspace root.
-- The controller validates exact file layouts and defined values, preserves reserved bytes, rejects symlinks/malformed files, uses in-memory zero defaults for missing files, and saves each file independently through sibling `QSaveFile` transactions. The pair is not cross-file atomic.
-- The UI has one Save action, song selector 1–99, reactive mapping controls, reload-on-open behavior, Save / Discard / Cancel close confirmation, and a permanently visible centered firmware compatibility notice for EgoGIG 1.04.01+.
-- Regression coverage includes binary layout/persistence and QML interaction/reload/unsaved-close behavior. The QML integration test resolves the dynamic Repeater delegate through `itemAt(0)`.
-- The last full CI run before merge, [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483), passed: Ubuntu 22.04, Windows x64, Windows ARM64, and macOS 15 each passed all 20 tests; Linux and Windows Release builds and repository formatting passed.
-- The deprecated implicit QML `index` handler warning was fixed and regression-tested. macOS `TSMSendMessageToUIServer` diagnostics were assessed as Cocoa/Text Services Manager messages without evidence of an application-level MIDI failure; do not mask them globally.
-- Roadmap item 1 (MIDI settings window) has been completed and removed from `docs/ROADMAP.md`; remaining approved work is renumbered there.
+- The MIDI feature adds a top-level MIDI menu and dedicated `MidiSettingsWindow`; it reads/writes firmware `ctrl.ego` (32 bytes) and `midi_map.ego` (256 bytes) in the active workspace root.
+- The MIDI controller validates exact file layouts and defined values, preserves reserved bytes, rejects symlinks/malformed files, uses in-memory zero defaults for missing files, and saves each file independently through sibling `QSaveFile` transactions. The pair is not cross-file atomic.
+- The MIDI UI has one Save action, song selector 1–99, reactive mapping controls, reload-on-open behavior, Save / Discard / Cancel close confirmation, and a permanently visible centered firmware compatibility notice for EgoGIG 1.04.01+.
+- MIDI regression coverage includes binary layout/persistence and QML interaction/reload/unsaved-close behavior. The QML integration test resolves the dynamic Repeater delegate through `itemAt(0)`.
+- External playlist-directory discovery is complete and merged via [PR #53](https://github.com/DIME-TILL-DEATH/EgoApp/pull/53) into `dev`.
+- `PlaylistService` watches the workspace root, `PLAYLIST/`, and non-symlink descendants; debounced discovery appends newly found playlist models without replacing existing models, preserving the active playlist object, selection, and song indexes. The watcher set is reconciled as directories appear/disappear, with a 2-second retry only when watch registration fails.
+- App-owned playlist creation/deletion retain their established full-reload lifecycle. Creating a playlist does not implicitly select it; activation remains an explicit Select action.
+- Regression coverage includes service-level root/nested/deep directory discovery and UiCore integration checks for active model/index preservation.
+- PR #53 follow-up fixes restored full reload for app-owned creation and ensured playlist creation does not implicitly activate a playlist. The PR is closed and merged; its earlier failing CI runs were followed by the fixes.
+- The last full CI run before the external-discovery work, [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860), passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
+- PR #51 CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483) passed all four platform test matrices (20/20 tests each), formatting, and both Release build jobs.
+- Post-merge CI runs [48548487783](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48548487783) and [48551735762](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48551735762) were still in progress when this handoff was refreshed. Do not describe those runs as passed until they complete successfully.
 
 ## Validation
 
+- PR #53 initial CI run [48494815349](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48494815349): formatting and both Release builds passed; all four test matrices exposed a regression in `playlistReloadClearsBorrowedSelectionBeforePublishingWorkspaceChange()`. Commit `8d53cf63` restored full reload for app-owned creation while keeping external watcher discovery additive.
+- PR #53 follow-up CI run [48509305351](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48509305351): formatting passed; all four platform test matrices exposed the create-without-selection regression. The fix removed the implicit selection change and strengthened the test to assert the current index remains -1.
+- PR #53 was subsequently merged as [`8a20c6f`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/8a20c6f2dd91a24d8635fc9f12d06a71f1f2abbf). Its merge commit contained unresolved conflict markers in this handoff; those markers have been removed and the status reconciled here.
 - PR #52: CI run [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860) passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
-- PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run `48351684483`.
-- Squash merge verified: PR #51 is closed with `merged=true`; merge commit `47952324ddabc5ad3419f5174d0882f06e028c37`.
+- PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483).
 
 ## Project invariants
 
@@ -39,4 +46,4 @@
 
 ## Next action
 
-Start roadmap item 3: implement event-driven refresh when directories are created externally under the workspace playlist root or nested playlist directories, following the `SdContentModel` watcher approach. Settings abstraction and adapter organization remains roadmap item 2. External-tool and localization source layout remains unchanged for now.
+Start roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior. Follow TDD, preserve existing settings compatibility, and update the architecture documentation and handoff in the same coherent change. External-tool and localization source layout remains unchanged for now.

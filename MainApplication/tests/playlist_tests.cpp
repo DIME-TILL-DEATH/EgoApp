@@ -502,6 +502,44 @@ private slots:
         QVERIFY(!model->insertRows(0, 1));
         QCOMPARE(model->rowCount(QModelIndex()), 0);
     }
+
+    void serviceDiscoversExternallyCreatedDirectoriesAndPreservesExistingModels()
+    {
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath(QStringLiteral("0.ego")),
+                          QByteArray("/SONGS/Existing.wav\n")));
+        PlaylistService service;
+        QString error;
+        QVERIFY2(service.setWorkspacePath(m_workspacePath, &error), qPrintable(error));
+        QCOMPARE(service.playlistPaths(), QStringList { QStringLiteral("Test") });
+        PlaylistModel *const existingModel = service.playlistAt(0);
+        QVERIFY(existingModel);
+        QCOMPARE(existingModel->rowCount(QModelIndex()), 1);
+        QPersistentModelIndex existingSong(existingModel->index(0, 0));
+        QVERIFY(existingSong.isValid());
+
+        const QString playlistRoot = QDir(m_workspacePath).filePath(QStringLiteral("PLAYLIST"));
+        QVERIFY(QDir().mkpath(QDir(playlistRoot).filePath(QStringLiteral("NewRoot"))));
+        QTRY_VERIFY_WITH_TIMEOUT(service.indexOfPath(QStringLiteral("NewRoot")) >= 0, 5000);
+        QCOMPARE(service.playlistAt(0), existingModel);
+        QVERIFY(existingSong.isValid());
+
+        const QString nestedPath = QDir(m_playlistDirectory).filePath(QStringLiteral("Nested"));
+        QVERIFY(QDir().mkpath(nestedPath));
+        QTRY_VERIFY_WITH_TIMEOUT(service.indexOfPath(QStringLiteral("Test/Nested")) >= 0, 5000);
+        QCOMPARE(service.playlistAt(0), existingModel);
+
+        const QString deepPath = QDir(nestedPath).filePath(QStringLiteral("Deep"));
+        QVERIFY(QDir().mkpath(deepPath));
+        QTRY_VERIFY_WITH_TIMEOUT(service.indexOfPath(QStringLiteral("Test/Nested/Deep")) >= 0, 5000);
+        QCOMPARE(service.playlistAt(0), existingModel);
+
+        QVERIFY(QDir().mkpath(QDir(playlistRoot).filePath(QStringLiteral("RapidA"))));
+        QVERIFY(QDir().mkpath(QDir(playlistRoot).filePath(QStringLiteral("RapidB"))));
+        QTRY_VERIFY_WITH_TIMEOUT(service.indexOfPath(QStringLiteral("RapidA")) >= 0, 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(service.indexOfPath(QStringLiteral("RapidB")) >= 0, 5000);
+        QCOMPARE(service.playlistAt(0), existingModel);
+        QCOMPARE(service.playlistPaths().size(), 6);
+    }
 };
 
 QTEST_GUILESS_MAIN(PlaylistTests)

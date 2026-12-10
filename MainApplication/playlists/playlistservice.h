@@ -46,12 +46,15 @@ public:
     void reload();
 
 signals:
+    void playlistsChanged();
     void errorOccurred(const QString &errorString);
     void loadIssuesFound(const QStringList &issues);
 
 private:
     void clearModels();
     void refreshMediaWatches();
+    void refreshPlaylistWatches();
+    void refreshPlaylists();
 
     QString m_workspacePath;
     PlaylistRepository m_repository;
@@ -59,6 +62,9 @@ private:
     QFileSystemWatcher m_mediaWatcher { this };
     QTimer m_mediaRefreshTimer { this };
     QTimer m_mediaFallbackTimer { this };
+    QFileSystemWatcher m_playlistWatcher { this };
+    QTimer m_playlistRefreshTimer { this };
+    QTimer m_playlistFallbackTimer { this };
 };
 
 #endif // PLAYLISTSERVICE_H

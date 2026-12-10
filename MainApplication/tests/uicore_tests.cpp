@@ -1114,6 +1114,7 @@ private slots:
         QVERIFY(core.createPlaylist(QStringLiteral("Live"), QStringLiteral("Rock")));
         QVERIFY(!core.createPlaylist(QStringLiteral("Collections"), QStringLiteral("Nested/Path")));
         QVERIFY(!core.currentPlaylist()); // Creating a playlist must not bypass the dialog's explicit Select action.
+        QCOMPARE(core.currentPlaylistIndex(), -1);
 
         QCOMPARE(core.availablePlaylists().size(), 4);
         QCOMPARE(core.playlistTreeModel()->rowCount(), 2);
