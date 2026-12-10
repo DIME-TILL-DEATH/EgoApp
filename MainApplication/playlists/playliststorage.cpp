@@ -137,63 +137,210 @@ QStringList restoreAffectedFiles(const QDir &directory, const QSet<QString> &aff
 }
 }
 
-PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) const
+namespace
 {
-    PlaylistLoadResult result;
-    const QDir directory(directoryPath);
-    const QFileInfo directoryInfo(directoryPath);
+struct EgoFile
+{
+    QString name;
+    quint16 number;
+};
 
+bool enumerateEgoFiles(const QString &directoryPath, QStringList *fileNames, QString *error)
+{
+    const QDir directory(directoryPath);
+    QFileInfo directoryInfo(directoryPath);
     if (!directoryInfo.exists() || !directoryInfo.isDir() || !directoryInfo.isReadable())
     {
-        result.errors.append(QObject::tr("Can't read playlist directory: %1").arg(directoryPath));
-        return result;
+        *error = QObject::tr("Can't read playlist directory: %1").arg(directoryPath);
+        return false;
     }
-
-    struct EgoFile
-    {
-        QString name;
-        quint16 number;
-    };
-
-    QList<EgoFile> validFiles;
-    QHash<quint16, int> numberOccurrences;
 
     // QDir does not expose a distinct enumeration error status. Verify the
     // directory both before and after listing; an empty readable directory is
     // valid, while a directory lost during enumeration is reported.
-    const QStringList egoFiles = directory.entryList({ "*.ego" }, QDir::Files | QDir::NoSymLinks, QDir::Name);
+    *fileNames = directory.entryList({ "*.ego" }, QDir::Files | QDir::NoSymLinks, QDir::Name);
 
-    QFileInfo directoryInfoAfterListing(directoryPath);
-    directoryInfoAfterListing.refresh();
-    if (!directoryInfoAfterListing.exists() || !directoryInfoAfterListing.isDir()
-        || !directoryInfoAfterListing.isReadable())
+    directoryInfo.refresh();
+    if (!directoryInfo.exists() || !directoryInfo.isDir() || !directoryInfo.isReadable())
     {
-        result.errors.append(QObject::tr("Playlist directory became unavailable while listing .ego files: ")
-                             + directoryPath);
+        *error = QObject::tr("Playlist directory became unavailable while listing .ego files: ") + directoryPath;
+        return false;
+    }
+
+    return true;
+}
+
+bool parseEgoFileNumber(const QString &fileName, quint16 *number, QString *error)
+{
+    QString numberText = fileName;
+    numberText.chop(4); // ".ego"
+
+    static const QRegularExpression numericName(QStringLiteral("^[0-9]+$"));
+    if (!numericName.match(numberText).hasMatch())
+    {
+        *error = fileName + QObject::tr(": invalid .ego filename (expected a number from 0 to 65535)");
+        return false;
+    }
+
+    bool numberOk = false;
+    const qulonglong parsedNumber = numberText.toULongLong(&numberOk, 10);
+    if (!numberOk || parsedNumber > std::numeric_limits<quint16>::max())
+    {
+        *error = fileName + QObject::tr(": invalid .ego filename (expected a number from 0 to 65535)");
+        return false;
+    }
+
+    *number = static_cast<quint16>(parsedNumber);
+    return true;
+}
+
+bool readEgoFileContents(const QDir &directory, const EgoFile &egoFile, QByteArray *contents, QString *error)
+{
+    const QString filePath = directory.absoluteFilePath(egoFile.name);
+    QFileInfo fileInfoBefore(filePath);
+    fileInfoBefore.refresh();
+    if (!fileInfoBefore.exists() || !fileInfoBefore.isFile() || fileInfoBefore.isSymLink())
+    {
+        *error = egoFile.name + QObject::tr(": file became unavailable after directory listing");
+        return false;
+    }
+
+    const qint64 sizeBeforeRead = fileInfoBefore.size();
+    const QDateTime modifiedBeforeRead = fileInfoBefore.lastModified();
+
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        *error = QObject::tr("%1: can't open file: %2").arg(egoFile.name, file.errorString());
+        return false;
+    }
+
+    *contents = file.readAll();
+    if (file.error() != QFile::NoError)
+    {
+        *error = QObject::tr("%1: read error: %2").arg(egoFile.name, file.errorString());
+        return false;
+    }
+
+    QFileInfo fileInfoAfter(filePath);
+    fileInfoAfter.refresh();
+    if (!fileInfoAfter.exists() || !fileInfoAfter.isFile() || fileInfoAfter.isSymLink())
+    {
+        *error = egoFile.name + QObject::tr(": file disappeared or changed type while being read");
+        return false;
+    }
+
+    if (fileInfoAfter.size() != sizeBeforeRead || fileInfoAfter.lastModified() != modifiedBeforeRead)
+    {
+        *error = egoFile.name + QObject::tr(": file changed while being read");
+        return false;
+    }
+
+    return true;
+}
+
+bool parseSongData(const QByteArray &contents, const QString &fileName, quint16 fileNumber, Song *song, QString *error)
+{
+    if (contents.isEmpty())
+    {
+        *error = fileName + QObject::tr(": empty file");
+        return false;
+    }
+
+    const qsizetype firstLineEnd = contents.indexOf('\n');
+    if (firstLineEnd < 0)
+    {
+        *error = fileName + QObject::tr(": incomplete first line (missing newline)");
+        return false;
+    }
+
+    const auto decodeLine = [](QByteArray line, QString *decoded)
+    {
+        if (line.endsWith('\n'))
+            line.chop(1);
+        if (line.endsWith('\r'))
+            line.chop(1);
+
+        QStringDecoder decoder(QStringDecoder::Utf8);
+        *decoded = decoder.decode(line);
+        return !decoder.hasError();
+    };
+
+    const QByteArray firstLine = contents.left(firstLineEnd + 1);
+    const QByteArray remaining = contents.mid(firstLineEnd + 1);
+    QByteArray secondLine;
+    bool hasTrailingData = false;
+    if (!remaining.isEmpty())
+    {
+        const qsizetype secondLineEnd = remaining.indexOf('\n');
+        if (secondLineEnd < 0)
+        {
+            secondLine = remaining;
+        }
+        else
+        {
+            secondLine = remaining.left(secondLineEnd + 1);
+            hasTrailingData = secondLineEnd + 1 < remaining.size();
+        }
+    }
+
+    QByteArray track1Bytes = firstLine;
+    bool playNext = false;
+    if (track1Bytes.startsWith('>'))
+    {
+        playNext = true;
+        track1Bytes.remove(0, 1);
+    }
+
+    Song parsedSong;
+    if (!decodeLine(track1Bytes, &parsedSong.t1Path))
+    {
+        *error = fileName + QObject::tr(": invalid UTF-8 in first line");
+        return false;
+    }
+
+    if (!secondLine.isEmpty() && !decodeLine(secondLine, &parsedSong.t2Path))
+    {
+        *error = fileName + QObject::tr(": invalid UTF-8 in second line");
+        return false;
+    }
+
+    if (hasTrailingData)
+    {
+        *error = fileName + QObject::tr(": unexpected data after second line");
+        return false;
+    }
+
+    parsedSong.playNext = playNext;
+    parsedSong.fileNum = fileNumber;
+    *song = parsedSong;
+    return true;
+}
+} // namespace
+
+PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) const
+{
+    PlaylistLoadResult result;
+    QStringList egoFileNames;
+    QString enumerationError;
+    if (!enumerateEgoFiles(directoryPath, &egoFileNames, &enumerationError))
+    {
+        result.errors.append(enumerationError);
         return result;
     }
 
-    for (const QString &fileName : egoFiles)
+    QList<EgoFile> validFiles;
+    QHash<quint16, int> numberOccurrences;
+    for (const QString &fileName : egoFileNames)
     {
-        QString numberText = fileName;
-        numberText.chop(4); // ".ego"
-
-        static const QRegularExpression numericName(QStringLiteral("^[0-9]+$"));
-        if (!numericName.match(numberText).hasMatch())
+        quint16 number = 0;
+        QString parseError;
+        if (!parseEgoFileNumber(fileName, &number, &parseError))
         {
-            result.errors.append(fileName + QObject::tr(": invalid .ego filename (expected a number from 0 to 65535)"));
+            result.errors.append(parseError);
             continue;
         }
 
-        bool numberOk = false;
-        const qulonglong parsedNumber = numberText.toULongLong(&numberOk, 10);
-        if (!numberOk || parsedNumber > std::numeric_limits<quint16>::max())
-        {
-            result.errors.append(fileName + QObject::tr(": invalid .ego filename (expected a number from 0 to 65535)"));
-            continue;
-        }
-
-        const quint16 number = static_cast<quint16>(parsedNumber);
         ++numberOccurrences[number];
         validFiles.append({ fileName, number });
     }
@@ -218,124 +365,28 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
                   return left.name < right.name;
               });
 
-    const auto decodeLine = [](QByteArray line, QString *decoded)
-    {
-        if (line.endsWith('\n'))
-            line.chop(1);
-        if (line.endsWith('\r'))
-            line.chop(1);
-
-        QStringDecoder decoder(QStringDecoder::Utf8);
-        *decoded = decoder.decode(line);
-        return !decoder.hasError();
-    };
-
+    const QDir directory(directoryPath);
     for (const EgoFile &egoFile : validFiles)
     {
         if (numberOccurrences.value(egoFile.number) > 1)
             continue;
 
-        const QString filePath = directory.absoluteFilePath(egoFile.name);
-        QFileInfo fileInfoBefore(filePath);
-        fileInfoBefore.refresh();
-        if (!fileInfoBefore.exists() || !fileInfoBefore.isFile() || fileInfoBefore.isSymLink())
+        QByteArray contents;
+        QString readError;
+        if (!readEgoFileContents(directory, egoFile, &contents, &readError))
         {
-            result.errors.append(egoFile.name + QObject::tr(": file became unavailable after directory listing"));
+            result.errors.append(readError);
             continue;
-        }
-
-        const qint64 sizeBeforeRead = fileInfoBefore.size();
-        const QDateTime modifiedBeforeRead = fileInfoBefore.lastModified();
-
-        QFile file(filePath);
-        if (!file.open(QIODevice::ReadOnly))
-        {
-            result.errors.append(QObject::tr("%1: can't open file: %2").arg(egoFile.name, file.errorString()));
-            continue;
-        }
-
-        const QByteArray contents = file.readAll();
-        if (file.error() != QFile::NoError)
-        {
-            result.errors.append(QObject::tr("%1: read error: %2").arg(egoFile.name, file.errorString()));
-            continue;
-        }
-
-        QFileInfo fileInfoAfter(filePath);
-        fileInfoAfter.refresh();
-        if (!fileInfoAfter.exists() || !fileInfoAfter.isFile() || fileInfoAfter.isSymLink())
-        {
-            result.errors.append(egoFile.name + QObject::tr(": file disappeared or changed type while being read"));
-            continue;
-        }
-
-        if (fileInfoAfter.size() != sizeBeforeRead || fileInfoAfter.lastModified() != modifiedBeforeRead)
-        {
-            result.errors.append(egoFile.name + QObject::tr(": file changed while being read"));
-            continue;
-        }
-
-        if (contents.isEmpty())
-        {
-            result.errors.append(egoFile.name + QObject::tr(": empty file"));
-            continue;
-        }
-
-        const qsizetype firstLineEnd = contents.indexOf('\n');
-        if (firstLineEnd < 0)
-        {
-            result.errors.append(egoFile.name + QObject::tr(": incomplete first line (missing newline)"));
-            continue;
-        }
-
-        QByteArray firstLine = contents.left(firstLineEnd + 1);
-        const QByteArray remaining = contents.mid(firstLineEnd + 1);
-
-        QByteArray secondLine;
-        bool hasTrailingData = false;
-        if (!remaining.isEmpty())
-        {
-            const qsizetype secondLineEnd = remaining.indexOf('\n');
-            if (secondLineEnd < 0)
-            {
-                secondLine = remaining;
-            }
-            else
-            {
-                secondLine = remaining.left(secondLineEnd + 1);
-                hasTrailingData = secondLineEnd + 1 < remaining.size();
-            }
-        }
-
-        QByteArray track1Bytes = firstLine;
-        bool playNext = false;
-        if (track1Bytes.startsWith('>'))
-        {
-            playNext = true;
-            track1Bytes.remove(0, 1);
         }
 
         Song song;
-        if (!decodeLine(track1Bytes, &song.t1Path))
+        QString parseError;
+        if (!parseSongData(contents, egoFile.name, egoFile.number, &song, &parseError))
         {
-            result.errors.append(egoFile.name + QObject::tr(": invalid UTF-8 in first line"));
+            result.errors.append(parseError);
             continue;
         }
 
-        if (!secondLine.isEmpty() && !decodeLine(secondLine, &song.t2Path))
-        {
-            result.errors.append(egoFile.name + QObject::tr(": invalid UTF-8 in second line"));
-            continue;
-        }
-
-        if (hasTrailingData)
-        {
-            result.errors.append(egoFile.name + QObject::tr(": unexpected data after second line"));
-            continue;
-        }
-
-        song.playNext = playNext;
-        song.fileNum = egoFile.number;
         result.songs.append(song);
     }
 

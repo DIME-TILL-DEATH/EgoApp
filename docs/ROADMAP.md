@@ -56,26 +56,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Workspace and localization depend on a narrow settings abstraction rather than UI composition internals.
 - Tests cover persistence failure and rollback behavior; normal startup and language-preference behavior remain unchanged.
 
-## 3 Refactor long playlist and playback functions
-
-**Goal:** Reduce the responsibilities of three long functions while preserving existing behavior, persistence guarantees, and playback state semantics.
-
-**Implementation order:**
-1. **`PlaylistStorage::loadSongs`** — extract focused private helpers for enumerating `.ego` files, parsing numeric filenames, reading file contents, and parsing song data. Keep `loadSongs()` as the orchestration layer.
-2. **`PlaylistModel::insertRows`** — extract construction of the updated song list into a helper that operates on temporary data and reports failure without mutating the model. Keep Qt row notifications and the final model replacement in `insertRows()`.
-3. **`SoundCore::playEgo`** — separate playback-request/path resolution from applying the selected playback state, avoiding artificial one-line helpers.
-
-**TDD and regression coverage:**
-- For loading: malformed and out-of-range filenames, duplicate numbers, empty/corrupt files, invalid UTF-8, missing required lines, unexpected extra data, files disappearing/changing during reads, and ordering.
-- For row insertion: insertion at the beginning/middle/end, multiple rows, available numbers, renumbering, maximum number boundaries, and persistence failure leaving the model unchanged.
-- For playback: preserve current playback state when validation or resolution of a new request fails; retain existing successful playback behavior.
-
-**Acceptance criteria:**
-- Public APIs, file format, ordering, and user-visible behavior remain unchanged.
-- Failed persistence never partially mutates the playlist model or stored data.
-- Failed playback requests do not reset or replace the current playback selection.
-- Tests are written first for the extracted behavior and all affected documentation is updated.
-## 4 Refresh playlist model when directories are created externally
+## 3 Refresh playlist model when directories are created externally
 
 **Problem:** The playlist list/model does not refresh when a playlist directory is created outside EgoApp under the workspace playlist root or inside an existing nested playlist directory. The SD-content model already reacts efficiently to filesystem changes; playlist discovery should provide equivalent behavior.
 
