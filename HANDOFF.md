@@ -46,4 +46,4 @@
 
 ## Next action
 
-Complete playlist-manager double-click activation with a QML interaction regression test, update the playlist UI contract, and open a PR to `dev`. Then resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
+Validate playlist-manager double-click activation on PR #55 and resolve any CI failures before merging. Afterward resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
