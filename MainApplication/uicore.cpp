@@ -60,10 +60,13 @@ void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
             [this]
             {
                 const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
+                const bool hadActivePlaylist = m_currentPlaylistIndex >= 0;
                 rebuildPlaylistTree();
                 const int activeIndex = activePath.isEmpty() ? -1 : m_playlistService.indexOfPath(activePath);
                 if (activeIndex >= 0 && m_playlistService.playlistAt(activeIndex) == m_currentPlaylist.data())
                     setCurrentPlaylistIndex(activeIndex);
+                else if (hadActivePlaylist)
+                    setCurrentPlaylistIndex(0);
                 emit workspaceChanged();
             });
     connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,

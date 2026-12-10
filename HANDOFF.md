@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
-**Active PR:** none
+**Active topic branch:** `fix/external-playlist-renames`  
+**Active PR:** pending
 
 ## Current state
 
@@ -17,13 +17,13 @@
 - The MIDI UI has one Save action, song selector 1–99, reactive mapping controls, reload-on-open behavior, Save / Discard / Cancel close confirmation, and a permanently visible centered firmware compatibility notice for EgoGIG 1.04.01+.
 - MIDI regression coverage includes binary layout/persistence and QML interaction/reload/unsaved-close behavior. The QML integration test resolves the dynamic Repeater delegate through `itemAt(0)`.
 - External playlist-directory discovery is complete and merged via [PR #53](https://github.com/DIME-TILL-DEATH/EgoApp/pull/53) into `dev`.
-- `PlaylistService` watches the workspace root, `PLAYLIST/`, and non-symlink descendants; debounced discovery appends newly found playlist models without replacing existing models, preserving the active playlist object, selection, and song indexes. The watcher set is reconciled as directories appear/disappear, with a 2-second retry only when watch registration fails.
+- `PlaylistService` watches the workspace root, `PLAYLIST/`, and non-symlink descendants. Current follow-up: external rename/deletion exposed that discovery appended new paths but did not remove stale model paths. The fix is being developed on `fix/external-playlist-renames`: reconcile additions and removals from each successful full scan, while retaining unchanged model instances.
 - App-owned playlist creation/deletion retain their established full-reload lifecycle. Creating a playlist does not implicitly select it; activation remains an explicit Select action.
-- Regression coverage includes service-level root/nested/deep directory discovery and UiCore integration checks for active model/index preservation.
+- Existing regression coverage includes root/nested/deep directory discovery and active model/index preservation. The follow-up adds an integration regression that externally renames a directory and verifies the old identifier disappears, the new one appears, and an unrelated active model/index remains intact.
 - PR #53 follow-up fixes restored full reload for app-owned creation and ensured playlist creation does not implicitly activate a playlist. The PR is closed and merged; its earlier failing CI runs were followed by the fixes.
 - The last full CI run before the external-discovery work, [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860), passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51 CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483) passed all four platform test matrices (20/20 tests each), formatting, and both Release build jobs.
-- Post-merge CI runs [48548487783](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48548487783) and [48551735762](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48551735762) were still in progress when this handoff was refreshed. Do not describe those runs as passed until they complete successfully.
+- Post-history-rewrite CI run [48552059557](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48552059557) was still in progress when this handoff was refreshed; it targets rewritten `dev` HEAD `1149fe9`. Do not describe it as passed until it completes successfully.
 
 ## Validation
 
@@ -46,4 +46,4 @@
 
 ## Next action
 
-Start roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior. Follow TDD, preserve existing settings compatibility, and update the architecture documentation and handoff in the same coherent change. External-tool and localization source layout remains unchanged for now.
+Complete and validate external playlist rename/removal reconciliation on `fix/external-playlist-renames`, including the macOS CI matrix. Then resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.

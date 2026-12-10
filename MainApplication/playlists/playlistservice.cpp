@@ -466,11 +466,31 @@ void PlaylistService::refreshPlaylists()
         return;
     }
 
+    QSet<QString> discoveredPaths;
+    for (const PlaylistData &playlist : discovered)
+        discoveredPaths.insert(playlist.relativePath);
+
+    // Reconcile removals as well as additions. A filesystem rename is reported
+    // as a directory change on the parent, so the old identifier must be
+    // removed before the newly named directory is appended.
+    bool changed = false;
+    for (auto it = m_playlists.begin(); it != m_playlists.end();)
+    {
+        if (!discoveredPaths.contains((*it)->playlistPath()))
+        {
+            it = m_playlists.erase(it);
+            changed = true;
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
     QSet<QString> knownPaths;
     for (const auto &playlist : m_playlists)
         knownPaths.insert(playlist->playlistPath());
 
-    bool changed = false;
     QStringList loadIssues;
     for (const PlaylistData &playlist : discovered)
     {
