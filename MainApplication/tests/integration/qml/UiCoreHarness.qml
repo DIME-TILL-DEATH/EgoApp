@@ -34,6 +34,13 @@ Window {
         objectName: "midiSettingsWindow"
     }
 
+    PlaylistManagerDialog {
+        id: playlistManagerDialog
+        objectName: "playlistManagerDialog"
+        parent: Overlay.overlay
+        anchors.centerIn: Overlay.overlay
+    }
+
     WorkspaceDiscoveryDialog {
         id: discoveryDialog
         objectName: "workspaceDiscoveryDialog"
