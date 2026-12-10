@@ -5,7 +5,7 @@
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
 **Active topic branch:** `fix/external-playlist-directory-refresh`  
-**Active PR:** pending implementation and CI
+**Active PR:** [#53](https://github.com/DIME-TILL-DEATH/EgoApp/pull/53), CI run 48494815349 failed; fixing model-lifetime regression
 
 ## Current state
 
@@ -23,7 +23,7 @@
 
 ## Validation
 
-- External playlist directory discovery: implementation and PR CI pending.
+- PR #53 initial CI run [48494815349](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48494815349): formatting and both Release builds passed. All four test matrices failed only in the same pre-existing UiCore lifetime assertion, `playlistReloadClearsBorrowedSelectionBeforePublishingWorkspaceChange()`; the new service and integration discovery tests passed. Root cause: app-owned creation had been changed from full reload to additive discovery, unintentionally extending the lifetime of prior PlaylistModel instances. The fix restores full reload for app-owned creation while keeping external watcher discovery additive; updated docs distinguish the two paths. Fix commit and rerun CI pending.
 
 - PR #52: CI run [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860) passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run `48351684483`.
@@ -42,4 +42,4 @@
 
 ## Next action
 
-Complete and validate the active playlist-directory watcher PR; do not merge without explicit owner approval. Settings abstraction and adapter organization remains roadmap item 2. External-tool and localization source layout remains unchanged for now.
+Validate the model-lifetime regression fix in PR #53 and rerun the full CI matrix; do not merge without explicit owner approval. Settings abstraction and adapter organization remains roadmap item 2. External-tool and localization source layout remains unchanged for now.

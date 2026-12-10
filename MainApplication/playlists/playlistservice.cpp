@@ -207,8 +207,9 @@ bool PlaylistService::createPlaylist(const QString &relativePath, QString *error
         return false;
     }
 
-    refreshPlaylists();
-    refreshPlaylistWatches();
+    // App-owned creation is a full reload, matching the established model-lifetime
+    // contract. Only filesystem discovery appends models without replacing existing ones.
+    reload();
     return true;
 }
 
