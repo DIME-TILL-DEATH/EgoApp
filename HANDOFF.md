@@ -4,12 +4,13 @@
 
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
-**Active PR:** none
+**Active topic branch:** `fix/external-playlist-directory-refresh`  
+**Active PR:** pending implementation and CI
 
 ## Current state
 
-- Playlist refactor (roadmap item 3) is complete and squash-merged via [PR #52](https://github.com/DIME-TILL-DEATH/EgoApp/pull/52) into `dev`.
+- Playlist refactor is complete and squash-merged via [PR #52](https://github.com/DIME-TILL-DEATH/EgoApp/pull/52) into `dev`.
+- Active work: event-driven discovery of externally created playlist directories. Existing PlaylistModel instances and the active playlist selection must remain stable when new directories are discovered.
 - MIDI Settings Window is complete and squash-merged via [PR #51](https://github.com/DIME-TILL-DEATH/EgoApp/pull/51) into `dev`.
 - Squash merge commit: `47952324ddabc5ad3419f5174d0882f06e028c37` (`feat: add MIDI settings window (#51)`).
 - The feature adds a top-level MIDI menu and dedicated `MidiSettingsWindow`; it reads/writes firmware `ctrl.ego` (32 bytes) and `midi_map.ego` (256 bytes) in the active workspace root.
@@ -21,6 +22,8 @@
 - Roadmap item 1 (MIDI settings window) has been completed and removed from `docs/ROADMAP.md`; remaining approved work is renumbered there.
 
 ## Validation
+
+- External playlist directory discovery: implementation and PR CI pending.
 
 - PR #52: CI run [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860) passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run `48351684483`.
@@ -39,4 +42,4 @@
 
 ## Next action
 
-Start roadmap item 3: implement event-driven refresh when directories are created externally under the workspace playlist root or nested playlist directories, following the `SdContentModel` watcher approach. Settings abstraction and adapter organization remains roadmap item 2. External-tool and localization source layout remains unchanged for now.
+Complete and validate the active playlist-directory watcher PR; do not merge without explicit owner approval. Settings abstraction and adapter organization remains roadmap item 2. External-tool and localization source layout remains unchanged for now.

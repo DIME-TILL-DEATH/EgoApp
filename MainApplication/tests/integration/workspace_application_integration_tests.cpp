@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QModelIndex>
 #include <QPointer>
+#include <QPersistentModelIndex>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -237,6 +238,45 @@ private slots:
         QVERIFY(!QFileInfo::exists(trackPath));
         QCOMPARE(changedSpy.count(), 1);
         QVERIFY(playlist->data(songIndex, PlaylistModel::T1MissingRole).toBool());
+    }
+
+    void externalPlaylistDirectoryDiscoveryPreservesActivePlaylist()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppExternalPlaylistIntegration-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspace.isValid());
+        QVERIFY(createWorkspace(workspace.path(), QStringLiteral("Active")));
+        QFile activeRecord(QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST/Active/0.ego")));
+        QVERIFY(activeRecord.open(QIODevice::WriteOnly));
+        QCOMPARE(activeRecord.write("/SONGS/Active.wav\n"), qint64(18));
+        activeRecord.close();
+        QVERIFY(configureSettings(settingsDirectory, workspace.path()));
+
+        UiCore core;
+        QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
+        QVERIFY(workspaceChanges.isValid());
+        core.initialize();
+
+        PlaylistModel *const activePlaylist = core.currentPlaylist();
+        QVERIFY(activePlaylist);
+        const int activeIndex = core.currentPlaylistIndex();
+        QPointer<PlaylistModel> activeGuard(activePlaylist);
+        QPersistentModelIndex activeSong(activePlaylist->index(0, 0));
+        QVERIFY(activeSong.isValid());
+
+        const QString playlistRoot = QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST"));
+        QVERIFY(QDir().mkpath(QDir(playlistRoot).filePath(QStringLiteral("External"))));
+        QTRY_VERIFY_WITH_TIMEOUT(core.availablePlaylists().contains(QStringLiteral("External")), 5000);
+        QVERIFY(activeGuard);
+        QVERIFY(activeSong.isValid());
+        QCOMPARE(core.currentPlaylist(), activePlaylist);
+        QCOMPARE(core.currentPlaylistIndex(), activeIndex);
+        QCOMPARE(workspaceChanges.count(), 2);
+
+        const QModelIndex rootIndex = core.playlistTreeModel()->index(1, 0);
+        QVERIFY(rootIndex.isValid());
+        QCOMPARE(rootIndex.data(Qt::UserRole + 1).toString(), QStringLiteral("External"));
     }
 };
 

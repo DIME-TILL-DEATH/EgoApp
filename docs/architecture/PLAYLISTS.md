@@ -53,6 +53,10 @@ The song list owns keyboard navigation only while it has active focus. It starts
 - `PlaylistModel::insertRows()` validates the Qt model request, asks a pure temporary-list builder to plan all inserted rows and numbering changes, persists the resulting affected range, and only then emits the row-insertion notifications and replaces model state.
 - The insertion planner never mutates the live model. If numbering overflows while inserting multiple rows, it discards the temporary candidate; no persistence is attempted and the existing model/files remain unchanged.
 
+## External playlist directory discovery
+
+`PlaylistService` watches the workspace root, `PLAYLIST/`, and every non-symlink directory below it with a dedicated `QFileSystemWatcher`. Directory events are debounced before repository discovery runs on the service thread. Newly discovered playlist models are appended without replacing existing models, so the active playlist object, its song indexes, and its selection remain stable when folders are created externally. The watcher set is reconciled after every event so newly created nested directories are watched and removed paths are dropped. A 2-second retry is scheduled only when the platform refuses one or more watch registrations; it retries discovery and watch registration without a continuous polling loop. The service emits `playlistsChanged` only when new playlist paths are found; UiCore rebuilds the playlist tree while retaining the active model identity.
+
 ## Media paths stored in .ego
 
 The workspace is the root of target SD-card content. A stored path such as `/SONGS/Artist/Track.wav` resolves to `<workspace>/SONGS/Artist/Track.wav`. The leading slash is a workspace-root marker, never a host OS root and never relative to the playlist directory. Legacy paths without the marker are also workspace-rooted.
