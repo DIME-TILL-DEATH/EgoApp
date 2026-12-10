@@ -11,15 +11,16 @@
     <message>
         <location filename="../CheckResultWindow.qml" line="44"/>
         <source>Ok</source>
-        <translation></translation>
+        <translation>ОК</translation>
     </message>
+    <message><source>Playlist check / loading results</source><translation>Результаты проверки / загрузки плейлиста</translation></message>
 </context>
 <context>
     <name>Main</name>
     <message>
         <location filename="../Main.qml" line="42"/>
         <source>Workspace:</source>
-        <translation></translation>
+        <translation>Рабочая папка:</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="55"/>
@@ -63,8 +64,8 @@
     </message>
     <message>
         <location filename="../Main.qml" line="196"/>
-        <source>Converting and uploading. Files left: </source>
-        <translation>Конвертирование и загрузка файлов. осталось: </translation>
+        <source>Converting and uploading. Files left: %1</source>
+        <translation>Конвертирование и загрузка файлов. Осталось: %1</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="234"/>
@@ -140,31 +141,11 @@
         <source>Hotkeys</source>
         <translation>Горячие клавиши</translation>
     </message>
-    <message>
-        <location filename="../MainMenu.qml" line="117"/>
-        <source>Add song: </source>
-        <translation>Добавить песню: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="118"/>
-        <source>Delete song: </source>
-        <translation>Удалить песню: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="119"/>
-        <source>Set track1 link: </source>
-        <translation>Установить трек 1: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="120"/>
-        <source>Set track2 link: </source>
-        <translation>Установить трек 2: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="121"/>
-        <source>Toggle play next: </source>
-        <translation>Проигрывать следующий трек: </translation>
-    </message>
+    
+    
+    
+    
+    
     <message>
         <location filename="../MainMenu.qml" line="122"/>
         <source>Play EGO song: </source>
@@ -178,29 +159,26 @@
     <message>
         <location filename="../MainMenu.qml" line="130"/>
         <source>AMT EgoGIG</source>
-        <translation></translation>
+        <translation>AMT EgoGIG</translation>
     </message>
-    <message>
-        <location filename="../MainMenu.qml" line="131"/>
-        <source>Desktop application</source>
-        <translation>Приложение</translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="132"/>
-        <source>Version: </source>
-        <translation>Версия: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="133"/>
-        <source>(c) 2025</source>
-        <translation></translation>
-    </message>
-<message><source>Tab: switch navigation context</source><translation>Tab: переключить контекст навигации</translation></message><message><source>Up/Down: navigate the active list</source><translation>Up/Down: перемещение по активному списку</translation></message><message><source>Space: play/pause selected item</source><translation>Space: воспроизведение/пауза выбранного элемента</translation></message>
+    
+    
+    
+
 
     <message>
         <source>Find EgoGIG4 SD card…</source>
         <translation>Найти SD-карту EgoGIG4…</translation>
     </message>
+    <message>
+        <source>Add song: %1\nDelete song: %2\nSet track1 link: %3\nSet track2 link: %4\nToggle play next: %5\nTab: switch navigation context\nUp/Down: navigate the active list\nSpace: play/pause selected item</source>
+        <translation>Добавить песню: %1\nУдалить песню: %2\nНазначить ссылку трека 1: %3\nНазначить ссылку трека 2: %4\nВоспроизводить следующий трек: %5\nTab: переключить контекст навигации\nСтрелки вверх/вниз: перемещение по активному списку\nПробел: воспроизвести/приостановить выбранный элемент</translation>
+    </message>
+    <message>
+        <source>Desktop application\nVersion: %1\n© %2</source>
+        <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
+    </message>
+    <message><source>System default</source><translation>Системный по умолчанию</translation></message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -449,7 +427,68 @@
     <message><source>Track 2 not found.</source><translation>Трек 2 не найден.</translation></message>
     <message><source>Unable to open the selected audio track.</source><translation>Не удалось открыть выбранную аудиодорожку.</translation></message>
     <message><source>Audio decoding failed: %1</source><translation>Не удалось декодировать аудио: %1</translation></message>
-</context>
+    <message>
+        <source>Can't read selected file: %1</source>
+        <translation>Не удалось прочитать выбранный файл: %1</translation>
+    </message>
+    <message>
+        <source>Can't read selected MIDI file: %1</source>
+        <translation>Не удалось прочитать выбранный MIDI-файл: %1</translation>
+    </message>
+    <message>
+        <source>File already exists: %1</source>
+        <translation>Файл уже существует: %1</translation>
+    </message>
+    <message>
+        <source>Can't read playlist directory: %1</source>
+        <translation>Не удалось прочитать папку плейлиста: %1</translation>
+    </message>
+    <message>
+        <source>%1: can't open file: %2</source>
+        <translation>%1: не удалось открыть файл: %2</translation>
+    </message>
+    <message>
+        <source>%1: read error: %2</source>
+        <translation>%1: ошибка чтения: %2</translation>
+    </message>
+    <message>
+        <source>Playlist directory does not exist: %1</source>
+        <translation>Папка плейлиста не существует: %1</translation>
+    </message>
+
+    <message><source>Another media import is already in progress</source><translation>Импорт другого медиафайла уже выполняется</translation></message>
+    <message><source>Workspace folder is not available</source><translation>Рабочая папка недоступна</translation></message>
+    <message><source>Invalid folder selection</source><translation>Выбрана недопустимая папка</translation></message>
+    <message><source>Invalid content destination</source><translation>Недопустимое место назначения</translation></message>
+    <message><source>Folder selection is no longer valid</source><translation>Выбранная папка больше недоступна</translation></message>
+    <message><source>Content destination is no longer valid</source><translation>Место назначения больше недоступно</translation></message>
+    <message><source>Selected item is not a folder</source><translation>Выбранный элемент не является папкой</translation></message>
+    <message><source>Can't access target folder</source><translation>Не удалось получить доступ к целевой папке</translation></message>
+    <message><source>Can't access content destination</source><translation>Не удалось получить доступ к месту назначения</translation></message>
+    <message><source>Refusing to create a folder outside of SONGS</source><translation>Создание папки за пределами SONGS запрещено</translation></message>
+    <message><source>Refusing to import outside of the SONGS folder</source><translation>Импорт за пределами папки SONGS запрещён</translation></message>
+    <message><source>Invalid folder name</source><translation>Недопустимое имя папки</translation></message>
+    <message><source>Can't create folder</source><translation>Не удалось создать папку</translation></message>
+    <message><source>Media import was cancelled because the workspace changed</source><translation>Импорт медиа отменён из-за смены рабочей папки</translation></message>
+    <message><source>Refusing to copy media outside of the SONGS folder</source><translation>Копирование медиа за пределами папки SONGS запрещено</translation></message>
+    <message><source>Can't copy MIDI file: </source><translation>Не удалось скопировать MIDI-файл: </translation></message>
+    <message><source>Invalid content selection</source><translation>Выбран недопустимый элемент</translation></message>
+    <message><source>Content selection is no longer valid</source><translation>Выбранный элемент больше недоступен</translation></message>
+    <message><source>Refusing to delete an item outside of the SONGS folder</source><translation>Удаление элементов за пределами папки SONGS запрещено</translation></message>
+    <message><source>Can't delete: </source><translation>Не удалось удалить: </translation></message>
+    <message><source>Can't play the selected audio track.</source><translation>Не удалось воспроизвести выбранную аудиодорожку.</translation></message>
+    <message><source>Can't insert song: playlist numbering limit reached</source><translation>Не удалось добавить песню: достигнут предел нумерации плейлиста</translation></message>
+    <message><source>Playlist directory became unavailable while listing .ego files: </source><translation>Папка плейлиста стала недоступна при просмотре файлов .ego: </translation></message>
+    <message><source>: invalid .ego filename (expected a number from 0 to 65535)</source><translation>: недопустимое имя файла .ego (ожидался номер от 0 до 65535)</translation></message>
+    <message><source>: duplicate .ego file number</source><translation>: повторяющийся номер файла .ego</translation></message>
+    <message><source>: file became unavailable after directory listing</source><translation>: файл стал недоступен после просмотра каталога</translation></message>
+    <message><source>: file disappeared or changed type while being read</source><translation>: файл исчез или изменил тип во время чтения</translation></message>
+    <message><source>: file changed while being read</source><translation>: файл изменился во время чтения</translation></message>
+    <message><source>: empty file</source><translation>: пустой файл</translation></message>
+    <message><source>: incomplete first line (missing newline)</source><translation>: неполная первая строка (отсутствует символ новой строки)</translation></message>
+    <message><source>: invalid UTF-8 in first line</source><translation>: неверная кодировка UTF-8 в первой строке</translation></message>
+    <message><source>: invalid UTF-8 in second line</source><translation>: неверная кодировка UTF-8 во второй строке</translation></message>
+    <message><source>: unexpected data after second line</source><translation>: неожиданные данные после второй строки</translation></message></context>
 <context>
     <name>SdContentEditor</name>
     <message>
@@ -522,6 +561,7 @@
         <source>Do you really want to delete object?</source>
         <translation>Вы точно хотите удалить объект?</translation>
     </message>
+    <message><source>Delete object: %1?</source><translation>Удалить объект: %1?</translation></message>
 </context>
 <context>
     <name>PlaylistService</name>
@@ -555,6 +595,10 @@
     <message><source>Song %1 (%2) contains non-Latin characters.</source><translation>Песня %1 (%2): путь содержит нелатинские символы.</translation></message>
     <message><source>track 1</source><translation>дорожка 1</translation></message>
     <message><source>track 2</source><translation>дорожка 2</translation></message>
+    <message>
+        <source>Can't initialize the workspace</source>
+        <translation>Не удалось инициализировать рабочую папку</translation>
+    </message>
 </context>
 
 <context>
@@ -611,6 +655,79 @@
             <source>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</source>
             <translation>Итоги импорта: импортировано — %1, пропущено — %2, ошибок — %3, отменено — %4.</translation>
         </message>
+    <message>
+        <source>WAV output factory returned no writer</source>
+        <translation>Не удалось создать средство записи WAV-файла</translation>
+    </message>
+    <message>
+        <source>Can't create temporary WAV file: %1</source>
+        <translation>Не удалось создать временный WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>Can't initialize temporary WAV file: %1</source>
+        <translation>Не удалось инициализировать временный WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>WAV output file is not available</source>
+        <translation>Выходной WAV-файл недоступен</translation>
+    </message>
+    <message>
+        <source>Decoded WAV contains no audio data</source>
+        <translation>В декодированном WAV-файле нет аудиоданных</translation>
+    </message>
+    <message>
+        <source>Decoded WAV data has an invalid PCM block size</source>
+        <translation>Данные декодированного WAV-файла имеют некорректный размер блока PCM</translation>
+    </message>
+    <message>
+        <source>Decoded WAV exceeds the RIFF file size limit</source>
+        <translation>Размер декодированного WAV-файла превышает ограничение RIFF</translation>
+    </message>
+    <message>
+        <source>Can't finalize WAV header: %1</source>
+        <translation>Не удалось завершить запись заголовка WAV: %1</translation>
+    </message>
+    <message>
+        <source>Can't commit WAV file: %1</source>
+        <translation>Не удалось сохранить WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>Decoder produced an invalid audio buffer</source>
+        <translation>Декодер создал некорректный аудиобуфер</translation>
+    </message>
+    <message>
+        <source>Can't write decoded audio data: %1</source>
+        <translation>Не удалось записать декодированные аудиоданные: %1</translation>
+    </message>
+    <message>
+        <source>WAV decoding failed</source>
+        <translation>Не удалось декодировать WAV-файл</translation>
+    </message>
+    <message>
+        <source>MIDI input factory returned no reader</source>
+        <translation>Не удалось создать средство чтения MIDI-файла</translation>
+    </message>
+    <message>
+        <source>MIDI output factory returned no writer</source>
+        <translation>Не удалось создать средство записи MIDI-файла</translation>
+    </message>
+    <message>
+        <source>Destination already exists</source>
+        <translation>Файл назначения уже существует</translation>
+    </message>
+    <message>
+        <source>Workspace folder is not available</source>
+        <translation>Рабочая папка недоступна</translation>
+    </message>
+    <message>
+        <source>Can't create SONGS folder</source>
+        <translation>Не удалось создать папку SONGS</translation>
+    </message>
+    <message>
+        <source>Invalid SONGS folder</source>
+        <translation>Некорректная папка SONGS</translation>
+    </message>
+    <message><source>File already exists: %1</source><translation>Файл уже существует: %1</translation></message>
     </context>
 
 <context>
@@ -712,5 +829,20 @@
         <source>Choose another Workspace…</source>
         <translation>Выбрать другую рабочую папку…</translation>
     </message>
+</context>
+
+<context>
+    <name>DecodeStream</name>
+    <message><source>Decoded audio exceeds the one-hour per-track limit.</source><translation>Декодированный аудиофайл превышает ограничение в один час на дорожку.</translation></message>
+    <message><source>Unable to store decoded audio data.</source><translation>Не удалось сохранить декодированные аудиоданные.</translation></message>
+    <message><source>Unable to restore the decoded audio read position.</source><translation>Не удалось восстановить позицию чтения декодированного аудио.</translation></message>
+    <message><source>Audio decoder failed.</source><translation>Ошибка аудиодекодера.</translation></message>
+</context>
+
+<context>
+    <name>SoundPlayer</name>
+    <message><source>Audio decoding failed: %1</source><translation>Не удалось декодировать аудио: %1</translation></message>
+    <message><source>Unable to open the audio output device.</source><translation>Не удалось открыть устройство вывода аудио.</translation></message>
+    <message><source>Audio output failed.</source><translation>Ошибка вывода аудио.</translation></message>
 </context>
 </TS>

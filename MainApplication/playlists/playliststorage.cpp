@@ -145,7 +145,7 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
 
     if (!directoryInfo.exists() || !directoryInfo.isDir() || !directoryInfo.isReadable())
     {
-        result.errors.append(QObject::tr("Can't read playlist directory: ") + directoryPath);
+        result.errors.append(QObject::tr("Can't read playlist directory: %1").arg(directoryPath));
         return result;
     }
 
@@ -250,14 +250,14 @@ PlaylistLoadResult PlaylistStorage::loadSongs(const QString &directoryPath) cons
         QFile file(filePath);
         if (!file.open(QIODevice::ReadOnly))
         {
-            result.errors.append(egoFile.name + QObject::tr(": can't open file: ") + file.errorString());
+            result.errors.append(QObject::tr("%1: can't open file: %2").arg(egoFile.name, file.errorString()));
             continue;
         }
 
         const QByteArray contents = file.readAll();
         if (file.error() != QFile::NoError)
         {
-            result.errors.append(egoFile.name + QObject::tr(": read error: ") + file.errorString());
+            result.errors.append(QObject::tr("%1: read error: %2").arg(egoFile.name, file.errorString()));
             continue;
         }
 
@@ -350,7 +350,7 @@ bool PlaylistStorage::saveChanges(const QString &directoryPath, const QList<Song
     if (!directory.exists())
     {
         if (errorString)
-            *errorString = QObject::tr("Playlist directory does not exist: ") + directoryPath;
+            *errorString = QObject::tr("Playlist directory does not exist: %1").arg(directoryPath);
         return false;
     }
 

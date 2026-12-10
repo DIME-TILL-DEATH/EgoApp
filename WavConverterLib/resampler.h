@@ -36,7 +36,6 @@ public:
     const WavFormat &wavOutputFormat() const;
 
     static QString validateFormat(const WavFormat &format);
-    static bool isAvailable();
 
 private:
     WavFormat m_wavOutputFormat;

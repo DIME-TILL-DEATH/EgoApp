@@ -245,7 +245,7 @@ ApplicationWindow {
 
                 horizontalAlignment: Label.AlignHCenter
 
-                text: qsTr("Converting and uploading. Files left: ") + filesLeft
+                text: qsTr("Converting and uploading. Files left: %1").arg(filesLeft)
             }
 
             ProgressBar {

@@ -192,7 +192,7 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
         if (sourcePath.isEmpty() || !fileInfo.isFile() || !fileInfo.isReadable())
         {
             ++m_failedItems;
-            m_importIssues.append(QObject::tr("Can't read selected file: ") + fileUrl.toString());
+            m_importIssues.append(QObject::tr("Can't read selected file: %1").arg(fileUrl.toString()));
         }
         else if (fileInfo.suffix().compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0)
             midiFiles.append(fileUrl);
@@ -416,7 +416,7 @@ void SdContentModel::addMidi(const QString &dstPath, const QList<QUrl> &filesPat
         if (sourcePath.isEmpty() || !sourceInfo.isFile() || !sourceInfo.isReadable())
         {
             ++m_failedItems;
-            m_importIssues.append(QObject::tr("Can't read selected MIDI file: ") + fileUrl.toString());
+            m_importIssues.append(QObject::tr("Can't read selected MIDI file: %1").arg(fileUrl.toString()));
             continue;
         }
         const QString destinationPath = QDir(dstPath).filePath(sourceInfo.fileName());
@@ -424,7 +424,7 @@ void SdContentModel::addMidi(const QString &dstPath, const QList<QUrl> &filesPat
         if (destinationInfo.exists() || destinationInfo.isSymLink())
         {
             ++m_skippedItems;
-            m_importIssues.append(QObject::tr("File already exists: ") + sourceInfo.fileName());
+            m_importIssues.append(QObject::tr("File already exists: %1").arg(sourceInfo.fileName()));
             continue;
         }
         const QString copyError = m_mediaImportService.copyMidiFileAtomically(sourcePath, destinationPath);

@@ -55,6 +55,7 @@ Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, 
 - Format C/C++ sources and headers with the root `.clang-format` using clang-format 18.1.8.
 - Format QML with `.qmlformat.ini` using Qt 6.7.3 `qmlformat`.
 - Run `python scripts/format_code.py --write` to apply formatting and `python scripts/format_code.py --check` to verify it.
+- Update main-application translation catalogs with `cmake --build <build-dir> --target egogig_mainapp_lupdate`; commit the resulting `.ts` changes with the source changes.
 - The formatter intentionally excludes generated outputs, deployment payloads, and third-party/vendor trees. Exclusion is only from formatting: never delete, ignore, or untrack these repository assets as part of a formatting task.
 
 ## Firmware repository (EgoGIG)

@@ -110,7 +110,7 @@ QString MediaImportService::copyMidiFileAtomically(const QString &sourcePath, co
     std::unique_ptr<MidiInputFile> source = m_midiInputFileFactory ? m_midiInputFileFactory(sourcePath)
                                                                    : std::make_unique<QFileMidiInputFile>(sourcePath);
     if (!source)
-        return translated("MIDI input factory returned no reader");
+        return translated(QT_TRANSLATE_NOOP("SdContentModel", "MIDI input factory returned no reader"));
     if (!source->open())
         return source->errorString();
 
@@ -118,7 +118,7 @@ QString MediaImportService::copyMidiFileAtomically(const QString &sourcePath, co
             ? m_midiOutputFileFactory(destinationPath)
             : std::make_unique<QSaveFileMidiOutputFile>(destinationPath);
     if (!destination)
-        return translated("MIDI output factory returned no writer");
+        return translated(QT_TRANSLATE_NOOP("SdContentModel", "MIDI output factory returned no writer"));
     if (!destination->open())
         return destination->errorString();
 
@@ -154,7 +154,7 @@ QString MediaImportService::copyMidiFileAtomically(const QString &sourcePath, co
 
     const QFileInfo destinationInfo(destinationPath);
     if (destinationInfo.exists() || destinationInfo.isSymLink())
-        return fail(translated("Destination already exists"));
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Destination already exists")));
 
     if (!destination->commit())
         return fail(destination->errorString());
@@ -165,7 +165,7 @@ QString MediaImportService::copyMidiFileAtomically(const QString &sourcePath, co
 QString MediaImportService::ensureSongsDirectory(const QString &workspacePath, QString *songsPath)
 {
     if (workspacePath.isEmpty() || !QFileInfo(workspacePath).isDir())
-        return translated("Workspace folder is not available");
+        return translated(QT_TRANSLATE_NOOP("SdContentModel", "Workspace folder is not available"));
 
     QDir workspaceDir(workspacePath);
     const QString candidatePath = workspaceDir.filePath(QStringLiteral("SONGS"));
@@ -173,11 +173,11 @@ QString MediaImportService::ensureSongsDirectory(const QString &workspacePath, Q
     if (!songsInfo.exists())
     {
         if (!workspaceDir.mkdir(QStringLiteral("SONGS")))
-            return translated("Can't create SONGS folder");
+            return translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't create SONGS folder"));
     }
     else if (songsInfo.isSymLink() || !songsInfo.isDir())
     {
-        return translated("Invalid SONGS folder");
+        return translated(QT_TRANSLATE_NOOP("SdContentModel", "Invalid SONGS folder"));
     }
 
     if (songsPath)
