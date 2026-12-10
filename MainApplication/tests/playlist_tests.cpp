@@ -224,6 +224,34 @@ private slots:
         QCOMPARE(model.rowCount(QModelIndex()), 1);
     }
 
+    void modelInsertOverflowLeavesModelAndFilesUnchanged()
+    {
+        const QList<Song> initial { song(65534, "/SONGS/Last.wav") };
+        QVERIFY(writeSongs(initial));
+
+        const QString existingPath = QDir(m_playlistDirectory).filePath("65534.ego");
+        QFile existingFile(existingPath);
+        QVERIFY(existingFile.open(QIODevice::ReadOnly));
+        const QByteArray originalContents = existingFile.readAll();
+        existingFile.close();
+
+        PlaylistModel model(initial);
+        model.setDir(QDir(m_playlistDirectory));
+        QSignalSpy errors(&model, &PlaylistModel::errorOccurred);
+        QVERIFY(errors.isValid());
+
+        QVERIFY(!model.insertRows(1, 2));
+        QCOMPARE(model.rowCount(QModelIndex()), 1);
+        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::FileNumRole).toUInt(), 65534u);
+        QCOMPARE(model.data(model.index(0, 0), PlaylistModel::T1PathRole).toString(), QString("/SONGS/Last.wav"));
+        QCOMPARE(errors.size(), 1);
+
+        QFile unchangedFile(existingPath);
+        QVERIFY(unchangedFile.open(QIODevice::ReadOnly));
+        QCOMPARE(unchangedFile.readAll(), originalContents);
+        QVERIFY(!QFileInfo::exists(QDir(m_playlistDirectory).filePath("65535.ego")));
+    }
+
     void modelMoveSongMovesOneRowAndPreservesNumbering()
     {
         const QList<Song> initial { song(0, "A"), song(1, "B"), song(2, "C"), song(3, "D") };

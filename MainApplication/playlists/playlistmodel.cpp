@@ -15,6 +15,88 @@ bool incrementFileNum(quint16 &value)
     ++value;
     return true;
 }
+
+bool buildInsertedSongs(const QList<Song> &currentSongs, int insertPosition, int count, QList<Song> *updatedSongs,
+                        QString *errorString)
+{
+    QList<Song> candidate = currentSongs;
+    for (int offset = 0; offset < count; ++offset)
+    {
+        const int currentPosition = insertPosition + offset;
+        Song newSong;
+
+        if (candidate.isEmpty())
+        {
+            newSong.fileNum = 0;
+        }
+        else if (currentPosition == candidate.size())
+        {
+            quint16 lastNum = candidate.last().fileNum;
+            if (!incrementFileNum(lastNum))
+            {
+                *errorString = QObject::tr("Can't insert song: playlist numbering limit reached");
+                return false;
+            }
+            newSong.fileNum = lastNum;
+        }
+        else if (currentPosition == 0)
+        {
+            if (candidate.first().fileNum > 0)
+            {
+                newSong.fileNum = candidate.first().fileNum - 1;
+            }
+            else
+            {
+                for (int i = candidate.size() - 1; i >= 0; --i)
+                {
+                    quint16 value = candidate[i].fileNum;
+                    if (!incrementFileNum(value))
+                    {
+                        *errorString = QObject::tr("Can't insert song: playlist numbering limit reached");
+                        return false;
+                    }
+                    candidate[i].fileNum = value;
+                }
+                newSong.fileNum = 0;
+            }
+        }
+        else
+        {
+            const quint16 previousNum = candidate.at(currentPosition - 1).fileNum;
+            const quint16 nextNum = candidate.at(currentPosition).fileNum;
+            if (previousNum == std::numeric_limits<quint16>::max())
+            {
+                *errorString = QObject::tr("Can't insert song: playlist numbering limit reached");
+                return false;
+            }
+
+            if (nextNum > previousNum + 1)
+            {
+                newSong.fileNum = previousNum + 1;
+            }
+            else
+            {
+                for (int i = candidate.size() - 1; i >= currentPosition; --i)
+                {
+                    quint16 value = candidate[i].fileNum;
+                    if (!incrementFileNum(value))
+                    {
+                        *errorString = QObject::tr("Can't insert song: playlist numbering limit reached");
+                        return false;
+                    }
+                    candidate[i].fileNum = value;
+                }
+                newSong.fileNum = previousNum + 1;
+            }
+        }
+
+        candidate.insert(currentPosition, newSong);
+    }
+
+    *updatedSongs = candidate;
+    return true;
+}
+
 }
 
 PlaylistModel::PlaylistModel(QObject *parent)
@@ -156,86 +238,18 @@ bool PlaylistModel::insertRows(int position, int count, const QModelIndex &paren
         || count > std::numeric_limits<int>::max() - currentRowCount)
         return false;
 
-    const int insertPosition = position;
-    QList<Song> updatedSongs = m_songList;
-
-    for (int offset = 0; offset < count; ++offset)
+    QList<Song> updatedSongs;
+    QString errorString;
+    if (!buildInsertedSongs(m_songList, position, count, &updatedSongs, &errorString))
     {
-        const int currentPosition = insertPosition + offset;
-        Song newSong;
-
-        if (updatedSongs.isEmpty())
-        {
-            newSong.fileNum = 0;
-        }
-        else if (currentPosition == updatedSongs.size())
-        {
-            quint16 lastNum = updatedSongs.last().fileNum;
-            if (!incrementFileNum(lastNum))
-            {
-                emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
-                return false;
-            }
-            newSong.fileNum = lastNum;
-        }
-        else if (currentPosition == 0)
-        {
-            if (updatedSongs.first().fileNum > 0)
-            {
-                newSong.fileNum = updatedSongs.first().fileNum - 1;
-            }
-            else
-            {
-                for (int i = updatedSongs.size() - 1; i >= 0; --i)
-                {
-                    quint16 value = updatedSongs[i].fileNum;
-                    if (!incrementFileNum(value))
-                    {
-                        emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
-                        return false;
-                    }
-                    updatedSongs[i].fileNum = value;
-                }
-                newSong.fileNum = 0;
-            }
-        }
-        else
-        {
-            const quint16 previousNum = updatedSongs.at(currentPosition - 1).fileNum;
-            const quint16 nextNum = updatedSongs.at(currentPosition).fileNum;
-            if (previousNum == std::numeric_limits<quint16>::max())
-            {
-                emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
-                return false;
-            }
-
-            if (nextNum > previousNum + 1)
-            {
-                newSong.fileNum = previousNum + 1;
-            }
-            else
-            {
-                for (int i = updatedSongs.size() - 1; i >= currentPosition; --i)
-                {
-                    quint16 value = updatedSongs[i].fileNum;
-                    if (!incrementFileNum(value))
-                    {
-                        emit errorOccurred(QObject::tr("Can't insert song: playlist numbering limit reached"));
-                        return false;
-                    }
-                    updatedSongs[i].fileNum = value;
-                }
-                newSong.fileNum = previousNum + 1;
-            }
-        }
-
-        updatedSongs.insert(currentPosition, newSong);
+        emit errorOccurred(errorString);
+        return false;
     }
 
-    if (!persistSongRange(updatedSongs, insertPosition, updatedSongs.size() - 1))
+    if (!persistSongRange(updatedSongs, position, updatedSongs.size() - 1))
         return false;
 
-    beginInsertRows(parent, insertPosition, insertPosition + count - 1);
+    beginInsertRows(parent, position, position + count - 1);
     m_songList = updatedSongs;
     endInsertRows();
     return true;

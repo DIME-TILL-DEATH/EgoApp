@@ -46,6 +46,13 @@ The song list owns keyboard navigation only while it has active focus. It starts
 - Loading validates numeric filenames, duplicates/out-of-range numbers, UTF-8 content, record structure, and read errors. Read-error playlists are read-only to avoid overwriting records that could not be loaded.
 - Structural .ego/filename/numbering errors mark a playlist corrupted. Missing media is a separate validation state and does not mark the playlist corrupted.
 
+### Loading and row insertion responsibilities
+
+- `PlaylistStorage::loadSongs()` is the orchestration layer: it enumerates candidate files, validates numeric names and duplicate record numbers, orders valid records, reads each file with before/after metadata checks, and parses the existing two-line format.
+- File enumeration, numeric filename parsing, guarded file reads, and song-content parsing are isolated helpers. They preserve the original diagnostic text and continue collecting independent record errors rather than aborting the whole load.
+- `PlaylistModel::insertRows()` validates the Qt model request, asks a pure temporary-list builder to plan all inserted rows and numbering changes, persists the resulting affected range, and only then emits the row-insertion notifications and replaces model state.
+- The insertion planner never mutates the live model. If numbering overflows while inserting multiple rows, it discards the temporary candidate; no persistence is attempted and the existing model/files remain unchanged.
+
 ## Media paths stored in .ego
 
 The workspace is the root of target SD-card content. A stored path such as `/SONGS/Artist/Track.wav` resolves to `<workspace>/SONGS/Artist/Track.wav`. The leading slash is a workspace-root marker, never a host OS root and never relative to the playlist directory. Legacy paths without the marker are also workspace-rooted.
