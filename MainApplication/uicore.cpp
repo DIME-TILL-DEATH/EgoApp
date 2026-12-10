@@ -280,15 +280,12 @@ bool UiCore::createPlaylist(const QString &parentPath, const QString &name)
     }
     const QString playlistPath = parentPath.isEmpty() ? trimmedName : parentPath + '/' + trimmedName;
     QString errorString;
-    const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
     if (!m_playlistService.createPlaylist(playlistPath, &errorString))
     {
         emit errorOccurred(errorString);
         return false;
     }
     rebuildPlaylistTree();
-    const int activeIndex = activePath.isEmpty() ? -1 : m_playlistService.indexOfPath(activePath);
-    setCurrentPlaylistIndex(activeIndex);
     emit workspaceChanged();
     return true;
 }
