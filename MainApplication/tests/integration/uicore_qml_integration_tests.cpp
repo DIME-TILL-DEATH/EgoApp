@@ -1,5 +1,6 @@
 #include "uicore.h"
 
+#include <QAbstractItemModel>
 #include <QCoreApplication>
 #include <QDir>
 #include <QQmlApplicationEngine>
@@ -94,22 +95,37 @@ private slots:
         QVERIFY(playlistModel);
         QCOMPARE(playlistModel->rowCount(), 2);
 
+        int playlistPathRole = -1;
+        const auto playlistRoles = playlistModel->roleNames();
+        for (auto role = playlistRoles.cbegin(); role != playlistRoles.cend(); ++role)
+        {
+            if (role.value() == QByteArrayLiteral("playlistPath"))
+            {
+                playlistPathRole = role.key();
+                break;
+            }
+        }
+        QVERIFY(playlistPathRole >= 0);
+
+        QModelIndex secondPlaylistIndex;
+        for (int row = 0; row < playlistModel->rowCount(); ++row)
+        {
+            const QModelIndex candidate = playlistModel->index(row, 0);
+            if (playlistModel->data(candidate, playlistPathRole).toString() == QStringLiteral("Second"))
+            {
+                secondPlaylistIndex = candidate;
+                break;
+            }
+        }
+        QVERIFY(secondPlaylistIndex.isValid());
+
+        // TreeView recycles delegates outside the QObject child hierarchy.
+        // Query the instantiated delegate through TreeView's public API.
         QQuickItem *secondPlaylistDelegate = nullptr;
-        QTRY_VERIFY((
-                [&]
-                {
-                    const auto delegates =
-                            tree->findChildren<QQuickItem *>(QStringLiteral("playlistManagerTreeDelegate"));
-                    for (QQuickItem *delegate : delegates)
-                    {
-                        if (delegate->property("playlistPath").toString() == QStringLiteral("Second"))
-                        {
-                            secondPlaylistDelegate = delegate;
-                            return true;
-                        }
-                    }
-                    return false;
-                })());
+        QTRY_VERIFY(QMetaObject::invokeMethod(tree, "itemAtIndex", Qt::DirectConnection,
+                                              Q_RETURN_ARG(QQuickItem *, secondPlaylistDelegate),
+                                              Q_ARG(QModelIndex, secondPlaylistIndex))
+                    && secondPlaylistDelegate);
         QVERIFY(secondPlaylistDelegate);
         QVERIFY(secondPlaylistDelegate->isVisible());
 

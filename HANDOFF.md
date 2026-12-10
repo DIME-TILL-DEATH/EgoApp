@@ -18,12 +18,12 @@
 - MIDI regression coverage includes binary layout/persistence and QML interaction/reload/unsaved-close behavior. The QML integration test resolves the dynamic Repeater delegate through `itemAt(0)`.
 - External playlist-directory discovery is complete and merged via [PR #53](https://github.com/DIME-TILL-DEATH/EgoApp/pull/53) into `dev`.
 - External playlist directory discovery and rename/deletion reconciliation are complete and merged via [PR #54](https://github.com/DIME-TILL-DEATH/EgoApp/pull/54), commit [7310535](https://github.com/DIME-TILL-DEATH/EgoApp/commit/731053598e64e068a36fe3759dcd33b154a99632). Successful scans reconcile the full path set while retaining models for unchanged paths.
-- App-owned playlist creation/deletion retain their established full-reload lifecycle. Creating a playlist does not implicitly select it; activation remains an explicit Select action.
+- App-owned playlist creation/deletion retain their established full-reload lifecycle. Creating a playlist does not implicitly select it; activation requires a double-click on its row or the explicit Select action.
 - Regression coverage includes root/nested/deep directory discovery, external rename of active and inactive playlists, removal of stale identifiers, and preservation of unrelated active model/index state.
 - PR #53 follow-up fixes restored full reload for app-owned creation and ensured playlist creation does not implicitly activate a playlist. The PR is closed and merged; its earlier failing CI runs were followed by the fixes.
 - PR #54 CI run [48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951) passed macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51 CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483) passed all four platform test matrices (20/20 tests each), formatting, and both Release build jobs.
-- The current follow-up is playlist-manager double-click activation. Single-click remains a pending selection; double-click and the Select button share the same activation path.
+- The current follow-up is playlist-manager double-click activation. Single-click remains a pending selection; double-click and the Select button share the same activation path. The QML integration regression now resolves the virtualized TreeView delegate through `TreeView.itemAtIndex()` rather than searching QObject descendants.
 
 ## Validation
 
@@ -33,7 +33,7 @@
 - PR #52: CI run [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860) passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483).
 
-## Project invariants
+- PR #55 CI run [48564156893](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48564156893): formatting and both Release builds passed, but all four platform test matrices failed only in `playlistManagerActivatesPlaylistOnDoubleClick()`. The test incorrectly searched QObject descendants for virtualized TreeView delegates; Qt does not guarantee those delegates are QObject children. The test is being changed to retrieve the row delegate with the public `TreeView.itemAtIndex()` API.\n\n## Project invariants
 
 - Preserve user data and the existing numbered `.ego` format.
 - `.ego` media paths are rooted at the selected workspace; a leading slash is a workspace-root marker, never a host-filesystem root.
@@ -46,4 +46,4 @@
 
 ## Next action
 
-Validate playlist-manager double-click activation on PR #55 and resolve any CI failures before merging. Afterward resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
+Re-run PR #55 CI after replacing QObject-descendant delegate lookup with `TreeView.itemAtIndex()`; confirm the double-click integration test on all four platform matrices before merging. Afterward resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
