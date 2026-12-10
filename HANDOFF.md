@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
-**Active topic branch:** `fix/external-playlist-renames`  
+**Active topic branch:** `feat/playlist-manager-double-click-selection`  
 **Active PR:** pending
 
 ## Current state
@@ -17,18 +17,18 @@
 - The MIDI UI has one Save action, song selector 1–99, reactive mapping controls, reload-on-open behavior, Save / Discard / Cancel close confirmation, and a permanently visible centered firmware compatibility notice for EgoGIG 1.04.01+.
 - MIDI regression coverage includes binary layout/persistence and QML interaction/reload/unsaved-close behavior. The QML integration test resolves the dynamic Repeater delegate through `itemAt(0)`.
 - External playlist-directory discovery is complete and merged via [PR #53](https://github.com/DIME-TILL-DEATH/EgoApp/pull/53) into `dev`.
-- `PlaylistService` watches the workspace root, `PLAYLIST/`, and non-symlink descendants. Current follow-up: external rename/deletion exposed that discovery appended new paths but did not remove stale model paths. The fix is being developed on `fix/external-playlist-renames`: reconcile additions and removals from each successful full scan, while retaining unchanged model instances.
+- External playlist directory discovery and rename/deletion reconciliation are complete and merged via [PR #54](https://github.com/DIME-TILL-DEATH/EgoApp/pull/54), commit [7310535](https://github.com/DIME-TILL-DEATH/EgoApp/commit/731053598e64e068a36fe3759dcd33b154a99632). Successful scans reconcile the full path set while retaining models for unchanged paths.
 - App-owned playlist creation/deletion retain their established full-reload lifecycle. Creating a playlist does not implicitly select it; activation remains an explicit Select action.
-- Existing regression coverage includes root/nested/deep directory discovery and active model/index preservation. The follow-up adds an integration regression that externally renames a directory and verifies the old identifier disappears, the new one appears, and an unrelated active model/index remains intact.
+- Regression coverage includes root/nested/deep directory discovery, external rename of active and inactive playlists, removal of stale identifiers, and preservation of unrelated active model/index state.
 - PR #53 follow-up fixes restored full reload for app-owned creation and ensured playlist creation does not implicitly activate a playlist. The PR is closed and merged; its earlier failing CI runs were followed by the fixes.
-- The last full CI run before the external-discovery work, [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860), passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
+- PR #54 CI run [48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951) passed macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51 CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483) passed all four platform test matrices (20/20 tests each), formatting, and both Release build jobs.
-- Post-history-rewrite CI run [48552059557](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48552059557) was still in progress when this handoff was refreshed; it targets rewritten `dev` HEAD `1149fe9`. Do not describe it as passed until it completes successfully.
+- The current follow-up is playlist-manager double-click activation. Single-click remains a pending selection; double-click and the Select button share the same activation path.
 
 ## Validation
 
 - PR #53 initial CI run [48494815349](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48494815349): formatting and both Release builds passed; all four test matrices exposed a regression in `playlistReloadClearsBorrowedSelectionBeforePublishingWorkspaceChange()`. Commit `8d53cf63` restored full reload for app-owned creation while keeping external watcher discovery additive.
-- PR #53 follow-up CI run [48509305351](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48509305351): formatting passed; all four platform test matrices exposed the create-without-selection regression. The fix removed the implicit selection change and strengthened the test to assert the current index remains -1.
+- PR #53 follow-up CI run [48509305351](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48509305351): formatting passed; all four platform test matrices exposed the create-without-selection regression. The fix removed the implicit selection change and strengthened the test to assert the current index remains -1.\n- PR #54 CI run [48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951): macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and formatting passed; optional Release build matrix skipped.
 - PR #53 was subsequently merged as [`8a20c6f`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/8a20c6f2dd91a24d8635fc9f12d06a71f1f2abbf). Its merge commit contained unresolved conflict markers in this handoff; those markers have been removed and the status reconciled here.
 - PR #52: CI run [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860) passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483).
@@ -46,4 +46,4 @@
 
 ## Next action
 
-Complete and validate external playlist rename/removal reconciliation on `fix/external-playlist-renames`, including the macOS CI matrix. Then resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
+Complete playlist-manager double-click activation with a QML interaction regression test, update the playlist UI contract, and open a PR to `dev`. Then resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
