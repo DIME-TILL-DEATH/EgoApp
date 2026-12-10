@@ -277,6 +277,35 @@ private slots:
         const QModelIndex rootIndex = core.playlistTreeModel()->index(1, 0);
         QVERIFY(rootIndex.isValid());
         QCOMPARE(rootIndex.data(Qt::UserRole + 1).toString(), QStringLiteral("External"));
+
+        // A rename is observed as removal of the old path plus discovery of
+        // the new path. The model must not retain a ghost entry for the old name.
+        QDir playlistDirectory(playlistRoot);
+        QVERIFY(playlistDirectory.rename(QStringLiteral("External"), QStringLiteral("Renamed")));
+        QTRY_VERIFY_WITH_TIMEOUT(core.availablePlaylists().contains(QStringLiteral("Renamed")), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(!core.availablePlaylists().contains(QStringLiteral("External")), 5000);
+        QVERIFY(!QFileInfo::exists(QDir(playlistRoot).filePath(QStringLiteral("External"))));
+        QVERIFY(QFileInfo(QDir(playlistRoot).filePath(QStringLiteral("Renamed"))).isDir());
+
+        // Reconciling an unrelated external rename must not replace the
+        // currently selected playlist or invalidate its song indexes.
+        QVERIFY(activeGuard);
+        QVERIFY(activeSong.isValid());
+        QCOMPARE(core.currentPlaylist(), activePlaylist);
+        QCOMPARE(core.currentPlaylistIndex(), activeIndex);
+        QCOMPARE(workspaceChanges.count(), 3);
+
+        // Renaming the active playlist removes its model. UiCore must not keep
+        // a stale index or null borrowed pointer after the service reconciliation.
+        QVERIFY(playlistDirectory.rename(QStringLiteral("Active"), QStringLiteral("ActiveRenamed")));
+        QTRY_VERIFY_WITH_TIMEOUT(core.availablePlaylists().contains(QStringLiteral("ActiveRenamed")), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(!core.availablePlaylists().contains(QStringLiteral("Active")), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(core.currentPlaylist() != nullptr, 5000);
+        QVERIFY(activeGuard.isNull());
+        QVERIFY(!activeSong.isValid());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Renamed"));
+        QCOMPARE(core.currentPlaylistIndex(), 0);
+        QCOMPARE(workspaceChanges.count(), 4);
     }
 };
 
