@@ -4,12 +4,12 @@
 
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
-**Active topic branch:** `refactor/playlist-functions`  
-**Active PR:** [#52](https://github.com/DIME-TILL-DEATH/EgoApp/pull/52)
+**Active topic branch:** none  
+**Active PR:** none
 
 ## Current state
 
-- Active implementation: roadmap item 3, refactoring playlist loading, row insertion, and playlist playback request handling. PR #52 targets `dev`.
+- Playlist refactor (roadmap item 3) is complete and squash-merged via [PR #52](https://github.com/DIME-TILL-DEATH/EgoApp/pull/52) into `dev`.
 - MIDI Settings Window is complete and squash-merged via [PR #51](https://github.com/DIME-TILL-DEATH/EgoApp/pull/51) into `dev`.
 - Squash merge commit: `47952324ddabc5ad3419f5174d0882f06e028c37` (`feat: add MIDI settings window (#51)`).
 - The feature adds a top-level MIDI menu and dedicated `MidiSettingsWindow`; it reads/writes firmware `ctrl.ego` (32 bytes) and `midi_map.ego` (256 bytes) in the active workspace root.
@@ -22,6 +22,7 @@
 
 ## Validation
 
+- PR #52: CI run [48416599860](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48416599860) passed Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, macOS 15, and repository formatting. The optional Release build matrix job was skipped by workflow configuration.
 - PR #51: all four platform test matrices passed 20/20 tests; formatting and both Release build jobs passed in CI run `48351684483`.
 - Squash merge verified: PR #51 is closed with `merged=true`; merge commit `47952324ddabc5ad3419f5174d0882f06e028c37`.
 
@@ -38,6 +39,4 @@
 
 ## Next action
 
-Finish review and CI for PR #52, then squash-merge it into `dev` after all required checks pass. The completed refactor separates `PlaylistStorage::loadSongs` into focused enumeration/name/read/parse helpers, isolates temporary row-insertion planning from model notifications and persistence, and separates `SoundCore::playEgo` request validation/path resolution from playback-state mutation. Existing public APIs, numbered `.ego` format, and workspace-rooted media-path contract remain unchanged.
-
-The next playlist task is roadmap item 3: event-driven refresh when directories are created externally under the workspace playlist root or nested playlist directories, following the `SdContentModel` watcher approach. Settings abstraction and adapter organization remains roadmap item 2 and is not included in PR #52. External-tool and localization source layout remains unchanged for now.
+Start roadmap item 3: implement event-driven refresh when directories are created externally under the workspace playlist root or nested playlist directories, following the `SdContentModel` watcher approach. Settings abstraction and adapter organization remains roadmap item 2. External-tool and localization source layout remains unchanged for now.
