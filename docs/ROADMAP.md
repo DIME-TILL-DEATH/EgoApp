@@ -12,34 +12,9 @@ For every work package:
 4. Follow TDD: add a failing regression test for the behavior or failure mode, implement the smallest coherent change, then run focused tests and the applicable CI/build matrix.
 5. Update the relevant documentation in the same change. Refresh `HANDOFF.md` with the new baseline, evidence, remaining risks, and next action.
 6. Do not mark work complete until tests, formatting, supported build configurations, and any required manual/platform validation have been recorded accurately.
+7. Use online repository and CI. You have acces to it. Don't need local git clone.
 
-## Recently completed
-
-- **4.1 — First-run Workspace selection, EgoGIG4 SD discovery, and macOS App Store access:** implementation and automated validation completed in [PR #48](https://github.com/DIME-TILL-DEATH/EgoApp/pull/48); squash merge into `dev` is pending. The startup flow requires explicit Workspace selection, mounted-volume discovery is root-only and distinguishes inaccessible volumes from empty results, manual rediscovery preserves the active Workspace, and App Store access uses native folder authorization with app-scoped bookmarks. See the completed-work record and validation limitations in [HANDOFF.md](../HANDOFF.md).
-
-## 1. Build and API maintenance
-
-## 2. Device compatibility and MIDI capabilities
-
-### 2.1 Firmware-aware naming and capabilities
-
-**Goal:** Define conservative, evidence-based filename, folder-name, and feature behavior for supported EgoGIG firmware versions.
-
-**Work plan:**
-- Follow the firmware investigation procedure in `AGENTS.md`: inspect relevant released tags and current `main` separately, verify `FIRMWARE_VER`, and trace the relevant implementation under `src/application/` and `src/include/`.
-- Record the exact firmware tag/commit for every version-sensitive conclusion.
-- Investigate folder-name rules separately from WAV/MIDI basename rules. Include length, character encoding, case/collision behavior, extension handling, and what the device UI can actually display.
-- Do not infer visible character support from FatFs configuration alone. Trace the UI decoding/rendering path or mark behavior as unknown.
-- Define how EgoApp handles unknown, newer, and older firmware versions. Prefer conservative validation and clear user feedback over assuming capabilities.
-- Only after the evidence is collected, define the application-side validation/capability model and identify where it belongs in the existing architecture.
-
-**Acceptance criteria:**
-- A documented capability table distinguishes confirmed behavior, filesystem-level support, device-UI support, and unknown behavior.
-- Version-sensitive claims cite the exact firmware tag/commit.
-- Tests cover filename/folder validation boundaries and unknown/newer firmware behavior once the rules are established.
-- No unsupported Unicode or filename compatibility claim is made.
-
-### 2.2 MIDI settings window
+### 1 MIDI settings window
 
 **Goal:** Provide a dedicated window for configuring MIDI settings supported by the device.
 
@@ -61,11 +36,9 @@ For every work package:
 - Successful writes are reflected only after the device confirms them.
 - Automated tests cover the defined behavior, and relevant user documentation is updated.
 
-## 3. Media import reliability
+## 2 Onboarding and release communication
 
-## 5. Onboarding and release communication
-
-### 5.1 Informational application tour and changelog
+### 2.1 Informational application tour and changelog
 
 **Goal:** Introduce the application to new users and communicate changes after upgrades without changing user data or application state.
 
