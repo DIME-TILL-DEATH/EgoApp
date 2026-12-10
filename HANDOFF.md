@@ -5,7 +5,7 @@
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
 **Active topic branch:** `feat/playlist-manager-double-click-selection`  
-**Active PR:** pending
+**Active PR:** [#55](https://github.com/DIME-TILL-DEATH/EgoApp/pull/55)
 
 ## Current state
 
