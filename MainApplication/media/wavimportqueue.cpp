@@ -128,7 +128,7 @@ void WavImportQueue::completeCurrent(WavImportResult::Status status, const QStri
     m_wavOutputFile.reset();
 }
 
-bool WavImportQueue::finalizeCurrent(QString *errorMessage)
+bool WavImportQueue::prepareFinalization(QByteArray *header, QString *errorMessage)
 {
     const auto fail = [errorMessage](const QString &message)
     {
@@ -153,26 +153,69 @@ bool WavImportQueue::finalizeCurrent(QString *errorMessage)
     if (pcmDataSize > maxPcmDataSize)
         return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Decoded WAV exceeds the RIFF file size limit")));
 
-    const QByteArray header = m_mediaImportService.makePcmWavHeader(static_cast<quint32>(pcmDataSize));
-    if (header.size() != MediaImportService::wavHeaderSize || !m_wavOutputFile->seek(0)
-        || m_wavOutputFile->write(header.constData(), header.size()) != header.size() || !m_wavOutputFile->flush())
-    {
-        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't finalize WAV header: %1"))
-                            .arg(m_wavOutputFile->errorString()));
-    }
-
-    const QFileInfo destinationInfo(m_currentItem.destinationPath);
-    if (destinationInfo.exists() || destinationInfo.isSymLink())
-        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1"))
-                            .arg(destinationInfo.fileName()));
-
-    if (!m_wavOutputFile->commit())
-        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't commit WAV file: %1"))
-                            .arg(m_wavOutputFile->errorString()));
+    *header = m_mediaImportService.makePcmWavHeader(static_cast<quint32>(pcmDataSize));
+    if (header->size() != MediaImportService::wavHeaderSize)
+        return fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't create WAV header")));
 
     return true;
 }
 
+void WavImportQueue::finalizeCurrent(const QByteArray &header)
+{
+    if (!m_wavOutputFile)
+    {
+        completeCurrent(WavImportResult::Status::Failed,
+                        translated(QT_TRANSLATE_NOOP("SdContentModel", "WAV output file is not available")));
+        scheduleNext(m_generation);
+        return;
+    }
+
+    m_finalizationActive = true;
+    emit writingStarted();
+
+    QString error;
+    bool saved = false;
+    const auto fail = [&error](const QString &message)
+    {
+        error = message;
+        return false;
+    };
+
+    if (!m_wavOutputFile->seek(0) || m_wavOutputFile->write(header.constData(), header.size()) != header.size()
+        || !m_wavOutputFile->flush())
+    {
+        fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't finalize WAV header: %1"))
+                     .arg(m_wavOutputFile->errorString()));
+    }
+    else
+    {
+        const QFileInfo destinationInfo(m_currentItem.destinationPath);
+        if (destinationInfo.exists() || destinationInfo.isSymLink())
+            fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "File already exists: %1"))
+                         .arg(destinationInfo.fileName()));
+        else if (!m_wavOutputFile->commit())
+            fail(translated(QT_TRANSLATE_NOOP("SdContentModel", "Can't commit WAV file: %1"))
+                         .arg(m_wavOutputFile->errorString()));
+        else
+            saved = true;
+    }
+
+    m_finalizationActive = false;
+    emit writingFinished(saved);
+    if (saved)
+        completeCurrent(WavImportResult::Status::Imported);
+    else if (m_cancelRequested && error.isEmpty())
+        completeCurrent(WavImportResult::Status::Cancelled, m_cancelReason);
+    else
+        completeCurrent(WavImportResult::Status::Failed, error);
+
+    m_cancelRequested = false;
+    m_cancelReason.clear();
+    if (m_batchActive)
+        scheduleNext(m_generation);
+    else
+        finishBatch();
+}
 void WavImportQueue::failCurrent(const QString &message)
 {
     if (!m_decodeActive)
@@ -242,15 +285,15 @@ void WavImportQueue::handleDecodingChanged(bool isDecoding)
         return;
     }
 
+    QByteArray header;
     QString error;
-    if (finalizeCurrent(&error))
-        completeCurrent(WavImportResult::Status::Imported);
-    else
+    if (!prepareFinalization(&header, &error))
     {
         completeCurrent(WavImportResult::Status::Failed, error);
+        scheduleNext(m_generation);
+        return;
     }
-
-    scheduleNext(m_generation);
+    finalizeCurrent(header);
 }
 
 void WavImportQueue::handleDecodingError(QAudioDecoder::Error error)
@@ -269,6 +312,24 @@ void WavImportQueue::cancel(const QString &reason)
 {
     if (!m_batchActive && !m_currentItemActive && m_pendingItems.isEmpty())
         return;
+
+    if (m_finalizationActive)
+    {
+        ++m_generation;
+        m_cancelRequested = true;
+        m_cancelReason = reason;
+        while (!m_pendingItems.isEmpty())
+        {
+            const WavImportItem item = m_pendingItems.takeFirst();
+            WavImportResult result;
+            result.status = WavImportResult::Status::Cancelled;
+            result.sourcePath = item.sourceUrl.toLocalFile();
+            result.destinationPath = item.destinationPath;
+            result.message = reason;
+            m_results.append(result);
+        }
+        return;
+    }
 
     ++m_generation;
     if (m_currentItemActive)

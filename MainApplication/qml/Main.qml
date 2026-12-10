@@ -249,19 +249,22 @@ ApplicationWindow {
                 width: parent.width
 
                 property int filesLeft: 0
+                property bool writing: false
 
                 font.bold: true
-
                 horizontalAlignment: Label.AlignHCenter
-
                 text: qsTr("Converting and uploading. Files left: %1").arg(filesLeft)
             }
 
+            Label {
+                width: parent.width
+                horizontalAlignment: Label.AlignHCenter
+                text: _textString.writing ? qsTr("Saving file") : qsTr("Converting audio")
+            }
+
             ProgressBar {
-                id: _progressBar
-
+                id: _decodingProgressBar
                 anchors.horizontalCenter: parent.horizontalCenter
-
                 width: parent.width / 3
             }
         }
@@ -274,13 +277,19 @@ ApplicationWindow {
 
             function onDecodingStarted(filesLeft) {
                 _textString.filesLeft = filesLeft;
-                _progressBar.value = 0;
+                _textString.writing = false;
+                _decodingProgressBar.value = 0;
                 _wait.open();
             }
 
             function onDecodingUpdated(processed, fileDuration) {
-                _progressBar.to = fileDuration;
-                _progressBar.value += processed;
+                _decodingProgressBar.to = fileDuration;
+                _decodingProgressBar.value = Math.min(_decodingProgressBar.to, _decodingProgressBar.value + processed);
+            }
+
+            function onWritingStarted() {
+                _decodingProgressBar.value = _decodingProgressBar.to;
+                _textString.writing = true;
             }
 
             function onDecodingFinished() {

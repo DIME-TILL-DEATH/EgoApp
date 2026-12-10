@@ -45,6 +45,8 @@ public:
 signals:
     void decodingStarted(quint16 filesLeft);
     void decodingUpdated(quint64 durationProcessed, quint64 fileDuration);
+    void writingStarted();
+    void writingFinished(bool success);
     void batchFinished(const QList<WavImportResult> &results);
     void decodingFinished();
 
@@ -58,7 +60,8 @@ private:
     void scheduleNext(quint64 generation);
     void completeCurrent(WavImportResult::Status status, const QString &message = {});
     void failCurrent(const QString &message);
-    bool finalizeCurrent(QString *errorMessage);
+    bool prepareFinalization(QByteArray *header, QString *errorMessage);
+    void finalizeCurrent(const QByteArray &header);
     void finishBatch();
 
     MediaImportService &m_mediaImportService;
@@ -70,6 +73,9 @@ private:
     bool m_batchActive = false;
     bool m_currentItemActive = false;
     bool m_decodeActive = false;
+    bool m_finalizationActive = false;
+    bool m_cancelRequested = false;
+    QString m_cancelReason;
     bool m_ignoreNextStoppedSignal = false;
     quint64 m_generation = 0;
 };

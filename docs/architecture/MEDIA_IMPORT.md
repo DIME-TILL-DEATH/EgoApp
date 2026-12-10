@@ -15,8 +15,8 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 
 ## Import transaction behavior
 
-- SdContentModel validates the selected destination and builds source/destination work items. It forwards queue progress/completion to the existing QML-facing signals.
-- WavImportQueue processes WAV items sequentially and owns decoder callbacks, one output writer per item, item finalization, cancellation, and generation-based stale-callback protection.
+- SdContentModel validates the selected destination and builds source/destination work items. It forwards decode progress, save-phase notifications, and completion to QML.
+- WavImportQueue processes WAV items sequentially and owns decoder callbacks, one output writer per item, item finalization, cancellation, and generation-based stale-callback protection. It emits a distinct save phase around WAV header finalization, flush, and commit; this phase is a state notification, not a percentage estimate. Finalization runs synchronously in the queue thread; a slow filesystem commit can briefly block the UI event loop.
 - MediaImportService centralizes creation/validation of the workspace SONGS directory, bounded-memory MIDI copying, WAV header generation through the shared SoX-independent `WavHeader` library, and same-directory QSaveFile writers for WAV and MIDI.
 - Write outputs through same-directory `QSaveFile` transactions with direct-write fallback disabled. Do not truncate an existing destination before the replacement is ready.
 - On source-read, decoder, output-write, flush, or commit failure, cancel temporary output and preserve the source and previous destination.
@@ -30,8 +30,8 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 
 - For each decoded WAV destination, `WavImportQueue` creates one output writer and opens it once before starting `QAudioDecoder`.
 - Every `bufferReady` callback writes its decoded PCM bytes through that same writer. Never reopen/close the destination for individual audio buffers; this defeats buffered I/O and was measured to be about 6.7× slower on the tested SD card.
-- Finalization rewrites the WAV header, flushes, and commits the same `QSaveFile` transaction. Measure the complete operation through commit rather than timing only individual `write()` calls, because filesystem writeback may be deferred until flush/commit.
-- `sdcontentmodel_tests` includes `wavImportOpensOneWriterAndReusesItForAllDecoderBuffers()`, asserting one writer factory call, one open, multiple buffer writes, and one commit per successful import. The test passed in the six-platform CI matrix (run [47367930158](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/47367930158)).
+- Finalization rewrites the WAV header, flushes, and commits the same `QSaveFile` transaction. The UI changes its status text from conversion to file saving; it does not display a second progress bar or imply a percentage. The synchronous commit is intentionally kept simple and preserves atomic replacement, but a slow filesystem may briefly block the UI. Measure the complete operation through commit rather than timing only individual `write()` calls, because filesystem writeback may be deferred until flush/commit.
+- `sdcontentmodel_tests` includes `wavImportUsesOneWriterAndReportsTheSavePhase()`, asserting one writer factory call, one open, multiple buffer writes, one commit per successful import, and that save-phase notifications bracket the commit.
 
 ### Measured SD-card write findings (macOS ARM64)
 
@@ -55,7 +55,7 @@ After successful app-owned media deletion, SdContentModel emits `mediaFilesystem
 
 ## Testing
 
-Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, and aggregated multi-item reporting. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
+Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, aggregated multi-item reporting, and the ordering of WAV conversion/save phase notifications. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
 
 See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test targets and platform matrix.
 

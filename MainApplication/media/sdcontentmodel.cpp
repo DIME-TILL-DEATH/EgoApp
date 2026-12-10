@@ -82,6 +82,8 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
 
     connect(&m_wavImportQueue, &WavImportQueue::decodingStarted, this, &SdContentModel::decodingStarted);
     connect(&m_wavImportQueue, &WavImportQueue::decodingUpdated, this, &SdContentModel::decodingUpdated);
+    connect(&m_wavImportQueue, &WavImportQueue::writingStarted, this, &SdContentModel::writingStarted);
+    connect(&m_wavImportQueue, &WavImportQueue::writingFinished, this, &SdContentModel::writingFinished);
     connect(&m_wavImportQueue, &WavImportQueue::decodingFinished, this, &SdContentModel::decodingFinished);
     connect(&m_wavImportQueue, &WavImportQueue::batchFinished, this, &SdContentModel::collectWavImportResults);
 }
