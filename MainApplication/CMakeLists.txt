@@ -40,6 +40,7 @@ endif()
 find_package(Qt6 REQUIRED COMPONENTS
     Core
     Gui
+    Widgets
     Qml
     Quick
     QuickControls2
@@ -212,6 +213,7 @@ target_link_libraries(${EGOGIG_APP_TARGET}
     PRIVATE
         Qt6::Core
         Qt6::Gui
+        Qt6::Widgets
         Qt6::Quick
         Qt6::Svg
         Qt6::Qml

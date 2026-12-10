@@ -362,6 +362,14 @@
         PROPERTIES QT_RESOURCE_ALIAS WorkspaceDiscoveryDialog.qml
     )
     set_source_files_properties(
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppGlobals.qml
+        PROPERTIES QT_RESOURCE_ALIAS AppGlobals.qml QT_QML_SINGLETON_TYPE TRUE
+    )
+    set_source_files_properties(
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MainMenu.qml
+        PROPERTIES QT_RESOURCE_ALIAS MainMenu.qml
+    )
+    set_source_files_properties(
         ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MidiSettingsWindow.qml
         PROPERTIES QT_RESOURCE_ALIAS MidiSettingsWindow.qml
     )
@@ -397,6 +405,8 @@
         OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml-integration/EgoApp"
         QML_FILES
             integration/qml/UiCoreHarness.qml
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppGlobals.qml
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MainMenu.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceDiscoveryDialog.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MidiSettingsWindow.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/PlaylistManagerDialog.qml

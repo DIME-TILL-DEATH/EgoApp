@@ -47,6 +47,7 @@ The diagram is conceptual, not a complete call graph.
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.
 - QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.
+- The application menu is a QML `Qt.labs.platform.MenuBar` attached to the main window. The application uses `QApplication` (while the UI remains Qt Quick/QML) because Qt Labs Platform uses Qt Widgets as its fallback on platforms without a native menu implementation.
 - UiCore is the QML-facing application facade and composition root. It owns the QML-facing models and delegates workspace startup, discovery, and platform access to `WorkspaceStartupController`; playlist operations remain coordinated through `PlaylistService`. Localization and external-tool workflows remain separate collaborators. Keep internal services and filesystem policy in C++ rather than exposing them to QML merely to remove short delegations.
 - The primary audio path uses Qt Multimedia. SoX-based conversion remains an isolated legacy path.
 - Both `MediaImportService` and the legacy converter use `WavHeader`; WAV header serialization does not depend on SoX.
