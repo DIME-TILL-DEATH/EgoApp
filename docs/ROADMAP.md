@@ -2,33 +2,9 @@
 
 This document contains approved future work only. It is intentionally ordered to reduce dependencies and keep each change independently reviewable; the order is a working sequence, not a priority ranking.
 
-### 1 MIDI settings window
+## 1 Onboarding and release communication
 
-**Goal:** Provide a dedicated window for configuring MIDI settings supported by the device.
-
-**Confirmed design (owner decisions):**
-- Firmware 1.04.01 and newer supports configured MIDI commands; this compatibility floor is confirmed by the firmware author and must not be re-litigated.
-- Open a separate `MidiSettingsWindow` from a top-level `MIDI` menu alongside File, Interface, Tools, and Help.
-- Always display: “Настроенные MIDI-команды выполняются только на прошивках EgoGIG версии 1.04.01 и новее.” Do not gate this warning on a version lookup.
-- No USB configuration protocol is assumed. Read/write the firmware files in the active SD-card workspace root.
-- Firmware source defines `ctrl.ego` as 32 bytes (MIDI channel at byte 1; five type/value command pairs at bytes 2–11) and `midi_map.ego` as 256 bytes (99 type/value song mappings in bytes 0–197). Preserve all reserved bytes.
-
-**Implementation status (PR #51, pending CI):**
-- Added a separate QML window and a C++ controller/store; binary parsing, validation, and filesystem operations remain in C++.
-- Reads `ctrl.ego` and `midi_map.ego` from the selected workspace root. Missing files use firmware zero-initialized defaults in memory and are created only after the corresponding data is explicitly saved.
-- Requires exact file sizes and validates all defined MIDI fields. Preserves unknown/reserved bytes. Rejects symlinks and malformed files without overwriting them.
-- Saves each file independently through a sibling `QSaveFile` transaction; the two files are not one crash-atomic transaction.
-- The window has one main Save action for both dirty files. Song mappings use an editable song-number spin box (1–99) and show only the selected song's message type/value controls.
-- Every time the window is opened, both files are reloaded. Closing with unsaved edits presents Save / Discard / Cancel. The permanent firmware notice is centered and enlarged.
-- Controller tests cover binary layout, defaults, reserved-byte preservation, invalid/truncated files, range validation, write failures, and reload/discard semantics.
-
-**Remaining validation:**
-- Confirm current-head formatting, translation synchronization, configure/build, controller tests, and platform CI in PR #51.
-- Verify QML runtime behavior through CI/build evidence and owner review before merging.
-
-## 2 Onboarding and release communication
-
-### 2.1 Informational application tour and changelog
+### 1.1 Informational application tour and changelog
 
 **Goal:** Introduce the application to new users and communicate changes after upgrades without changing user data or application state.
 
@@ -63,7 +39,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Help/documentation describes the final user-facing behavior.
 
 
-## 3 Settings abstraction and adapter organization
+## 2 Settings abstraction and adapter organization
 
 **Goal:** Isolate application settings persistence from workspace and UI composition without changing stored keys, values, or startup behavior.
 
@@ -80,7 +56,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Workspace and localization depend on a narrow settings abstraction rather than UI composition internals.
 - Tests cover persistence failure and rollback behavior; normal startup and language-preference behavior remain unchanged.
 
-## 4 Refactor long playlist and playback functions
+## 3 Refactor long playlist and playback functions
 
 **Goal:** Reduce the responsibilities of three long functions while preserving existing behavior, persistence guarantees, and playback state semantics.
 
@@ -99,7 +75,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Failed persistence never partially mutates the playlist model or stored data.
 - Failed playback requests do not reset or replace the current playback selection.
 - Tests are written first for the extracted behavior and all affected documentation is updated.
-## 5 Refresh playlist model when directories are created externally
+## 4 Refresh playlist model when directories are created externally
 
 **Problem:** The playlist list/model does not refresh when a playlist directory is created outside EgoApp under the workspace playlist root or inside an existing nested playlist directory. The SD-content model already reacts efficiently to filesystem changes; playlist discovery should provide equivalent behavior.
 
