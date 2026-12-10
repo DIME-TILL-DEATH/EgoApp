@@ -87,6 +87,9 @@ void UiCore::initialize()
         return;
     }
     setLanguage(m_localizationService->preferredLanguageCode());
+    m_midiSettingsController.setWorkspacePath(workspacePath());
+    if (!workspaceSelectionRequired())
+        m_midiSettingsController.load();
     if (!result.error.isEmpty())
         emit errorOccurred(result.error);
     if (previousSelectionRequired != result.selectionRequired && !result.changed)
@@ -113,6 +116,8 @@ void UiCore::requestWorkspaceSelection(const QString &path)
 }
 void UiCore::handleWorkspaceActivated(const QStringList &issues)
 {
+    m_midiSettingsController.setWorkspacePath(workspacePath());
+    m_midiSettingsController.load();
     setCurrentPlaylistIndex(0);
     if (!issues.isEmpty())
         emit playlistLoadIssuesFound(issues);

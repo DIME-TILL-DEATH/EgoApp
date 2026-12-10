@@ -139,6 +139,7 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         audio/soundplayer.h
         playlists/playlistmodel.h
         media/sdcontentmodel.h
+        midi/midi_settings.h
         uicore.h
 )
 
@@ -166,6 +167,7 @@ target_sources(${EGOGIG_APP_TARGET}
         media/mediaimportservice.cpp
         media/wavimportqueue.h
         media/wavimportqueue.cpp
+        midi/midi_settings.cpp
         uicore.cpp
         uicoredependencies.h
         uicoredependencies_p.h

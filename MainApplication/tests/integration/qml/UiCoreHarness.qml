@@ -29,6 +29,11 @@ Window {
     property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
     property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
+    MidiSettingsWindow {
+        id: midiSettingsWindow
+        objectName: "midiSettingsWindow"
+    }
+
     WorkspaceDiscoveryDialog {
         id: discoveryDialog
         objectName: "workspaceDiscoveryDialog"

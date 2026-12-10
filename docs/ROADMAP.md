@@ -6,23 +6,25 @@ This document contains approved future work only. It is intentionally ordered to
 
 **Goal:** Provide a dedicated window for configuring MIDI settings supported by the device.
 
-**Discovery and design gate:**
-- Inspect released firmware and current `main` using the procedure in `AGENTS.md`; identify the actual settings, their protocol/transport, read/write behavior, defaults, and the first firmware version that supports each setting.
-- Establish how EgoApp obtains the connected/selected device firmware version and what happens when the version is unavailable or unrecognized.
-- Define behavior for unsupported firmware, read failures, write failures, invalid values, and disconnects before implementing the UI.
-- Agree on the concrete setting controls and user-visible descriptions based on verified firmware behavior. Do not invent settings or infer support from the manual alone.
+**Confirmed design (owner decisions):**
+- Firmware 1.04.01 and newer supports configured MIDI commands; this compatibility floor is confirmed by the firmware author and must not be re-litigated.
+- Open a separate `MidiSettingsWindow` from a top-level `MIDI` menu alongside File, Interface, Tools, and Help.
+- Always display: “Настроенные MIDI-команды выполняются только на прошивках EgoGIG версии 1.04.01 и новее.” Do not gate this warning on a version lookup.
+- No USB configuration protocol is assumed. Read/write the firmware files in the active SD-card workspace root.
+- Firmware source defines `ctrl.ego` as 32 bytes (MIDI channel at byte 1; five type/value command pairs at bytes 2–11) and `midi_map.ego` as 256 bytes (99 type/value song mappings in bytes 0–197). Preserve all reserved bytes.
 
-**Implementation plan:**
-- Add a separate MIDI settings window using the existing QML/C++ boundaries; keep device communication and validation out of QML.
-- Show a clear warning indicating the minimum firmware version required for the relevant settings. For older or unknown firmware, disable unsupported controls or present an explicit unavailable state.
-- Preserve current device settings if a read or write fails; report failures without presenting an unconfirmed value as saved.
-- Add tests for version gating, settings mapping, validation, read/write failures, and disconnect behavior.
+**Implementation status (PR #51, pending CI):**
+- Added a separate QML window and a C++ controller/store; binary parsing, validation, and filesystem operations remain in C++.
+- Reads `ctrl.ego` and `midi_map.ego` from the selected workspace root. Missing files use firmware zero-initialized defaults in memory and are created only after the corresponding data is explicitly saved.
+- Requires exact file sizes and validates all defined MIDI fields. Preserves unknown/reserved bytes. Rejects symlinks and malformed files without overwriting them.
+- Saves each file independently through a sibling `QSaveFile` transaction; the two files are not one crash-atomic transaction.
+- The window has one main Save action for both dirty files. Song mappings use an editable song-number spin box (1–99) and show only the selected song's message type/value controls.
+- Every time the window is opened, both files are reloaded. Closing with unsaved edits presents Save / Discard / Cancel. The permanent firmware notice is centered and enlarged.
+- Controller tests cover binary layout, defaults, reserved-byte preservation, invalid/truncated files, range validation, write failures, and reload/discard semantics.
 
-**Acceptance criteria:**
-- Every exposed setting maps to a verified firmware capability and has a documented minimum version.
-- Unsupported/unknown firmware is handled safely and visibly.
-- Successful writes are reflected only after the device confirms them.
-- Automated tests cover the defined behavior, and relevant user documentation is updated.
+**Remaining validation:**
+- Confirm current-head formatting, translation synchronization, configure/build, controller tests, and platform CI in PR #51.
+- Verify QML runtime behavior through CI/build evidence and owner review before merging.
 
 ## 2 Onboarding and release communication
 

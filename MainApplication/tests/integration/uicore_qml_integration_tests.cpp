@@ -3,6 +3,8 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QQmlApplicationEngine>
+#include <QQuickItem>
+#include <QQmlError>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QUrl>
@@ -106,6 +108,144 @@ private slots:
         QTRY_VERIFY(!root->property("workspaceSelectionRequired").toBool());
         QTRY_VERIFY(root->property("sdTreeHasModel").toBool());
         QTRY_VERIFY(root->property("sdTreeRootIndexValid").toBool());
+    }
+
+    void midiSettingsWindowReloadsMappingsAndConfirmsUnsavedClose()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspacesDirectory(QDir::home().filePath(QStringLiteral("midi_settings_qml_tests-XXXXXX")));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspacesDirectory.isValid());
+
+        const QString workspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("workspace"));
+        QVERIFY(createWorkspace(workspace, QStringLiteral("Initial")));
+
+        QByteArray control(32, '\0');
+        control[1] = char(9);
+        QByteArray mappings(256, '\0');
+        mappings[82] = char(2);
+        mappings[83] = char(66);
+        QFile controlFile(QDir(workspace).filePath(QStringLiteral("ctrl.ego")));
+        QVERIFY(controlFile.open(QIODevice::WriteOnly));
+        QCOMPARE(controlFile.write(control), qint64(control.size()));
+        controlFile.close();
+        QFile mappingsFile(QDir(workspace).filePath(QStringLiteral("midi_map.ego")));
+        QVERIFY(mappingsFile.open(QIODevice::WriteOnly));
+        QCOMPARE(mappingsFile.write(mappings), qint64(mappings.size()));
+        mappingsFile.close();
+        QVERIFY(configureSettings(settingsDirectory, workspace));
+
+        QQmlApplicationEngine engine;
+        QStringList qmlWarnings;
+        connect(&engine, &QQmlEngine::warnings, &engine,
+                [&qmlWarnings](const QList<QQmlError> &warnings)
+                {
+                    for (const QQmlError &warning : warnings)
+                        qmlWarnings.append(warning.toString());
+                });
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+        QObject *const root = engine.rootObjects().constFirst();
+        QVERIFY(root);
+
+        QObject *const midiWindow = root->findChild<QObject *>(QStringLiteral("midiSettingsWindow"));
+        QVERIFY(midiWindow);
+        QObject *const uiCore = root->property("uiCore").value<QObject *>();
+        QVERIFY(uiCore);
+        QObject *const settings = uiCore->property("midiSettings").value<QObject *>();
+        QVERIFY(settings);
+
+        midiWindow->setProperty("visible", true);
+        QTRY_VERIFY(settings->property("loaded").toBool());
+        QCOMPARE(settings->property("midiChannel").toInt(), 10);
+        for (const QString &warningMessage : qmlWarnings)
+        {
+            QVERIFY2(!warningMessage.contains(
+                             QStringLiteral("Injection of parameters into signal handlers is deprecated")),
+                     qPrintable(warningMessage));
+        }
+
+        QObject *const commandRepeater = midiWindow->findChild<QObject *>(QStringLiteral("midiCommandRepeater"));
+        QVERIFY(commandRepeater);
+        QQuickItem *commandDelegate = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(commandRepeater, "itemAt", Qt::DirectConnection,
+                                              Q_RETURN_ARG(QQuickItem *, commandDelegate), Q_ARG(int, 0))
+                    && commandDelegate);
+        QObject *const firstCommandType = commandDelegate->findChild<QObject *>(QStringLiteral("midiCommandType0"));
+        QVERIFY(firstCommandType);
+        firstCommandType->setProperty("currentIndex", 1);
+        QVERIFY(QMetaObject::invokeMethod(firstCommandType, "activated", Qt::DirectConnection, Q_ARG(int, 1)));
+        const QVariantList commandSettings = settings->property("commands").toList();
+        QCOMPARE(commandSettings.size(), 5);
+        QCOMPARE(commandSettings.at(0).toMap().value(QStringLiteral("type")).toInt(), 1);
+
+        QObject *const songNumber = midiWindow->findChild<QObject *>(QStringLiteral("midiSongNumberSpinBox"));
+        QObject *const mappingType = midiWindow->findChild<QObject *>(QStringLiteral("midiSongMappingType"));
+        QObject *const mappingValue = midiWindow->findChild<QObject *>(QStringLiteral("midiSongMappingValue"));
+        QObject *const saveButton = midiWindow->findChild<QObject *>(QStringLiteral("midiSettingsSaveButton"));
+        QObject *const warning = midiWindow->findChild<QObject *>(QStringLiteral("midiFirmwareWarning"));
+        QVERIFY(songNumber);
+        QVERIFY(mappingType);
+        QVERIFY(mappingValue);
+        QVERIFY(saveButton);
+        QVERIFY(warning);
+        QObject *const content = midiWindow->findChild<QObject *>(QStringLiteral("midiSettingsContent"));
+        QVERIFY(content);
+        QVERIFY(midiWindow->property("height").toReal() <= 520.0);
+        QCOMPARE(songNumber->property("to").toInt(), 99);
+        QVERIFY(saveButton->property("visible").toBool());
+        QVERIFY(warning->property("horizontalAlignment").toInt() == Qt::AlignHCenter);
+
+        midiWindow->setProperty("selectedSongNumber", 42);
+        QTRY_COMPARE(mappingType->property("currentIndex").toInt(), 2);
+        QTRY_COMPARE(mappingValue->property("value").toInt(), 66);
+
+        control[1] = char(4);
+        mappings[82] = char(1);
+        mappings[83] = char(91);
+        QVERIFY(controlFile.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QCOMPARE(controlFile.write(control), qint64(control.size()));
+        controlFile.close();
+        QVERIFY(mappingsFile.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QCOMPARE(mappingsFile.write(mappings), qint64(mappings.size()));
+        mappingsFile.close();
+
+        midiWindow->setProperty("visible", false);
+        midiWindow->setProperty("visible", true);
+        QTRY_COMPARE(settings->property("midiChannel").toInt(), 5);
+        QTRY_COMPARE(mappingType->property("currentIndex").toInt(), 1);
+        QTRY_COMPARE(mappingValue->property("value").toInt(), 91);
+        QVERIFY(!settings->property("controlDirty").toBool());
+        QVERIFY(!settings->property("mappingsDirty").toBool());
+
+        bool changed = false;
+        QVERIFY(QMetaObject::invokeMethod(settings, "setMidiChannel", Q_RETURN_ARG(bool, changed), Q_ARG(int, 6)));
+        QVERIFY(changed);
+        QVERIFY(settings->property("controlDirty").toBool());
+
+        QObject *const confirmation = midiWindow->findChild<QObject *>(QStringLiteral("unsavedChangesDialog"));
+        QObject *const cancelButton = midiWindow->findChild<QObject *>(QStringLiteral("unsavedCancelButton"));
+        QObject *const discardButton = midiWindow->findChild<QObject *>(QStringLiteral("unsavedDiscardButton"));
+        QVERIFY(confirmation);
+        QVERIFY(cancelButton);
+        QVERIFY(discardButton);
+
+        QVERIFY(QMetaObject::invokeMethod(midiWindow, "close"));
+        QTRY_VERIFY(confirmation->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(cancelButton, "clicked", Qt::DirectConnection));
+        QTRY_VERIFY(!confirmation->property("visible").toBool());
+        QVERIFY(midiWindow->property("visible").toBool());
+
+        QVERIFY(QMetaObject::invokeMethod(midiWindow, "close"));
+        QTRY_VERIFY(confirmation->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(discardButton, "clicked", Qt::DirectConnection));
+        QTRY_VERIFY(!midiWindow->property("visible").toBool());
+
+        midiWindow->setProperty("visible", true);
+        QTRY_VERIFY(settings->property("loaded").toBool());
+        QCOMPARE(settings->property("midiChannel").toInt(), 5);
+        QVERIFY(!settings->property("controlDirty").toBool());
     }
 
     void qmlEngineLoadsUiCoreSingletonAndTracksWorkspaceChanges()

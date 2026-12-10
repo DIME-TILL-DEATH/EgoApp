@@ -6,6 +6,7 @@ MenuBar {
     id: mainMenu
 
     signal findEgoGigSdCardRequested
+    signal midiSettingsRequested
 
     Menu {
         title: qsTr("File")
@@ -23,6 +24,16 @@ MenuBar {
             onTriggered: {
                 Qt.quit();
             }
+        }
+    }
+
+    Menu {
+        title: qsTr("MIDI")
+        MenuItem {
+            objectName: "midiSettingsAction"
+            text: qsTr("MIDI settings…")
+            enabled: !UiCore.workspaceSelectionRequired
+            onTriggered: mainMenu.midiSettingsRequested()
         }
     }
 
