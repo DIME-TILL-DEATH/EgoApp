@@ -5,7 +5,7 @@
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
 **Active topic branch:** `feat/native-platform-menu`  
-**Active PR:** pending
+**Active PR:** [#57](https://github.com/DIME-TILL-DEATH/EgoApp/pull/57)
 
 ## Current state
 
