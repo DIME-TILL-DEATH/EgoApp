@@ -4,21 +4,23 @@
 
 **Updated:** 2026-12-09  
 **Integration branch:** `dev`  
-**Active topic branch:** `localization-converter-cleanup`  
-**Active PR:** [#49](https://github.com/DIME-TILL-DEATH/EgoApp/pull/49) — localization and converter maintenance
+**Active topic branch:** none  
+**Active PR:** none
 
-## Current work
+## Current state
 
-- Main-app translations: explicit `egogig_mainapp_lupdate` CMake target, CI invocation, discoverable wrapper strings, and Russian coverage for the current C++/QML sources.
+- PR [#49](https://github.com/DIME-TILL-DEATH/EgoApp/pull/49) — localization and converter maintenance — was squash-merged into `dev`.
+- Main-app translations use the explicit `egogig_mainapp_lupdate` CMake target, with CI invocation, discoverable wrapper strings, and Russian coverage for the current C++/QML sources.
 - Translated dynamic strings use `%1` placeholders instead of concatenation.
 - SoX cancellation interrupts the active effects flow through its callback; the unused blocking availability probe is removed.
 - Removed the unused `WavUtils` forwarding wrapper. Legacy settings migration now names the previous application identifier explicitly.
 - Linux manuals use the desktop default PDF handler; Russian locale detection accepts regional variants; the About dialog year is dynamic.
-- Roadmap now contains only approved future work. Completed implementation history remains in Git/PRs.
+- Roadmap contains only approved future work. Completed implementation history remains in Git/PRs.
 
 ## Validation
 
-- PR CI pending. It covers repository formatting, the configured Debug/test matrix, Release build checks, and the main-app `lupdate` target.
+- PR #49 CI passed: repository formatting, translation catalog synchronization/`lupdate`, Debug/test matrix (Ubuntu, Windows x64, Windows ARM64, macOS), and Release build checks.
+- Merge commit: `067f08d10dd21697f2a9f3ee6c640f7ce7ef2747`.
 
 ## Project invariants
 
@@ -33,4 +35,4 @@
 
 ## Next action
 
-Review PR #49 CI results, resolve any failures, then squash merge into `dev`.
+Choose the next approved item from `docs/ROADMAP.md`, create a short-lived topic branch from the updated `dev`, and follow TDD.
