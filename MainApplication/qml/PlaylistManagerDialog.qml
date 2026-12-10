@@ -16,6 +16,13 @@ Dialog {
     property string selectedPath: ""
     property int selectedIndex: -1
 
+    function activatePlaylist(index) {
+        if (index < 0)
+            return;
+        UiCore.currentPlaylistIndex = index;
+        root.accept();
+    }
+
     contentItem: Item {
         implicitWidth: 480
         implicitHeight: 420
@@ -38,6 +45,7 @@ Dialog {
 
                 delegate: TreeViewDelegate {
                     id: treeDelegate
+                    objectName: "playlistManagerTreeDelegate"
 
                     required property string playlistPath
                     required property int playlistIndex
@@ -57,6 +65,11 @@ Dialog {
                         root.selectedIndex = playlistIndex;
                         if (hasChildren && playlistTree.currentRow >= 0)
                             playlistTree.toggleExpanded(playlistTree.currentRow);
+                    }
+
+                    TapHandler {
+                        acceptedButtons: Qt.LeftButton
+                        onDoubleTapped: root.activatePlaylist(treeDelegate.playlistIndex)
                     }
                 }
 
@@ -90,14 +103,12 @@ Dialog {
 
                 Button {
                     id: selectButton
+                    objectName: "playlistManagerSelectButton"
 
                     height: parent.height
                     text: qsTr("Select")
                     enabled: root.selectedIndex >= 0
-                    onClicked: {
-                        UiCore.currentPlaylistIndex = root.selectedIndex;
-                        root.accept();
-                    }
+                    onClicked: root.activatePlaylist(root.selectedIndex)
                 }
             }
 
