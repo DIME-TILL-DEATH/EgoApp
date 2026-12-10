@@ -1,9 +1,11 @@
 #include "uicore.h"
 
+#include <QAbstractItemModel>
 #include <QCoreApplication>
 #include <QDir>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QQmlError>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -56,6 +58,91 @@ private:
     }
 
 private slots:
+    void playlistManagerActivatesPlaylistOnDoubleClick()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir workspacesDirectory(
+                QDir::home().filePath(QStringLiteral("playlist_manager_double_click-XXXXXX")));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(workspacesDirectory.isValid());
+
+        const QString workspace = QDir(workspacesDirectory.path()).filePath(QStringLiteral("workspace"));
+        QVERIFY(createWorkspace(workspace, QStringLiteral("First")));
+        QVERIFY(createWorkspace(workspace, QStringLiteral("Second")));
+        QVERIFY(configureSettings(settingsDirectory, workspace));
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+        auto *const window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        QVERIFY(window);
+        window->resize(640, 520);
+
+        QObject *const manager = window->findChild<QObject *>(QStringLiteral("playlistManagerDialog"));
+        QVERIFY(manager);
+        QVERIFY(QMetaObject::invokeMethod(manager, "open"));
+        QTRY_VERIFY(manager->property("visible").toBool());
+
+        QObject *const uiCore = window->property("uiCore").value<QObject *>();
+        QVERIFY(uiCore);
+        QTRY_COMPARE(uiCore->property("availablePlaylists").toStringList().size(), 2);
+
+        auto *const tree = manager->findChild<QQuickItem *>(QStringLiteral("playlistManagerTreeView"));
+        QVERIFY(tree);
+        auto *const playlistModel =
+                qobject_cast<QAbstractItemModel *>(uiCore->property("playlistTreeModel").value<QObject *>());
+        QVERIFY(playlistModel);
+        QCOMPARE(playlistModel->rowCount(), 2);
+
+        int playlistPathRole = -1;
+        const auto playlistRoles = playlistModel->roleNames();
+        for (auto role = playlistRoles.cbegin(); role != playlistRoles.cend(); ++role)
+        {
+            if (role.value() == QByteArrayLiteral("playlistPath"))
+            {
+                playlistPathRole = role.key();
+                break;
+            }
+        }
+        QVERIFY(playlistPathRole >= 0);
+
+        QModelIndex secondPlaylistIndex;
+        for (int row = 0; row < playlistModel->rowCount(); ++row)
+        {
+            const QModelIndex candidate = playlistModel->index(row, 0);
+            if (playlistModel->data(candidate, playlistPathRole).toString() == QStringLiteral("Second"))
+            {
+                secondPlaylistIndex = candidate;
+                break;
+            }
+        }
+        QVERIFY(secondPlaylistIndex.isValid());
+
+        // TreeView recycles delegates outside the QObject child hierarchy.
+        // Query the instantiated delegate through TreeView's public API.
+        QQuickItem *secondPlaylistDelegate = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(tree, "itemAtIndex", Qt::DirectConnection,
+                                              Q_RETURN_ARG(QQuickItem *, secondPlaylistDelegate),
+                                              Q_ARG(QModelIndex, secondPlaylistIndex))
+                    && secondPlaylistDelegate);
+        QVERIFY(secondPlaylistDelegate);
+        QVERIFY(secondPlaylistDelegate->isVisible());
+
+        const QPointF scenePosition = secondPlaylistDelegate->mapToScene(
+                QPointF(secondPlaylistDelegate->width() / 2.0, secondPlaylistDelegate->height() / 2.0));
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier,
+                           QPoint(qRound(scenePosition.x()), qRound(scenePosition.y())));
+        QTRY_VERIFY(!manager->property("visible").toBool());
+
+        QObject *const activePlaylist = uiCore->property("currentPlaylist").value<QObject *>();
+        QVERIFY(activePlaylist);
+        QCOMPARE(activePlaylist->property("playlistPath").toString(), QStringLiteral("Second"));
+
+        // The explicit Select button remains available as an alternative.
+        QVERIFY(manager->findChild<QObject *>(QStringLiteral("playlistManagerSelectButton")));
+    }
+
     void firstRunKeepsSdTreeDisconnectedUntilWorkspaceSelection()
     {
         QTemporaryDir settingsDirectory;
