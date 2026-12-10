@@ -95,20 +95,21 @@ private slots:
         QCOMPARE(playlistModel->rowCount(), 2);
 
         QQuickItem *secondPlaylistDelegate = nullptr;
-        QTRY_VERIFY(([&]
-        {
-            const auto delegates = tree->findChildren<QQuickItem *>(
-                    QStringLiteral("playlistManagerTreeDelegate"));
-            for (QQuickItem *delegate : delegates)
-            {
-                if (delegate->property("playlistPath").toString() == QStringLiteral("Second"))
+        QTRY_VERIFY((
+                [&]
                 {
-                    secondPlaylistDelegate = delegate;
-                    return true;
-                }
-            }
-            return false;
-        })());
+                    const auto delegates =
+                            tree->findChildren<QQuickItem *>(QStringLiteral("playlistManagerTreeDelegate"));
+                    for (QQuickItem *delegate : delegates)
+                    {
+                        if (delegate->property("playlistPath").toString() == QStringLiteral("Second"))
+                        {
+                            secondPlaylistDelegate = delegate;
+                            return true;
+                        }
+                    }
+                    return false;
+                })());
         QVERIFY(secondPlaylistDelegate);
         QVERIFY(secondPlaylistDelegate->isVisible());
 
