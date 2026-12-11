@@ -31,7 +31,7 @@ The diagram is conceptual, not a complete call graph.
 
 ## Source layout
 
-- `MainApplication/qml/` — QML presentation, compiled into the `EgoApp` module; `EditorNavigationController` centralizes playlist/audio-tree context and key routing. Selection remains independent from playback; the active delegate shows a separate keyboard-focus outline.
+- `MainApplication/qml/` — QML presentation, compiled into the `EgoApp` module; localized onboarding tour copy and changelog bodies are maintained separately as JSON/HTML Qt resources in `MainApplication/resources/onboarding/` and exposed to QML by `OnboardingContent`; `EditorNavigationController` centralizes playlist/audio-tree context and key routing. Selection remains independent from playback; the active delegate shows a separate keyboard-focus outline.
 - `MainApplication/` — application entry point and QML-facing facade.
 - `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
 - `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation.

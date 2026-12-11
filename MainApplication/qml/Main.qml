@@ -237,10 +237,16 @@ ApplicationWindow {
         }
     }
 
+    OnboardingContent {
+        id: _onboardingContent
+        languageCode: UiCore.appLanguageCode
+    }
+
     ApplicationTour {
         id: _applicationTour
         anchors.fill: parent
         settings: _onboardingSettings
+        content: _onboardingContent
         workspaceTarget: _workspaceButton
         playlistTarget: _playlistEditor
         sdContentTarget: _sdContentEditor

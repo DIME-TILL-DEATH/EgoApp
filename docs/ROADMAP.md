@@ -34,7 +34,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Compare it with the current application version at startup and show the changelog only for an acknowledged older version.
 - Update the stored version only after acknowledgement, not merely on startup.
 - Define behavior for first installation/missing version, equal versions, and downgrades. First installation uses onboarding rather than an upgrade changelog.
-- Changelog content is maintained with the application UI and presented in a native Qt Quick dialog. The tour takes precedence; the changelog remains pending until tour completion.
+- Changelog content is maintained as localized HTML Qt resources, separate from the dialog presentation. The tour takes precedence; the changelog remains pending until tour completion.
 
 **Acceptance criteria:**
 - TDD covers automatic-tour preference/completion decisions and semantic version comparison, including first install, equal versions, upgrades, downgrades, and invalid version strings.

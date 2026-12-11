@@ -12,6 +12,7 @@ Item {
     }
 
     property var settings
+    property var content
     property Item workspaceTarget
     property Item playlistTarget
     property Item sdContentTarget
@@ -19,7 +20,10 @@ Item {
     property var playbackTargets: []
     property bool active: false
     property int step: 0
-    readonly property int stepCount: 5
+    readonly property int stepCount: content ? content.tourSteps.length : 0
+    readonly property var currentStep: content && step < content.tourSteps.length
+                                      ? content.tourSteps[step]
+                                      : ({ title: "", description: "" })
     signal tourCompleted
     signal tourDismissed
 
@@ -224,12 +228,12 @@ Item {
                 wrapMode: Text.WordWrap
                 font.bold: true
                 font.pixelSize: 16
-                text: [qsTr("Workspace"), qsTr("Playlists"), qsTr("SD-card content"), qsTr("Playback levels"), qsTr("Help and documentation")][root.step]
+                text: root.currentStep.title
             }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: [qsTr("Choose the folder that represents your EgoGIG SD card."), qsTr("Create and manage playlists here. Add songs from your workspace and arrange the set list."), qsTr("Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here."), qsTr("Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content."), qsTr("Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.")][root.step]
+                text: root.currentStep.description
             }
             CheckBox {
                 objectName: "dontShowTourAutomaticallyCheckBox"
