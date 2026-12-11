@@ -27,14 +27,15 @@ private slots:
         QCOMPARE(policy.shouldAutoShowTour(completed, dontShow), expected);
     }
 
-    void missingAcknowledgedVersionDistinguishesFirstInstallFromUpgrade()
+    void missingAcknowledgedVersionShowsCurrentChangelogForNewAndExistingInstalls()
     {
         const OnboardingPolicy policy;
-        QVERIFY(!policy.isChangelogEligible(QStringLiteral("1.2.0"), QString(), true));
-        QVERIFY(policy.isChangelogEligible(QStringLiteral("1.2.0"), QString(), false));
-        QVERIFY(!policy.isChangelogEligible(QStringLiteral("1.2.0"), QStringLiteral("1.2.0"), false));
-        QVERIFY(policy.isChangelogEligible(QStringLiteral("1.3.0"), QStringLiteral("1.2.0"), false));
-        QVERIFY(!policy.isChangelogEligible(QStringLiteral("1.1.0"), QStringLiteral("1.2.0"), false));
+        QVERIFY(policy.isChangelogEligible(QStringLiteral("1.2.0"), QString()));
+        QVERIFY(policy.isChangelogEligible(QStringLiteral("1.2.0"), QString()));
+        QVERIFY(!policy.isChangelogEligible(QStringLiteral("1.2.0"), QStringLiteral("1.2.0")));
+        QVERIFY(policy.isChangelogEligible(QStringLiteral("1.3.0"), QStringLiteral("1.2.0")));
+        QVERIFY(!policy.isChangelogEligible(QStringLiteral("1.1.0"), QStringLiteral("1.2.0")));
+        QVERIFY(!policy.isChangelogEligible(QString(), QString()));
     }
 
     void closingTourPreservesCompletionState()

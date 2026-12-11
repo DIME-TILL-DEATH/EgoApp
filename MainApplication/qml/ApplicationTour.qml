@@ -192,7 +192,7 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.step === 0 && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20)
+        y: root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.step === 0 && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window

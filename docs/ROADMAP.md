@@ -26,14 +26,14 @@ This document contains approved future work only. It is intentionally ordered to
 - Dismissing an unfinished tour leaves it incomplete; the next automatic launch starts again from the first step.
 - The “Don’t show automatically” checkbox defaults to checked and controls future automatic display after the first tour has been completed. The first automatic tour is shown even while this preference is checked.
 - Help → Start application tour is always available. Manual replay does not alter completion or automatic-display preference.
-- Changelog is shown when an existing installation has no acknowledgement baseline yet, or when the current semantic application version is newer than the last acknowledged version. A saved workspace path distinguishes an existing installation from a first installation when the new onboarding version key is absent. First installation establishes the initial version baseline after the first tour is completed; an existing installation advances its version only when the user acknowledges the changelog.
+- Changelog is shown when no acknowledgement baseline exists (including on a clean first launch) or when the current semantic application version is newer than the last acknowledged version. The changelog remains pending while the tour is active or incomplete, then appears after the tour is completed and a workspace is available. The stored version advances only when the user acknowledges the changelog.
 - If both notices are eligible, show the tour first and leave the changelog pending until the tour is completed.
 
 **Changelog behavior:**
 - Persist the last acknowledged application version.
-- Compare it with the current application version at startup and show the changelog only for an acknowledged older version.
+- If no version has been acknowledged yet, show the current release changelog after the tour. Otherwise compare the stored version with the current application version and show the changelog only for a newer release.
 - Update the stored version only after acknowledgement, not merely on startup.
-- Define behavior for first installation/missing version, equal versions, and downgrades. First installation uses onboarding rather than an upgrade changelog.
+- Define behavior for missing version, equal versions, and downgrades. A missing baseline makes the current release changelog eligible for both new and existing installations.
 - Changelog content is maintained as localized HTML Qt resources, separate from the dialog presentation. The tour takes precedence; the changelog remains pending until tour completion.
 
 **Acceptance criteria:**

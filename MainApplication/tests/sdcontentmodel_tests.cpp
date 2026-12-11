@@ -434,6 +434,67 @@ private slots:
         QVERIFY(QFileInfo::exists(QDir(songsPath).filePath("track.mid")));
     }
 
+    void addContentRecursivelyImportsSupportedFilesFromDroppedFolders()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceRoot;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceRoot.isValid());
+
+        const QString sourceFolder = QDir(sourceRoot.path()).filePath(QStringLiteral("Set"));
+        const QString nestedFolder = QDir(sourceFolder).filePath(QStringLiteral("Artist/Disc 1"));
+        QVERIFY(QDir().mkpath(nestedFolder));
+
+        const QString firstSource = QDir(sourceFolder).filePath(QStringLiteral("intro.mid"));
+        const QString nestedSource = QDir(nestedFolder).filePath(QStringLiteral("track.mid"));
+        const QString ignoredSource = QDir(sourceFolder).filePath(QStringLiteral("notes.txt"));
+        const QList<QPair<QString, QByteArray>> fixtures {
+            { firstSource, QByteArray("first midi") },
+            { nestedSource, QByteArray("nested midi") },
+            { ignoredSource, QByteArray("ignore") }
+        };
+        for (const auto &entry : fixtures)
+        {
+            QFile file(entry.first);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(entry.second), entry.second.size());
+        }
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        model.addContent({}, { QUrl::fromLocalFile(sourceFolder) });
+
+        const QString destinationRoot = QDir(workspace.path()).filePath(QStringLiteral("SONGS/Set"));
+        const QString firstDestination = QDir(destinationRoot).filePath(QStringLiteral("intro.mid"));
+        const QString nestedDestination = QDir(destinationRoot).filePath(QStringLiteral("Artist/Disc 1/track.mid"));
+        QVERIFY(QFileInfo::exists(firstDestination));
+        QVERIFY(QFileInfo::exists(nestedDestination));
+        QVERIFY(!QFileInfo::exists(QDir(destinationRoot).filePath(QStringLiteral("notes.txt"))));
+
+        QFile copiedNested(nestedDestination);
+        QVERIFY(copiedNested.open(QIODevice::ReadOnly));
+        QCOMPARE(copiedNested.readAll(), QByteArray("nested midi"));
+    }
+
+    void sdContentTreeShowsMp3Files()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+        const QString mp3Path = QDir(songsPath).filePath(QStringLiteral("track.mp3"));
+        QFile mp3(mp3Path);
+        QVERIFY(mp3.open(QIODevice::WriteOnly));
+        QCOMPARE(mp3.write("mp3"), qint64(3));
+        mp3.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, mp3Path).isValid(), 5000);
+    }
+
     void addContentUsesParentDirectoryWhenAFileIsSelected()
     {
         QTemporaryDir workspace;

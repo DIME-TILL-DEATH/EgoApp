@@ -9,7 +9,7 @@
     },
     {
         "title": "SD-card content",
-        "description": "Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here."
+        "description": "Browse the SD-card folder tree. Add WAV, MP3, or MIDI files, or drag in a folder to import its supported files and subfolders."
     },
     {
         "title": "Playback levels",

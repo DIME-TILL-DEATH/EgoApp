@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtQuick.Window
 
 import QtQml
 
@@ -11,8 +12,8 @@ ApplicationWindow {
 
     property bool startupReady: false
 
-    width: 800
-    height: 400
+    width: Math.min(maximumWidth, Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75)))
+    height: Math.min(maximumHeight, Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75)))
 
     minimumWidth: 600
     maximumWidth: 2000
@@ -27,7 +28,6 @@ ApplicationWindow {
     }
     Component.onCompleted: {
         UiCore.initialize();
-        firstInstallation = UiCore.workspacePath.length === 0;
         _mainWindow.show();
         showStartupNotices();
         startupReady = true;
@@ -50,12 +50,11 @@ ApplicationWindow {
     }
 
     property bool startupNoticesScheduled: false
-    property bool firstInstallation: true
 
     function showPendingChangelog() {
         if (UiCore.workspaceSelectionRequired)
             return;
-        const changelogEligible = OnboardingPolicy.isChangelogEligible(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion, firstInstallation);
+        const changelogEligible = OnboardingPolicy.isChangelogEligible(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
         if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
             return;
         if (changelogEligible)
@@ -70,8 +69,6 @@ ApplicationWindow {
             _applicationTour.startTour();
             return;
         }
-        if (firstInstallation && _onboardingSettings.lastAcknowledgedVersion.length === 0)
-            _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
         showPendingChangelog();
     }
 
@@ -254,8 +251,6 @@ ApplicationWindow {
         playbackTargets: [_track1VolumeControl, _track2VolumeControl, _sdTrackVolumeControl]
         onTourCompleted: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
-            if (firstInstallation && _onboardingSettings.lastAcknowledgedVersion.length === 0)
-                _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
             showPendingChangelog();
         }
         onTourDismissed: {
