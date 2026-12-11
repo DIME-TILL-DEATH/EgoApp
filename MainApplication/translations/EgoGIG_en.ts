@@ -776,16 +776,16 @@
         <translation>Help and documentation</translation>
     </message>
     <message>
-        <source>Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now.</source>
-        <translation>Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now.</translation>
+        <source>Choose the folder that represents your EgoGIG SD card.</source>
+        <translation>Choose the folder that represents your EgoGIG SD card.</translation>
     </message>
     <message>
-        <source>Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data.</source>
-        <translation>Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data.</translation>
+        <source>Create and manage playlists here. Add songs from your workspace and arrange the set list.</source>
+        <translation>Create and manage playlists here. Add songs from your workspace and arrange the set list.</translation>
     </message>
     <message>
-        <source>Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour.</source>
-        <translation>Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour.</translation>
+        <source>Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here.</source>
+        <translation>Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here.</translation>
     </message>
     <message>
         <source>Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content.</source>

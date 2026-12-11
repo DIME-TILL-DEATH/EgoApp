@@ -911,16 +911,16 @@
         <translation>Помощь и документация</translation>
     </message>
     <message>
-        <source>Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now.</source>
-        <translation>Выберите папку, соответствующую SD-карте EgoGIG. Обзор носит информационный характер: сейчас можно ознакомиться с приложением, не выбирая рабочую папку.</translation>
+        <source>Choose the folder that represents your EgoGIG SD card.</source>
+        <translation>Выберите папку, соответствующую SD-карте EgoGIG.</translation>
     </message>
     <message>
-        <source>Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data.</source>
-        <translation>Здесь можно создавать плейлисты и управлять ими. Добавляйте композиции из рабочей папки и меняйте порядок; обзор не создаёт и не изменяет данные плейлистов.</translation>
+        <source>Create and manage playlists here. Add songs from your workspace and arrange the set list.</source>
+        <translation>Здесь можно создавать плейлисты и управлять ими. Добавляйте композиции из рабочей папки и меняйте порядок.</translation>
     </message>
     <message>
-        <source>Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour.</source>
-        <translation>Просматривайте дерево папок SD-карты. Сюда можно перетаскивать WAV- и MIDI-файлы, а также папки; во время обзора импорт не выполняется.</translation>
+        <source>Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here.</source>
+        <translation>Просматривайте дерево папок SD-карты. Сюда можно перетаскивать WAV- и MIDI-файлы, а также папки.</translation>
     </message>
     <message>
         <source>Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content.</source>

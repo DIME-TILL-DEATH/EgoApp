@@ -87,24 +87,48 @@ Item {
 
     Connections {
         target: root.currentTarget()
-        function onXChanged() { root.geometryRevision += 1; }
-        function onYChanged() { root.geometryRevision += 1; }
-        function onWidthChanged() { root.geometryRevision += 1; }
-        function onHeightChanged() { root.geometryRevision += 1; }
+        function onXChanged() {
+            root.geometryRevision += 1;
+        }
+        function onYChanged() {
+            root.geometryRevision += 1;
+        }
+        function onWidthChanged() {
+            root.geometryRevision += 1;
+        }
+        function onHeightChanged() {
+            root.geometryRevision += 1;
+        }
     }
     Connections {
         target: root.step === 3 && root.playbackTargets.length > 1 ? root.playbackTargets[1] : null
-        function onXChanged() { root.geometryRevision += 1; }
-        function onYChanged() { root.geometryRevision += 1; }
-        function onWidthChanged() { root.geometryRevision += 1; }
-        function onHeightChanged() { root.geometryRevision += 1; }
+        function onXChanged() {
+            root.geometryRevision += 1;
+        }
+        function onYChanged() {
+            root.geometryRevision += 1;
+        }
+        function onWidthChanged() {
+            root.geometryRevision += 1;
+        }
+        function onHeightChanged() {
+            root.geometryRevision += 1;
+        }
     }
     Connections {
         target: root.step === 3 && root.playbackTargets.length > 2 ? root.playbackTargets[2] : null
-        function onXChanged() { root.geometryRevision += 1; }
-        function onYChanged() { root.geometryRevision += 1; }
-        function onWidthChanged() { root.geometryRevision += 1; }
-        function onHeightChanged() { root.geometryRevision += 1; }
+        function onXChanged() {
+            root.geometryRevision += 1;
+        }
+        function onYChanged() {
+            root.geometryRevision += 1;
+        }
+        function onWidthChanged() {
+            root.geometryRevision += 1;
+        }
+        function onHeightChanged() {
+            root.geometryRevision += 1;
+        }
     }
 
     MouseArea {
