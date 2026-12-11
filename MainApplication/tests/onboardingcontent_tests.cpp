@@ -41,12 +41,18 @@ private slots:
         OnboardingContent content;
         content.setLanguageCode(QStringLiteral("en"));
         const QString english = content.changelogHtml();
-        QVERIFY(english.contains(QStringLiteral("<h3>")));
-        QVERIFY(english.contains(QStringLiteral("Playlist manager")));
+        QVERIFY(english.contains(QStringLiteral("Version 1.2.0")));
+        QVERIFY(english.contains(QStringLiteral("WHAT'S NEW")));
+        QVERIFY(english.contains(QStringLiteral("subdirectories")));
+        QVERIFY(english.contains(QStringLiteral("The macOS version is now available in the App Store.")));
+        QVERIFY(english.contains(QStringLiteral("Space now pauses and resumes")));
         content.setLanguageCode(QStringLiteral("ru"));
         const QString russian = content.changelogHtml();
-        QVERIFY(russian.contains(QStringLiteral("<h3>")));
-        QVERIFY(russian.contains(QStringLiteral("Менеджер плейлистов")));
+        QVERIFY(russian.contains(QStringLiteral("Версия 1.2.0")));
+        QVERIFY(russian.contains(QStringLiteral("ЧТО НОВОГО")));
+        QVERIFY(russian.contains(QStringLiteral("поддиректориях")));
+        QVERIFY(russian.contains(QStringLiteral("App Store")));
+        QVERIFY(russian.contains(QStringLiteral("Пробел теперь ставит трек на паузу")));
         QVERIFY(english != russian);
     }
 
@@ -56,7 +62,7 @@ private slots:
         content.setLanguageCode(QStringLiteral("de"));
         QCOMPARE(content.languageCode(), QStringLiteral("en"));
         QCOMPARE(content.tourSteps().size(), 5);
-        QVERIFY(content.changelogHtml().contains(QStringLiteral("Playlist manager")));
+        QVERIFY(content.changelogHtml().contains(QStringLiteral("Version 1.2.0")));
     }
 };
 
