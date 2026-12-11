@@ -27,9 +27,9 @@ ApplicationWindow {
     }
     Component.onCompleted: {
         UiCore.initialize();
-        startupReady = true;
         _mainWindow.show();
-        Qt.callLater(showStartupNotices);
+        showStartupNotices();
+        startupReady = true;
     }
     title: "EgoGig" + " v." + Qt.application.version
 
