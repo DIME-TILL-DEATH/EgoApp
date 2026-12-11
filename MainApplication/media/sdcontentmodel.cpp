@@ -224,7 +224,8 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
     for (const QUrl &fileUrl : filesPathList)
     {
         const QString sourcePath = fileUrl.toLocalFile();
-        const QFileInfo sourceInfo(sourcePath);
+        const QString normalizedSourcePath = QDir::cleanPath(sourcePath);
+        const QFileInfo sourceInfo(normalizedSourcePath);
         if (sourcePath.isEmpty() || !sourceInfo.exists() || !sourceInfo.isReadable())
         {
             ++m_failedItems;

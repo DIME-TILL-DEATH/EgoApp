@@ -537,23 +537,25 @@ private slots:
 #endif
     }
 
-    void sdContentTreeShowsMp3Files()
+    void sdContentTreeShowsOnlyWavFiles()
     {
         QTemporaryDir workspace;
         QVERIFY(workspace.isValid());
-
         const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
         QVERIFY(QDir().mkpath(songsPath));
+        const QString wavPath = QDir(songsPath).filePath(QStringLiteral("track.wav"));
         const QString mp3Path = QDir(songsPath).filePath(QStringLiteral("track.mp3"));
-        QFile mp3(mp3Path);
-        QVERIFY(mp3.open(QIODevice::WriteOnly));
-        QCOMPARE(mp3.write("mp3"), qint64(3));
-        mp3.close();
-
+        for (const QString &path : { wavPath, mp3Path })
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("media"), qint64(5));
+        }
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
-
-        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, mp3Path).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, wavPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(model.index(mp3Path).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, mp3Path).isValid());
     }
 
     void addContentUsesParentDirectoryWhenAFileIsSelected()
