@@ -7,6 +7,8 @@ Item {
     objectName: "applicationTour"
     visible: active
     z: 1000
+    SystemPalette { id: systemPalette }
+
     property var settings
     property Item workspaceTarget
     property Item playlistTarget
@@ -103,7 +105,7 @@ Item {
         radius: 8
         color: "transparent"
         border.width: 2
-        border.color: palette.highlight
+        border.color: systemPalette.highlight
     }
     Rectangle {
         id: tourCard
@@ -113,8 +115,8 @@ Item {
         anchors.bottomMargin: 20
         width: Math.min(parent.width - 32, 520)
         radius: 10
-        color: palette.window
-        border.color: palette.mid
+        color: systemPalette.window
+        border.color: systemPalette.mid
         border.width: 1
         implicitHeight: cardLayout.implicitHeight + 32
 

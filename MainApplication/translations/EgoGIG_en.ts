@@ -79,6 +79,14 @@
         <source>Error!</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>What’s new in EgoGig</source>
+        <translation>What’s new in EgoGig</translation>
+    </message>
+    <message>
+        <source>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</source>
+        <translation>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</translation>
+    </message>
 </context>
 <context>
     <name>MainMenu</name>
@@ -208,6 +216,10 @@
     <message>
         <source>Find EgoGIG4 SD card…</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start application tour</source>
+        <translation>Start application tour</translation>
     </message>
 </context>
 <context>
@@ -721,4 +733,71 @@
 <context><name>MainMenu</name><message><source>MIDI</source><translation type="unfinished"></translation></message><message><source>MIDI settings…</source><translation type="unfinished"></translation></message></context>
 <context><name>MidiSettingsWindow</name><message><source>MIDI settings</source><translation type="unfinished"></translation></message><message><source>Configured MIDI commands are executed only on EgoGIG firmware version 1.04.01 and newer.</source><translation type="unfinished"></translation></message><message><source>MIDI channel and transport commands</source><translation type="unfinished"></translation></message><message><source>MIDI channel</source><translation type="unfinished"></translation></message><message><source>Program Change</source><translation type="unfinished"></translation></message><message><source>Control Change</source><translation type="unfinished"></translation></message><message><source>Note</source><translation type="unfinished"></translation></message><message><source>Song number mappings</source><translation type="unfinished"></translation></message><message><source>Song number</source><translation type="unfinished"></translation></message><message><source>Save</source><translation type="unfinished"></translation></message><message><source>Close</source><translation type="unfinished"></translation></message><message><source>Unsaved changes</source><translation type="unfinished"></translation></message><message><source>You have unsaved MIDI settings. Do you want to save them before closing?</source><translation type="unfinished"></translation></message><message><source>Discard</source><translation type="unfinished"></translation></message><message><source>Cancel</source><translation type="unfinished"></translation></message></context>
 <context><name>MidiSettingsController</name><message><source>Play</source><translation type="unfinished"></translation></message><message><source>Pause</source><translation type="unfinished"></translation></message><message><source>Stop</source><translation type="unfinished"></translation></message><message><source>Next song</source><translation type="unfinished"></translation></message><message><source>Previous song</source><translation type="unfinished"></translation></message><message><source>Select an active workspace before loading MIDI settings.</source><translation type="unfinished"></translation></message><message><source>MIDI control settings are not loaded.</source><translation type="unfinished"></translation></message><message><source>MIDI song mappings are not loaded.</source><translation type="unfinished"></translation></message><message><source>ctrl.ego must contain exactly 32 bytes.</source><translation type="unfinished"></translation></message><message><source>ctrl.ego contains an invalid MIDI channel.</source><translation type="unfinished"></translation></message><message><source>ctrl.ego contains an invalid MIDI command.</source><translation type="unfinished"></translation></message><message><source>midi_map.ego must contain exactly 256 bytes.</source><translation type="unfinished"></translation></message><message><source>midi_map.ego contains an invalid song mapping.</source><translation type="unfinished"></translation></message><message><source>%1 must not be a symbolic link.</source><translation type="unfinished"></translation></message><message><source>%1 is not a regular file.</source><translation type="unfinished"></translation></message><message><source>Can't read %1: %2</source><translation type="unfinished"></translation></message><message><source>Can't write %1: %2</source><translation type="unfinished"></translation></message><message><source>Can't write the complete %1 file: %2</source><translation type="unfinished"></translation></message><message><source>Can't preserve permissions for %1.</source><translation type="unfinished"></translation></message><message><source>Can't replace %1: %2</source><translation type="unfinished"></translation></message><message><source>The active workspace is unavailable.</source><translation type="unfinished"></translation></message></context>
+<context>
+    <name>ApplicationTour</name>
+    <message>
+        <source>Application tour</source>
+        <translation>Application tour</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <source>Close tour</source>
+        <translation>Close tour</translation>
+    </message>
+    <message>
+        <source>Workspace</source>
+        <translation>Workspace</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Playlists</translation>
+    </message>
+    <message>
+        <source>SD-card content</source>
+        <translation>SD-card content</translation>
+    </message>
+    <message>
+        <source>Playback levels</source>
+        <translation>Playback levels</translation>
+    </message>
+    <message>
+        <source>Help and documentation</source>
+        <translation>Help and documentation</translation>
+    </message>
+    <message>
+        <source>Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now.</source>
+        <translation>Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now.</translation>
+    </message>
+    <message>
+        <source>Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data.</source>
+        <translation>Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data.</translation>
+    </message>
+    <message>
+        <source>Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour.</source>
+        <translation>Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour.</translation>
+    </message>
+    <message>
+        <source>Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content.</source>
+        <translation>Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content.</translation>
+    </message>
+    <message>
+        <source>Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.</source>
+        <translation>Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.</translation>
+    </message>
+    <message>
+        <source>Don’t show automatically</source>
+        <translation>Don’t show automatically</translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation>Finish</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Next</translation>
+    </message>
+</context>
 </TS>
