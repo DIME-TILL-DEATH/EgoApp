@@ -77,7 +77,7 @@ def inspect_app(
                 errors.append(f"{path}: lipo failed: {detail}")
                 continue
 
-            found = set(re.findall(r"\\b(?:arm64|x86_64)\\b", result.stdout))
+            found = set(re.findall(r"\b(?:arm64|x86_64)\b", result.stdout))
             missing = sorted(REQUIRED_ARCHITECTURES - found)
             if missing:
                 errors.append(
