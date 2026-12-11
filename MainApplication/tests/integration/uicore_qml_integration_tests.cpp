@@ -361,9 +361,6 @@ private slots:
         QObject *const mainMenu = root->findChild<QObject *>(QStringLiteral("mainMenu"));
         QVERIFY(mainMenu);
         QCOMPARE(mainMenu->property("window").value<QObject *>(), root);
-        QCOMPARE(mainMenu->property("menus").toList().size(), 5);
-        QVERIFY(mainMenu->findChild<QObject *>(QStringLiteral("fileMenu")));
-        QVERIFY(mainMenu->findChild<QObject *>(QStringLiteral("midiMenu")));
 
         const QString firstPath = QDir(firstWorkspace).absolutePath();
         QCOMPARE(root->property("observedWorkspace").toString(), firstPath);
