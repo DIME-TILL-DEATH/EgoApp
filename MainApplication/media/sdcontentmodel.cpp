@@ -190,7 +190,7 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
     QList<QPair<QUrl, QString>> midiFiles;
     QList<QPair<QUrl, QString>> audioFiles;
     const auto appendSupportedFile =
-            [this, &midiFiles, &audioFiles](const QString &sourcePath, const QString &destinationDirectory)
+            [this, &dstPath, &midiFiles, &audioFiles](const QString &sourcePath, const QString &destinationDirectory)
     {
         const QFileInfo sourceInfo(sourcePath);
         const QString suffix = sourceInfo.suffix();
