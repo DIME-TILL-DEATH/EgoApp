@@ -4,7 +4,7 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
-class OnboardingPolicy final : public QObject
+class OnboardingPolicy : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
