@@ -269,12 +269,27 @@ ApplicationWindow {
         title: qsTr("What’s new in EgoGig %1").arg(Qt.application.version)
         modal: true
         anchors.centerIn: Overlay.overlay
-        width: Math.min(_mainWindow.width - 40, 520)
+        width: Math.min(_mainWindow.width - 40, 560)
+        padding: 18
         standardButtons: Dialog.Ok
-        contentItem: Label {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: qsTr("• Playlist manager now detects folders created, renamed, or removed outside the application.\n• MIDI settings can be edited in a dedicated window.\n• WAV import displays decoding progress.\n• Native platform menus better match the desktop environment.")
+        background: Rectangle {
+            radius: 12
+            color: _mainWindow.palette.window
+            border.color: _mainWindow.palette.highlight
+            border.width: 2
+        }
+        contentItem: ScrollView {
+            clip: true
+            implicitWidth: 500
+            implicitHeight: Math.min(changelogText.implicitHeight + 20, 360)
+            Text {
+                id: changelogText
+                width: parent.width
+                textFormat: Text.RichText
+                wrapMode: Text.WordWrap
+                color: _mainWindow.palette.windowText
+                text: _onboardingContent.changelogHtml
+            }
         }
         onAccepted: _onboardingSettings.lastAcknowledgedVersion = Qt.application.version
     }

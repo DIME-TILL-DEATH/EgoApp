@@ -319,10 +319,13 @@
     )
     add_test(NAME onboardingpolicy_tests COMMAND onboardingpolicy_tests)
 
+    qt6_add_resources(ONBOARDINGCONTENT_TEST_RCC
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/onboarding.qrc
+    )
     add_executable(onboardingcontent_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/onboardingcontent_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/onboardingcontent.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/onboarding.qrc
+        ${ONBOARDINGCONTENT_TEST_RCC}
     )
     target_include_directories(onboardingcontent_tests PRIVATE
         ${EGOGIG_MAINAPP_SOURCE_DIR}
