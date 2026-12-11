@@ -2,7 +2,7 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; subsystem contracts live in `docs/`.
 
-**Updated:** 2026-12-10  
+**Updated:** 2026-12-11  
 **Integration branch:** `dev`  
 **Active topic branch:** `feat/native-platform-menu`  
 **Active PR:** [#57](https://github.com/DIME-TILL-DEATH/EgoApp/pull/57)
@@ -26,6 +26,7 @@
 - PR #51 CI run [48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483) passed all four platform test matrices (20/20 tests each), formatting, and both Release build jobs.
 - Playlist-manager double-click activation is complete and merged via [PR #55](https://github.com/DIME-TILL-DEATH/EgoApp/pull/55). Single-click remains a pending selection; double-click and the Select button share the same activation path. The QML integration regression resolves the virtualized TreeView delegate through `TreeView.itemAtIndex()`.
 - The current feature is built-in WAV import phase progress: one real decode progress bar and switches its status text to file saving during synchronous WAV header finalization/flush/atomic commit. The extra save progress bar and worker-thread/QObject-affinity machinery were removed because QSaveFile exposes no meaningful save percentage. A slow filesystem commit may briefly block the UI. PR #56 is under CI validation.
+- A separate macOS packaging utility is being added on `chore/macos-universal-app-check`: `scripts/check_macos_universal_app.py` recursively checks Mach-O images and embedded static archives in an `.app` bundle for both `arm64` and `x86_64` slices. Unit tests use mocked macOS tools and run in CI; checking a real packaged bundle remains a manual macOS validation step.
 
 ## Validation
 

@@ -28,6 +28,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 
 - Qt 6.7.3 is used in CI; macOS 11 is the minimum target.
 - Keep `CMAKE_OSX_DEPLOYMENT_TARGET`, `LSMinimumSystemVersion`, and binary verification aligned.
+- Before signing or packaging, run `python scripts/check_macos_universal_app.py path/to/EgoGIG.app`. It recursively checks Mach-O images and embedded `.a` archives under `Contents` with `lipo -archs`, and fails unless each contains both `arm64` and `x86_64`. It requires macOS command-line tools `file` and `lipo`; it checks CPU slices only, not signing, deployment-target compatibility, or runtime behavior.
 - App Store and Standalone packaging have different signing identities and entitlements. Do not place certificates, provisioning profiles, or notarization credentials in CI.
 - The App Store bundle is explicitly marked with `EgoGIGDistribution=AppStore` before signing; the Standalone bundle retains `Standalone`. The App Store entitlement set includes `com.apple.security.files.bookmarks.app-scope`.
 - App Store workspace selection uses a native `NSOpenPanel`, app-scoped security bookmarks, stale-bookmark refresh, and a scope retained for the active workspace.
@@ -65,4 +66,4 @@ The source of truth is `.github/workflows/ci.yml`.
 - The Debug test matrix runs sixteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
 - The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 16 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
-- macOS signing/package generation remains owner-local.
+- macOS signing/package generation remains owner-local. The universal-bundle checker's unit tests run in the formatting job with mocked `file`/`lipo` commands; inspecting a real packaged `.app` remains a manual macOS step.
