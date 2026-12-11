@@ -53,10 +53,12 @@ The approved behavior is now fixed:
 - Closing before the final step does not mark completion; a later automatic launch restarts from step one.
 - Help → Start application tour always works. Manual replay does not reset completion or alter the checkbox preference.
 - The tour is informational and does not create/select workspaces or change playlists/media. It is activated before the first-run workspace discovery window is allowed to appear, so a new user can see the tour before selecting a workspace.
-- The spotlight target bounds react to target geometry changes and window resizing; the card moves away from lower-screen targets.
+- The spotlight target bounds react to target geometry changes and window resizing. The workspace card is positioned immediately below its selector; the playback step highlights all three volume controls (T1, T2, and WAV).
 - The changelog is deferred while the tour is active or remains incomplete; dismissing the tour cannot cause the changelog to jump ahead of it.
 - First-install detection uses the pre-existing saved workspace path so existing installations upgrading to this feature are not mistaken for new installs when the acknowledgement key is missing.
 - An acknowledged older application version triggers the changelog. First installation establishes its initial version baseline after completing the first tour. If both tour and changelog are due, the tour is shown first and changelog remains pending.
+
+The tour copy contains no reminders that actions are unavailable during the overview. The playback spotlight covers all three volume controls, and the workspace card is placed directly below its selector.
 
 Implementation is being developed on `feature/application-tour` and reviewed in [PR #59](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59). The first CI attempt identified formatting-only failures in the new C++/QML files; formatting was corrected in commit `34b681d`. The first complete CI run exposed two integration issues: the QML singleton class was declared final (Qt's generated QQmlElement subclasses it), and onboardingpolicy_tests was registered with CTest but omitted from the CI build target list. Both are corrected in the current head. Windows incremental-build failure was a consequence of the same QML compile error. A fresh complete CI run is required. A subsequent startup-order fix is included in commit `a7e6632`, and target-geometry tracking in `f6a9e52`; the final head must be validated. Runtime/manual validation is also outstanding.
 

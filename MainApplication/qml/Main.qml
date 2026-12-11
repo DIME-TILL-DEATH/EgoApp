@@ -162,6 +162,8 @@ ApplicationWindow {
         }
 
         VolumeControl {
+            id: _track2VolumeControl
+            objectName: "track2VolumeControl"
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -205,6 +207,8 @@ ApplicationWindow {
         }
 
         VolumeControl {
+            id: _sdTrackVolumeControl
+            objectName: "sdTrackVolumeControl"
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -241,6 +245,7 @@ ApplicationWindow {
         playlistTarget: _playlistEditor
         sdContentTarget: _sdContentEditor
         playbackTarget: _track1VolumeControl
+        playbackTargets: [_track1VolumeControl, _track2VolumeControl, _sdTrackVolumeControl]
         onTourCompleted: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
             if (firstInstallation && _onboardingSettings.lastAcknowledgedVersion.length === 0)

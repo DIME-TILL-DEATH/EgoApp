@@ -16,6 +16,7 @@ Item {
     property Item playlistTarget
     property Item sdContentTarget
     property Item playbackTarget
+    property var playbackTargets: []
     property bool active: false
     property int step: 0
     readonly property int stepCount: 5
@@ -53,14 +54,28 @@ Item {
         }
     }
     function targetGeometry() {
-        const target = currentTarget();
-        if (!target || !target.visible)
+        const targets = step === 3 && playbackTargets.length > 0 ? playbackTargets : [currentTarget()];
+        let left = root.width;
+        let top = root.height;
+        let right = 0;
+        let bottom = 0;
+        let foundTarget = false;
+        for (const target of targets) {
+            if (!target || !target.visible)
+                continue;
+            const point = target.mapToItem(root, 0, 0);
+            left = Math.min(left, point.x - 6);
+            top = Math.min(top, point.y - 6);
+            right = Math.max(right, point.x + target.width + 6);
+            bottom = Math.max(bottom, point.y + target.height + 6);
+            foundTarget = true;
+        }
+        if (!foundTarget)
             return Qt.rect(0, 0, 0, 0);
-        const point = target.mapToItem(root, 0, 0);
-        const left = Math.max(0, point.x - 6);
-        const top = Math.max(0, point.y - 6);
-        const right = Math.min(root.width, point.x + target.width + 6);
-        const bottom = Math.min(root.height, point.y + target.height + 6);
+        left = Math.max(0, left);
+        top = Math.max(0, top);
+        right = Math.min(root.width, right);
+        bottom = Math.min(root.height, bottom);
         return Qt.rect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
     }
     property int geometryRevision: 0
@@ -68,22 +83,28 @@ Item {
         geometryRevision;
         return targetGeometry();
     }
-    readonly property bool hasHighlight: currentTarget() !== null && currentTarget().visible && highlightRect.width > 0 && highlightRect.height > 0
+    readonly property bool hasHighlight: highlightRect.width > 0 && highlightRect.height > 0
 
     Connections {
         target: root.currentTarget()
-        function onXChanged() {
-            root.geometryRevision += 1;
-        }
-        function onYChanged() {
-            root.geometryRevision += 1;
-        }
-        function onWidthChanged() {
-            root.geometryRevision += 1;
-        }
-        function onHeightChanged() {
-            root.geometryRevision += 1;
-        }
+        function onXChanged() { root.geometryRevision += 1; }
+        function onYChanged() { root.geometryRevision += 1; }
+        function onWidthChanged() { root.geometryRevision += 1; }
+        function onHeightChanged() { root.geometryRevision += 1; }
+    }
+    Connections {
+        target: root.step === 3 && root.playbackTargets.length > 1 ? root.playbackTargets[1] : null
+        function onXChanged() { root.geometryRevision += 1; }
+        function onYChanged() { root.geometryRevision += 1; }
+        function onWidthChanged() { root.geometryRevision += 1; }
+        function onHeightChanged() { root.geometryRevision += 1; }
+    }
+    Connections {
+        target: root.step === 3 && root.playbackTargets.length > 2 ? root.playbackTargets[2] : null
+        function onXChanged() { root.geometryRevision += 1; }
+        function onYChanged() { root.geometryRevision += 1; }
+        function onWidthChanged() { root.geometryRevision += 1; }
+        function onHeightChanged() { root.geometryRevision += 1; }
     }
 
     MouseArea {
@@ -142,7 +163,7 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20
+        y: root.step === 0 && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20)
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window
@@ -184,7 +205,7 @@ Item {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: [qsTr("Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now."), qsTr("Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data."), qsTr("Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour."), qsTr("Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content."), qsTr("Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.")][root.step]
+                text: [qsTr("Choose the folder that represents your EgoGIG SD card."), qsTr("Create and manage playlists here. Add songs from your workspace and arrange the set list."), qsTr("Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here."), qsTr("Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content."), qsTr("Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.")][root.step]
             }
             CheckBox {
                 objectName: "dontShowTourAutomaticallyCheckBox"
