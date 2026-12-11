@@ -263,6 +263,33 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(model.rootIndex().isValid(), 5000);
     }
 
+    void sdBrowserDisplaysOnlyWavFiles()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString wavPath = QDir(songsPath).filePath(QStringLiteral("track.wav"));
+        const QString mp3Path = QDir(songsPath).filePath(QStringLiteral("track.mp3"));
+        const QString midiPath = QDir(songsPath).filePath(QStringLiteral("track.mid"));
+        for (const QString &path : { wavPath, mp3Path, midiPath })
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("fixture"), qint64(7));
+        }
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, wavPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, mp3Path).isValid());
+        QVERIFY(!proxyIndexForPath(model, midiPath).isValid());
+        QCOMPARE(model.nameFilters(), QStringList { QStringLiteral("*.wav") });
+    }
+
     void deleteObjectRefusesTargetsOutsideWorkspaceWhenSongsRootIsSymlink()
     {
 #ifdef Q_OS_WIN
@@ -432,6 +459,103 @@ private slots:
         model.addContent({}, { QUrl::fromLocalFile(sourcePath) });
 
         QVERIFY(QFileInfo::exists(QDir(songsPath).filePath("track.mid")));
+    }
+
+    void addContentRecursivelyImportsSupportedFilesFromDroppedFolders()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceRoot;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceRoot.isValid());
+
+        const QString sourceFolder = QDir(sourceRoot.path()).filePath(QStringLiteral("Set"));
+        const QString nestedFolder = QDir(sourceFolder).filePath(QStringLiteral("Artist/Disc 1"));
+        QVERIFY(QDir().mkpath(nestedFolder));
+
+        const QString firstSource = QDir(sourceFolder).filePath(QStringLiteral("intro.mid"));
+        const QString nestedSource = QDir(nestedFolder).filePath(QStringLiteral("track.mid"));
+        const QString ignoredSource = QDir(sourceFolder).filePath(QStringLiteral("notes.txt"));
+        const QList<QPair<QString, QByteArray>> fixtures { { firstSource, QByteArray("first midi") },
+                                                           { nestedSource, QByteArray("nested midi") },
+                                                           { ignoredSource, QByteArray("ignore") } };
+        for (const auto &entry : fixtures)
+        {
+            QFile file(entry.first);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(entry.second), qint64(entry.second.size()));
+        }
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        model.addContent({}, { QUrl::fromLocalFile(sourceFolder) });
+
+        const QString destinationRoot = QDir(workspace.path()).filePath(QStringLiteral("SONGS/Set"));
+        const QString firstDestination = QDir(destinationRoot).filePath(QStringLiteral("intro.mid"));
+        const QString nestedDestination = QDir(destinationRoot).filePath(QStringLiteral("Artist/Disc 1/track.mid"));
+        QVERIFY(QFileInfo::exists(firstDestination));
+        QVERIFY(QFileInfo::exists(nestedDestination));
+        QVERIFY(!QFileInfo::exists(QDir(destinationRoot).filePath(QStringLiteral("notes.txt"))));
+
+        QFile copiedNested(nestedDestination);
+        QVERIFY(copiedNested.open(QIODevice::ReadOnly));
+        QCOMPARE(copiedNested.readAll(), QByteArray("nested midi"));
+    }
+
+    void folderImportDoesNotFollowExistingDestinationSymlinks()
+    {
+#ifdef Q_OS_WIN
+        QSKIP("Creating directory symlinks is not guaranteed on Windows CI runners");
+#else
+        QTemporaryDir workspace;
+        QTemporaryDir outside;
+        QTemporaryDir sourceRoot;
+        QVERIFY(workspace.isValid());
+        QVERIFY(outside.isValid());
+        QVERIFY(sourceRoot.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+        const QString destinationLink = QDir(songsPath).filePath(QStringLiteral("Set"));
+        QVERIFY(QFile::link(outside.path(), destinationLink));
+
+        const QString sourceFolder = QDir(sourceRoot.path()).filePath(QStringLiteral("Set"));
+        const QString nestedFolder = QDir(sourceFolder).filePath(QStringLiteral("Artist"));
+        QVERIFY(QDir().mkpath(nestedFolder));
+        const QString sourceMidiPath = QDir(nestedFolder).filePath(QStringLiteral("track.mid"));
+        QFile sourceMidi(sourceMidiPath);
+        QVERIFY(sourceMidi.open(QIODevice::WriteOnly));
+        QCOMPARE(sourceMidi.write("midi"), qint64(4));
+        sourceMidi.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        model.addContent({}, { QUrl::fromLocalFile(sourceFolder) });
+
+        QVERIFY(!QFileInfo::exists(QDir(outside.path()).filePath(QStringLiteral("Artist/track.mid"))));
+        QVERIFY(!errors.isEmpty());
+#endif
+    }
+
+    void sdContentTreeShowsOnlyWavFiles()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+        const QString wavPath = QDir(songsPath).filePath(QStringLiteral("track.wav"));
+        const QString mp3Path = QDir(songsPath).filePath(QStringLiteral("track.mp3"));
+        for (const QString &path : { wavPath, mp3Path })
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("media"), qint64(5));
+        }
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, wavPath).isValid(), 5000);
+        QVERIFY(QFileInfo::exists(mp3Path));
+        QVERIFY(!proxyIndexForPath(model, mp3Path).isValid());
     }
 
     void addContentUsesParentDirectoryWhenAFileIsSelected()

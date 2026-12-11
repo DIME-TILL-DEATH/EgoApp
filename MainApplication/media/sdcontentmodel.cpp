@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <utility>
@@ -72,10 +73,7 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     , m_wavImportQueue(m_mediaImportService)
     , m_removeOperation(std::move(dependencies.removeOperation))
 {
-    QStringList filter;
-    filter.append("*.wav");
-    filter.append("*.mid");
-    setNameFilters(filter);
+    setNameFilters({ QStringLiteral("*.wav") });
     setNameFilterDisables(false);
     setReadOnly(false);
     m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);
@@ -185,22 +183,90 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
         return;
     }
 
-    QList<QUrl> midiFiles;
-    QList<QUrl> audioFiles;
+    QList<QPair<QUrl, QString>> midiFiles;
+    QList<QPair<QUrl, QString>> audioFiles;
+    const auto appendSupportedFile =
+            [this, &dstPath, &midiFiles, &audioFiles](const QString &sourcePath, const QString &destinationDirectory)
+    {
+        const QFileInfo sourceInfo(sourcePath);
+        const QString suffix = sourceInfo.suffix();
+        const bool isMidi = suffix.compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0;
+        const bool isAudio = suffix.compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
+                || suffix.compare(QStringLiteral("mp3"), Qt::CaseInsensitive) == 0;
+        if (!isMidi && !isAudio)
+            return;
+
+        if (!sourceInfo.isFile() || !sourceInfo.isReadable())
+        {
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Can't read selected file: %1").arg(sourcePath));
+            return;
+        }
+
+        if (!ensureSafeImportDirectory(dstPath, destinationDirectory))
+        {
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Can't create or access import folder: %1").arg(destinationDirectory));
+            return;
+        }
+
+        const QString destinationPath =
+                QDir(destinationDirectory)
+                        .filePath(isMidi ? sourceInfo.fileName()
+                                         : sourceInfo.completeBaseName() + QStringLiteral(".wav"));
+        const QPair<QUrl, QString> item { QUrl::fromLocalFile(sourcePath), destinationPath };
+        if (isMidi)
+            midiFiles.append(item);
+        else
+            audioFiles.append(item);
+    };
+
     for (const QUrl &fileUrl : filesPathList)
     {
         const QString sourcePath = fileUrl.toLocalFile();
-        const QFileInfo fileInfo(sourcePath);
-        if (sourcePath.isEmpty() || !fileInfo.isFile() || !fileInfo.isReadable())
+        const QString normalizedSourcePath = QDir::cleanPath(sourcePath);
+        const QFileInfo sourceInfo(normalizedSourcePath);
+        if (sourcePath.isEmpty() || !sourceInfo.exists() || !sourceInfo.isReadable())
         {
             ++m_failedItems;
-            m_importIssues.append(QObject::tr("Can't read selected file: %1").arg(fileUrl.toString()));
+            m_importIssues.append(QObject::tr("Can't read selected item: %1").arg(fileUrl.toString()));
+            continue;
         }
-        else if (fileInfo.suffix().compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0)
-            midiFiles.append(fileUrl);
-        else if (fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
-                 || fileInfo.suffix().compare(QStringLiteral("mp3"), Qt::CaseInsensitive) == 0)
-            audioFiles.append(fileUrl);
+
+        if (sourceInfo.isFile())
+        {
+            appendSupportedFile(sourcePath, dstPath);
+            continue;
+        }
+
+        if (!sourceInfo.isDir() || sourceInfo.isSymLink())
+        {
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Can't import selected item: %1").arg(sourcePath));
+            continue;
+        }
+
+        const QString folderName = sourceInfo.fileName();
+        if (folderName.isEmpty() || folderName == QStringLiteral(".") || folderName == QStringLiteral(".."))
+        {
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Invalid source folder: %1").arg(sourcePath));
+            continue;
+        }
+
+        const QDir sourceDirectory(sourceInfo.absoluteFilePath());
+        QDirIterator iterator(sourceInfo.absoluteFilePath(), QDir::Files | QDir::Readable | QDir::NoSymLinks,
+                              QDirIterator::Subdirectories);
+        while (iterator.hasNext())
+        {
+            const QString nestedSourcePath = iterator.next();
+            const QString relativePath = sourceDirectory.relativeFilePath(nestedSourcePath);
+            const QString relativeDirectory = QFileInfo(relativePath).path();
+            QString nestedDestinationDirectory = QDir(dstPath).filePath(folderName);
+            if (relativeDirectory != QStringLiteral("."))
+                nestedDestinationDirectory = QDir(nestedDestinationDirectory).filePath(relativeDirectory);
+            appendSupportedFile(nestedSourcePath, nestedDestinationDirectory);
+        }
     }
 
     addMidi(dstPath, midiFiles);
@@ -299,6 +365,49 @@ bool SdContentModel::isSafeSongsDirectory(const QString &directoryPath) const
                 && !relativeDirectory.startsWith(QStringLiteral("../")) && !QDir::isAbsolutePath(relativeDirectory));
 }
 
+bool SdContentModel::ensureSafeImportDirectory(const QString &baseDirectory, const QString &targetDirectory) const
+{
+    if (!isSafeSongsDirectory(baseDirectory))
+        return false;
+
+    const QString relativePath = QDir::fromNativeSeparators(QDir(baseDirectory).relativeFilePath(targetDirectory));
+    if (relativePath == QStringLiteral("."))
+        return true;
+    if (relativePath.isEmpty() || relativePath == QStringLiteral("..") || relativePath.startsWith(QStringLiteral("../"))
+        || QDir::isAbsolutePath(relativePath))
+    {
+        return false;
+    }
+
+    QString currentPath = baseDirectory;
+    const QStringList components = relativePath.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    for (const QString &component : components)
+    {
+        if (component == QStringLiteral(".") || component == QStringLiteral(".."))
+            return false;
+
+        const QString nextPath = QDir(currentPath).filePath(component);
+        const QFileInfo nextInfo(nextPath);
+        if (nextInfo.isSymLink())
+            return false;
+        if (nextInfo.exists())
+        {
+            if (!nextInfo.isDir())
+                return false;
+        }
+        else if (!QDir(currentPath).mkdir(component))
+        {
+            return false;
+        }
+
+        if (!isSafeSongsDirectory(nextPath))
+            return false;
+        currentPath = nextPath;
+    }
+
+    return true;
+}
+
 void SdContentModel::addFolder(QModelIndex parentIndex, QString name)
 {
     if (name.isEmpty() || name != name.trimmed() || name == QStringLiteral(".") || name == QStringLiteral("..")
@@ -340,15 +449,13 @@ void SdContentModel::addFolder(QModelIndex parentIndex, QString name)
     m_sdProxyModel.invalidate();
 }
 
-void SdContentModel::addWav(const QString &dstPath, const QList<QUrl> &filesPathList)
+void SdContentModel::addWav(const QString &dstPath, const QList<QPair<QUrl, QString>> &filesPathList)
 {
+    Q_UNUSED(dstPath);
     QList<WavImportItem> items;
     items.reserve(filesPathList.size());
-    for (const QUrl &sourceUrl : filesPathList)
-    {
-        const QFileInfo sourceInfo(sourceUrl.toLocalFile());
-        items.append({ sourceUrl, QDir(dstPath).filePath(sourceInfo.completeBaseName() + QStringLiteral(".wav")) });
-    }
+    for (const auto &file : filesPathList)
+        items.append({ file.first, file.second });
     m_wavImportQueue.start(std::move(items));
 }
 
@@ -403,25 +510,26 @@ void SdContentModel::cancelWavImportForWorkspaceChange()
     m_wavImportQueue.cancel(QObject::tr("Media import was cancelled because the workspace changed"));
 }
 
-void SdContentModel::addMidi(const QString &dstPath, const QList<QUrl> &filesPathList)
+void SdContentModel::addMidi(const QString &dstPath, const QList<QPair<QUrl, QString>> &filesPathList)
 {
-    if (!filesPathList.isEmpty() && !isSafeSongsDirectory(dstPath))
+    Q_UNUSED(dstPath);
+    for (const auto &file : filesPathList)
     {
-        ++m_failedItems;
-        m_importIssues.append(QObject::tr("Refusing to copy media outside of the SONGS folder"));
-        return;
-    }
-    for (const QUrl &fileUrl : filesPathList)
-    {
-        const QString sourcePath = fileUrl.toLocalFile();
+        const QString sourcePath = file.first.toLocalFile();
         const QFileInfo sourceInfo(sourcePath);
         if (sourcePath.isEmpty() || !sourceInfo.isFile() || !sourceInfo.isReadable())
         {
             ++m_failedItems;
-            m_importIssues.append(QObject::tr("Can't read selected MIDI file: %1").arg(fileUrl.toString()));
+            m_importIssues.append(QObject::tr("Can't read selected MIDI file: %1").arg(file.first.toString()));
             continue;
         }
-        const QString destinationPath = QDir(dstPath).filePath(sourceInfo.fileName());
+        const QString destinationPath = file.second;
+        if (!isSafeSongsDirectory(QFileInfo(destinationPath).absolutePath()))
+        {
+            ++m_failedItems;
+            m_importIssues.append(QObject::tr("Refusing to copy media outside of the SONGS folder"));
+            continue;
+        }
         const QFileInfo destinationInfo(destinationPath);
         if (destinationInfo.exists() || destinationInfo.isSymLink())
         {

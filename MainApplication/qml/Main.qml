@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtQuick.Window
 
 import QtQml
 
@@ -11,8 +12,8 @@ ApplicationWindow {
 
     property bool startupReady: false
 
-    width: 800
-    height: 400
+    width: Math.min(maximumWidth, Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75)))
+    height: Math.min(maximumHeight, Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75)))
 
     minimumWidth: 600
     maximumWidth: 2000
@@ -27,9 +28,9 @@ ApplicationWindow {
     }
     Component.onCompleted: {
         UiCore.initialize();
+        _mainWindow.show();
+        showStartupNotices();
         startupReady = true;
-        if (!UiCore.workspaceSelectionRequired)
-            _mainWindow.show();
     }
     title: "EgoGig" + " v." + Qt.application.version
 
@@ -40,10 +41,39 @@ ApplicationWindow {
         property alias workspacePath: _workspaceDiscoveryDialog.folderDialogCurrentFolder
     }
 
+    Settings {
+        id: _onboardingSettings
+        category: "Onboarding"
+        property bool tourCompleted: false
+        property bool dontShowTourAutomatically: true
+        property string lastAcknowledgedVersion: ""
+    }
+
+    property bool startupNoticesScheduled: false
+
+    function showPendingChangelog() {
+        const changelogEligible = OnboardingPolicy.isChangelogEligible(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
+        if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
+            return;
+        if (changelogEligible)
+            _changelogDialog.open();
+    }
+
+    function showStartupNotices() {
+        if (startupNoticesScheduled || !_mainWindow.visible)
+            return;
+        startupNoticesScheduled = true;
+        if (OnboardingPolicy.shouldAutoShowTour(_onboardingSettings.tourCompleted, _onboardingSettings.dontShowTourAutomatically)) {
+            _applicationTour.startTour();
+            return;
+        }
+        showPendingChangelog();
+    }
+
     WorkspaceDiscoveryDialog {
         id: _workspaceDiscoveryDialog
 
-        startupReady: _mainWindow.startupReady
+        startupReady: _mainWindow.startupReady && !_applicationTour.active && !_changelogDialog.visible
 
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
@@ -56,6 +86,7 @@ ApplicationWindow {
             _midiSettingsWindow.raise();
             _midiSettingsWindow.requestActivate();
         }
+        onStartTourRequested: _applicationTour.startTour()
     }
 
     MidiSettingsWindow {
@@ -75,6 +106,8 @@ ApplicationWindow {
         }
 
         Button {
+            id: _workspaceButton
+            objectName: "workspaceSelectorButton"
             Layout.columnSpan: 3
             Layout.fillWidth: true
 
@@ -94,6 +127,8 @@ ApplicationWindow {
         }
 
         VolumeControl {
+            id: _track1VolumeControl
+            objectName: "track1VolumeControl"
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -122,6 +157,8 @@ ApplicationWindow {
         }
 
         VolumeControl {
+            id: _track2VolumeControl
+            objectName: "track2VolumeControl"
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -165,6 +202,8 @@ ApplicationWindow {
         }
 
         VolumeControl {
+            id: _sdTrackVolumeControl
+            objectName: "sdTrackVolumeControl"
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -191,6 +230,37 @@ ApplicationWindow {
                 SoundCore.sdTrackREnabled = newValue;
             }
         }
+    }
+
+    OnboardingContent {
+        id: _onboardingContent
+        languageCode: UiCore.appLanguageCode
+    }
+
+    ApplicationTour {
+        id: _applicationTour
+        anchors.fill: parent
+        settings: _onboardingSettings
+        content: _onboardingContent
+        workspaceTarget: _workspaceButton
+        playlistTarget: _playlistEditor
+        sdContentTarget: _sdContentEditor
+        playbackTarget: _track1VolumeControl
+        playbackTargets: [_track1VolumeControl, _track2VolumeControl, _sdTrackVolumeControl]
+        onTourCompleted: {
+            _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
+            showPendingChangelog();
+        }
+        onTourDismissed: {
+            _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, false);
+        }
+    }
+
+    ChangelogDialog {
+        id: _changelogDialog
+        objectName: "changelogDialog"
+        htmlContent: _onboardingContent.changelogHtml
+        onAccepted: _onboardingSettings.lastAcknowledgedVersion = Qt.application.version
     }
 
     EditorNavigationController {
@@ -307,19 +377,29 @@ ApplicationWindow {
 
     CheckResultWindow {
         id: _checkResultWindow
-
         width: _mainWindow.width * 0.6
         height: _mainWindow.height * 0.5
-
         color: _mainWindow.color
     }
 
     Connections {
         target: UiCore
 
+        function onCheckingPlaylistsFinished(result) {
+            _checkResultWindow.textResult = result;
+            _checkResultWindow.show();
+        }
+
+        function onPlaylistLoadIssuesFound(issues) {
+            _checkResultWindow.textResult = issues;
+            _checkResultWindow.show();
+        }
+
         function onWorkspaceChanged() {
-            if (!UiCore.workspaceSelectionRequired)
+            if (!UiCore.workspaceSelectionRequired) {
                 _mainWindow.show();
+                Qt.callLater(showPendingChangelog);
+            }
         }
 
         function onErrorOccurred(description) {

@@ -20,20 +20,25 @@ This document contains approved future work only. It is intentionally ordered to
 **Onboarding state:**
 - Use existing `QSettings` persistence.
 - Track tour completion separately from the user's automatic-display preference. Disabling automatic display is not completion.
-- Show the tour on first launch unless the user has disabled automatic display.
+- Always show the first-run tour on first launch, even though the automatic-display checkbox defaults to checked. After the tour is completed, honor that preference for subsequent launches.
 - Keep **Help → Start Tour** available at all times.
 - Manual replay must not re-enable automatic display or reset completion state.
-- Before implementation, explicitly decide what dismissing an unfinished tour means and whether it resumes or starts again on the next launch.
+- Dismissing an unfinished tour leaves it incomplete; the next automatic launch starts again from the first step.
+- The “Don’t show automatically” checkbox defaults to checked and controls future automatic display after the first tour has been completed. The first automatic tour is shown even while this preference is checked.
+- Help → Start application tour is always available. Manual replay does not alter completion or automatic-display preference.
+- Changelog is shown when no acknowledgement baseline exists (including on a clean first launch) or when the current semantic application version is newer than the last acknowledged version. It remains pending while the tour is active or incomplete. Once the tour is completed, the changelog appears before workspace discovery when no workspace is selected; workspace discovery waits until the changelog is acknowledged or dismissed. The stored version advances only when the user acknowledges the changelog.
+- If both notices are eligible, show the tour first and leave the changelog pending until the tour is completed.
 
 **Changelog behavior:**
 - Persist the last acknowledged application version.
-- Compare it with the current application version at startup and show the changelog only for an acknowledged older version.
+- If no version has been acknowledged yet, show the current release changelog after the tour. Otherwise compare the stored version with the current application version and show the changelog only for a newer release.
 - Update the stored version only after acknowledgement, not merely on startup.
-- Define behavior for first installation/missing version, equal versions, and downgrades. First installation uses onboarding rather than an upgrade changelog.
-- Decide the changelog content source and presentation, and define precedence if onboarding and a changelog are both eligible at startup.
+- Define behavior for missing version, equal versions, and downgrades. A missing baseline makes the current release changelog eligible for both new and existing installations.
+- Changelog content is maintained as localized HTML Qt resources, separate from the dialog presentation. The tour takes precedence; the changelog remains pending until tour completion.
 
 **Acceptance criteria:**
-- TDD covers settings state transitions, first-run/upgrade decisions, manual replay, unfinished-tour dismissal, and notification precedence.
+- TDD covers automatic-tour preference/completion decisions and semantic version comparison, including first install, equal versions, upgrades, downgrades, and invalid version strings.
+- Manual replay uses the same tour sequence and never changes completion; dismissing any active tour does not mark it complete.
 - Geometry/visibility behavior is tested where reliable; remaining layout behavior is manually checked at supported window sizes.
 - Tour and changelog do not modify workspace, playlist, or media data.
 - Help/documentation describes the final user-facing behavior.

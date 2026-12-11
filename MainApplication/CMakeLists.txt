@@ -88,6 +88,7 @@ set_source_files_properties(
 
 qt6_add_resources(RCC_FILES
     icons.qrc
+    onboarding.qrc
 )
 
 qt_add_lrelease(
@@ -142,6 +143,8 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         media/sdcontentmodel.h
         midi/midi_settings.h
         uicore.h
+        onboardingpolicy.h
+        onboardingcontent.h
 )
 
 target_sources(${EGOGIG_APP_TARGET}
@@ -170,6 +173,8 @@ target_sources(${EGOGIG_APP_TARGET}
         media/wavimportqueue.cpp
         midi/midi_settings.cpp
         uicore.cpp
+        onboardingpolicy.cpp
+        onboardingcontent.cpp
         uicoredependencies.h
         uicoredependencies_p.h
         uicoredependencies.cpp

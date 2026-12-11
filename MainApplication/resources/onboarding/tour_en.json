@@ -1,0 +1,22 @@
+[
+    {
+        "title": "Workspace",
+        "description": "Welcome to EgoGig! This short tour introduces the main areas of the application and shows you where to find the key tools. Start by choosing the folder that represents your EgoGIG SD card."
+    },
+    {
+        "title": "Playlists",
+        "description": "Create and manage playlists here. Add songs from your workspace and arrange the set list."
+    },
+    {
+        "title": "SD-card content",
+        "description": "Browse the SD-card folder tree. Add WAV, MP3, or MIDI files, or drag in a folder to import its supported files and subfolders."
+    },
+    {
+        "title": "Playback levels",
+        "description": "Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content."
+    },
+    {
+        "title": "Help and documentation",
+        "description": "Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual."
+    }
+]

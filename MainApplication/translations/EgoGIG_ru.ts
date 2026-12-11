@@ -80,6 +80,22 @@
         <source>Error!</source>
         <translation>Ошибка!</translation>
     </message>
+    <message>
+        <source>What’s new in EgoGig</source>
+        <translation>Что нового в EgoGig</translation>
+    </message>
+    <message>
+        <source>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</source>
+        <translation>В этой версии появился встроенный обзор приложения и подготовлен механизм заметок к выпускам. В дальнейшем здесь будут отображаться изменения после обновления приложения.</translation>
+    </message>
+    <message>
+        <source>What’s new in EgoGig %1</source>
+        <translation>Что нового в EgoGig %1</translation>
+    </message>
+    <message>
+        <source>• Playlist manager now detects folders created, renamed, or removed outside the application.\n• MIDI settings can be edited in a dedicated window.\n• WAV import displays decoding progress.\n• Native platform menus better match the desktop environment.</source>
+        <translation>• Менеджер плейлистов обнаруживает папки, созданные, переименованные или удалённые вне приложения.\n• Настройки MIDI можно редактировать в отдельном окне.\n• При импорте WAV отображается прогресс декодирования.\n• Меню приложения лучше соответствуют стилю рабочей среды.</translation>
+    </message>
 </context>
 <context>
     <name>MainMenu</name>
@@ -187,6 +203,10 @@
         <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
     </message>
     <message><source>System default</source><translation>Системный по умолчанию</translation></message>
+    <message>
+        <source>Start application tour</source>
+        <translation>Начать обзор приложения</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -856,4 +876,71 @@
 <context><name>MainMenu</name><message><source>MIDI</source><translation>MIDI</translation></message><message><source>MIDI settings…</source><translation>Настройки MIDI…</translation></message></context>
 <context><name>MidiSettingsWindow</name><message><source>MIDI settings</source><translation>Настройки MIDI</translation></message><message><source>Configured MIDI commands are executed only on EgoGIG firmware version 1.04.01 and newer.</source><translation>Настроенные MIDI-команды выполняются только на прошивках EgoGIG версии 1.04.01 и новее.</translation></message><message><source>MIDI channel and transport commands</source><translation>MIDI-канал и команды управления</translation></message><message><source>MIDI channel</source><translation>MIDI-канал</translation></message><message><source>Program Change</source><translation>Program Change (смена программы)</translation></message><message><source>Control Change</source><translation>Control Change (изменение контроллера)</translation></message><message><source>Note</source><translation>Нота</translation></message><message><source>Song number mappings</source><translation>Соответствия номеров песен</translation></message><message><source>Song number</source><translation>Номер песни</translation></message><message><source>Save</source><translation>Сохранить</translation></message><message><source>Close</source><translation>Закрыть</translation></message><message><source>Unsaved changes</source><translation>Несохранённые изменения</translation></message><message><source>You have unsaved MIDI settings. Do you want to save them before closing?</source><translation>Настройки MIDI не сохранены. Сохранить изменения перед закрытием окна?</translation></message><message><source>Discard</source><translation>Не сохранять</translation></message><message><source>Cancel</source><translation>Отмена</translation></message></context>
 <context><name>MidiSettingsController</name><message><source>Play</source><translation>Воспроизведение</translation></message><message><source>Pause</source><translation>Пауза</translation></message><message><source>Stop</source><translation>Остановить</translation></message><message><source>Next song</source><translation>Следующая песня</translation></message><message><source>Previous song</source><translation>Предыдущая песня</translation></message><message><source>Select an active workspace before loading MIDI settings.</source><translation>Сначала выберите активную рабочую папку для загрузки настроек MIDI.</translation></message><message><source>MIDI control settings are not loaded.</source><translation>Настройки MIDI-команд не загружены.</translation></message><message><source>MIDI song mappings are not loaded.</source><translation>Соответствия MIDI-номеров песен не загружены.</translation></message><message><source>ctrl.ego must contain exactly 32 bytes.</source><translation>Файл ctrl.ego должен содержать ровно 32 байта.</translation></message><message><source>ctrl.ego contains an invalid MIDI channel.</source><translation>Файл ctrl.ego содержит недопустимый MIDI-канал.</translation></message><message><source>ctrl.ego contains an invalid MIDI command.</source><translation>Файл ctrl.ego содержит недопустимую MIDI-команду.</translation></message><message><source>midi_map.ego must contain exactly 256 bytes.</source><translation>Файл midi_map.ego должен содержать ровно 256 байт.</translation></message><message><source>midi_map.ego contains an invalid song mapping.</source><translation>Файл midi_map.ego содержит недопустимое соответствие песни.</translation></message><message><source>%1 must not be a symbolic link.</source><translation>%1 не должен быть символической ссылкой.</translation></message><message><source>%1 is not a regular file.</source><translation>%1 не является обычным файлом.</translation></message><message><source>Can't read %1: %2</source><translation>Не удалось прочитать %1: %2</translation></message><message><source>Can't write %1: %2</source><translation>Не удалось записать %1: %2</translation></message><message><source>Can't write the complete %1 file: %2</source><translation>Не удалось полностью записать файл %1: %2</translation></message><message><source>Can't preserve permissions for %1.</source><translation>Не удалось сохранить права доступа для %1.</translation></message><message><source>Can't replace %1: %2</source><translation>Не удалось заменить %1: %2</translation></message><message><source>The active workspace is unavailable.</source><translation>Активная рабочая папка недоступна.</translation></message></context>
+<context>
+    <name>ApplicationTour</name>
+    <message>
+        <source>Application tour</source>
+        <translation>Обзор приложения</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 из %2</translation>
+    </message>
+    <message>
+        <source>Close tour</source>
+        <translation>Закрыть обзор</translation>
+    </message>
+    <message>
+        <source>Workspace</source>
+        <translation>Рабочая папка</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
+    <message>
+        <source>SD-card content</source>
+        <translation>Содержимое SD-карты</translation>
+    </message>
+    <message>
+        <source>Playback levels</source>
+        <translation>Уровни воспроизведения</translation>
+    </message>
+    <message>
+        <source>Help and documentation</source>
+        <translation>Помощь и документация</translation>
+    </message>
+    <message>
+        <source>Choose the folder that represents your EgoGIG SD card.</source>
+        <translation>Выберите папку, соответствующую SD-карте EgoGIG.</translation>
+    </message>
+    <message>
+        <source>Create and manage playlists here. Add songs from your workspace and arrange the set list.</source>
+        <translation>Здесь можно создавать плейлисты и управлять ими. Добавляйте композиции из рабочей папки и меняйте порядок.</translation>
+    </message>
+    <message>
+        <source>Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here.</source>
+        <translation>Просматривайте дерево папок SD-карты. Сюда можно перетаскивать WAV- и MIDI-файлы, а также папки.</translation>
+    </message>
+    <message>
+        <source>Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content.</source>
+        <translation>Настраивайте уровень и отключение звука дорожек. Эти регуляторы доступны при работе с плейлистами и содержимым SD-карты.</translation>
+    </message>
+    <message>
+        <source>Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.</source>
+        <translation>В меню «Помощь» можно в любой момент повторить обзор, перейти на сайты AMT и EgoGig или открыть руководство устройства.</translation>
+    </message>
+    <message>
+        <source>Don’t show automatically</source>
+        <translation>Больше не показывать</translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation>Завершить</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Далее</translation>
+    </message>
+</context>
 </TS>
