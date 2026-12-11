@@ -28,10 +28,8 @@ ApplicationWindow {
     Component.onCompleted: {
         UiCore.initialize();
         startupReady = true;
-        if (!UiCore.workspaceSelectionRequired) {
-            _mainWindow.show();
-            Qt.callLater(showStartupNotices);
-        }
+        _mainWindow.show();
+        Qt.callLater(showStartupNotices);
     }
     title: "EgoGig" + " v." + Qt.application.version
 
@@ -53,6 +51,8 @@ ApplicationWindow {
     property bool startupNoticesScheduled: false
 
     function showPendingChangelog() {
+        if (UiCore.workspaceSelectionRequired)
+            return;
         if (OnboardingPolicy.isVersionNewer(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion))
             _changelogDialog.open();
     }
@@ -74,7 +74,7 @@ ApplicationWindow {
     WorkspaceDiscoveryDialog {
         id: _workspaceDiscoveryDialog
 
-        startupReady: _mainWindow.startupReady
+        startupReady: _mainWindow.startupReady && !_applicationTour.active
 
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
@@ -388,7 +388,7 @@ ApplicationWindow {
         function onWorkspaceChanged() {
             if (!UiCore.workspaceSelectionRequired) {
                 _mainWindow.show();
-                Qt.callLater(showStartupNotices);
+                Qt.callLater(showPendingChangelog);
             }
         }
 

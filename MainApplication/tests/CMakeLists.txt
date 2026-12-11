@@ -314,6 +314,7 @@
     )
     target_link_libraries(onboardingpolicy_tests PRIVATE
         Qt6::Core
+        Qt6::Qml
         Qt6::Test
     )
     add_test(NAME onboardingpolicy_tests COMMAND onboardingpolicy_tests)

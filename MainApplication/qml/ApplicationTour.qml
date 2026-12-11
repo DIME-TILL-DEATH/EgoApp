@@ -48,7 +48,11 @@ Item {
         if (!target || !target.visible)
             return Qt.rect(0, 0, 0, 0)
         const point = target.mapToItem(root, 0, 0)
-        return Qt.rect(point.x - 6, point.y - 6, target.width + 12, target.height + 12)
+        const left = Math.max(0, point.x - 6)
+        const top = Math.max(0, point.y - 6)
+        const right = Math.min(root.width, point.x + target.width + 6)
+        const bottom = Math.min(root.height, point.y + target.height + 6)
+        return Qt.rect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
     }
     readonly property rect highlightRect: targetGeometry()
     readonly property bool hasHighlight: currentTarget() !== null
@@ -111,14 +115,15 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 20
+        y: root.hasHighlight && root.highlightRect.y > parent.height * 0.55
+           ? 20 : parent.height - height - 20
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window
         border.color: systemPalette.mid
         border.width: 1
         implicitHeight: cardLayout.implicitHeight + 32
+        height: implicitHeight
 
         ColumnLayout {
             id: cardLayout
