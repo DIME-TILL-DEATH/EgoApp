@@ -26,7 +26,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Dismissing an unfinished tour leaves it incomplete; the next automatic launch starts again from the first step.
 - The “Don’t show automatically” checkbox defaults to checked and controls future automatic display after the first tour has been completed. The first automatic tour is shown even while this preference is checked.
 - Help → Start application tour is always available. Manual replay does not alter completion or automatic-display preference.
-- Changelog is shown when no acknowledgement baseline exists (including on a clean first launch) or when the current semantic application version is newer than the last acknowledged version. The changelog remains pending while the tour is active or incomplete, then appears after the tour is completed and a workspace is available. The stored version advances only when the user acknowledges the changelog.
+- Changelog is shown when no acknowledgement baseline exists (including on a clean first launch) or when the current semantic application version is newer than the last acknowledged version. It remains pending while the tour is active or incomplete. Once the tour is completed, the changelog appears before workspace discovery when no workspace is selected; workspace discovery waits until the changelog is acknowledged or dismissed. The stored version advances only when the user acknowledges the changelog.
 - If both notices are eligible, show the tour first and leave the changelog pending until the tour is completed.
 
 **Changelog behavior:**
