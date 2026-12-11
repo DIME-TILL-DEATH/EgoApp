@@ -27,6 +27,7 @@ ApplicationWindow {
     }
     Component.onCompleted: {
         UiCore.initialize();
+        firstInstallation = UiCore.workspacePath.length === 0;
         _mainWindow.show();
         showStartupNotices();
         startupReady = true;
@@ -49,11 +50,13 @@ ApplicationWindow {
     }
 
     property bool startupNoticesScheduled: false
+    property bool firstInstallation: true
 
     function showPendingChangelog() {
         if (UiCore.workspaceSelectionRequired)
             return;
-        const changelogEligible = OnboardingPolicy.isVersionNewer(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
+        const changelogEligible = OnboardingPolicy.isChangelogEligible(
+                    Qt.application.version, _onboardingSettings.lastAcknowledgedVersion, firstInstallation);
         if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
             return;
         if (changelogEligible)
@@ -68,7 +71,7 @@ ApplicationWindow {
             _applicationTour.startTour();
             return;
         }
-        if (_onboardingSettings.lastAcknowledgedVersion.length === 0)
+        if (firstInstallation && _onboardingSettings.lastAcknowledgedVersion.length === 0)
             _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
         showPendingChangelog();
     }
@@ -241,7 +244,7 @@ ApplicationWindow {
         playbackTarget: _track1VolumeControl
         onTourCompleted: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
-            if (_onboardingSettings.lastAcknowledgedVersion.length === 0)
+            if (firstInstallation && _onboardingSettings.lastAcknowledgedVersion.length === 0)
                 _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
             showPendingChangelog();
         }
