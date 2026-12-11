@@ -5,7 +5,7 @@
 **Updated:** 2026-12-11  
 **Integration branch:** `dev`  
 **Active topic branch:** `feature/application-tour`  
-**Active PR:** implementation in progress
+**Active PR:** [#59 — Application tour and changelog](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59)
 
 ## Current state
 
@@ -55,8 +55,8 @@ The approved behavior is now fixed:
 - The tour is informational and does not create/select workspaces or change playlists/media.
 - An acknowledged older application version triggers the changelog. First installation establishes its initial version baseline after completing the first tour. If both tour and changelog are due, the tour is shown first and changelog remains pending.
 
-Implementation is being developed on `feature/application-tour`. CI and runtime validation are still required before describing this feature as complete.
+Implementation is being developed on `feature/application-tour` and reviewed in [PR #59](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59). The first CI attempt identified formatting-only failures in the new C++/QML files; formatting was corrected in commit `34b681d`. The first run's platform jobs were cancelled as the branch was updated, so the latest head still needs a fresh complete CI run. Runtime/manual validation is also outstanding.
 
 ## Next action
 
-Finish the Application Tour QML integration, review translation catalogs and formatting, then open a PR to `dev` and use CI as the validation loop. Do not merge without owner approval.
+Verify the latest PR #59 head with a complete CI run, fix any compile/test/formatting failures on the same branch, and manually validate first-run, dismissal, Help replay, and changelog behavior on desktop platforms. Do not merge without owner approval.
