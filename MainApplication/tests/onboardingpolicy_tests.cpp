@@ -27,6 +27,23 @@ private slots:
         QCOMPARE(policy.shouldAutoShowTour(completed, dontShow), expected);
     }
 
+    void closingTourPreservesCompletionState()
+    {
+        const OnboardingPolicy policy;
+        QVERIFY(!policy.completionAfterSession(false, false));
+        QVERIFY(policy.completionAfterSession(false, true));
+        QVERIFY(policy.completionAfterSession(true, false));
+        QVERIFY(policy.completionAfterSession(true, true));
+    }
+
+    void changelogWaitsUntilTourIsFinished()
+    {
+        const OnboardingPolicy policy;
+        QVERIFY(policy.shouldDeferChangelog(true, true));
+        QVERIFY(!policy.shouldDeferChangelog(false, true));
+        QVERIFY(!policy.shouldDeferChangelog(true, false));
+    }
+
     void changelogRequiresAnAcknowledgedOlderVersion()
     {
         const OnboardingPolicy policy;

@@ -18,6 +18,7 @@ Item {
     property int step: 0
     readonly property int stepCount: 5
     signal tourCompleted
+    signal tourDismissed
 
     function startTour() {
         step = 0
@@ -25,6 +26,7 @@ Item {
     }
     function closeTour() {
         active = false
+        tourDismissed()
     }
     function nextStep() {
         if (step + 1 < stepCount)

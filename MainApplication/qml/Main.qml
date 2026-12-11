@@ -53,7 +53,11 @@ ApplicationWindow {
     function showPendingChangelog() {
         if (UiCore.workspaceSelectionRequired)
             return;
-        if (OnboardingPolicy.isVersionNewer(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion))
+        const changelogEligible = OnboardingPolicy.isVersionNewer(
+                    Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
+        if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active, changelogEligible))
+            return;
+        if (changelogEligible)
             _changelogDialog.open();
     }
 
@@ -238,17 +242,22 @@ ApplicationWindow {
         sdContentTarget: _sdContentEditor
         playbackTarget: _track1VolumeControl
         onTourCompleted: {
-            _onboardingSettings.tourCompleted = true;
+            _onboardingSettings.tourCompleted =
+                    OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
             if (_onboardingSettings.lastAcknowledgedVersion.length === 0)
                 _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
             showPendingChangelog();
+        }
+        onTourDismissed: {
+            _onboardingSettings.tourCompleted =
+                    OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, false);
         }
     }
 
     Dialog {
         id: _changelogDialog
         objectName: "changelogDialog"
-        title: qsTr("What’s new in EgoGig")
+        title: qsTr("What’s new in EgoGig %1").arg(Qt.application.version)
         modal: true
         anchors.centerIn: Overlay.overlay
         width: Math.min(_mainWindow.width - 40, 520)
@@ -256,7 +265,7 @@ ApplicationWindow {
         contentItem: Label {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: qsTr("This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.")
+            text: qsTr("• Playlist manager now detects folders created, renamed, or removed outside the application.\n• MIDI settings can be edited in a dedicated window.\n• WAV import displays decoding progress.\n• Native platform menus better match the desktop environment.")
         }
         onAccepted: _onboardingSettings.lastAcknowledgedVersion = Qt.application.version
     }

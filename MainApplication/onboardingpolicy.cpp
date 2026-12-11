@@ -12,6 +12,16 @@ bool OnboardingPolicy::shouldAutoShowTour(bool tourCompleted, bool dontShowTourA
     return !tourCompleted || !dontShowTourAutomatically;
 }
 
+bool OnboardingPolicy::completionAfterSession(bool wasCompleted, bool finished) const
+{
+    return wasCompleted || finished;
+}
+
+bool OnboardingPolicy::shouldDeferChangelog(bool tourActive, bool changelogEligible) const
+{
+    return tourActive && changelogEligible;
+}
+
 bool OnboardingPolicy::isVersionNewer(const QString &currentVersion,
                                       const QString &lastAcknowledgedVersion) const
 {
