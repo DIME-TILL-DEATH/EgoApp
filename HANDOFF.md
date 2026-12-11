@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-11  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
-**Active PR:** none
+**Active topic branch:** `feature/application-tour`  
+**Active PR:** implementation in progress
 
 ## Current state
 
@@ -45,6 +45,18 @@ The roadmap's external-playlist-directory refresh item is complete and has been 
 - Windows x64 minimum: Windows 10 1809; Windows ARM64 remains experimental. Linux baseline: Ubuntu 22.04.
 - CMake minimum: 3.25 for all supported Qt configurations.
 
+## Application tour implementation checkpoint
+
+The approved behavior is now fixed:
+- First automatic launch shows the tour even though **Don’t show automatically** defaults to checked.
+- Tour completion and the automatic-display preference are stored independently in QSettings.
+- Closing before the final step does not mark completion; a later automatic launch restarts from step one.
+- Help → Start application tour always works. Manual replay does not reset completion or alter the checkbox preference.
+- The tour is informational and does not create/select workspaces or change playlists/media.
+- An acknowledged older application version triggers the changelog. First installation establishes its initial version baseline after completing the first tour. If both tour and changelog are due, the tour is shown first and changelog remains pending.
+
+Implementation is being developed on `feature/application-tour`. CI and runtime validation are still required before describing this feature as complete.
+
 ## Next action
 
-Start with roadmap item **1.1 — Informational application tour and changelog**. Before implementation, inspect the current QML layout, Help menu, application version source, and QSettings usage; settle the two open product decisions (unfinished-tour dismissal and onboarding-versus-changelog precedence). Write failing tests for the state/decision logic first, then implement the QML tour and keep the user-facing help/documentation current.
+Finish the Application Tour QML integration, review translation catalogs and formatting, then open a PR to `dev` and use CI as the validation loop. Do not merge without owner approval.

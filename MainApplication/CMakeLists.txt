@@ -142,6 +142,7 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         media/sdcontentmodel.h
         midi/midi_settings.h
         uicore.h
+        onboardingpolicy.h
 )
 
 target_sources(${EGOGIG_APP_TARGET}
@@ -170,6 +171,7 @@ target_sources(${EGOGIG_APP_TARGET}
         media/wavimportqueue.cpp
         midi/midi_settings.cpp
         uicore.cpp
+        onboardingpolicy.cpp
         uicoredependencies.h
         uicoredependencies_p.h
         uicoredependencies.cpp

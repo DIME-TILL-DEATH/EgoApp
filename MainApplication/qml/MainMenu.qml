@@ -8,6 +8,7 @@ Platform.MenuBar {
 
     signal findEgoGigSdCardRequested
     signal midiSettingsRequested
+    signal startTourRequested
 
     Platform.Menu {
         objectName: "fileMenu"
@@ -93,6 +94,14 @@ Platform.MenuBar {
     Platform.Menu {
         objectName: "helpMenu"
         title: qsTr("Help")
+
+        Platform.MenuItem {
+            objectName: "startTourAction"
+            text: qsTr("Start application tour")
+            onTriggered: mainMenu.startTourRequested()
+        }
+
+        Platform.MenuSeparator {}
 
         Platform.MenuItem {
             text: qsTr("AMT web site")

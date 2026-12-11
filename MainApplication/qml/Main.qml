@@ -28,8 +28,10 @@ ApplicationWindow {
     Component.onCompleted: {
         UiCore.initialize();
         startupReady = true;
-        if (!UiCore.workspaceSelectionRequired)
+        if (!UiCore.workspaceSelectionRequired) {
             _mainWindow.show();
+            Qt.callLater(showStartupNotices);
+        }
     }
     title: "EgoGig" + " v." + Qt.application.version
 
@@ -38,6 +40,35 @@ ApplicationWindow {
         property alias height: _mainWindow.height
 
         property alias workspacePath: _workspaceDiscoveryDialog.folderDialogCurrentFolder
+    }
+
+    Settings {
+        id: _onboardingSettings
+        category: "Onboarding"
+        property bool tourCompleted: false
+        property bool dontShowTourAutomatically: true
+        property string lastAcknowledgedVersion: ""
+    }
+
+    property bool startupNoticesScheduled: false
+
+    function showPendingChangelog() {
+        if (OnboardingPolicy.isVersionNewer(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion))
+            _changelogDialog.open();
+    }
+
+    function showStartupNotices() {
+        if (startupNoticesScheduled || !_mainWindow.visible)
+            return;
+        startupNoticesScheduled = true;
+        if (OnboardingPolicy.shouldAutoShowTour(_onboardingSettings.tourCompleted,
+                                                _onboardingSettings.dontShowTourAutomatically)) {
+            _applicationTour.startTour();
+            return;
+        }
+        if (_onboardingSettings.lastAcknowledgedVersion.length === 0)
+            _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
+        showPendingChangelog();
     }
 
     WorkspaceDiscoveryDialog {
@@ -56,6 +87,7 @@ ApplicationWindow {
             _midiSettingsWindow.raise();
             _midiSettingsWindow.requestActivate();
         }
+        onStartTourRequested: _applicationTour.startTour()
     }
 
     MidiSettingsWindow {
@@ -75,6 +107,8 @@ ApplicationWindow {
         }
 
         Button {
+            id: _workspaceButton
+            objectName: "workspaceSelectorButton"
             Layout.columnSpan: 3
             Layout.fillWidth: true
 
@@ -94,6 +128,8 @@ ApplicationWindow {
         }
 
         VolumeControl {
+            id: _track1VolumeControl
+            objectName: "track1VolumeControl"
             Layout.preferredWidth: parent.width / 9 / 2
             Layout.fillHeight: true
 
@@ -191,6 +227,38 @@ ApplicationWindow {
                 SoundCore.sdTrackREnabled = newValue;
             }
         }
+    }
+
+    ApplicationTour {
+        id: _applicationTour
+        anchors.fill: parent
+        settings: _onboardingSettings
+        workspaceTarget: _workspaceButton
+        playlistTarget: _playlistEditor
+        sdContentTarget: _sdContentEditor
+        playbackTarget: _track1VolumeControl
+        onTourCompleted: {
+            _onboardingSettings.tourCompleted = true;
+            if (_onboardingSettings.lastAcknowledgedVersion.length === 0)
+                _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
+            showPendingChangelog();
+        }
+    }
+
+    Dialog {
+        id: _changelogDialog
+        objectName: "changelogDialog"
+        title: qsTr("What’s new in EgoGig")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(_mainWindow.width - 40, 520)
+        standardButtons: Dialog.Ok
+        contentItem: Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: qsTr("This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.")
+        }
+        onAccepted: _onboardingSettings.lastAcknowledgedVersion = Qt.application.version
     }
 
     EditorNavigationController {
@@ -318,8 +386,10 @@ ApplicationWindow {
         target: UiCore
 
         function onWorkspaceChanged() {
-            if (!UiCore.workspaceSelectionRequired)
+            if (!UiCore.workspaceSelectionRequired) {
                 _mainWindow.show();
+                Qt.callLater(showStartupNotices);
+            }
         }
 
         function onErrorOccurred(description) {
