@@ -7,7 +7,9 @@ Item {
     objectName: "applicationTour"
     visible: active
     z: 1000
-    SystemPalette { id: systemPalette }
+    SystemPalette {
+        id: systemPalette
+    }
 
     property var settings
     property Item workspaceTarget
@@ -21,46 +23,48 @@ Item {
     signal tourDismissed
 
     function startTour() {
-        step = 0
-        active = true
+        step = 0;
+        active = true;
     }
     function closeTour() {
-        active = false
-        tourDismissed()
+        active = false;
+        tourDismissed();
     }
     function nextStep() {
         if (step + 1 < stepCount)
-            step += 1
+            step += 1;
         else {
-            active = false
-            tourCompleted()
+            active = false;
+            tourCompleted();
         }
     }
     function currentTarget() {
         switch (step) {
-        case 0: return workspaceTarget
-        case 1: return playlistTarget
-        case 2: return sdContentTarget
-        case 3: return playbackTarget
-        default: return null
+        case 0:
+            return workspaceTarget;
+        case 1:
+            return playlistTarget;
+        case 2:
+            return sdContentTarget;
+        case 3:
+            return playbackTarget;
+        default:
+            return null;
         }
     }
     function targetGeometry() {
-        const target = currentTarget()
+        const target = currentTarget();
         if (!target || !target.visible)
-            return Qt.rect(0, 0, 0, 0)
-        const point = target.mapToItem(root, 0, 0)
-        const left = Math.max(0, point.x - 6)
-        const top = Math.max(0, point.y - 6)
-        const right = Math.min(root.width, point.x + target.width + 6)
-        const bottom = Math.min(root.height, point.y + target.height + 6)
-        return Qt.rect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
+            return Qt.rect(0, 0, 0, 0);
+        const point = target.mapToItem(root, 0, 0);
+        const left = Math.max(0, point.x - 6);
+        const top = Math.max(0, point.y - 6);
+        const right = Math.min(root.width, point.x + target.width + 6);
+        const bottom = Math.min(root.height, point.y + target.height + 6);
+        return Qt.rect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
     }
     readonly property rect highlightRect: targetGeometry()
-    readonly property bool hasHighlight: currentTarget() !== null
-                                         && currentTarget().visible
-                                         && highlightRect.width > 0
-                                         && highlightRect.height > 0
+    readonly property bool hasHighlight: currentTarget() !== null && currentTarget().visible && highlightRect.width > 0 && highlightRect.height > 0
 
     MouseArea {
         anchors.fill: parent
@@ -72,7 +76,8 @@ Item {
     }
     Rectangle {
         z: 1
-        x: 0; y: 0
+        x: 0
+        y: 0
         width: parent.width
         height: root.hasHighlight ? root.highlightRect.y : parent.height
         color: "#B8000000"
@@ -117,8 +122,7 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.hasHighlight && root.highlightRect.y > parent.height * 0.55
-           ? 20 : parent.height - height - 20
+        y: root.hasHighlight && root.highlightRect.y > parent.height * 0.55 ? 20 : parent.height - height - 20
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window
@@ -155,19 +159,12 @@ Item {
                 wrapMode: Text.WordWrap
                 font.bold: true
                 font.pixelSize: 16
-                text: [qsTr("Workspace"), qsTr("Playlists"), qsTr("SD-card content"),
-                       qsTr("Playback levels"), qsTr("Help and documentation")][root.step]
+                text: [qsTr("Workspace"), qsTr("Playlists"), qsTr("SD-card content"), qsTr("Playback levels"), qsTr("Help and documentation")][root.step]
             }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: [
-                    qsTr("Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now."),
-                    qsTr("Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data."),
-                    qsTr("Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour."),
-                    qsTr("Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content."),
-                    qsTr("Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.")
-                ][root.step]
+                text: [qsTr("Choose the folder that represents your EgoGIG SD card. The tour is informational: you can explore the application without selecting a workspace now."), qsTr("Create and manage playlists here. Add songs from your workspace and arrange the set list; the tour never creates or changes playlist data."), qsTr("Browse the SD-card folder tree. You can add WAV or MIDI files and folders by dragging them here; nothing is imported during this tour."), qsTr("Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content."), qsTr("Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.")][root.step]
             }
             CheckBox {
                 objectName: "dontShowTourAutomaticallyCheckBox"
@@ -176,12 +173,14 @@ Item {
                 checked: root.settings ? root.settings.dontShowTourAutomatically : true
                 onToggled: {
                     if (root.settings)
-                        root.settings.dontShowTourAutomatically = checked
+                        root.settings.dontShowTourAutomatically = checked;
                 }
             }
             RowLayout {
                 Layout.fillWidth: true
-                Item { Layout.fillWidth: true }
+                Item {
+                    Layout.fillWidth: true
+                }
                 Button {
                     text: root.step === root.stepCount - 1 ? qsTr("Finish") : qsTr("Next")
                     highlighted: true

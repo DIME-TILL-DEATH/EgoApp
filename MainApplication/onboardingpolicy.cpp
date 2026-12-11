@@ -22,8 +22,7 @@ bool OnboardingPolicy::shouldDeferChangelog(bool tourActive, bool changelogEligi
     return tourActive && changelogEligible;
 }
 
-bool OnboardingPolicy::isVersionNewer(const QString &currentVersion,
-                                      const QString &lastAcknowledgedVersion) const
+bool OnboardingPolicy::isVersionNewer(const QString &currentVersion, const QString &lastAcknowledgedVersion) const
 {
     if (lastAcknowledgedVersion.trimmed().isEmpty())
         return false;

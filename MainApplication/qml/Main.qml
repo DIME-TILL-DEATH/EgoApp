@@ -53,8 +53,7 @@ ApplicationWindow {
     function showPendingChangelog() {
         if (UiCore.workspaceSelectionRequired)
             return;
-        const changelogEligible = OnboardingPolicy.isVersionNewer(
-                    Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
+        const changelogEligible = OnboardingPolicy.isVersionNewer(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
         if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active, changelogEligible))
             return;
         if (changelogEligible)
@@ -65,8 +64,7 @@ ApplicationWindow {
         if (startupNoticesScheduled || !_mainWindow.visible)
             return;
         startupNoticesScheduled = true;
-        if (OnboardingPolicy.shouldAutoShowTour(_onboardingSettings.tourCompleted,
-                                                _onboardingSettings.dontShowTourAutomatically)) {
+        if (OnboardingPolicy.shouldAutoShowTour(_onboardingSettings.tourCompleted, _onboardingSettings.dontShowTourAutomatically)) {
             _applicationTour.startTour();
             return;
         }
@@ -242,15 +240,13 @@ ApplicationWindow {
         sdContentTarget: _sdContentEditor
         playbackTarget: _track1VolumeControl
         onTourCompleted: {
-            _onboardingSettings.tourCompleted =
-                    OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
+            _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
             if (_onboardingSettings.lastAcknowledgedVersion.length === 0)
                 _onboardingSettings.lastAcknowledgedVersion = Qt.application.version;
             showPendingChangelog();
         }
         onTourDismissed: {
-            _onboardingSettings.tourCompleted =
-                    OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, false);
+            _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, false);
         }
     }
 
