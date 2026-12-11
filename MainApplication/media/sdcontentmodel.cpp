@@ -189,8 +189,8 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
 
     QList<QPair<QUrl, QString>> midiFiles;
     QList<QPair<QUrl, QString>> audioFiles;
-    const auto appendSupportedFile = [this, &midiFiles, &audioFiles](const QString &sourcePath,
-                                                                    const QString &destinationDirectory)
+    const auto appendSupportedFile =
+            [this, &midiFiles, &audioFiles](const QString &sourcePath, const QString &destinationDirectory)
     {
         const QFileInfo sourceInfo(sourcePath);
         const QString suffix = sourceInfo.suffix();
@@ -214,8 +214,10 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
             return;
         }
 
-        const QString destinationPath = QDir(destinationDirectory).filePath(
-                isMidi ? sourceInfo.fileName() : sourceInfo.completeBaseName() + QStringLiteral(".wav"));
+        const QString destinationPath =
+                QDir(destinationDirectory)
+                        .filePath(isMidi ? sourceInfo.fileName()
+                                         : sourceInfo.completeBaseName() + QStringLiteral(".wav"));
         const QPair<QUrl, QString> item { QUrl::fromLocalFile(sourcePath), destinationPath };
         if (isMidi)
             midiFiles.append(item);
@@ -256,8 +258,7 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
         }
 
         const QDir sourceDirectory(sourceInfo.absoluteFilePath());
-        QDirIterator iterator(sourceInfo.absoluteFilePath(),
-                              QDir::Files | QDir::Readable | QDir::NoSymLinks,
+        QDirIterator iterator(sourceInfo.absoluteFilePath(), QDir::Files | QDir::Readable | QDir::NoSymLinks,
                               QDirIterator::Subdirectories);
         while (iterator.hasNext())
         {

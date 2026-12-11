@@ -448,11 +448,9 @@ private slots:
         const QString firstSource = QDir(sourceFolder).filePath(QStringLiteral("intro.mid"));
         const QString nestedSource = QDir(nestedFolder).filePath(QStringLiteral("track.mid"));
         const QString ignoredSource = QDir(sourceFolder).filePath(QStringLiteral("notes.txt"));
-        const QList<QPair<QString, QByteArray>> fixtures {
-            { firstSource, QByteArray("first midi") },
-            { nestedSource, QByteArray("nested midi") },
-            { ignoredSource, QByteArray("ignore") }
-        };
+        const QList<QPair<QString, QByteArray>> fixtures { { firstSource, QByteArray("first midi") },
+                                                           { nestedSource, QByteArray("nested midi") },
+                                                           { ignoredSource, QByteArray("ignore") } };
         for (const auto &entry : fixtures)
         {
             QFile file(entry.first);
