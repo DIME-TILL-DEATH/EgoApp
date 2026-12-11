@@ -457,7 +457,7 @@ private slots:
         {
             QFile file(entry.first);
             QVERIFY(file.open(QIODevice::WriteOnly));
-            QCOMPARE(file.write(entry.second), entry.second.size());
+            QCOMPARE(file.write(entry.second), qint64(entry.second.size()));
         }
 
         SdContentModel model;

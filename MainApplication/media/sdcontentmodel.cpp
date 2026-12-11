@@ -479,7 +479,7 @@ void SdContentModel::addMidi(const QString &dstPath, const QList<QPair<QUrl, QSt
         if (sourcePath.isEmpty() || !sourceInfo.isFile() || !sourceInfo.isReadable())
         {
             ++m_failedItems;
-            m_importIssues.append(QObject::tr("Can't read selected MIDI file: %1").arg(fileUrl.toString()));
+            m_importIssues.append(QObject::tr("Can't read selected MIDI file: %1").arg(file.first.toString()));
             continue;
         }
         const QString destinationPath = file.second;
