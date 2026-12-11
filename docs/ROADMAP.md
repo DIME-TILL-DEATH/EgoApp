@@ -38,7 +38,6 @@ This document contains approved future work only. It is intentionally ordered to
 - Tour and changelog do not modify workspace, playlist, or media data.
 - Help/documentation describes the final user-facing behavior.
 
-
 ## 2 Settings abstraction and adapter organization
 
 **Goal:** Isolate application settings persistence from workspace and UI composition without changing stored keys, values, or startup behavior.
@@ -56,30 +55,13 @@ This document contains approved future work only. It is intentionally ordered to
 - Workspace and localization depend on a narrow settings abstraction rather than UI composition internals.
 - Tests cover persistence failure and rollback behavior; normal startup and language-preference behavior remain unchanged.
 
-## 3 Refresh playlist model when directories are created externally
+## Completed roadmap work
 
-**Problem:** The playlist list/model does not refresh when a playlist directory is created outside EgoApp under the workspace playlist root or inside an existing nested playlist directory. The SD-content model already reacts efficiently to filesystem changes; playlist discovery should provide equivalent behavior.
+### Playlist model refresh for externally created directories
 
-**Goal:** Keep the playlist model synchronized with externally created playlist directories without requiring an application restart or manual refresh.
+**Status:** Completed and integrated into `dev`.
 
-**Implementation plan:**
-- Trace the existing SdContentModel filesystem-watch strategy and the playlist discovery/ownership flow in PlaylistRepository, PlaylistService, and PlaylistModel; reuse the proven approach where the responsibilities align rather than duplicating unrelated media-model logic.
-- Add efficient filesystem monitoring for the playlist root and its nested directories. Ensure newly created directories are themselves watched so subsequent changes at deeper levels are detected.
-- Coalesce bursts of filesystem notifications (for example, with a short debounce) and refresh playlist discovery on the model-owning thread.
-- Handle watcher limitations and lifecycle correctly: re-arm watches when directories are added or removed, recover from invalidated paths, and avoid duplicate connections or stale watched paths.
-- Keep externally created directories read-only from the refresh perspective: discovering them must not rewrite, rename, or otherwise mutate user files.
-- Preserve existing playlist selection/current-playlist behavior when the discovered model changes, and avoid unnecessary model resets when the discovered set is unchanged.
-
-**TDD and regression coverage:**
-- Creating a playlist directory under the root becomes visible without restarting the application.
-- Creating a nested directory under an already watched directory becomes visible; creating another directory inside that new directory is also detected.
-- Multiple rapid filesystem notifications result in a coherent refresh without duplicate playlist entries or excessive repeated scans.
-- Removing/renaming directories and recreating watched paths restores monitoring correctly.
-- Existing playlist selection and model indexes/notifications remain valid across discovery updates.
-- Filesystem access failures do not corrupt the current model or alter playlist contents.
-
-**Acceptance criteria:**
-- External directory creation is reflected automatically at every supported nesting level.
-- Monitoring is event-driven and efficient, following the established SdContentModel approach; no continuous polling loop is introduced.
-- Model updates obey Qt Model/View notification contracts and preserve current selection where possible.
-- Automated tests cover watcher behavior and lifecycle edge cases; architecture documentation is updated with the final ownership and refresh responsibilities.
+- External playlist directory discovery, including nested/deep directories, is implemented and merged via [PR #53](https://github.com/DIME-TILL-DEATH/EgoApp/pull/53).
+- External rename/deletion reconciliation and preservation of unchanged playlist models are implemented via [PR #54](https://github.com/DIME-TILL-DEATH/EgoApp/pull/54).
+- Regression coverage includes watcher lifecycle, nested discovery, external rename/removal, and preservation of active selection/model state.
+- CI passed for macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and repository formatting in [run #48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951).
