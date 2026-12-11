@@ -18,11 +18,8 @@ bool OnboardingPolicy::isVersionNewer(const QString &currentVersion,
     if (lastAcknowledgedVersion.trimmed().isEmpty())
         return false;
 
-    QVersionNumber current;
-    QVersionNumber acknowledged;
-    const QVersionNumber parsedCurrent = QVersionNumber::fromString(currentVersion, &current);
-    const QVersionNumber parsedAcknowledged =
-            QVersionNumber::fromString(lastAcknowledgedVersion, &acknowledged);
+    const QVersionNumber parsedCurrent = QVersionNumber::fromString(currentVersion);
+    const QVersionNumber parsedAcknowledged = QVersionNumber::fromString(lastAcknowledgedVersion);
     if (parsedCurrent.isNull() || parsedAcknowledged.isNull())
         return false;
 
