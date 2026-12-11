@@ -39,6 +39,9 @@ jobs:
 
       - name: Check C++ and QML formatting
         run: python scripts/format_code.py --check
+
+      - name: Test macOS universal app checker
+        run: python -m unittest scripts.tests.test_check_macos_universal_app -v
   tests:
     name: ${{ matrix.platform }} / Qt ${{ matrix.qt-version }}
     runs-on: ${{ matrix.os }}
