@@ -48,7 +48,8 @@ ApplicationWindow {
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
 
-    header: MainMenu {
+    MainMenu {
+        window: _mainWindow
         onFindEgoGigSdCardRequested: _workspaceDiscoveryDialog.openForDiscovery()
         onMidiSettingsRequested: {
             _midiSettingsWindow.show();

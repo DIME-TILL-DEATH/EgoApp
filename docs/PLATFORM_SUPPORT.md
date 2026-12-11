@@ -34,6 +34,12 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 - Standalone uses ordinary filesystem access and does not require security-scoped bookmarks.
 - Standalone notarization is a manual owner workflow documented in `deploy_mac/Standalone/manual_notarization.md`.
 
+## Application menu integration
+
+- The main QML menu uses `Qt.labs.platform.MenuBar`, available with the project's Qt 6.7.3 macOS baseline. The application uses `QApplication` to support the Qt Widgets fallback provided by Qt Labs Platform; the rest of the interface remains Qt Quick/QML.
+- macOS uses the native system menu bar. Windows keeps the menu in the application window. Linux can use a global menu only on desktop environments that expose the supported global D-Bus menu integration; otherwise the menu remains in the application window.
+- Qt Labs Platform is an experimental Qt API. CI verifies compilation and QML integration, but does not establish manual runtime behavior on every desktop environment.
+
 ## Linux
 
 - Ubuntu 22.04 is the minimum distribution baseline.

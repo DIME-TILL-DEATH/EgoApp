@@ -1,25 +1,27 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Dialogs
+import Qt.labs.platform as Platform
 
-MenuBar {
+Platform.MenuBar {
     id: mainMenu
+    objectName: "mainMenu"
 
     signal findEgoGigSdCardRequested
     signal midiSettingsRequested
 
-    Menu {
+    Platform.Menu {
+        objectName: "fileMenu"
         title: qsTr("File")
 
-        MenuItem {
+        Platform.MenuItem {
             objectName: "findEgoGigSdCardAction"
             text: qsTr("Find EgoGIG4 SD card…")
             enabled: !UiCore.workspaceDiscoveryInProgress
             onTriggered: mainMenu.findEgoGigSdCardRequested()
         }
 
-        MenuSeparator {}
-        MenuItem {
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
             text: qsTr("Quit")
             onTriggered: {
                 Qt.quit();
@@ -27,9 +29,10 @@ MenuBar {
         }
     }
 
-    Menu {
+    Platform.Menu {
+        objectName: "midiMenu"
         title: qsTr("MIDI")
-        MenuItem {
+        Platform.MenuItem {
             objectName: "midiSettingsAction"
             text: qsTr("MIDI settings…")
             enabled: !UiCore.workspaceSelectionRequired
@@ -37,61 +40,48 @@ MenuBar {
         }
     }
 
-    Menu {
+    Platform.Menu {
+        objectName: "interfaceMenu"
         title: qsTr("Interface")
 
-        MenuItem {
+        Platform.MenuItem {
             text: qsTr("Show hotkeys")
 
             onTriggered: _hotKeysDialog.open()
         }
 
-        Menu {
+        Platform.Menu {
             id: languageMenu
             title: qsTr("Language")
 
-            ActionGroup {
-                id: languageGroup
-            }
-
-            Action {
-                id: menuSystem
-
+            Platform.MenuItem {
                 text: qsTr("System default")
                 checkable: true
                 checked: UiCore.appLanguagePreference === "autoselect"
-                ActionGroup.group: languageGroup
-
                 onTriggered: UiCore.setLanguage("autoselect")
             }
 
-            Action {
-                id: menuEn
-
+            Platform.MenuItem {
                 text: "English"
                 checkable: true
                 checked: UiCore.appLanguagePreference === "en"
-                ActionGroup.group: languageGroup
-
                 onTriggered: UiCore.setLanguage("en")
             }
-            Action {
-                id: menuRu
 
+            Platform.MenuItem {
                 text: "Русский"
                 checkable: true
                 checked: UiCore.appLanguagePreference === "ru"
-                ActionGroup.group: languageGroup
-
                 onTriggered: UiCore.setLanguage("ru")
             }
         }
     }
 
-    Menu {
+    Platform.Menu {
+        objectName: "toolsMenu"
         title: qsTr("Tools")
 
-        MenuItem {
+        Platform.MenuItem {
             text: qsTr("Legacy WAV converter")
 
             onTriggered: {
@@ -100,10 +90,11 @@ MenuBar {
         }
     }
 
-    Menu {
+    Platform.Menu {
+        objectName: "helpMenu"
         title: qsTr("Help")
 
-        MenuItem {
+        Platform.MenuItem {
             text: qsTr("AMT web site")
 
             onTriggered: {
@@ -114,7 +105,7 @@ MenuBar {
             }
         }
 
-        MenuItem {
+        Platform.MenuItem {
             text: qsTr("EgoGig web page")
 
             onTriggered: {
@@ -125,7 +116,7 @@ MenuBar {
             }
         }
 
-        MenuItem {
+        Platform.MenuItem {
             id: menuDeviceManual
 
             property string strManualBaseName: "EgoGIG_manual"
@@ -136,8 +127,8 @@ MenuBar {
                 UiCore.openManualExternally(strManualBaseName);
             }
         }
-        MenuSeparator {}
-        MenuItem {
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
             text: qsTr("About...")
             onTriggered: aboutDialog.open()
         }

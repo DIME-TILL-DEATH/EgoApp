@@ -4,11 +4,12 @@
 
 **Updated:** 2026-12-10  
 **Integration branch:** `dev`  
-**Active topic branch:** `feat/wav-import-phase-progress`  
-**Active PR:** [#56](https://github.com/DIME-TILL-DEATH/EgoApp/pull/56)
+**Active topic branch:** `feat/native-platform-menu`  
+**Active PR:** [#57](https://github.com/DIME-TILL-DEATH/EgoApp/pull/57)
 
 ## Current state
 
+- Native application menu integration is being implemented on `feat/native-platform-menu`. The current Qt 6.7.3 macOS baseline predates native support in Qt Quick Controls `MenuBar`, so the implementation uses `Qt.labs.platform.MenuBar` with `QApplication` for its Widgets fallback. The UI remains QML. Automated validation and platform behavior are pending CI/runtime checks.
 - Playlist refactor (roadmap item 3) is complete and squash-merged via [PR #52](https://github.com/DIME-TILL-DEATH/EgoApp/pull/52) into `dev`.
 - MIDI Settings Window is complete and squash-merged via [PR #51](https://github.com/DIME-TILL-DEATH/EgoApp/pull/51) into `dev`.
 - Squash merge commit: `47952324ddabc5ad3419f5174d0882f06e028c37` (`feat: add MIDI settings window (#51)`).
@@ -50,4 +51,4 @@
 
 ## Next action
 
-Validate the revised PR #56 CI across the platform test matrices, formatting, and Release builds; fix any failures on this same topic branch. Do not merge until the owner explicitly asks. After this feature is merged, resume roadmap item 2: introduce the settings abstraction and adapter organization without changing persisted keys, values, or startup behavior.
+Validate the native-menu PR across the platform test matrices, formatting, and Release builds; distinguish CI coverage from manual runtime verification on macOS and Linux desktop environments. Do not merge until the owner explicitly asks.

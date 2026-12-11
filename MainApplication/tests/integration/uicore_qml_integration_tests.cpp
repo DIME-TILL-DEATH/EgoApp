@@ -358,6 +358,10 @@ private slots:
         QObject *const root = engine.rootObjects().constFirst();
         QVERIFY(root);
 
+        QObject *const mainMenu = root->findChild<QObject *>(QStringLiteral("mainMenu"));
+        QVERIFY(mainMenu);
+        QCOMPARE(mainMenu->property("window").value<QObject *>(), root);
+
         const QString firstPath = QDir(firstWorkspace).absolutePath();
         QCOMPARE(root->property("observedWorkspace").toString(), firstPath);
         QCOMPARE(root->property("availablePlaylistCount").toInt(), 1);
