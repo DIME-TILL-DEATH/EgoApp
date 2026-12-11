@@ -73,11 +73,7 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     , m_wavImportQueue(m_mediaImportService)
     , m_removeOperation(std::move(dependencies.removeOperation))
 {
-    QStringList filter;
-    filter.append("*.wav");
-    filter.append("*.mp3");
-    filter.append("*.mid");
-    setNameFilters(filter);
+    setNameFilters({ QStringLiteral("*.wav") });
     setNameFilterDisables(false);
     setReadOnly(false);
     m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);

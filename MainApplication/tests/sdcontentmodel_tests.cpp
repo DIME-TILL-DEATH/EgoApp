@@ -263,6 +263,33 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(model.rootIndex().isValid(), 5000);
     }
 
+    void sdBrowserDisplaysOnlyWavFiles()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString wavPath = QDir(songsPath).filePath(QStringLiteral("track.wav"));
+        const QString mp3Path = QDir(songsPath).filePath(QStringLiteral("track.mp3"));
+        const QString midiPath = QDir(songsPath).filePath(QStringLiteral("track.mid"));
+        for (const QString &path : { wavPath, mp3Path, midiPath })
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("fixture"), qint64(7));
+        }
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, wavPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, mp3Path).isValid());
+        QVERIFY(!proxyIndexForPath(model, midiPath).isValid());
+        QCOMPARE(model.nameFilters(), QStringList { QStringLiteral("*.wav") });
+    }
+
     void deleteObjectRefusesTargetsOutsideWorkspaceWhenSongsRootIsSymlink()
     {
 #ifdef Q_OS_WIN
