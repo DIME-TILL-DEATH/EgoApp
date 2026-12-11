@@ -54,8 +54,7 @@ ApplicationWindow {
         if (UiCore.workspaceSelectionRequired)
             return;
         const changelogEligible = OnboardingPolicy.isVersionNewer(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
-        if (OnboardingPolicy.shouldDeferChangelog(
-                    _applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
+        if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
             return;
         if (changelogEligible)
             _changelogDialog.open();

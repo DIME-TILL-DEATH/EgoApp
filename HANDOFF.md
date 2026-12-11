@@ -54,6 +54,7 @@ The approved behavior is now fixed:
 - Help → Start application tour always works. Manual replay does not reset completion or alter the checkbox preference.
 - The tour is informational and does not create/select workspaces or change playlists/media. It is activated before the first-run workspace discovery window is allowed to appear, so a new user can see the tour before selecting a workspace.
 - The spotlight target bounds react to target geometry changes and window resizing; the card moves away from lower-screen targets.
+- The changelog is deferred while the tour is active or remains incomplete; dismissing the tour cannot cause the changelog to jump ahead of it.
 - An acknowledged older application version triggers the changelog. First installation establishes its initial version baseline after completing the first tour. If both tour and changelog are due, the tour is shown first and changelog remains pending.
 
 Implementation is being developed on `feature/application-tour` and reviewed in [PR #59](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59). The first CI attempt identified formatting-only failures in the new C++/QML files; formatting was corrected in commit `34b681d`. The first run's platform jobs were cancelled as the branch was updated, so the latest head still needs a fresh complete CI run. A subsequent startup-order fix is included in commit `a7e6632`, and target-geometry tracking in `f6a9e52`; the final head must be validated. Runtime/manual validation is also outstanding.
