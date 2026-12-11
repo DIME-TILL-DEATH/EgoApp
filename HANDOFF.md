@@ -58,7 +58,7 @@ The approved behavior is now fixed:
 - First-install detection uses the pre-existing saved workspace path so existing installations upgrading to this feature are not mistaken for new installs when the acknowledgement key is missing.
 - An acknowledged older application version triggers the changelog. First installation establishes its initial version baseline after completing the first tour. If both tour and changelog are due, the tour is shown first and changelog remains pending.
 
-Implementation is being developed on `feature/application-tour` and reviewed in [PR #59](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59). The first CI attempt identified formatting-only failures in the new C++/QML files; formatting was corrected in commit `34b681d`. The first run's platform jobs were cancelled as the branch was updated, so the latest head still needs a fresh complete CI run. A subsequent startup-order fix is included in commit `a7e6632`, and target-geometry tracking in `f6a9e52`; the final head must be validated. Runtime/manual validation is also outstanding.
+Implementation is being developed on `feature/application-tour` and reviewed in [PR #59](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59). The first CI attempt identified formatting-only failures in the new C++/QML files; formatting was corrected in commit `34b681d`. The first run's platform jobs were cancelled as the branch was updated. The formatting gate has caught and corrected the new C++ signature wrapping; the latest head still needs a fresh complete CI run. A subsequent startup-order fix is included in commit `a7e6632`, and target-geometry tracking in `f6a9e52`; the final head must be validated. Runtime/manual validation is also outstanding.
 
 ## Next action
 

@@ -22,9 +22,8 @@ bool OnboardingPolicy::shouldDeferChangelog(bool tourActive, bool changelogEligi
     return tourActive && changelogEligible;
 }
 
-bool OnboardingPolicy::isChangelogEligible(const QString &currentVersion,
-                                           const QString &lastAcknowledgedVersion,
-                                           bool firstInstallation) const
+bool OnboardingPolicy::isChangelogEligible(const QString &currentVersion, const QString &lastAcknowledgedVersion,
+                                            bool firstInstallation) const
 {
     if (lastAcknowledgedVersion.trimmed().isEmpty())
         return !firstInstallation;
