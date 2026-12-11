@@ -72,10 +72,18 @@ Item {
 
     Connections {
         target: root.currentTarget()
-        function onXChanged() { root.geometryRevision += 1; }
-        function onYChanged() { root.geometryRevision += 1; }
-        function onWidthChanged() { root.geometryRevision += 1; }
-        function onHeightChanged() { root.geometryRevision += 1; }
+        function onXChanged() {
+            root.geometryRevision += 1;
+        }
+        function onYChanged() {
+            root.geometryRevision += 1;
+        }
+        function onWidthChanged() {
+            root.geometryRevision += 1;
+        }
+        function onHeightChanged() {
+            root.geometryRevision += 1;
+        }
     }
 
     MouseArea {
@@ -134,8 +142,7 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55
-           ? 20 : parent.height - height - 20
+        y: root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window

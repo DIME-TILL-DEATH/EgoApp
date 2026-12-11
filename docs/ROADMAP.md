@@ -20,7 +20,7 @@ This document contains approved future work only. It is intentionally ordered to
 **Onboarding state:**
 - Use existing `QSettings` persistence.
 - Track tour completion separately from the user's automatic-display preference. Disabling automatic display is not completion.
-- Show the tour on first launch unless the user has disabled automatic display.
+- Always show the first-run tour on first launch, even though the automatic-display checkbox defaults to checked. After the tour is completed, honor that preference for subsequent launches.
 - Keep **Help → Start Tour** available at all times.
 - Manual replay must not re-enable automatic display or reset completion state.
 - Dismissing an unfinished tour leaves it incomplete; the next automatic launch starts again from the first step.
