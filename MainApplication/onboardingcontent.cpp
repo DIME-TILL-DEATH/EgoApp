@@ -79,6 +79,6 @@ void OnboardingContent::loadContent()
         }
     }
 
-    m_changelogHtml = QString::fromUtf8(
-            readResource(QStringLiteral(":/onboarding/changelog_%1.html").arg(m_languageCode)));
+    m_changelogHtml =
+            QString::fromUtf8(readResource(QStringLiteral(":/onboarding/changelog_%1.html").arg(m_languageCode)));
 }

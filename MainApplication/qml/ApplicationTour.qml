@@ -21,9 +21,10 @@ Item {
     property bool active: false
     property int step: 0
     readonly property int stepCount: content ? content.tourSteps.length : 0
-    readonly property var currentStep: content && step < content.tourSteps.length
-                                      ? content.tourSteps[step]
-                                      : ({ title: "", description: "" })
+    readonly property var currentStep: content && step < content.tourSteps.length ? content.tourSteps[step] : ({
+            title: "",
+            description: ""
+        })
     signal tourCompleted
     signal tourDismissed
 
