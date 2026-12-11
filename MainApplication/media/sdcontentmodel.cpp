@@ -373,12 +373,11 @@ bool SdContentModel::ensureSafeImportDirectory(const QString &baseDirectory, con
     if (!isSafeSongsDirectory(baseDirectory))
         return false;
 
-    const QString relativePath =
-            QDir::fromNativeSeparators(QDir(baseDirectory).relativeFilePath(targetDirectory));
+    const QString relativePath = QDir::fromNativeSeparators(QDir(baseDirectory).relativeFilePath(targetDirectory));
     if (relativePath == QStringLiteral("."))
         return true;
-    if (relativePath.isEmpty() || relativePath == QStringLiteral("..")
-        || relativePath.startsWith(QStringLiteral("../")) || QDir::isAbsolutePath(relativePath))
+    if (relativePath.isEmpty() || relativePath == QStringLiteral("..") || relativePath.startsWith(QStringLiteral("../"))
+        || QDir::isAbsolutePath(relativePath))
     {
         return false;
     }
