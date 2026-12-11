@@ -256,34 +256,10 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ChangelogDialog {
         id: _changelogDialog
         objectName: "changelogDialog"
-        title: qsTr("What’s new in EgoGig %1").arg(Qt.application.version)
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(_mainWindow.width - 40, 560)
-        padding: 18
-        standardButtons: Dialog.Ok
-        background: Rectangle {
-            radius: 12
-            color: _mainWindow.palette.window
-            border.color: _mainWindow.palette.highlight
-            border.width: 2
-        }
-        contentItem: ScrollView {
-            clip: true
-            implicitWidth: 500
-            implicitHeight: Math.min(changelogText.implicitHeight + 20, 360)
-            Text {
-                id: changelogText
-                width: parent.width
-                textFormat: Text.RichText
-                wrapMode: Text.WordWrap
-                color: _mainWindow.palette.windowText
-                text: _onboardingContent.changelogHtml
-            }
-        }
+        htmlContent: _onboardingContent.changelogHtml
         onAccepted: _onboardingSettings.lastAcknowledgedVersion = Qt.application.version
     }
 
@@ -401,15 +377,23 @@ ApplicationWindow {
 
     CheckResultWindow {
         id: _checkResultWindow
-
         width: _mainWindow.width * 0.6
         height: _mainWindow.height * 0.5
-
         color: _mainWindow.color
     }
 
     Connections {
         target: UiCore
+
+        function onCheckingPlaylistsFinished(result) {
+            _checkResultWindow.textResult = result;
+            _checkResultWindow.show();
+        }
+
+        function onPlaylistLoadIssuesFound(issues) {
+            _checkResultWindow.textResult = issues;
+            _checkResultWindow.show();
+        }
 
         function onWorkspaceChanged() {
             if (!UiCore.workspaceSelectionRequired) {
