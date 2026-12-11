@@ -63,8 +63,20 @@ Item {
         const bottom = Math.min(root.height, point.y + target.height + 6);
         return Qt.rect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
     }
-    readonly property rect highlightRect: targetGeometry()
+    property int geometryRevision: 0
+    readonly property rect highlightRect: {
+        geometryRevision;
+        return targetGeometry();
+    }
     readonly property bool hasHighlight: currentTarget() !== null && currentTarget().visible && highlightRect.width > 0 && highlightRect.height > 0
+
+    Connections {
+        target: root.currentTarget()
+        function onXChanged() { root.geometryRevision += 1; }
+        function onYChanged() { root.geometryRevision += 1; }
+        function onWidthChanged() { root.geometryRevision += 1; }
+        function onHeightChanged() { root.geometryRevision += 1; }
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -122,7 +134,8 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.hasHighlight && root.highlightRect.y > parent.height * 0.55 ? 20 : parent.height - height - 20
+        y: root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55
+           ? 20 : parent.height - height - 20
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window
