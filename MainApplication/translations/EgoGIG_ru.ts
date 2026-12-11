@@ -88,6 +88,14 @@
         <source>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</source>
         <translation>В этой версии появился встроенный обзор приложения и подготовлен механизм заметок к выпускам. В дальнейшем здесь будут отображаться изменения после обновления приложения.</translation>
     </message>
+    <message>
+        <source>What’s new in EgoGig %1</source>
+        <translation>Что нового в EgoGig %1</translation>
+    </message>
+    <message>
+        <source>• Playlist manager now detects folders created, renamed, or removed outside the application.\n• MIDI settings can be edited in a dedicated window.\n• WAV import displays decoding progress.\n• Native platform menus better match the desktop environment.</source>
+        <translation>• Менеджер плейлистов обнаруживает папки, созданные, переименованные или удалённые вне приложения.\n• Настройки MIDI можно редактировать в отдельном окне.\n• При импорте WAV отображается прогресс декодирования.\n• Меню приложения лучше соответствуют стилю рабочей среды.</translation>
+    </message>
 </context>
 <context>
     <name>MainMenu</name>
