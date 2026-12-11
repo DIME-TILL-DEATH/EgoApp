@@ -55,8 +55,7 @@ ApplicationWindow {
     function showPendingChangelog() {
         if (UiCore.workspaceSelectionRequired)
             return;
-        const changelogEligible = OnboardingPolicy.isChangelogEligible(
-                    Qt.application.version, _onboardingSettings.lastAcknowledgedVersion, firstInstallation);
+        const changelogEligible = OnboardingPolicy.isChangelogEligible(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion, firstInstallation);
         if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
             return;
         if (changelogEligible)
