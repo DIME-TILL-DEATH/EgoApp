@@ -207,7 +207,7 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
             return;
         }
 
-        if (!QDir().mkpath(destinationDirectory) || !isSafeSongsDirectory(destinationDirectory))
+        if (!ensureSafeImportDirectory(dstPath, destinationDirectory))
         {
             ++m_failedItems;
             m_importIssues.append(QObject::tr("Can't create or access import folder: %1").arg(destinationDirectory));
@@ -366,6 +366,50 @@ bool SdContentModel::isSafeSongsDirectory(const QString &directoryPath) const
     return relativeDirectory == QStringLiteral(".")
             || (!relativeDirectory.isEmpty() && relativeDirectory != QStringLiteral("..")
                 && !relativeDirectory.startsWith(QStringLiteral("../")) && !QDir::isAbsolutePath(relativeDirectory));
+}
+
+bool SdContentModel::ensureSafeImportDirectory(const QString &baseDirectory, const QString &targetDirectory) const
+{
+    if (!isSafeSongsDirectory(baseDirectory))
+        return false;
+
+    const QString relativePath =
+            QDir::fromNativeSeparators(QDir(baseDirectory).relativeFilePath(targetDirectory));
+    if (relativePath == QStringLiteral("."))
+        return true;
+    if (relativePath.isEmpty() || relativePath == QStringLiteral("..")
+        || relativePath.startsWith(QStringLiteral("../")) || QDir::isAbsolutePath(relativePath))
+    {
+        return false;
+    }
+
+    QString currentPath = baseDirectory;
+    const QStringList components = relativePath.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    for (const QString &component : components)
+    {
+        if (component == QStringLiteral(".") || component == QStringLiteral(".."))
+            return false;
+
+        const QString nextPath = QDir(currentPath).filePath(component);
+        const QFileInfo nextInfo(nextPath);
+        if (nextInfo.isSymLink())
+            return false;
+        if (nextInfo.exists())
+        {
+            if (!nextInfo.isDir())
+                return false;
+        }
+        else if (!QDir(currentPath).mkdir(component))
+        {
+            return false;
+        }
+
+        if (!isSafeSongsDirectory(nextPath))
+            return false;
+        currentPath = nextPath;
+    }
+
+    return true;
 }
 
 void SdContentModel::addFolder(QModelIndex parentIndex, QString name)

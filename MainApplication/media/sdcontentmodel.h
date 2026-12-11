@@ -98,6 +98,7 @@ private:
     void collectWavImportResults(const QList<WavImportResult> &results);
     void reportImportIssues();
     bool isSafeSongsDirectory(const QString &directoryPath) const;
+    bool ensureSafeImportDirectory(const QString &baseDirectory, const QString &targetDirectory) const;
     bool resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation, QModelIndex *destinationIndex,
                                      QString *destinationPath, QString *errorMessage);
 };

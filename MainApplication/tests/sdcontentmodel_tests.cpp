@@ -474,6 +474,42 @@ private slots:
         QCOMPARE(copiedNested.readAll(), QByteArray("nested midi"));
     }
 
+    void folderImportDoesNotFollowExistingDestinationSymlinks()
+    {
+#ifdef Q_OS_WIN
+        QSKIP("Creating directory symlinks is not guaranteed on Windows CI runners");
+#else
+        QTemporaryDir workspace;
+        QTemporaryDir outside;
+        QTemporaryDir sourceRoot;
+        QVERIFY(workspace.isValid());
+        QVERIFY(outside.isValid());
+        QVERIFY(sourceRoot.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+        const QString destinationLink = QDir(songsPath).filePath(QStringLiteral("Set"));
+        QVERIFY(QFile::link(outside.path(), destinationLink));
+
+        const QString sourceFolder = QDir(sourceRoot.path()).filePath(QStringLiteral("Set"));
+        const QString nestedFolder = QDir(sourceFolder).filePath(QStringLiteral("Artist"));
+        QVERIFY(QDir().mkpath(nestedFolder));
+        const QString sourceMidiPath = QDir(nestedFolder).filePath(QStringLiteral("track.mid"));
+        QFile sourceMidi(sourceMidiPath);
+        QVERIFY(sourceMidi.open(QIODevice::WriteOnly));
+        QCOMPARE(sourceMidi.write("midi"), qint64(4));
+        sourceMidi.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        model.addContent({}, { QUrl::fromLocalFile(sourceFolder) });
+
+        QVERIFY(!QFileInfo::exists(QDir(outside.path()).filePath(QStringLiteral("Artist/track.mid"))));
+        QVERIFY(!errors.isEmpty());
+#endif
+    }
+
     void sdContentTreeShowsMp3Files()
     {
         QTemporaryDir workspace;
