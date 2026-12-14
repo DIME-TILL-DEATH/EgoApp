@@ -550,8 +550,7 @@ private slots:
 
         const QString nestedPlaylist = QDir(m_workspacePath).filePath(QStringLiteral("PLAYLIST/Nested"));
         QVERIFY(QDir().mkpath(nestedPlaylist));
-        QVERIFY(writeFile(QDir(nestedPlaylist).filePath(QStringLiteral("0.ego")),
-                          QByteArray("/../outside.wav\n")));
+        QVERIFY(writeFile(QDir(nestedPlaylist).filePath(QStringLiteral("0.ego")), QByteArray("/../outside.wav\n")));
 
         PlaylistService service;
         QSignalSpy issuesSpy(&service, &PlaylistService::loadIssuesFound);
@@ -575,7 +574,6 @@ private slots:
         const QStringList individualCheck = service.checkPlaylist(QStringLiteral("Test"));
         QVERIFY(individualCheck.join(QLatin1Char('\n')).contains(QStringLiteral("not found")));
     }
-
 };
 
 QTEST_GUILESS_MAIN(PlaylistTests)

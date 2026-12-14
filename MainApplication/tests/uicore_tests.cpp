@@ -1173,7 +1173,6 @@ private slots:
         QCOMPARE(brokenIndex.data(Qt::UserRole + 1).toString(), QStringLiteral("Broken"));
         QVERIFY(brokenIndex.data(Qt::UserRole + 4).toBool());
     }
-
 };
 
 QTEST_MAIN(UiCoreTests)
