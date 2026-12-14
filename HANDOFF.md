@@ -11,9 +11,9 @@
 
 The active PR additionally fixes:
 - Folder imports whose source URL ends with a path separator by normalizing the source path before deriving its folder name.
-- SD browser filtering: only WAV files appear in the proxy tree; MP3/MIDI remain available through Add/import workflows.
+- SD browser filtering: WAV tracks and their MIDI sidecar files (`.mid`) appear in the proxy tree; MP3 remains an import-only source format and is converted to WAV.
 - Workspace playlist/load issue notifications are connected centrally in Main.qml and displayed in CheckResultWindow.
 - Changelog is extracted to ChangelogDialog.qml with bounded rich-text width, wrapping, and scrolling.
 - The full SD TreeView accepts drops. Delegate drops retain directory targeting; drops in empty tree space import to SONGS root and display an add-to-SONGS cursor indicator.
 
-CI run `48787512933` failed. Formatting identified two QML layout differences; all platform test jobs failed in `sdcontentmodel_tests` because `QFileSystemModel` can still yield source indexes for MP3/MIDI paths despite `setNameFilters()`. The proxy filter is being hardened to reject non-WAV files explicitly. The WAV-only regression tests already cover both browser/tree access paths. Re-run CI after this correction; do not describe the changes as tested until the updated PR checks finish.
+CI runs `49240889165` and `49240897149` failed in `sdcontentmodel_tests`: four tests that operate on `.mid` files could not obtain proxy indexes because the previous WAV-only filter hid MIDI sidecars. Repository formatting and both Release builds passed. The firmware source at EgoGIG `main` (`0de5fa0ed97411b39cc1c98e40972767b7006a4f`) confirms that a WAV playlist track has a same-basename `.mid` sidecar which `MidiPlayer` opens automatically. There are no published tags/releases in the firmware repository at the time of this check, so this finding is tied to the inspected `main` commit. The SD browser now exposes both `.wav` and `.mid`, while keeping MP3 import-only. Regression tests assert WAV+MIDI visibility and MP3 exclusion. Re-run CI; do not describe the changes as tested until the updated PR checks finish.

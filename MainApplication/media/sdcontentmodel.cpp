@@ -54,7 +54,10 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
     const QFileInfo fileInfo(fileSystemModel->filePath(sourceIndex));
     if (fileInfo.isFile())
     {
-        if (fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0)
+        const QString suffix = fileInfo.suffix();
+        const bool isDeviceMedia = suffix.compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
+                || suffix.compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0;
+        if (!isDeviceMedia)
             return false;
 
         QRegularExpressionMatch match;
@@ -76,7 +79,7 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     , m_wavImportQueue(m_mediaImportService)
     , m_removeOperation(std::move(dependencies.removeOperation))
 {
-    setNameFilters({ QStringLiteral("*.wav") });
+    setNameFilters({ QStringLiteral("*.wav"), QStringLiteral("*.mid") });
     setNameFilterDisables(false);
     setReadOnly(false);
     m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);

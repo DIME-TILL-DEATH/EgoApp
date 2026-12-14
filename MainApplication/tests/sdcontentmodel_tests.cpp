@@ -263,7 +263,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(model.rootIndex().isValid(), 5000);
     }
 
-    void sdBrowserDisplaysOnlyWavFiles()
+    void sdBrowserDisplaysWavAndMidiFilesButNotImportOnlyFormats()
     {
         QTemporaryDir workspace;
         QVERIFY(workspace.isValid());
@@ -285,9 +285,9 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
 
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, wavPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, midiPath).isValid(), 5000);
         QVERIFY(!proxyIndexForPath(model, mp3Path).isValid());
-        QVERIFY(!proxyIndexForPath(model, midiPath).isValid());
-        QCOMPARE(model.nameFilters(), QStringList { QStringLiteral("*.wav") });
+        QCOMPARE(model.nameFilters(), (QStringList { QStringLiteral("*.wav"), QStringLiteral("*.mid") }));
     }
 
     void deleteObjectRefusesTargetsOutsideWorkspaceWhenSongsRootIsSymlink()
@@ -537,7 +537,7 @@ private slots:
 #endif
     }
 
-    void sdContentTreeShowsOnlyWavFiles()
+    void sdContentTreeShowsDeviceWavAndMidiFiles()
     {
         QTemporaryDir workspace;
         QVERIFY(workspace.isValid());
@@ -554,6 +554,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, wavPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, midiPath).isValid(), 5000);
         QVERIFY(QFileInfo::exists(mp3Path));
         QVERIFY(!proxyIndexForPath(model, mp3Path).isValid());
     }
