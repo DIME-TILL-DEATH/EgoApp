@@ -247,10 +247,11 @@ Item {
         }
 
         PlayerPanel {
-            label: SoundCore.wavPlaying !== "" ? qsTr("WAV player, now playing: %1").arg(SoundCore.wavPlaying) : qsTr("WAV player")
+            label: qsTr("WAV player")
+            trackLabel: SoundCore.wavPlaying
 
             Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 8
+            Layout.preferredHeight: parent.height / 7
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration

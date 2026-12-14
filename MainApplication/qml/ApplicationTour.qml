@@ -18,6 +18,7 @@ Item {
     property Item sdContentTarget
     property Item playbackTarget
     property var playbackTargets: []
+    property Item previewTarget
     property bool active: false
     property int step: 0
     readonly property int stepCount: content ? content.tourSteps.length : 0
@@ -54,6 +55,8 @@ Item {
             return sdContentTarget;
         case 3:
             return playbackTarget;
+        case 4:
+            return previewTarget;
         default:
             return null;
         }
@@ -121,7 +124,7 @@ Item {
         }
     }
     Connections {
-        target: root.step === 3 && root.playbackTargets.length > 2 ? root.playbackTargets[2] : null
+        target: root.step === 4 ? root.previewTarget : null
         function onXChanged() {
             root.geometryRevision += 1;
         }

@@ -12,10 +12,16 @@ private slots:
         QTest::addColumn<QString>("language");
         QTest::addColumn<QString>("firstTitle");
         QTest::addColumn<QString>("introMarker");
+        QTest::addColumn<QString>("playlistVolumeTitle");
+        QTest::addColumn<QString>("previewVolumeTitle");
         QTest::newRow("English") << QStringLiteral("en") << QStringLiteral("Workspace")
-                                 << QStringLiteral("short tour introduces");
+                                 << QStringLiteral("short tour introduces")
+                                 << QStringLiteral("Playlist playback volume")
+                                 << QStringLiteral("Library preview volume");
         QTest::newRow("Russian") << QStringLiteral("ru") << QStringLiteral("Рабочая папка")
-                                 << QStringLiteral("знакомство с приложением");
+                                 << QStringLiteral("знакомство с приложением")
+                                 << QStringLiteral("Громкость композиций плейлиста")
+                                 << QStringLiteral("Громкость предпрослушивания библиотеки");
     }
 
     void providesLocalizedTourSteps()
@@ -23,10 +29,17 @@ private slots:
         QFETCH(QString, language);
         QFETCH(QString, firstTitle);
         QFETCH(QString, introMarker);
+        QFETCH(QString, playlistVolumeTitle);
+        QFETCH(QString, previewVolumeTitle);
         OnboardingContent content;
         content.setLanguageCode(language);
         const QVariantList steps = content.tourSteps();
-        QCOMPARE(steps.size(), 5);
+        QCOMPARE(steps.size(), 6);
+        QCOMPARE(steps.at(3).toMap().value(QStringLiteral("title")).toString(), playlistVolumeTitle);
+        QCOMPARE(steps.at(4).toMap().value(QStringLiteral("title")).toString(), previewVolumeTitle);
+        QCOMPARE(steps.at(2).toMap().value(QStringLiteral("title")).toString(),
+                 language == QStringLiteral("ru") ? QStringLiteral("Библиотека файлов SD-карты")
+                                                  : QStringLiteral("SD-card file library"));
         QCOMPARE(steps.first().toMap().value(QStringLiteral("title")).toString(), firstTitle);
         QVERIFY(steps.first().toMap().value(QStringLiteral("description")).toString().contains(introMarker));
         for (const QVariant &step : steps)
@@ -61,7 +74,7 @@ private slots:
         OnboardingContent content;
         content.setLanguageCode(QStringLiteral("de"));
         QCOMPARE(content.languageCode(), QStringLiteral("en"));
-        QCOMPARE(content.tourSteps().size(), 5);
+        QCOMPARE(content.tourSteps().size(), 6);
         QVERIFY(content.changelogHtml().contains(QStringLiteral("Version 1.2.0")));
     }
 };

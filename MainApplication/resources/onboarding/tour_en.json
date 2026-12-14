@@ -8,12 +8,16 @@
         "description": "Create and manage playlists here. Add songs from your workspace and arrange the set list."
     },
     {
-        "title": "SD-card content",
-        "description": "Browse the SD-card folder tree. Add WAV, MP3, or MIDI files, or drag in a folder to import its supported files and subfolders."
+        "title": "SD-card file library",
+        "description": "Browse the files and folders on the SD card. Add WAV, MP3, or MIDI files, or drag in a folder to import its supported files and subfolders."
     },
     {
-        "title": "Playback levels",
-        "description": "Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content."
+        "title": "Playlist playback volume",
+        "description": "These two controls set the playback level for tracks in the songs you have assembled in your playlists."
+    },
+    {
+        "title": "Library preview volume",
+        "description": "This control sets the preview volume when you listen to audio files directly from the SD-card file library."
     },
     {
         "title": "Help and documentation",

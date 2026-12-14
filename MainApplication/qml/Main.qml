@@ -246,7 +246,8 @@ ApplicationWindow {
         playlistTarget: _playlistEditor
         sdContentTarget: _sdContentEditor
         playbackTarget: _track1VolumeControl
-        playbackTargets: [_track1VolumeControl, _track2VolumeControl, _sdTrackVolumeControl]
+        playbackTargets: [_track1VolumeControl, _track2VolumeControl]
+        previewTarget: _sdTrackVolumeControl
         onTourCompleted: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
             showPendingChangelog();

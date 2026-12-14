@@ -518,10 +518,11 @@ Rectangle {
             enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
             opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
 
-            label: SoundCore.egoSongPlaying !== "" ? qsTr("EGO player, now playing: %1").arg(SoundCore.egoSongPlaying) : qsTr("EGO player")
+            label: qsTr("EGO player")
+            trackLabel: SoundCore.egoSongPlaying
 
             Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 8
+            Layout.preferredHeight: parent.height / 7
 
             value: SoundCore.egoTrackPosition
             duration: SoundCore.egoTrackDuration

@@ -10,6 +10,8 @@
 ## Latest fix in progress
 
 The active PR additionally fixes:
+- Application tour volume guidance separates the two playlist playback controls from the SD-library preview control, highlighting each group independently. The SD browser is described as the SD-card file library.
+- Player panels display the player name and current work on separate lines; the work-name line is empty while idle, with more vertical space reserved for the player panel.
 - Folder imports whose source URL ends with a path separator by normalizing the source path before deriving its folder name.
 - SD browser filtering: WAV tracks and their MIDI sidecar files (`.mid`) appear in the proxy tree; MP3 remains an import-only source format and is converted to WAV.
 - Workspace playlist/load issue notifications are connected centrally in Main.qml and displayed in CheckResultWindow.

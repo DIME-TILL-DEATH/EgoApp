@@ -12,8 +12,10 @@ This document contains approved future work only. It is intentionally ordered to
 - Implement a lightweight Spotlight-style tour with native Qt Quick/QML facilities available in Qt 6.7. Prefer `Overlay.overlay`, `Popup`, rectangles for dimming/highlighting, coordinate mapping, and standard animations. Start with four dimming rectangles; do not add a third-party dependency or shader/effect layer without evidence.
 - Keep the tour informational. It must not require actions, workspace selection, playlist creation, or media import, and must never create demo data.
 - Make it useful on first launch with an empty workspace, playlist, and SD-card view. Highlight persistent controls and panels, not user-created rows/files.
-- Explain the workspace selector, playlist area, SD-card browser (including WAV/MIDI and folder addition), playback controls, Help menu, and available help resources.
+- Explain the workspace selector, playlist area, SD-card file library (including WAV/MIDI and folder addition), playback controls, Help menu, and available help resources.
+- Explain playback volume in two distinct tour steps: first the two playlist-track output controls, then the SD-library preview control. Highlight only the controls described by the current step.
 - Add short explanatory labels above playlist and SD-card areas where practical; use the tour card for detailed explanations.
+- Player panels show the player name and currently playing work on separate lines; the work-name line stays empty when idle.
 - Keep automatic and manual tour content/behavior identical. Recalculate target geometry when the window layout changes and keep the card inside the window.
 - Keep presentation and step sequence in QML unless implementation evidence demonstrates a concrete C++ requirement.
 
