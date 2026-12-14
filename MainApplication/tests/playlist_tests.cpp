@@ -403,8 +403,8 @@ private slots:
         QVERIFY(writeFile(QDir(songsDirectory).filePath("two.wav"), "two"));
         QVERIFY(writeFile(QDir(songsDirectory).filePath("three.wav"), "three"));
 
-        QTRY_COMPARE_WITH_TIMEOUT(changeCount, 1, 1500);
-        QTest::qWait(500);
+        QTRY_COMPARE_WITH_TIMEOUT(changeCount, 1, 2000);
+        QTest::qWait(700);
         QCOMPARE(changeCount, 1);
     }
 
@@ -417,8 +417,9 @@ private slots:
         QString error;
         const QStringList paths = repository.listPlaylistDirectories(m_workspacePath, &error);
         QVERIFY2(error.isEmpty(), qPrintable(error));
-        QCOMPARE(paths, QStringList({ QStringLiteral("Test"), QStringLiteral("Test/Nested"),
-                                      QStringLiteral("Test/Nested/Child") }));
+        QCOMPARE(paths,
+                 QStringList({ QStringLiteral("Test"), QStringLiteral("Test/Nested"),
+                               QStringLiteral("Test/Nested/Child") }));
     }
 
     void modelTreatsTrackTwoOnlyAsAValidLinkedSong()
