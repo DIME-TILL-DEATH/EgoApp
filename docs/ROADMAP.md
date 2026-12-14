@@ -31,6 +31,40 @@ This document contains approved future work only. It is intentionally ordered to
 
 **Validation:** [PR #61 workflow run #49318267355](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49318267355) completed successfully: Windows 11 ARM64 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and repository formatting (7/7 jobs).
 
-## Remaining approved work
+## Approved implementation work
 
-There are currently no remaining approved implementation items. Add the next feature or refactor here only after its scope and acceptance criteria have been agreed.
+### 1 Playlist filesystem watcher and incremental discovery
+
+**Status:** In progress on `feature/directory-tree-watcher`.
+
+**Goal:** Reduce SD-card I/O caused by filesystem notifications while preserving external playlist/media change detection and model identity.
+
+- Extract the duplicated media/playlist directory watching, debounce, watch-set reconciliation, and fallback retry policy into a shared `DirectoryTreeWatcher`.
+- Debounce filesystem notifications at 350 ms.
+- Retry incomplete watcher registration with bounded exponential backoff (2, 4, 8, 16, then 30 seconds).
+- Separate playlist-directory discovery from parsing numbered `.ego` files. A notification must not load existing playlists' song records merely to compare directory identifiers.
+- Reconcile additions/removals/renames while preserving models for unchanged playlist paths; load song records only for newly discovered playlists.
+- Cover watcher coalescing, watch registration retry, directory reconciliation, and no-reload behavior for unchanged playlists with regression tests.
+- Update playlist/workspace architecture documentation and HANDOFF with verified behavior and CI evidence.
+
+**Acceptance criteria:** Existing playlist `.ego` files are not read during a directory-only refresh; new playlists are loaded once; removed/renamed paths are reconciled; media changes do not cause playlist record reads; filesystem watcher fallback remains bounded and does not poll continuously.
+
+### 2 Workspace startup discovery and rollback cleanup
+
+**Status:** Approved; not started.
+
+- Extract the repeated saved-workspace rollback sequence into `resetSavedWorkspace()`.
+- Use the existing asynchronous discovery path for startup discovery, preserving result validation, cancellation, and selection behavior.
+
+### 3 MIDI settings file boundary
+
+**Status:** Approved; low priority; not started.
+
+- Extract binary parsing, serialization, validation, and Program Change value conversion into a pure `MidiSettingsFile` component.
+- Preserve reserved bytes and the independent atomic-save behavior of `ctrl.ego` and `midi_map.ego`.
+
+### 4 Dependency-constructor consolidation
+
+**Status:** Approved; low priority; not started.
+
+- Consolidate test/production dependency injection around the existing dependency structures where this reduces overloads without obscuring ownership or lifetime contracts.
