@@ -1,7 +1,7 @@
 [
     {
         "title": "Workspace",
-        "description": "Welcome to EgoGig! This short tour introduces the main areas of the application and shows you where to find the key tools. Start by choosing the folder that represents your EgoGIG SD card."
+        "description": "Welcome to EgoGig! This short tour introduces the main areas of the application and shows you where to find the key tools. Let's start by selecting an EgoGIG SD card, or a working folder where the data will be generated and then copied to the SD card."
     },
     {
         "title": "Playlists",

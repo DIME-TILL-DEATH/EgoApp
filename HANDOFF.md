@@ -2,10 +2,9 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-14  
+**Updated:** 2026-12-15  
 **Integration branch:** `dev`  
 **Active topic branch:** none  
-**Latest integration:** [PR #61 — Extract application settings store module](https://github.com/DIME-TILL-DEATH/EgoApp/pull/61), squash-merged to `dev` (`f40d3cfa76b5e42b4db6f087e44b4a71ab27e301`).
 
 ## Latest completed work
 
@@ -32,8 +31,5 @@ Validation: PR #61 workflow [run #49318267355](https://github.com/DIME-TILL-DEAT
 
 ## Active work
 
-No active implementation task. PR #61 is integrated into `dev`; its documentation and CI evidence are recorded above.
+No active implementation task. 
 
-## Next action
-
-Review and agree on the next feature or refactor scope before adding it to the roadmap. The currently approved roadmap items are complete; do not invent or start a new feature without an approved scope.
