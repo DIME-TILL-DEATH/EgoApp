@@ -15,8 +15,7 @@ class DirectoryTreeWatcher final : public QObject
 
 public:
     explicit DirectoryTreeWatcher(QObject *parent = nullptr);
-    void setRootPath(const QString &workspacePath, const QString &subdirectory,
-                     std::function<void()> changeHandler);
+    void setRootPath(const QString &workspacePath, const QString &subdirectory, std::function<void()> changeHandler);
     void clear();
     void refreshWatches();
 
