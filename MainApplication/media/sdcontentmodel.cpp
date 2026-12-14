@@ -54,6 +54,9 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
     const QFileInfo fileInfo(fileSystemModel->filePath(sourceIndex));
     if (fileInfo.isFile())
     {
+        if (fileInfo.suffix().compare(QStringLiteral("wav"), Qt::CaseInsensitive) != 0)
+            return false;
+
         QRegularExpressionMatch match;
         const QString fileName = fileSystemModel->data(sourceIndex, QFileSystemModel::FileNameRole).toString();
         return fileName.contains(filterRegularExpression(), &match) && match.capturedStart() == 0;

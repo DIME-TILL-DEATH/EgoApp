@@ -76,6 +76,8 @@ Item {
         }
 
         TreeView {
+            id: _treeView
+
             DropArea {
                 id: _backgroundDropArea
                 anchors.fill: parent
@@ -96,9 +98,6 @@ Item {
                     }
                 }
             }
-
-            id: _treeView
-
             Layout.preferredWidth: parent.width
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 3
