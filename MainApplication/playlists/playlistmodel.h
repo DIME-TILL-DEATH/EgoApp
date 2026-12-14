@@ -16,6 +16,7 @@ class PlaylistModel : public QAbstractListModel
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(bool corrupted READ isCorrupted CONSTANT)
+    Q_PROPERTY(bool hasIssues READ hasIssues CONSTANT)
     Q_PROPERTY(QString playlistPath READ playlistPath CONSTANT)
     Q_PROPERTY(QString playlistName READ playlistName CONSTANT)
 
@@ -50,6 +51,7 @@ public:
 
     void setWorkspacePath(const QString &workspacePath);
     bool isCorrupted() const { return m_corrupted; }
+    bool hasIssues() const { return m_hasIssues; }
     bool resolveMediaPath(const QString &storedPath, QString *resolvedPath) const;
 
     Q_INVOKABLE bool insertRows(int position, int count, const QModelIndex &parent = QModelIndex()) override;
@@ -69,6 +71,7 @@ private:
     friend class PlaylistService;
 
     void setCorrupted(bool corrupted);
+    void setHasIssues(bool hasIssues) { m_hasIssues = hasIssues; }
     void refreshMediaValidity();
     bool ensureEditable();
 
@@ -79,6 +82,7 @@ private:
     QDir m_dir;
     PlaylistStorage m_storage;
     bool m_corrupted { false };
+    bool m_hasIssues { false };
 
     bool isTrackMissing(const QString &path) const;
     bool persistSongRange(const QList<Song> &songList, int firstIndex, int lastIndex);

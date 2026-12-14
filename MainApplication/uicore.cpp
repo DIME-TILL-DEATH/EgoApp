@@ -53,7 +53,7 @@ void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
                                            { Qt::UserRole + 1, "playlistPath" },
                                            { Qt::UserRole + 2, "playlistIndex" },
                                            { Qt::UserRole + 3, "playlistName" },
-                                           { Qt::UserRole + 4, "playlistCorrupted" } });
+                                           { Qt::UserRole + 4, "playlistHasIssues" } });
     connect(&m_sdContentModel, &SdContentModel::errorOccurred, this, &UiCore::errorOccurred);
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccurred);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
@@ -239,7 +239,7 @@ void UiCore::rebuildPlaylistTree()
         item->setData(name, Qt::UserRole + 3);
         const int playlistIndex = m_playlistService.indexOfPath(path);
         const PlaylistModel *const playlist = m_playlistService.playlistAt(playlistIndex);
-        item->setData(playlist && playlist->isCorrupted(), Qt::UserRole + 4);
+        item->setData(playlist && playlist->hasIssues(), Qt::UserRole + 4);
         if (parentPath.isEmpty())
             m_playlistTreeModel.appendRow(item);
         else if (items.contains(parentPath))

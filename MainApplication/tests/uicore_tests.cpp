@@ -1154,7 +1154,7 @@ private slots:
         QVERIFY(QDir().mkpath(brokenPlaylist));
         QFile record(QDir(brokenPlaylist).filePath(QStringLiteral("0.ego")));
         QVERIFY(record.open(QIODevice::WriteOnly));
-        QCOMPARE(record.write("/SONGS/missing.wav\\n"), qint64(19));
+        QCOMPARE(record.write("/SONGS/missing.wav\n"), qint64(19));
         record.close();
 
         UiCore core;
@@ -1166,7 +1166,7 @@ private slots:
 
         QCOMPARE(issuesSpy.count(), 1);
         const QStringList issues = issuesSpy.takeFirst().at(0).toStringList();
-        QVERIFY(issues.join(QLatin1Char('\\n')).contains(QStringLiteral("not found")));
+        QVERIFY(issues.join(QLatin1Char('\n')).contains(QStringLiteral("not found")));
 
         const QModelIndex brokenIndex = core.playlistTreeModel()->index(0, 0);
         QVERIFY(brokenIndex.isValid());

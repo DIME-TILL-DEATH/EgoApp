@@ -23,7 +23,7 @@ Validation: PR workflow [#49273407419](https://github.com/DIME-TILL-DEATH/EgoApp
 
 ## Active work
 
-Restore eager read-only validation of every playlist when a workspace is activated. Aggregate structural and media-link diagnostics immediately, mark affected playlist models as corrupted, and expose that state to the playlist-manager tree as a red label. Regression tests cover workspace switching, missing/invalid media paths, immediate issue notification, and the model role. Implementation is on `fix/eager-playlist-validation`; CI evidence is pending.
+Restore eager read-only validation of every playlist when a workspace is activated. Aggregate structural and media-link diagnostics immediately, mark affected playlist models as having issues, and expose that state to the playlist-manager tree as a red label. Regression tests cover workspace switching, missing/invalid media paths, immediate issue notification, and the model role. Implementation is on `fix/eager-playlist-validation`; CI evidence is pending.
 
 ## Next action
 

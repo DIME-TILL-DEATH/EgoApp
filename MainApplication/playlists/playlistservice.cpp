@@ -78,8 +78,6 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
 }
 
 }
-}
-
 
 PlaylistService::PlaylistService(QObject *parent)
     : QObject { parent }
@@ -177,7 +175,8 @@ QStringList PlaylistService::commitWorkspace(PreparedWorkspace &&prepared)
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(prepared.workspacePath);
-        model->setCorrupted(hasIssues);
+        model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setHasIssues(hasIssues);
         model->setDir(QDir(playlist.directoryPath));
 
         connect(model.get(), &PlaylistModel::errorOccurred, this, &PlaylistService::errorOccurred);
@@ -399,7 +398,8 @@ void PlaylistService::reload()
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(m_workspacePath);
-        model->setCorrupted(hasIssues);
+        model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setHasIssues(hasIssues);
         model->setDir(QDir(playlist.directoryPath));
 
         connect(model.get(), &PlaylistModel::errorOccurred, this, &PlaylistService::errorOccurred);
@@ -517,7 +517,8 @@ void PlaylistService::refreshPlaylists()
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(m_workspacePath);
-        model->setCorrupted(hasIssues);
+        model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setHasIssues(hasIssues);
         model->setDir(QDir(playlist.directoryPath));
         connect(model.get(), &PlaylistModel::errorOccurred, this, &PlaylistService::errorOccurred);
         m_playlists.push_back(std::move(model));
