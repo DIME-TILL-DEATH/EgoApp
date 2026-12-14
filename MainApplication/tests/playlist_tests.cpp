@@ -9,6 +9,7 @@
 #include <QTimeZone>
 #include <QtTest>
 
+#include "directorytreewatcher.h"
 #include "playlistmodel.h"
 #include "playlistrepository.h"
 #include "playlistservice.h"
@@ -387,6 +388,24 @@ private slots:
 
         QVERIFY(repository.remove(m_workspacePath, "Collections"));
         QVERIFY(!QFileInfo::exists(QDir(m_workspacePath).filePath("PLAYLIST/Collections")));
+    }
+
+    void directoryTreeWatcherCoalescesFilesystemEvents()
+    {
+        const QString songsDirectory = QDir(m_workspacePath).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsDirectory));
+
+        DirectoryTreeWatcher watcher;
+        int changeCount = 0;
+        watcher.setRootPath(m_workspacePath, QStringLiteral("SONGS"), [&changeCount] { ++changeCount; });
+
+        QVERIFY(writeFile(QDir(songsDirectory).filePath("one.wav"), "one"));
+        QVERIFY(writeFile(QDir(songsDirectory).filePath("two.wav"), "two"));
+        QVERIFY(writeFile(QDir(songsDirectory).filePath("three.wav"), "three"));
+
+        QTRY_COMPARE_WITH_TIMEOUT(changeCount, 1, 1500);
+        QTest::qWait(500);
+        QCOMPARE(changeCount, 1);
     }
 
     void repositoryListsDirectoryIdentifiersWithoutParsingEgoRecords()
