@@ -166,7 +166,8 @@ QStringList PlaylistRepository::listPlaylistDirectories(const QString &workspace
     if (workspace.isEmpty() || !QDir(workspace).isReadable())
     {
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The workspace directory is unavailable or unreadable.");
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The workspace directory is unavailable or unreadable.");
         return result;
     }
     const QString rootCandidate = QDir(workspace).filePath(QStringLiteral("PLAYLIST"));
@@ -176,14 +177,16 @@ QStringList PlaylistRepository::listPlaylistDirectories(const QString &workspace
     if (rootInfo.isSymLink() || !rootInfo.isDir())
     {
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The PLAYLIST path is not a supported directory.");
+            *errorString =
+                    QCoreApplication::translate("PlaylistService", "The PLAYLIST path is not a supported directory.");
         return result;
     }
     const QString rootPath = canonicalPlaylistRoot(workspace);
     if (rootPath.isEmpty() || !QDir(rootPath).isReadable())
     {
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The PLAYLIST directory is unavailable or unreadable.");
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The PLAYLIST directory is unavailable or unreadable.");
         return result;
     }
     const auto visit = [&](const auto &self, const QString &directoryPath, const QString &relativePath) -> void
@@ -208,7 +211,8 @@ QStringList PlaylistRepository::listPlaylistDirectories(const QString &workspace
     {
         result.clear();
         if (errorString)
-            *errorString = QCoreApplication::translate("PlaylistService", "The PLAYLIST directory became unavailable while scanning.");
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The PLAYLIST directory became unavailable while scanning.");
     }
     return result;
 }
