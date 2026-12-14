@@ -527,7 +527,7 @@ Rectangle {
             trackLabel: SoundCore.egoSongPlaying
 
             Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 7
+            Layout.preferredHeight: parent.height / 9
 
             value: SoundCore.egoTrackPosition
             duration: SoundCore.egoTrackDuration

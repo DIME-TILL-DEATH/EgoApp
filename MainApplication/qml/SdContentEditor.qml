@@ -254,7 +254,7 @@ Item {
             trackLabel: SoundCore.wavPlaying
 
             Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 7
+            Layout.preferredHeight: parent.height / 9
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration

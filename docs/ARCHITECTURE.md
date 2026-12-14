@@ -45,7 +45,7 @@ The diagram is conceptual, not a complete call graph.
 
 ## Runtime and QML boundary
 
-The main window keeps workspace selection in a dedicated full-width row above the editors. The playlist editor and SD-card browser share a horizontal SplitView, with minimum widths sized to keep localized toolbar actions readable; users can adjust the divider independently of the narrow side volume controls. Playlist management receives a reserved toolbar width while the playlist path field uses the remaining space. The SD-browser filter field is flexible, while its expand/collapse actions retain stable widths.
+The main window keeps workspace selection in a dedicated full-width row above the editors. A horizontal RowLayout places the two narrow track-volume controls, the playlist/SD-browser SplitView, and the WAV-volume control in one predictable row; the SplitView has minimum widths for both editors and a draggable divider. Side volume controls use 25% less width than the original width/18 allocation. Both bottom player panels reserve one ninth of their editor height, keeping transport controls compact. Playlist management receives a reserved toolbar width while the playlist path field uses the remaining space. The SD-browser filter field is flexible, while its expand/collapse actions retain stable widths.
 
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.

@@ -131,18 +131,15 @@ ApplicationWindow {
             }
         }
 
-        GridLayout {
+        RowLayout {
             id: _editorLayout
             Layout.fillWidth: true
             Layout.fillHeight: true
-            columns: 4
-            columnSpacing: 5
-            rowSpacing: 5
 
             VolumeControl {
                 id: _track1VolumeControl
                 objectName: "track1VolumeControl"
-                Layout.preferredWidth: _mainWindow.width / 18
+                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
                 Layout.fillHeight: true
 
                 value: SoundCore.track1Volume
@@ -172,7 +169,7 @@ ApplicationWindow {
             VolumeControl {
                 id: _track2VolumeControl
                 objectName: "track2VolumeControl"
-                Layout.preferredWidth: _mainWindow.width / 18
+                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
                 Layout.fillHeight: true
 
                 value: SoundCore.track2Volume
@@ -233,7 +230,7 @@ ApplicationWindow {
             VolumeControl {
                 id: _sdTrackVolumeControl
                 objectName: "sdTrackVolumeControl"
-                Layout.preferredWidth: _mainWindow.width / 18
+                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
                 Layout.fillHeight: true
 
                 value: SoundCore.sdTrackVolume
