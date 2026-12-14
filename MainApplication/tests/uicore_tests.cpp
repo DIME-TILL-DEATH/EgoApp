@@ -1139,6 +1139,41 @@ private slots:
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Live"));
         QCOMPARE(core.playlistTreeModel()->rowCount(), 1);
     }
+
+    void workspaceSwitchReportsAllPlaylistProblemsAndExposesCorruptionRole()
+    {
+        QTemporaryDir settingsDirectory;
+        QTemporaryDir oldWorkspace(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceOld-XXXXXX"));
+        QTemporaryDir newWorkspace(QDir::homePath() + QStringLiteral("/EgoAppWorkspaceBroken-XXXXXX"));
+        QVERIFY(settingsDirectory.isValid());
+        QVERIFY(oldWorkspace.isValid());
+        QVERIFY(newWorkspace.isValid());
+        QVERIFY(prepareEnvironment(settingsDirectory, oldWorkspace.path()));
+
+        const QString brokenPlaylist = QDir(newWorkspace.path()).filePath(QStringLiteral("PLAYLIST/Broken"));
+        QVERIFY(QDir().mkpath(brokenPlaylist));
+        QFile record(QDir(brokenPlaylist).filePath(QStringLiteral("0.ego")));
+        QVERIFY(record.open(QIODevice::WriteOnly));
+        QCOMPARE(record.write("/SONGS/missing.wav\\n"), qint64(19));
+        record.close();
+
+        UiCore core;
+        core.initialize();
+        QSignalSpy issuesSpy(&core, &UiCore::playlistLoadIssuesFound);
+        QVERIFY(issuesSpy.isValid());
+
+        core.setWorkspace(QUrl::fromLocalFile(newWorkspace.path()));
+
+        QCOMPARE(issuesSpy.count(), 1);
+        const QStringList issues = issuesSpy.takeFirst().at(0).toStringList();
+        QVERIFY(issues.join(QLatin1Char('\\n')).contains(QStringLiteral("not found")));
+
+        const QModelIndex brokenIndex = core.playlistTreeModel()->index(0, 0);
+        QVERIFY(brokenIndex.isValid());
+        QCOMPARE(brokenIndex.data(Qt::UserRole + 1).toString(), QStringLiteral("Broken"));
+        QVERIFY(brokenIndex.data(Qt::UserRole + 4).toBool());
+    }
+
 };
 
 QTEST_MAIN(UiCoreTests)
