@@ -6,7 +6,8 @@ Rectangle {
     id: _root
 
     border.width: playbackActive ? 3 : 1
-    border.color: palette.highlight
+    // Use the window palette so a disabled player keeps the same frame color.
+    border.color: ApplicationWindow.window ? ApplicationWindow.window.palette.highlight : palette.highlight
     radius: 4
 
     color: "transparent"
