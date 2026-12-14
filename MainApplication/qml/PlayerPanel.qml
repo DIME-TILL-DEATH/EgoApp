@@ -5,8 +5,8 @@ import QtQuick.Layouts
 Rectangle {
     id: _root
 
-    border.width: 1
-    border.color: palette.highlight
+    border.width: 3
+    border.color: playbackActive ? palette.highlight : "black"
     radius: 4
 
     color: "transparent"
