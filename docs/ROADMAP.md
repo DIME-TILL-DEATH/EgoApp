@@ -12,28 +12,35 @@ This document contains approved future work only. It is intentionally ordered to
 - Implement a lightweight Spotlight-style tour with native Qt Quick/QML facilities available in Qt 6.7. Prefer `Overlay.overlay`, `Popup`, rectangles for dimming/highlighting, coordinate mapping, and standard animations. Start with four dimming rectangles; do not add a third-party dependency or shader/effect layer without evidence.
 - Keep the tour informational. It must not require actions, workspace selection, playlist creation, or media import, and must never create demo data.
 - Make it useful on first launch with an empty workspace, playlist, and SD-card view. Highlight persistent controls and panels, not user-created rows/files.
-- Explain the workspace selector, playlist area, SD-card browser (including WAV/MIDI and folder addition), playback controls, Help menu, and available help resources.
+- Explain the workspace selector, playlist area, SD-card file library (including WAV/MIDI and folder addition), playback controls, Help menu, and available help resources.
+- Explain playback volume in two distinct tour steps: first the two playlist-track output controls, then the SD-library preview control. Highlight only the controls described by the current step.
 - Add short explanatory labels above playlist and SD-card areas where practical; use the tour card for detailed explanations.
+- Player panels show the player name and currently playing work on separate lines; the work-name line stays empty when idle.
 - Keep automatic and manual tour content/behavior identical. Recalculate target geometry when the window layout changes and keep the card inside the window.
 - Keep presentation and step sequence in QML unless implementation evidence demonstrates a concrete C++ requirement.
 
 **Onboarding state:**
 - Use existing `QSettings` persistence.
 - Track tour completion separately from the user's automatic-display preference. Disabling automatic display is not completion.
-- Show the tour on first launch unless the user has disabled automatic display.
+- Always show the first-run tour on first launch, even though the automatic-display checkbox defaults to checked. After the tour is completed, honor that preference for subsequent launches.
 - Keep **Help → Start Tour** available at all times.
 - Manual replay must not re-enable automatic display or reset completion state.
-- Before implementation, explicitly decide what dismissing an unfinished tour means and whether it resumes or starts again on the next launch.
+- Dismissing an unfinished tour leaves it incomplete; the next automatic launch starts again from the first step.
+- The “Don’t show automatically” checkbox defaults to checked and controls future automatic display after the first tour has been completed. The first automatic tour is shown even while this preference is checked.
+- Help → Start application tour is always available. Manual replay does not alter completion or automatic-display preference.
+- Changelog is shown when no acknowledgement baseline exists (including on a clean first launch) or when the current semantic application version is newer than the last acknowledged version. It remains pending while the tour is active or incomplete. Once the tour is completed, the changelog appears before workspace discovery when no workspace is selected; workspace discovery waits until the changelog is acknowledged or dismissed. The stored version advances only when the user acknowledges the changelog.
+- If both notices are eligible, show the tour first and leave the changelog pending until the tour is completed.
 
 **Changelog behavior:**
 - Persist the last acknowledged application version.
-- Compare it with the current application version at startup and show the changelog only for an acknowledged older version.
+- If no version has been acknowledged yet, show the current release changelog after the tour. Otherwise compare the stored version with the current application version and show the changelog only for a newer release.
 - Update the stored version only after acknowledgement, not merely on startup.
-- Define behavior for first installation/missing version, equal versions, and downgrades. First installation uses onboarding rather than an upgrade changelog.
-- Decide the changelog content source and presentation, and define precedence if onboarding and a changelog are both eligible at startup.
+- Define behavior for missing version, equal versions, and downgrades. A missing baseline makes the current release changelog eligible for both new and existing installations.
+- Changelog content is maintained as localized HTML Qt resources, separate from the dialog presentation. The tour takes precedence; the changelog remains pending until tour completion.
 
 **Acceptance criteria:**
-- TDD covers settings state transitions, first-run/upgrade decisions, manual replay, unfinished-tour dismissal, and notification precedence.
+- TDD covers automatic-tour preference/completion decisions and semantic version comparison, including first install, equal versions, upgrades, downgrades, and invalid version strings.
+- Manual replay uses the same tour sequence and never changes completion; dismissing any active tour does not mark it complete.
 - Geometry/visibility behavior is tested where reliable; remaining layout behavior is manually checked at supported window sizes.
 - Tour and changelog do not modify workspace, playlist, or media data.
 - Help/documentation describes the final user-facing behavior.
@@ -56,6 +63,18 @@ This document contains approved future work only. It is intentionally ordered to
 - Tests cover persistence failure and rollback behavior; normal startup and language-preference behavior remain unchanged.
 
 ## Completed roadmap work
+
+### Application tour, changelog, SD browser and player usability
+
+**Status:** Completed and integrated via [PR #59](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59).
+
+- Added the localized first-run application tour and version-aware changelog dialog, including persisted completion/acknowledgement state and Help-menu replay.
+- Clarified playlist playback versus SD-library preview volume in separate tour steps; player panels show player and current-work labels on separate lines.
+- SD browser displays device-supported WAV tracks and their same-basename MIDI sidecars; MP3 remains an import-only source format converted to WAV.
+- Added full-tree drag-and-drop to SONGS while preserving directory-specific delegate drops; corrected folder imports from URLs with trailing separators.
+- Restored centralized workspace/playlist issue notifications and extracted the bounded, scrollable changelog dialog.
+- Regression coverage includes onboarding content/state, media filtering/import behavior, and related model/UI contracts.
+- CI passed on macOS 15 Intel / Qt 6.7.3, Windows 11 ARM64 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, both Ubuntu and Windows Release builds, and repository formatting in [PR workflow run #49273407419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49273407419).
 
 ### Playlist model refresh for externally created directories
 

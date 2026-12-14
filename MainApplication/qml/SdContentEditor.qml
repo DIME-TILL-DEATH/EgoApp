@@ -78,6 +78,26 @@ Item {
         TreeView {
             id: _treeView
 
+            DropArea {
+                id: _backgroundDropArea
+                anchors.fill: parent
+                z: -1
+                onDropped: drop => UiCore.sdContentModel.addContent({}, drop.urls)
+
+                Label {
+                    visible: _backgroundDropArea.containsDrag
+                    x: _backgroundDropArea.drag.x + 14
+                    y: _backgroundDropArea.drag.y + 14
+                    z: 10
+                    text: qsTr("＋ Add to SONGS")
+                    color: palette.highlightedText
+                    padding: 8
+                    background: Rectangle {
+                        radius: 6
+                        color: palette.highlight
+                    }
+                }
+            }
             Layout.preferredWidth: parent.width
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 3
@@ -227,10 +247,11 @@ Item {
         }
 
         PlayerPanel {
-            label: SoundCore.wavPlaying !== "" ? qsTr("WAV player, now playing: %1").arg(SoundCore.wavPlaying) : qsTr("WAV player")
+            label: qsTr("WAV player")
+            trackLabel: SoundCore.wavPlaying
 
             Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 8
+            Layout.preferredHeight: parent.height / 7
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration

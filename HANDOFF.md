@@ -2,49 +2,25 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-11  
+**Updated:** 2026-12-14  
 **Integration branch:** `dev`  
 **Active topic branch:** none  
-**Active PR:** none
+**Latest integration:** [PR #59 — Application tour and changelog](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59), squash-merged after all required CI jobs passed.
 
-## Current state
+## Latest completed work
 
-The recent integration/verification batch is complete. The owner confirms all three items below have been checked on their target platforms and integrated:
+PR #59 completed the application-tour and usability stage:
+- Localized first-run application tour and version-aware changelog dialog, with persisted state and Help-menu replay.
+- Distinct tour guidance/highlighting for playlist playback volume and SD-library preview volume.
+- Player name and current-work labels on separate lines.
+- SD browser shows device-supported WAV tracks and same-basename MIDI sidecars; MP3 remains import-only and is converted to WAV.
+- Full-tree SD drag-and-drop, with directory-specific delegate drops and SONGS-root fallback.
+- Folder import handles source URLs with trailing separators.
+- Workspace/playlist issue notifications are centralized; changelog presentation is a dedicated bounded, scrollable QML component.
+- Firmware behavior for MIDI sidecars was checked against EgoGIG source commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f` (development `main` snapshot; not a release-tag claim).
 
-- **WAV import progress — PR #56:** merged into `dev`. Uses one real decode progress bar and changes the status text to file saving during synchronous WAV header finalization/flush/atomic commit. The extra save progress bar and worker-thread/QObject-affinity machinery were removed because QSaveFile exposes no meaningful save percentage. A slow filesystem commit can briefly block the UI.
-- **Native platform menu — PR #57:** merged into `dev`. Uses `Qt.labs.platform.MenuBar` with `QApplication` for the Widgets fallback; the application UI remains QML. macOS and Linux runtime behavior has been manually verified.
-- **macOS Universal App Checker:** integrated directly into `dev` in commit [`305ac4d`](https://github.com/DIME-TILL-DEATH/EgoApp/commit/305ac4d4e8672f1865bac546dfc052ba30afa7dc). `scripts/check_macos_universal_app.py` recursively checks Mach-O images and embedded static archives in an `.app` bundle for both `arm64` and `x86_64`. Unit tests use mocked `file`/`lipo` commands; the owner confirms the checker was also run successfully against a real packaged macOS app.
-
-The latest `dev` CI run for the universal-app-checker commit is [#48753365961](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48753365961). At the time this handoff was refreshed, formatting had passed, the four platform test jobs were still running, and the optional Release build matrix job was skipped by workflow configuration. Do not describe that run as green until GitHub reports completion.
-
-## Previously completed work
-
-- MIDI Settings Window — [PR #51](https://github.com/DIME-TILL-DEATH/EgoApp/pull/51), including binary layout/persistence and QML interaction/reload/unsaved-close regression coverage. CI run [#48351684483](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48351684483) passed all four platform test matrices (20/20 tests each), formatting, and both Release build jobs.
-- Playlist refactor — [PR #52](https://github.com/DIME-TILL-DEATH/EgoApp/pull/52).
-- External playlist directory discovery — [PR #53](https://github.com/DIME-TILL-DEATH/EgoApp/pull/53).
-- External playlist rename/deletion reconciliation — [PR #54](https://github.com/DIME-TILL-DEATH/EgoApp/pull/54), including preservation of unchanged models and active selection/model state. CI run [#48553969951](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48553969951) passed macOS 15 Intel, Ubuntu 22.04, Windows Server 2022, Windows 11 ARM64, and repository formatting.
-- Playlist-manager double-click activation — [PR #55](https://github.com/DIME-TILL-DEATH/EgoApp/pull/55). Single-click remains selection; double-click and the Select button share the activation path. CI run [#48576406507](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/48576406507) passed.
-
-## Remaining approved roadmap
-
-See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the full specifications and acceptance criteria. The remaining large workstreams are:
-
-1. **Onboarding and release communication:** implement the informational first-run application tour and version-aware changelog. This includes first-run/upgrade decision logic, tour completion versus auto-display preference, manual replay through Help, unfinished-tour dismissal semantics, and notification precedence.
-2. **Settings abstraction and adapter organization:** isolate settings persistence behind a dedicated settings module while preserving all existing QSettings identifiers, keys, values, startup behavior, workspace rollback policy, and localization behavior.
-
-The roadmap's external-playlist-directory refresh item is complete and has been moved into the completed section. Do not treat it as outstanding work.
-
-## Project invariants
-
-- Preserve user data and the existing numbered `.ego` format.
-- `.ego` media paths are rooted at the selected workspace; a leading slash is a workspace-root marker, never a host-filesystem root.
-- Qt Multimedia is the primary audio path; SoX is legacy. Do not modify third-party SoX implementation.
-- `WavHeader` is a SoX-independent shared library used by both the main application and legacy converter.
-- New behavior follows TDD. Keep tests and affected documentation in the same coherent change.
-- Use short-lived topic branches from `dev`, PRs targeting `dev`, and squash merge by default.
-- Windows x64 minimum: Windows 10 1809; Windows ARM64 remains experimental. Linux baseline: Ubuntu 22.04.
-- CMake minimum: 3.25 for all supported Qt configurations.
+Validation: PR workflow [#49273407419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49273407419) completed successfully. macOS 15 Intel / Qt 6.7.3, Windows 11 ARM64 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and Repository formatting all concluded `success`.
 
 ## Next action
 
-Start with roadmap item **1.1 — Informational application tour and changelog**. Before implementation, inspect the current QML layout, Help menu, application version source, and QSettings usage; settle the two open product decisions (unfinished-tour dismissal and onboarding-versus-changelog precedence). Write failing tests for the state/decision logic first, then implement the QML tour and keep the user-facing help/documentation current.
+Continue with the next approved item in `docs/ROADMAP.md`; create a fresh topic branch from `dev` and follow TDD and the remote PR/CI workflow in `AGENTS.md`.

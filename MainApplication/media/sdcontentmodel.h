@@ -5,6 +5,8 @@
 #include "wavimportqueue.h"
 
 #include <QFileSystemModel>
+#include <QPair>
+#include <QUrl>
 #include <QSortFilterProxyModel>
 #include <QObject>
 #include <QQmlEngine>
@@ -90,12 +92,13 @@ private:
     QString m_selectedPath;
     QString m_filterString;
 
-    void addWav(const QString &dstPath, const QList<QUrl> &filesPathList);
-    void addMidi(const QString &dstPath, const QList<QUrl> &filesPathList);
+    void addWav(const QString &dstPath, const QList<QPair<QUrl, QString>> &filesPathList);
+    void addMidi(const QString &dstPath, const QList<QPair<QUrl, QString>> &filesPathList);
     void cancelWavImportForWorkspaceChange();
     void collectWavImportResults(const QList<WavImportResult> &results);
     void reportImportIssues();
     bool isSafeSongsDirectory(const QString &directoryPath) const;
+    bool ensureSafeImportDirectory(const QString &baseDirectory, const QString &targetDirectory) const;
     bool resolveDestinationDirectory(QModelIndex parentIndex, bool forFolderCreation, QModelIndex *destinationIndex,
                                      QString *destinationPath, QString *errorMessage);
 };

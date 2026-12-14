@@ -51,18 +51,4 @@ Window {
             }
         }
     }
-
-    Connections {
-        target: UiCore
-
-        function onCheckingPlaylistsFinished(result) {
-            _resultWindow.textResult = result;
-            _resultWindow.show();
-        }
-
-        function onPlaylistLoadIssuesFound(issues) {
-            _resultWindow.textResult = issues;
-            _resultWindow.show();
-        }
-    }
 }

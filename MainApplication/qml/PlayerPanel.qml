@@ -12,6 +12,7 @@ Rectangle {
     color: "transparent"
 
     property alias label: _label.text
+    property alias trackLabel: _trackLabel.text
 
     property alias duration: _slider.to
     property alias value: _slider.value
@@ -29,23 +30,31 @@ Rectangle {
     Column {
         anchors.fill: parent
 
-        Label {
-            id: _label
-
+        Column {
             x: 5
-
             width: parent.width - 10
+            spacing: 0
 
-            elide: Text.ElideMiddle
+            Label {
+                id: _label
+                width: parent.width
+                elide: Text.ElideRight
+                text: "Label Player"
+            }
 
-            text: "Label Player"
+            Label {
+                id: _trackLabel
+                width: parent.width
+                elide: Text.ElideRight
+                text: ""
+            }
         }
 
         RowLayout {
             id: _layout
 
             width: parent.width - x * 2
-            height: parent.height * 2 / 3
+            height: parent.height - _label.height - _trackLabel.height - 2
 
             x: 5
 

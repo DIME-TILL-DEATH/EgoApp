@@ -304,6 +304,38 @@
             Qt6::Test
     )
     add_test(NAME uicore_tests COMMAND uicore_tests)
+
+    add_executable(onboardingpolicy_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/onboardingpolicy_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/onboardingpolicy.cpp
+    )
+    target_include_directories(onboardingpolicy_tests PRIVATE
+        ${EGOGIG_MAINAPP_SOURCE_DIR}
+    )
+    target_link_libraries(onboardingpolicy_tests PRIVATE
+        Qt6::Core
+        Qt6::Qml
+        Qt6::Test
+    )
+    add_test(NAME onboardingpolicy_tests COMMAND onboardingpolicy_tests)
+
+    qt6_add_resources(ONBOARDINGCONTENT_TEST_RCC
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/onboarding.qrc
+    )
+    add_executable(onboardingcontent_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/onboardingcontent_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/onboardingcontent.cpp
+        ${ONBOARDINGCONTENT_TEST_RCC}
+    )
+    target_include_directories(onboardingcontent_tests PRIVATE
+        ${EGOGIG_MAINAPP_SOURCE_DIR}
+    )
+    target_link_libraries(onboardingcontent_tests PRIVATE
+        Qt6::Core
+        Qt6::Test
+    )
+    add_test(NAME onboardingcontent_tests COMMAND onboardingcontent_tests)
+
     set_tests_properties(uicore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # Exercise UiCore with its production QSettings/filesystem adapters and
