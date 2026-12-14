@@ -1,14 +1,13 @@
 #ifndef PLAYLISTSERVICE_H
 #define PLAYLISTSERVICE_H
 
-#include <QFileSystemWatcher>
 #include <QObject>
 #include <QStringList>
-#include <QTimer>
 
 #include <memory>
 #include <vector>
 
+#include "directorytreewatcher.h"
 #include "playlistmodel.h"
 #include "playlistrepository.h"
 
@@ -52,19 +51,14 @@ signals:
 
 private:
     void clearModels();
-    void refreshMediaWatches();
-    void refreshPlaylistWatches();
+    void configureDirectoryWatchers();
     void refreshPlaylists();
 
     QString m_workspacePath;
     PlaylistRepository m_repository;
     std::vector<std::unique_ptr<PlaylistModel>> m_playlists;
-    QFileSystemWatcher m_mediaWatcher { this };
-    QTimer m_mediaRefreshTimer { this };
-    QTimer m_mediaFallbackTimer { this };
-    QFileSystemWatcher m_playlistWatcher { this };
-    QTimer m_playlistRefreshTimer { this };
-    QTimer m_playlistFallbackTimer { this };
+    DirectoryTreeWatcher m_mediaTreeWatcher { this };
+    DirectoryTreeWatcher m_playlistTreeWatcher { this };
 };
 
 #endif // PLAYLISTSERVICE_H

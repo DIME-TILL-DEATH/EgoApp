@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-14  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
+**Active topic branch:** `feature/directory-tree-watcher` (incremental playlist discovery and shared filesystem watcher)  
 **Latest integration:** [PR #61 — Extract application settings store module](https://github.com/DIME-TILL-DEATH/EgoApp/pull/61), squash-merged to `dev` (`f40d3cfa76b5e42b4db6f087e44b4a71ab27e301`).
 
 ## Latest completed work
@@ -32,8 +32,8 @@ Validation: PR #61 workflow [run #49318267355](https://github.com/DIME-TILL-DEAT
 
 ## Active work
 
-No active implementation task. PR #61 is integrated into `dev`; its documentation and CI evidence are recorded above.
+The approved PlaylistService watcher optimization is in progress on `feature/directory-tree-watcher`, tracked by [PR #62](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62). The implementation adds metadata-only playlist-directory enumeration, loads only newly discovered playlists, and shares directory watching with 500 ms debounce and bounded exponential fallback retry. PR workflow [run #49391844751](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49391844751) exposed a macOS-only watcher debounce test failure and formatting violations; fixes are being applied before rerunning CI.
 
 ## Next action
 
-Review and agree on the next feature or refactor scope before adding it to the roadmap. The currently approved roadmap items are complete; do not invent or start a new feature without an approved scope.
+Re-run the PR checks after the macOS debounce-test and formatting fixes. Do not merge until every required job passes; then update this handoff with verified CI evidence.

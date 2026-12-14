@@ -157,6 +157,66 @@ QList<PlaylistData> PlaylistRepository::load(const QString &workspacePath, QStri
     return result;
 }
 
+QStringList PlaylistRepository::listPlaylistDirectories(const QString &workspacePath, QString *errorString) const
+{
+    QStringList result;
+    if (errorString)
+        errorString->clear();
+    const QString workspace = canonicalWorkspacePath(workspacePath);
+    if (workspace.isEmpty() || !QDir(workspace).isReadable())
+    {
+        if (errorString)
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The workspace directory is unavailable or unreadable.");
+        return result;
+    }
+    const QString rootCandidate = QDir(workspace).filePath(QStringLiteral("PLAYLIST"));
+    const QFileInfo rootInfo(rootCandidate);
+    if (!rootInfo.exists() && !rootInfo.isSymLink())
+        return result;
+    if (rootInfo.isSymLink() || !rootInfo.isDir())
+    {
+        if (errorString)
+            *errorString =
+                    QCoreApplication::translate("PlaylistService", "The PLAYLIST path is not a supported directory.");
+        return result;
+    }
+    const QString rootPath = canonicalPlaylistRoot(workspace);
+    if (rootPath.isEmpty() || !QDir(rootPath).isReadable())
+    {
+        if (errorString)
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The PLAYLIST directory is unavailable or unreadable.");
+        return result;
+    }
+    const auto visit = [&](const auto &self, const QString &directoryPath, const QString &relativePath) -> void
+    {
+        const QFileInfoList children =
+                QDir(directoryPath).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDir::Name);
+        for (const QFileInfo &child : children)
+        {
+            if (child.isSymLink() || !child.isDir())
+                continue;
+            const QString canonicalPath = child.canonicalFilePath();
+            if (canonicalPath.isEmpty() || !isPathInside(rootPath, canonicalPath))
+                continue;
+            const QString childRelative =
+                    relativePath.isEmpty() ? child.fileName() : relativePath + '/' + child.fileName();
+            result.append(childRelative);
+            self(self, canonicalPath, childRelative);
+        }
+    };
+    visit(visit, rootPath, {});
+    if (!QDir(rootPath).exists() || !QDir(rootPath).isReadable())
+    {
+        result.clear();
+        if (errorString)
+            *errorString = QCoreApplication::translate("PlaylistService",
+                                                       "The PLAYLIST directory became unavailable while scanning.");
+    }
+    return result;
+}
+
 bool PlaylistRepository::loadPlaylist(const QString &workspacePath, const QString &relativePath,
                                       PlaylistData *playlist) const
 {
