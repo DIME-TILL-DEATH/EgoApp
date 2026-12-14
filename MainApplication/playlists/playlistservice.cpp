@@ -68,6 +68,9 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
         validateTrack(song.t2Path, QCoreApplication::translate("UiCore", "track 2"));
     }
 
+    if (hasIssues)
+        *hasIssues = !errors.isEmpty();
+
     if (errors.isEmpty())
         result.append(QStringLiteral("\t") + QCoreApplication::translate("UiCore", "Playlist is OK"));
     else
