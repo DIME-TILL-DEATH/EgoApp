@@ -522,7 +522,7 @@ Rectangle {
         }
 
         PlayerPanel {
-            enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
+            controlsEnabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
             opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
 
             label: qsTr("EGO player")
