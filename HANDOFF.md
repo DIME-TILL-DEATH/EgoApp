@@ -27,8 +27,8 @@ PR #60 restored eager, read-only validation of all playlists when a workspace is
 
 ## Active work
 
-Settings abstraction and adapter organization. The existing `UiCoreSettingsStore` contract and QSettings implementation are being extracted from UiCore composition glue into `MainApplication/settings/`. Workspace path/bookmark persistence and rollback remain in `WorkspaceCoordinator`; language preference policy remains in `LocalizationService`. Preserve Qt's default QSettings organization/application identity, all existing keys, QVariant types, startup behavior, and injectable fakes. Adapter tests cover defaults, typed persistence, removal, and sync failure.
+Settings abstraction and adapter organization. The existing `UiCoreSettingsStore` contract and QSettings implementation are being extracted from UiCore composition glue into `MainApplication/settings/`. Workspace path/bookmark persistence and rollback remain in `WorkspaceCoordinator`; language preference policy remains in `LocalizationService`. Preserve Qt's default QSettings organization/application identity, all existing keys, QVariant types, startup behavior, and injectable fakes. Adapter tests cover defaults, typed persistence, removal, and sync failure. The first CI run exposed that the explicit cross-platform test-target list omitted `settingsstore_tests`; the target is now included in that list, while the ARM64 job already builds all default targets.
 
 ## Next action
 
-Complete the module extraction and test integration, update architecture documentation, then open a PR to `dev` and validate the feature branch with GitHub Actions.
+Re-run the PR CI matrix after adding `settingsstore_tests` to the explicit cross-platform build target list; inspect all platform results before declaring the extraction complete.

@@ -47,7 +47,7 @@ This document contains approved future work only. It is intentionally ordered to
 
 ## 2 Settings abstraction and adapter organization
 
-**Status:** In implementation on `refactor/settings-abstraction`.
+**Status:** Implementation and cross-platform CI integration in progress on `refactor/settings-abstraction`.
 
 **Goal:** Isolate application settings persistence from workspace and UI composition without changing stored keys, values, or startup behavior.
 
@@ -57,6 +57,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Keep workspace path/bookmark transaction policy in the workspace subsystem; keep localization preference behavior in localization.
 - Preserve injectable settings storage for deterministic tests and retain the existing QSettings organization/application identifiers and keys.
 - Add or adapt tests for read defaults, writes/removals, sync failures, and workspace preference rollback.
+- Ensure every explicitly enumerated CI test-target list builds the new test executable before CTest runs.
 - Update architecture and developer documentation with the final dependency direction.
 
 **Acceptance criteria:**
