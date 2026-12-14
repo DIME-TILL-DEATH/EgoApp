@@ -23,7 +23,7 @@ Validation: PR workflow [#49273407419](https://github.com/DIME-TILL-DEATH/EgoApp
 
 ## Active work
 
-Restore eager read-only validation of every playlist when a workspace is activated. Aggregate structural and media-link diagnostics immediately, mark affected playlist models as having issues, and expose that state to the playlist-manager tree as a red label. Regression tests cover workspace switching, missing/invalid media paths, immediate issue notification, and the model role. Implementation is on `fix/eager-playlist-validation`; CI evidence is pending.
+Restore eager read-only validation of every playlist when a workspace is activated. Aggregate structural and media-link diagnostics immediately, mark affected playlist models as having issues, and expose that state to the playlist-manager tree as a red label. Regression tests cover workspace switching, missing/invalid media paths, immediate issue notification, and the model role. The initial manual check exposed a UI ordering defect: workspace activation raised the main window after the diagnostics window was shown. The result window is now deferred and explicitly raised; the playlist-manager delegate supplies an explicit red text label. Regression fixtures use valid two-line `.ego` records so they exercise media-link validation rather than only parser errors. Implementation is on `fix/eager-playlist-validation`; CI evidence is pending.
 
 ## Next action
 

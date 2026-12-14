@@ -546,11 +546,11 @@ private slots:
         const QString songsDirectory = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));
         QVERIFY(QDir().mkpath(songsDirectory));
         QVERIFY(writeFile(QDir(m_playlistDirectory).filePath(QStringLiteral("0.ego")),
-                          QByteArray("/SONGS/missing.wav\n")));
+                          QByteArray("/SONGS/missing.wav\n\n")));
 
         const QString nestedPlaylist = QDir(m_workspacePath).filePath(QStringLiteral("PLAYLIST/Nested"));
         QVERIFY(QDir().mkpath(nestedPlaylist));
-        QVERIFY(writeFile(QDir(nestedPlaylist).filePath(QStringLiteral("0.ego")), QByteArray("/../outside.wav\n")));
+        QVERIFY(writeFile(QDir(nestedPlaylist).filePath(QStringLiteral("0.ego")), QByteArray("/../outside.wav\n\n")));
 
         PlaylistService service;
         QSignalSpy issuesSpy(&service, &PlaylistService::loadIssuesFound);

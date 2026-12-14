@@ -57,7 +57,12 @@ Dialog {
                     // Read the model role explicitly to avoid shadowing that property.
                     text: model.display
                     highlighted: current
-                    palette.buttonText: treeDelegate.playlistHasIssues ? "#E53935" : "white"
+                    contentItem: Label {
+                        text: treeDelegate.text
+                        color: treeDelegate.playlistHasIssues ? "#E53935" : treeDelegate.palette.buttonText
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
                     background: Rectangle {
                         color: treeDelegate.current ? "#2878D0" : treeDelegate.hovered ? "#3A78B8" : "#304A90D9"
                     }
