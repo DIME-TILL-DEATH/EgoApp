@@ -53,6 +53,16 @@ This document contains approved future work only. It is intentionally ordered to
 
 ## Approved implementation work
 
+### Main-window layout polish
+
+**Status:** In progress on `feature/main-window-layout-polish`.
+
+- Group the Workspace label and selector in one compact full-width row.
+- Reserve sufficient width for the localized playlist-management button; keep the playlist path field flexible.
+- Keep SD-library filter controls inside their own toolbar area without encroaching on the playlist editor.
+- Make the playlist/SD-browser divider adjustable and preserve usable minimum widths.
+- Review player grouping without changing playback behavior.
+
 ### 1 Workspace startup discovery and rollback cleanup
 
 **Status:** Approved; not started.

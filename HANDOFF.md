@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-15  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
+**Active topic branch:** `feature/main-window-layout-polish`  
 **Latest integration:** [PR #62 — Reduce SD-card reads during playlist filesystem notifications](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62), squash-merged to `dev` (`6b648da044e92e0db9126028adc70d97dc3d7c0c`).
 
 ## Latest completed work
@@ -42,7 +42,11 @@ Validation: [PR workflow run #49398021268](https://github.com/DIME-TILL-DEATH/Eg
 
 ## Active work
 
-No active implementation task. PR #61 is integrated into `dev`; its documentation and CI evidence are recorded above.
+**Main-window layout polish** is in progress on `feature/main-window-layout-polish`:
+- Move workspace selection into its own compact full-width row so its label is adjacent to the selector.
+- Reserve enough width for the localized playlist-management action and let the playlist path field use the remaining toolbar space.
+- Keep the SD filter flexible while expand/collapse actions retain stable widths.
+- Separate the playlist editor and SD browser with an adjustable horizontal SplitView and practical minimum widths.
+- Documentation is updated with the layout contract. CI validation is pending.
 
-
-Review and agree on the next feature or refactor scope before adding it to the roadmap. The currently approved roadmap items are complete; do not invent or start a new feature without an approved scope.
+Next action: finish the QML review, open a PR to `dev`, and use CI to validate the layout on supported platforms.

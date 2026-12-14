@@ -45,6 +45,8 @@ The diagram is conceptual, not a complete call graph.
 
 ## Runtime and QML boundary
 
+The main window keeps workspace selection in a dedicated full-width row above the editors. The playlist editor and SD-card browser share a horizontal SplitView, with minimum widths sized to keep localized toolbar actions readable; users can adjust the divider independently of the narrow side volume controls. Playlist management receives a reserved toolbar width while the playlist path field uses the remaining space. The SD-browser filter field is flexible, while its expand/collapse actions retain stable widths.
+
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.
 - QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.

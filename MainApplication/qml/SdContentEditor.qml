@@ -33,7 +33,8 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 30
 
             spacing: 5
 
@@ -46,8 +47,8 @@ Item {
             }
 
             TextField {
-
-                Layout.preferredWidth: parent.width / 3
+                Layout.fillWidth: true
+                Layout.minimumWidth: 70
 
                 onTextEdited: {
                     UiCore.sdContentModel.filterString = text;
@@ -57,7 +58,8 @@ Item {
             Button {
                 text: qsTr("Expand all")
 
-                Layout.fillWidth: true
+                Layout.minimumWidth: 120
+                Layout.preferredWidth: 120
 
                 onClicked: {
                     _treeView.expandRecursively(0);
@@ -67,7 +69,8 @@ Item {
             Button {
                 text: qsTr("Collapse all")
 
-                Layout.fillWidth: true
+                Layout.minimumWidth: 120
+                Layout.preferredWidth: 120
 
                 onClicked: {
                     _treeView.collapseRecursively(0);

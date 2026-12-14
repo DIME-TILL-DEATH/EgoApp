@@ -38,9 +38,10 @@ Rectangle {
         anchors.fill: parent
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 30
+            spacing: 6
 
             Label {
                 text: qsTr("Playlist:")
@@ -48,6 +49,7 @@ Rectangle {
 
             Rectangle {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 48
                 Layout.preferredHeight: 28
                 radius: 4
                 color: "transparent"
@@ -66,15 +68,18 @@ Rectangle {
             }
 
             Button {
+                objectName: "managePlaylistsButton"
                 text: qsTr("Manage playlists…")
+                Layout.minimumWidth: 240
+                Layout.preferredWidth: Math.max(implicitWidth, 240)
+                Layout.maximumWidth: 270
                 onClicked: _playlistManager.open()
             }
         }
 
         Rectangle {
-            Layout.preferredWidth: parent.width
+            Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.verticalStretchFactor: 5
 
             color: "transparent"
 
