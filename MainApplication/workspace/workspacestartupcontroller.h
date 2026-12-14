@@ -1,6 +1,7 @@
 #ifndef WORKSPACESTARTUPCONTROLLER_H
 #define WORKSPACESTARTUPCONTROLLER_H
 #include "uicoredependencies.h"
+#include "settings/settingsstore.h"
 #include "workspacecoordinator.h"
 #include <QFutureWatcher>
 #include <QObject>

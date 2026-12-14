@@ -1,6 +1,6 @@
 #pragma once
 
-#include "uicoredependencies.h"
+#include "settings/settingsstore.h"
 
 #include <QVariantMap>
 #include <QStringList>
