@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-14  
 **Integration branch:** `dev`  
-**Active topic branch:** `refactor/settings-abstraction` (settings persistence boundary and Qt adapter)  
-**Latest integration:** [PR #60 — Validate playlists when switching workspace](https://github.com/DIME-TILL-DEATH/EgoApp/pull/60), squash-merged to `dev`.
+**Topic branch:** `refactor/settings-abstraction`  
+**Latest integration before this PR:** [PR #60 — Validate playlists when switching workspace](https://github.com/DIME-TILL-DEATH/EgoApp/pull/60), squash-merged to `dev`.
 
 ## Latest completed work
 
@@ -19,16 +19,21 @@ PR #59 completed the application-tour and usability stage:
 - Workspace/playlist issue notifications are centralized; changelog presentation is a dedicated bounded, scrollable QML component.
 - Firmware behavior for MIDI sidecars was checked against EgoGIG source commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f` (development `main` snapshot; not a release-tag claim).
 
-Validation: PR workflow [#49273407419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49273407419) completed successfully. macOS 15 Intel / Qt 6.7.3, Windows 11 ARM64 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and Repository formatting all concluded `success`.
+PR #60 restored eager, read-only validation of all playlists when a workspace is activated. Structural and media-link issues are aggregated immediately, affected playlist models expose `hasIssues`, and the playlist manager renders those names in red. Regression coverage verifies workspace switching, invalid/missing links, issue notification, and the model role. The squash merge is integrated into `dev`.
 
-## Latest completed work
+PR #61 extracts the application settings persistence boundary into `MainApplication/settings/`:
+- `UiCoreSettingsStore` is now a dedicated application-wide persistence port; `QtSettingsStore` is its production QSettings adapter.
+- Workspace path/bookmark transaction and rollback policy stays in `WorkspaceCoordinator`; language preference policy stays in `LocalizationService`.
+- The default adapter preserves Qt's organization/application identity and platform storage behavior. Existing keys and stored QVariant types are unchanged.
+- Adapter regression tests cover missing-key defaults, typed persistence, removal, and sync failure.
+- The explicit cross-platform CI build target list now includes `settingsstore_tests`.
 
-PR #60 restored eager, read-only validation of all playlists when a workspace is activated. Structural and media-link issues are aggregated immediately, affected playlist models expose `hasIssues`, and the playlist manager renders those names in red. Regression coverage verifies workspace switching, invalid/missing links, issue notification, and the model role. The squash merge is integrated into `dev`; the post-merge CI run is a duplicate validation of the merged commit, not a pending feature task.
+Validation: PR #61 workflow [run #49318267355](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49318267355) completed successfully with all 7 jobs: Windows 11 ARM64 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and repository formatting.
 
 ## Active work
 
-Settings abstraction and adapter organization. The existing `UiCoreSettingsStore` contract and QSettings implementation are being extracted from UiCore composition glue into `MainApplication/settings/`. Workspace path/bookmark persistence and rollback remain in `WorkspaceCoordinator`; language preference policy remains in `LocalizationService`. Preserve Qt's default QSettings organization/application identity, all existing keys, QVariant types, startup behavior, and injectable fakes. Adapter tests cover defaults, typed persistence, removal, and sync failure. The first CI run exposed that the explicit cross-platform test-target list omitted `settingsstore_tests`; the target is now included in that list, while the ARM64 job already builds all default targets.
+No active implementation task. PR #61 is ready for squash merge; its documentation and CI evidence are recorded above.
 
 ## Next action
 
-Re-run the PR CI matrix after adding `settingsstore_tests` to the explicit cross-platform build target list; inspect all platform results before declaring the extraction complete.
+After PR #61 is squash-merged into `dev`, review and approve the next roadmap item. The currently approved roadmap items are complete; do not invent or start a new feature without an approved scope.
