@@ -44,7 +44,7 @@ Validation: [PR workflow run #49398021268](https://github.com/DIME-TILL-DEATH/Eg
 
 **Main-window layout polish** is in progress on `feature/main-window-layout-polish`:
 - Move workspace selection into its own compact full-width row so its label is adjacent to the selector.
-- Reserve enough width for the localized playlist-management action and let the playlist path field use the remaining toolbar space.
+- Reserve enough width for the localized playlist-management action, keep an 8 px trailing inset between its right edge and the SplitView divider, and let the playlist path field use the remaining toolbar space.
 - Keep the SD filter flexible while expand/collapse actions retain stable widths.
 - Place both editors in a horizontal RowLayout containing narrow side volume controls and an adjustable playlist/SD-browser SplitView; reserve 736 px for the editors and set a 960 px main-window minimum width.
 - Fix playlist toolbar, play-next, and track-link rows to compact heights so only the song list expands; fix the SD action row similarly.
@@ -52,6 +52,6 @@ Validation: [PR workflow run #49398021268](https://github.com/DIME-TILL-DEATH/Eg
 - Both player panels use their own enabled-state-independent theme accent; active playback (including pause) uses a 3 px frame and inactive players use a 1 px frame. `PlayerPanel` remains enabled for consistent styling; its `controlsEnabled` property gates the transport buttons and seek slider. The EGO controls are disabled when no song is selected or the playlist is corrupted. Panel content is inset by 7 px so title labels clear the frame.
 - Reduce side volume-control width by 25% versus the original width/18 allocation. Documentation is updated. PR #63 is open; the latest layout/player styling update is being prepared for CI. Manual rendering on macOS remains unverified.
 
-The EGO player no longer disables its root item when playback is unavailable: only its transport and seek controls are disabled. The temporary `ApplicationWindow.window.palette` workaround has been removed; both players use the same local theme palette behavior.
+The EGO player no longer disables its root item when playback is unavailable: only its transport and seek controls are disabled. The temporary `ApplicationWindow.window.palette` workaround has been removed; both players use the same local theme palette behavior. The playlist-management button now reserves an 8 px trailing inset from the SplitView divider.
 
 Next action: inspect CI for the latest PR #63 commits and confirm the rendered layout at minimum window dimensions before squash merge.

@@ -73,6 +73,7 @@ Rectangle {
                 Layout.minimumWidth: 240
                 Layout.preferredWidth: Math.max(implicitWidth, 240)
                 Layout.maximumWidth: 270
+                Layout.rightMargin: 8
                 onClicked: _playlistManager.open()
             }
         }
