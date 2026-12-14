@@ -32,7 +32,7 @@ Validation: PR #61 workflow [run #49318267355](https://github.com/DIME-TILL-DEAT
 
 ## Active work
 
-The approved PlaylistService watcher optimization is in progress on `feature/directory-tree-watcher`. The roadmap records the scope and acceptance criteria. Current implementation direction: metadata-only playlist-directory enumeration, load only newly discovered playlists, shared directory-tree watcher with 350 ms debounce and bounded exponential fallback retry. CI evidence is pending.
+The approved PlaylistService watcher optimization is in progress on `feature/directory-tree-watcher`, tracked by [PR #62](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62). The implementation adds metadata-only playlist-directory enumeration, loads only newly discovered playlists, and shares directory watching with 350 ms debounce and bounded exponential fallback retry. PR workflow [run #49391659225](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49391659225) is running; no CI result is claimed yet.
 
 ## Next action
 
