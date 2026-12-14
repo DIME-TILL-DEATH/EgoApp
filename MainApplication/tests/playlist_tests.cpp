@@ -389,6 +389,19 @@ private slots:
         QVERIFY(!QFileInfo::exists(QDir(m_workspacePath).filePath("PLAYLIST/Collections")));
     }
 
+    void repositoryListsDirectoryIdentifiersWithoutParsingEgoRecords()
+    {
+        PlaylistRepository repository;
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("malformed.ego"), "not a valid record"));
+        QVERIFY(QDir().mkpath(QDir(m_playlistDirectory).filePath("Nested/Child")));
+
+        QString error;
+        const QStringList paths = repository.listPlaylistDirectories(m_workspacePath, &error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(paths, QStringList({ QStringLiteral("Test"), QStringLiteral("Test/Nested"),
+                                      QStringLiteral("Test/Nested/Child") }));
+    }
+
     void modelTreatsTrackTwoOnlyAsAValidLinkedSong()
     {
         QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
