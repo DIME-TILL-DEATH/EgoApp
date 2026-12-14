@@ -32,8 +32,8 @@ Validation: PR #61 workflow [run #49318267355](https://github.com/DIME-TILL-DEAT
 
 ## Active work
 
-The approved PlaylistService watcher optimization is in progress on `feature/directory-tree-watcher`, tracked by [PR #62](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62). The implementation adds metadata-only playlist-directory enumeration, loads only newly discovered playlists, and shares directory watching with 350 ms debounce and bounded exponential fallback retry. PR workflow [run #49391659225](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49391659225) is running; no CI result is claimed yet.
+The approved PlaylistService watcher optimization is in progress on `feature/directory-tree-watcher`, tracked by [PR #62](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62). The implementation adds metadata-only playlist-directory enumeration, loads only newly discovered playlists, and shares directory watching with 500 ms debounce and bounded exponential fallback retry. PR workflow [run #49391844751](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49391844751) exposed a macOS-only watcher debounce test failure and formatting violations; fixes are being applied before rerunning CI.
 
 ## Next action
 
-Complete TDD coverage and implementation, inspect the resulting PR checks, and update this handoff with verified CI evidence before requesting integration.
+Re-run the PR checks after the macOS debounce-test and formatting fixes. Do not merge until every required job passes; then update this handoff with verified CI evidence.
