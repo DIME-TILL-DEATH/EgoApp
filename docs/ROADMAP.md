@@ -60,8 +60,9 @@ This document contains approved future work only. It is intentionally ordered to
 - Group the Workspace label and selector in one compact full-width row.
 - Reserve sufficient width for the localized playlist-management button; keep the playlist path field flexible.
 - Keep SD-library filter controls inside their own toolbar area without encroaching on the playlist editor.
-- Place the playlist/SD-browser SplitView in a RowLayout so both editors retain their minimum widths and remain visible.
-- Reduce side volume-control width by 25% and player-panel height from one seventh to one ninth of editor height.
+- Place the playlist/SD-browser SplitView in a RowLayout with an explicit combined minimum width.
+- Give the playlist song list the flexible vertical space; keep playlist actions and track-link rows compact.
+- Give player panels and transport buttons explicit minimum sizes so they remain visible at minimum window height.
 - Keep playback behavior unchanged.
 
 ### 1 Workspace startup discovery and rollback cleanup

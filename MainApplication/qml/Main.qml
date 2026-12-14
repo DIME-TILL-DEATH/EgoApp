@@ -15,7 +15,7 @@ ApplicationWindow {
     width: Math.min(maximumWidth, Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75)))
     height: Math.min(maximumHeight, Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75)))
 
-    minimumWidth: 900
+    minimumWidth: 960
     maximumWidth: 2000
     minimumHeight: 400
     maximumHeight: 1000
@@ -202,6 +202,8 @@ ApplicationWindow {
                 orientation: Qt.Horizontal
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.minimumWidth: 736
+                Layout.preferredWidth: _mainWindow.width - 3 * 48 - 30
                 clip: true
 
                 handle: Rectangle {

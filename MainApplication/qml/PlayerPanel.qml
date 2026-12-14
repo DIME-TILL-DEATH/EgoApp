@@ -11,6 +11,9 @@ Rectangle {
 
     color: "transparent"
 
+    implicitHeight: 88
+    implicitWidth: 240
+
     property alias label: _label.text
     property alias trackLabel: _trackLabel.text
 
@@ -54,13 +57,16 @@ Rectangle {
             id: _layout
 
             width: parent.width - x * 2
-            height: parent.height - _label.height - _trackLabel.height - 2
+            height: Math.max(40, parent.height - _label.height - _trackLabel.height - 2)
 
             x: 5
+            Layout.minimumHeight: 40
 
             Button {
-                Layout.preferredHeight: parent.height * 0.7
-                Layout.preferredWidth: height
+                Layout.minimumWidth: 36
+                Layout.minimumHeight: 36
+                Layout.preferredHeight: Math.max(36, parent.height * 0.7)
+                Layout.preferredWidth: Math.max(36, height)
 
                 icon.source: _root.playbackActive && !_root.playbackPaused ? "qrc:/icons/pause.svg" : "qrc:/icons/play.svg"
 
@@ -68,8 +74,10 @@ Rectangle {
             }
 
             Button {
-                Layout.preferredHeight: parent.height * 0.7
-                Layout.preferredWidth: height
+                Layout.minimumWidth: 36
+                Layout.minimumHeight: 36
+                Layout.preferredHeight: Math.max(36, parent.height * 0.7)
+                Layout.preferredWidth: Math.max(36, height)
 
                 icon.source: "qrc:/icons/stop.svg"
 

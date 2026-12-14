@@ -210,9 +210,9 @@ Item {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Button {
                 text: qsTr("ADD FOLDER")
@@ -253,8 +253,9 @@ Item {
             label: qsTr("WAV player")
             trackLabel: SoundCore.wavPlaying
 
-            Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 9
+            Layout.fillWidth: true
+            Layout.minimumHeight: 88
+            Layout.preferredHeight: Math.max(88, parent.height / 9)
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration

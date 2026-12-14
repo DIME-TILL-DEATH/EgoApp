@@ -46,8 +46,9 @@ Validation: [PR workflow run #49398021268](https://github.com/DIME-TILL-DEATH/Eg
 - Move workspace selection into its own compact full-width row so its label is adjacent to the selector.
 - Reserve enough width for the localized playlist-management action and let the playlist path field use the remaining toolbar space.
 - Keep the SD filter flexible while expand/collapse actions retain stable widths.
-- Place both editors in a horizontal RowLayout containing narrow side volume controls and an adjustable playlist/SD-browser SplitView; this avoids the previous GridLayout column allocation that collapsed the editor area.
-- Reduce side volume-control width by 25% versus the original width/18 allocation and reduce each player panel from one seventh to one ninth of its editor height.
-- Documentation is updated with the corrected layout contract. CI validation is pending.
+- Place both editors in a horizontal RowLayout containing narrow side volume controls and an adjustable playlist/SD-browser SplitView; reserve 736 px for the editors and set a 960 px main-window minimum width.
+- Fix playlist toolbar, play-next, and track-link rows to compact heights so only the song list expands; fix the SD action row similarly.
+- Keep player panels at least 88 px tall and play/pause/stop buttons at least 36 × 36 px so the transport remains visible at minimum window height.
+- Reduce side volume-control width by 25% versus the original width/18 allocation. Documentation is updated; CI validation is pending.
 
 Next action: finish the QML review, open a PR to `dev`, and use CI to validate the layout on supported platforms.

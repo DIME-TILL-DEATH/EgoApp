@@ -291,9 +291,9 @@ Rectangle {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Button {
                 id: _btnAddSong
@@ -373,6 +373,8 @@ Rectangle {
 
         CheckBox {
             id: _cbPlayNext
+            Layout.fillHeight: false
+            Layout.preferredHeight: 30
 
             text: qsTr("Play next")
             enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
@@ -407,9 +409,9 @@ Rectangle {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Label {
                 text: "T1"
@@ -458,9 +460,9 @@ Rectangle {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Label {
                 text: "T2"
@@ -526,8 +528,9 @@ Rectangle {
             label: qsTr("EGO player")
             trackLabel: SoundCore.egoSongPlaying
 
-            Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 9
+            Layout.fillWidth: true
+            Layout.minimumHeight: 88
+            Layout.preferredHeight: Math.max(88, parent.height / 9)
 
             value: SoundCore.egoTrackPosition
             duration: SoundCore.egoTrackDuration
