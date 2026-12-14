@@ -8,8 +8,8 @@
 #include <QtTest>
 #include <atomic>
 using TestSupport::FakeSettingsStore;
-using TestSupport::FakeWorkspaceFileSystem;
 using TestSupport::FakeWorkspaceAccess;
+using TestSupport::FakeWorkspaceFileSystem;
 class FakeWorkspaceDiscovery final : public UiCoreWorkspaceDiscovery
 {
 public:
