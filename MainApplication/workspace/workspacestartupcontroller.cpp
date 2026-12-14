@@ -66,9 +66,7 @@ WorkspaceStartupController::Result WorkspaceStartupController::initialize()
                                 ? QCoreApplication::translate("UiCore", "The saved workspace is unavailable.")
                                 : result.error;
                         m_access->discardPendingAccess();
-                        m_settingsStore.remove(QStringLiteral("workspace_path"));
-                        m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
-                        m_settingsStore.sync();
+                        resetSavedWorkspace();
                         result = m_coordinator->initialize(true);
                     }
                 }
@@ -76,9 +74,7 @@ WorkspaceStartupController::Result WorkspaceStartupController::initialize()
                 {
                     accessError = QCoreApplication::translate("UiCore", "Can't save the restored workspace bookmark.");
                     m_access->discardPendingAccess();
-                    m_settingsStore.remove(QStringLiteral("workspace_path"));
-                    m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
-                    m_settingsStore.sync();
+                    resetSavedWorkspace();
                     result = m_coordinator->initialize(true);
                 }
             }
@@ -86,9 +82,7 @@ WorkspaceStartupController::Result WorkspaceStartupController::initialize()
             {
                 accessError = access.error;
                 m_access->discardPendingAccess();
-                m_settingsStore.remove(QStringLiteral("workspace_path"));
-                m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
-                m_settingsStore.sync();
+                resetSavedWorkspace();
                 result = m_coordinator->initialize(true);
             }
         }
@@ -101,7 +95,7 @@ WorkspaceStartupController::Result WorkspaceStartupController::initialize()
         return result;
     m_selectionRequired = result.selectionRequired;
     if (m_selectionRequired)
-        discoverWorkspaces();
+        startWorkspaceDiscovery();
     else
         clearDiscoveryResult();
     return result;
@@ -226,11 +220,6 @@ void WorkspaceStartupController::connectDiscoveryWatcher()
                 emit workspaceDiscoveryChanged();
             });
 }
-void WorkspaceStartupController::discoverWorkspaces()
-{
-    if (m_discovery)
-        applyWorkspaceDiscoveryResult(m_discovery->discover());
-}
 void WorkspaceStartupController::applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result)
 {
     m_discoveryResult = std::move(result);
@@ -260,4 +249,10 @@ void WorkspaceStartupController::clearDiscoveryResult()
         return;
     m_discoveryResult = {};
     emit workspaceDiscoveryChanged();
+}
+void WorkspaceStartupController::resetSavedWorkspace()
+{
+    m_settingsStore.remove(QStringLiteral("workspace_path"));
+    m_settingsStore.remove(QStringLiteral("workspace_bookmark"));
+    m_settingsStore.sync();
 }
