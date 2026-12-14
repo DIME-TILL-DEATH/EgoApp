@@ -40,7 +40,7 @@ This document contains approved future work only. It is intentionally ordered to
 **Goal:** Reduce SD-card I/O caused by filesystem notifications while preserving external playlist/media change detection and model identity.
 
 - Extract the duplicated media/playlist directory watching, debounce, watch-set reconciliation, and fallback retry policy into a shared `DirectoryTreeWatcher`.
-- Debounce filesystem notifications at 350 ms.
+- Debounce filesystem notifications at 500 ms.
 - Retry incomplete watcher registration with bounded exponential backoff (2, 4, 8, 16, then 30 seconds).
 - Separate playlist-directory discovery from parsing numbered `.ego` files. A notification must not load existing playlists' song records merely to compare directory identifiers.
 - Reconcile additions/removals/renames while preserving models for unchanged playlist paths; load song records only for newly discovered playlists.
