@@ -9,6 +9,79 @@
 #include <QSet>
 #include <utility>
 
+namespace
+{
+QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &playlist, bool *hasIssues = nullptr)
+{
+    const QRegularExpression englishRegex(QStringLiteral("^[a-zA-Z0-9\\\\:/._\\-\\s()&]+$"));
+    QStringList result;
+    QStringList errors;
+    result.append(playlist.relativePath + QStringLiteral(":"));
+
+    for (const QString &loadError : playlist.loadErrors)
+        errors.append(QStringLiteral("\t") + QCoreApplication::translate("UiCore", "Cannot load .ego record: ")
+                      + loadError);
+
+    for (const Song &song : playlist.songs)
+    {
+        // Report the actual numbered .ego record, not its current display row.
+        const QString songNumber = QString::number(song.fileNum);
+
+        if (song.t1Path.isEmpty() && song.t2Path.isEmpty())
+        {
+            errors.append(QStringLiteral("\t")
+                          + QCoreApplication::translate("UiCore", "Song %1 has no linked tracks").arg(songNumber));
+        }
+
+        const auto appendTrackError = [&](const QString &message) { errors.append(QStringLiteral("\t") + message); };
+        const auto validateTrack = [&](const QString &storedPath, const QString &trackLabel)
+        {
+            if (storedPath.isEmpty())
+                return;
+
+            QString resolvedPath;
+            if (!MediaPath::resolveWorkspacePath(workspacePath, storedPath, &resolvedPath))
+            {
+                appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) has an invalid workspace path: %3")
+                                         .arg(songNumber)
+                                         .arg(trackLabel)
+                                         .arg(storedPath));
+            }
+            else
+            {
+                const QFileInfo trackInfo(resolvedPath);
+                if (!trackInfo.exists() || !trackInfo.isFile())
+                {
+                    appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) not found: %3")
+                                             .arg(songNumber, trackLabel, storedPath));
+                }
+            }
+
+            if (!englishRegex.match(storedPath).hasMatch())
+            {
+                appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) contains non-Latin characters.")
+                                         .arg(songNumber, trackLabel));
+            }
+        };
+
+        validateTrack(song.t1Path, QCoreApplication::translate("UiCore", "track 1"));
+        validateTrack(song.t2Path, QCoreApplication::translate("UiCore", "track 2"));
+    }
+
+    if (hasIssues)
+        *hasIssues = !errors.isEmpty();
+
+    if (errors.isEmpty())
+        result.append(QStringLiteral("\t") + QCoreApplication::translate("UiCore", "Playlist is OK"));
+    else
+        result.append(errors);
+
+    result.append(QString());
+    return result;
+}
+
+}
+
 PlaylistService::PlaylistService(QObject *parent)
     : QObject { parent }
 {
@@ -96,14 +169,17 @@ QStringList PlaylistService::commitWorkspace(PreparedWorkspace &&prepared)
 
     for (const PlaylistData &playlist : prepared.playlists)
     {
-        for (const QString &loadError : playlist.loadErrors)
-            loadIssues.append(playlist.relativePath + QStringLiteral(": ") + loadError);
+        bool hasIssues = false;
+        const QStringList diagnostics = checkPlaylistData(prepared.workspacePath, playlist, &hasIssues);
+        if (hasIssues)
+            loadIssues.append(diagnostics);
 
         auto model = std::make_unique<PlaylistModel>(playlist.songs);
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(prepared.workspacePath);
         model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setHasIssues(hasIssues);
         model->setDir(QDir(playlist.directoryPath));
 
         connect(model.get(), &PlaylistModel::errorOccurred, this, &PlaylistService::errorOccurred);
@@ -237,72 +313,9 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath) const
 {
     PlaylistData playlist;
     if (m_workspacePath.isEmpty() || !m_repository.loadPlaylist(m_workspacePath, relativePath, &playlist))
-    {
         return { QCoreApplication::translate("UiCore", "Playlist not found: %1").arg(relativePath) };
-    }
 
-    const QRegularExpression englishRegex(QStringLiteral("^[a-zA-Z0-9\\\\:/._\\-\\s()&]+$"));
-    QStringList result;
-    QStringList errors;
-    result.append(playlist.relativePath + QStringLiteral(":"));
-
-    for (const QString &loadError : playlist.loadErrors)
-        errors.append(QStringLiteral("\t") + QCoreApplication::translate("UiCore", "Cannot load .ego record: ")
-                      + loadError);
-
-    for (const Song &song : playlist.songs)
-    {
-        // Report the actual numbered .ego record, not its current display row.
-        const QString songNumber = QString::number(song.fileNum);
-
-        if (song.t1Path.isEmpty() && song.t2Path.isEmpty())
-        {
-            errors.append(QStringLiteral("\t")
-                          + QCoreApplication::translate("UiCore", "Song %1 has no linked tracks").arg(songNumber));
-        }
-
-        const auto appendTrackError = [&](const QString &message) { errors.append(QStringLiteral("\t") + message); };
-        const auto validateTrack = [&](const QString &storedPath, const QString &trackLabel)
-        {
-            if (storedPath.isEmpty())
-                return;
-
-            QString resolvedPath;
-            if (!MediaPath::resolveWorkspacePath(m_workspacePath, storedPath, &resolvedPath))
-            {
-                appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) has an invalid workspace path: %3")
-                                         .arg(songNumber)
-                                         .arg(trackLabel)
-                                         .arg(storedPath));
-            }
-            else
-            {
-                const QFileInfo trackInfo(resolvedPath);
-                if (!trackInfo.exists() || !trackInfo.isFile())
-                {
-                    appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) not found: %3")
-                                             .arg(songNumber, trackLabel, storedPath));
-                }
-            }
-
-            if (!englishRegex.match(storedPath).hasMatch())
-            {
-                appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) contains non-Latin characters.")
-                                         .arg(songNumber, trackLabel));
-            }
-        };
-
-        validateTrack(song.t1Path, QCoreApplication::translate("UiCore", "track 1"));
-        validateTrack(song.t2Path, QCoreApplication::translate("UiCore", "track 2"));
-    }
-
-    if (errors.isEmpty())
-        result.append(QStringLiteral("\t") + QCoreApplication::translate("UiCore", "Playlist is OK"));
-    else
-        result.append(errors);
-
-    result.append(QString());
-    return result;
+    return checkPlaylistData(m_workspacePath, playlist);
 }
 
 void PlaylistService::refreshMediaValidity()
@@ -379,16 +392,17 @@ void PlaylistService::reload()
 
     for (const PlaylistData &playlist : playlistData)
     {
-        for (const QString &loadError : playlist.loadErrors)
-            loadIssues.append(playlist.relativePath + QStringLiteral(": ") + loadError);
+        bool hasIssues = false;
+        const QStringList diagnostics = checkPlaylistData(m_workspacePath, playlist, &hasIssues);
+        if (hasIssues)
+            loadIssues.append(diagnostics);
 
         auto model = std::make_unique<PlaylistModel>(playlist.songs);
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(m_workspacePath);
-        // Structural .ego errors corrupt the playlist. Missing media files are
-        // checked separately and do not disable editing.
         model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setHasIssues(hasIssues);
         model->setDir(QDir(playlist.directoryPath));
 
         connect(model.get(), &PlaylistModel::errorOccurred, this, &PlaylistService::errorOccurred);
@@ -497,14 +511,17 @@ void PlaylistService::refreshPlaylists()
         if (knownPaths.contains(playlist.relativePath))
             continue;
 
-        for (const QString &loadError : playlist.loadErrors)
-            loadIssues.append(playlist.relativePath + QStringLiteral(": ") + loadError);
+        bool hasIssues = false;
+        const QStringList diagnostics = checkPlaylistData(m_workspacePath, playlist, &hasIssues);
+        if (hasIssues)
+            loadIssues.append(diagnostics);
 
         auto model = std::make_unique<PlaylistModel>(playlist.songs);
         model->setPlaylistName(playlist.name);
         model->setPlaylistPath(playlist.relativePath);
         model->setWorkspacePath(m_workspacePath);
         model->setCorrupted(!playlist.loadErrors.isEmpty());
+        model->setHasIssues(hasIssues);
         model->setDir(QDir(playlist.directoryPath));
         connect(model.get(), &PlaylistModel::errorOccurred, this, &PlaylistService::errorOccurred);
         m_playlists.push_back(std::move(model));

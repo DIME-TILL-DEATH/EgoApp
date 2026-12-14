@@ -386,14 +386,23 @@ ApplicationWindow {
     Connections {
         target: UiCore
 
-        function onCheckingPlaylistsFinished(result) {
-            _checkResultWindow.textResult = result;
+        function showPlaylistCheckResults(results) {
+            _checkResultWindow.textResult = results;
             _checkResultWindow.show();
+            _checkResultWindow.raise();
+            _checkResultWindow.requestActivate();
+        }
+
+        function onCheckingPlaylistsFinished(result) {
+            // Workspace activation can raise the main window after this signal.
+            // Defer the result window until activation has completed.
+            Qt.callLater(showPlaylistCheckResults, result);
         }
 
         function onPlaylistLoadIssuesFound(issues) {
-            _checkResultWindow.textResult = issues;
-            _checkResultWindow.show();
+            // Workspace activation can raise the main window after this signal.
+            // Defer the result window until activation has completed.
+            Qt.callLater(showPlaylistCheckResults, issues);
         }
 
         function onWorkspaceChanged() {

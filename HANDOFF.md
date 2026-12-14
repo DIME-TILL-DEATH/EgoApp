@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-14  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
+**Active topic branch:** `fix/eager-playlist-validation` (workspace playlist diagnostics and visual warning state)  
 **Latest integration:** [PR #59 — Application tour and changelog](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59), squash-merged after all required CI jobs passed.
 
 ## Latest completed work
@@ -21,6 +21,10 @@ PR #59 completed the application-tour and usability stage:
 
 Validation: PR workflow [#49273407419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49273407419) completed successfully. macOS 15 Intel / Qt 6.7.3, Windows 11 ARM64 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and Repository formatting all concluded `success`.
 
+## Active work
+
+Restore eager read-only validation of every playlist when a workspace is activated. Aggregate structural and media-link diagnostics immediately, mark affected playlist models as having issues, and expose that state to the playlist-manager tree as a red label. Regression tests cover workspace switching, missing/invalid media paths, immediate issue notification, and the model role. The initial manual check exposed a UI ordering defect: workspace activation raised the main window after the diagnostics window was shown. The result window is now deferred and explicitly raised; the playlist-manager delegate supplies an explicit red text label. Regression fixtures use valid two-line `.ego` records so they exercise media-link validation rather than only parser errors. Implementation is on `fix/eager-playlist-validation`; CI evidence is pending.
+
 ## Next action
 
-Continue with the next approved item in `docs/ROADMAP.md`; create a fresh topic branch from `dev` and follow TDD and the remote PR/CI workflow in `AGENTS.md`.
+Run the PR CI matrix, resolve any failures, then refresh this handoff with the verified result.

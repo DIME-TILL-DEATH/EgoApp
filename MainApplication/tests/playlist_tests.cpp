@@ -540,6 +540,40 @@ private slots:
         QCOMPARE(service.playlistAt(0), existingModel);
         QCOMPARE(service.playlistPaths().size(), 6);
     }
+
+    void serviceChecksEveryPlaylistAndMarksBrokenLinksCorrupted()
+    {
+        const QString songsDirectory = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsDirectory));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath(QStringLiteral("0.ego")),
+                          QByteArray("/SONGS/missing.wav\n\n")));
+
+        const QString nestedPlaylist = QDir(m_workspacePath).filePath(QStringLiteral("PLAYLIST/Nested"));
+        QVERIFY(QDir().mkpath(nestedPlaylist));
+        QVERIFY(writeFile(QDir(nestedPlaylist).filePath(QStringLiteral("0.ego")), QByteArray("/../outside.wav\n\n")));
+
+        PlaylistService service;
+        QSignalSpy issuesSpy(&service, &PlaylistService::loadIssuesFound);
+        QVERIFY(issuesSpy.isValid());
+        QString error;
+        QVERIFY2(service.setWorkspacePath(m_workspacePath, &error), qPrintable(error));
+
+        const int testIndex = service.indexOfPath(QStringLiteral("Test"));
+        const int nestedIndex = service.indexOfPath(QStringLiteral("Nested"));
+        QVERIFY(testIndex >= 0);
+        QVERIFY(nestedIndex >= 0);
+        QVERIFY(service.playlistAt(testIndex)->hasIssues());
+        QVERIFY(!service.playlistAt(testIndex)->isCorrupted());
+        QVERIFY(service.playlistAt(nestedIndex)->hasIssues());
+        QCOMPARE(issuesSpy.count(), 1);
+
+        const QStringList issues = issuesSpy.takeFirst().at(0).toStringList();
+        QVERIFY(issues.join(QLatin1Char('\n')).contains(QStringLiteral("not found")));
+        QVERIFY(issues.join(QLatin1Char('\n')).contains(QStringLiteral("invalid workspace path")));
+
+        const QStringList individualCheck = service.checkPlaylist(QStringLiteral("Test"));
+        QVERIFY(individualCheck.join(QLatin1Char('\n')).contains(QStringLiteral("not found")));
+    }
 };
 
 QTEST_GUILESS_MAIN(PlaylistTests)

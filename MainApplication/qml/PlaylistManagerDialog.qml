@@ -51,12 +51,18 @@ Dialog {
                     required property string playlistPath
                     required property int playlistIndex
                     required property string playlistName
+                    required property bool playlistHasIssues
 
                     // "display" is a final AbstractButton property on TreeViewDelegate.
                     // Read the model role explicitly to avoid shadowing that property.
                     text: model.display
                     highlighted: current
-                    palette.buttonText: "white"
+                    contentItem: Label {
+                        text: treeDelegate.text
+                        color: treeDelegate.playlistHasIssues ? "#E53935" : treeDelegate.palette.buttonText
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
                     background: Rectangle {
                         color: treeDelegate.current ? "#2878D0" : treeDelegate.hovered ? "#3A78B8" : "#304A90D9"
                     }
