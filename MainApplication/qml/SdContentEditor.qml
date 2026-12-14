@@ -40,6 +40,7 @@ Item {
 
             Label {
                 text: qsTr("Filter:")
+                Layout.leftMargin: 8
 
                 Layout.preferredHeight: parent.height
 
@@ -216,6 +217,7 @@ Item {
 
             Button {
                 text: qsTr("ADD FOLDER")
+                Layout.leftMargin: 8
 
                 Layout.fillWidth: true
 

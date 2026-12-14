@@ -363,6 +363,7 @@ Rectangle {
                 Layout.fillWidth: true
 
                 text: qsTr("CHECK")
+                Layout.rightMargin: 8
 
                 enabled: UiCore.currentPlaylist !== null
 
@@ -432,6 +433,7 @@ Rectangle {
                 id: _btnSetLinkT1
 
                 text: qsTr("Set link")
+                Layout.rightMargin: 8
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -495,6 +497,7 @@ Rectangle {
                 id: _btnSetLinkT2
 
                 text: qsTr("Set link")
+                Layout.rightMargin: 8
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
