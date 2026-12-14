@@ -6,8 +6,7 @@ Rectangle {
     id: _root
 
     border.width: playbackActive ? 3 : 1
-    // Use the window palette so a disabled player keeps the same frame color.
-    border.color: ApplicationWindow.window ? ApplicationWindow.window.palette.highlight : palette.highlight
+    border.color: palette.highlight
     radius: 4
 
     color: "transparent"
@@ -21,6 +20,7 @@ Rectangle {
     property alias duration: _slider.to
     property alias value: _slider.value
     property alias position: _slider.position
+    property bool controlsEnabled: true
     property bool playbackActive: false
     property bool playbackPaused: SoundCore.playbackPaused
 
@@ -65,6 +65,7 @@ Rectangle {
             Layout.minimumHeight: 40
 
             Button {
+                enabled: _root.controlsEnabled
                 Layout.minimumWidth: 36
                 Layout.minimumHeight: 36
                 Layout.preferredHeight: Math.max(36, parent.height * 0.7)
@@ -76,6 +77,7 @@ Rectangle {
             }
 
             Button {
+                enabled: _root.controlsEnabled
                 Layout.minimumWidth: 36
                 Layout.minimumHeight: 36
                 Layout.preferredHeight: Math.max(36, parent.height * 0.7)
@@ -88,6 +90,7 @@ Rectangle {
 
             Slider {
                 id: _slider
+                enabled: _root.controlsEnabled
 
                 Layout.fillWidth: true
 
