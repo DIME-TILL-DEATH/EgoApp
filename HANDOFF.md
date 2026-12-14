@@ -2,10 +2,10 @@
 
 > Concise project checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-14  
+**Updated:** 2026-12-15  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/directory-tree-watcher` (incremental playlist discovery and shared filesystem watcher)  
-**Latest integration:** [PR #61 — Extract application settings store module](https://github.com/DIME-TILL-DEATH/EgoApp/pull/61), squash-merged to `dev` (`f40d3cfa76b5e42b4db6f087e44b4a71ab27e301`).
+**Active topic branch:** none  
+**Latest integration:** [PR #62 — Reduce SD-card reads during playlist filesystem notifications](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62), squash-merged to `dev` (`6b648da044e92e0db9126028adc70d97dc3d7c0c`).
 
 ## Latest completed work
 
@@ -30,10 +30,20 @@ PR #61 (squash-merge commit `f40d3cfa76b5e42b4db6f087e44b4a71ab27e301`) extracte
 
 Validation: PR #61 workflow [run #49318267355](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49318267355) completed successfully with all 7 jobs: Windows 11 ARM64 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and repository formatting.
 
+## Latest integration: PlaylistService watcher optimization
+
+PR #62 was squash-merged to `dev` as `6b648da044e92e0db9126028adc70d97dc3d7c0c`.
+- Extracted shared `DirectoryTreeWatcher` for SONGS and PLAYLIST trees, with 500 ms debounce and bounded exponential retry (2–30 seconds) when watch registration is incomplete.
+- Added metadata-only playlist directory enumeration. Filesystem refreshes no longer reopen existing numbered `.ego` records; only newly discovered playlist paths are loaded, while unchanged models retain identity.
+- Added regression coverage for watcher event coalescing and directory enumeration without parsing malformed `.ego` records.
+- Updated playlist/workspace architecture documentation and roadmap.
+
+Validation: [PR workflow run #49398021268](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49398021268) passed all 7 jobs: Ubuntu Qt tests, macOS Intel Qt tests, Windows Qt tests, Windows ARM64 tests/build, Ubuntu Release build, Windows Release build, and repository formatting.
+
 ## Active work
 
-The approved PlaylistService watcher optimization is in progress on `feature/directory-tree-watcher`, tracked by [PR #62](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62). The implementation adds metadata-only playlist-directory enumeration, loads only newly discovered playlists, and shares directory watching with 500 ms debounce and bounded exponential fallback retry. PR workflow [run #49391844751](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49391844751) exposed a macOS-only watcher debounce test failure and formatting violations; fixes are being applied before rerunning CI.
+No active implementation task. Approved follow-up items remain in `docs/ROADMAP.md`.
 
 ## Next action
 
-Re-run the PR checks after the macOS debounce-test and formatting fixes. Do not merge until every required job passes; then update this handoff with verified CI evidence.
+Review and agree on the next roadmap item before starting additional implementation.
