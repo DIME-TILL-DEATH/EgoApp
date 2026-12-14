@@ -48,9 +48,9 @@ private:
     bool m_discoveryInProgress { false };
     QFutureWatcher<WorkspaceDiscoveryResult> m_discoveryWatcher;
     void connectDiscoveryWatcher();
-    void discoverWorkspaces();
     void applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult);
     void activateWorkspaceSelection(const QUrl &, const QByteArray &bookmark = {});
     void clearDiscoveryResult();
+    void resetSavedWorkspace();
 };
 #endif
