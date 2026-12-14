@@ -15,7 +15,7 @@ ApplicationWindow {
     width: Math.min(maximumWidth, Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75)))
     height: Math.min(maximumHeight, Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75)))
 
-    minimumWidth: 600
+    minimumWidth: 960
     maximumWidth: 2000
     minimumHeight: 400
     maximumHeight: 1000
@@ -93,141 +93,170 @@ ApplicationWindow {
         id: _midiSettingsWindow
     }
 
-    GridLayout {
+    ColumnLayout {
         id: _contentLayout
         anchors.fill: parent
         anchors.margins: 5
-        columns: 5
+        spacing: 5
 
-        Label {
-            text: qsTr("Workspace:")
-            Layout.columnSpan: 2
-            horizontalAlignment: Label.AlignHCenter
-        }
-
-        Button {
-            id: _workspaceButton
-            objectName: "workspaceSelectorButton"
-            Layout.columnSpan: 3
+        RowLayout {
             Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            spacing: 8
 
-            text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
-            onClicked: {
-                if (UiCore.workspaceAccessRequiresAuthorization)
-                    UiCore.requestWorkspaceSelection();
-                else
-                    _folderDialog.open();
+            Label {
+                text: qsTr("Workspace:")
+                horizontalAlignment: Label.AlignLeft
             }
 
-            FolderDialog {
-                id: _folderDialog
-                currentFolder: _workspaceDiscoveryDialog.folderDialogCurrentFolder
-                onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
-            }
-        }
+            Button {
+                id: _workspaceButton
+                objectName: "workspaceSelectorButton"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 30
 
-        VolumeControl {
-            id: _track1VolumeControl
-            objectName: "track1VolumeControl"
-            Layout.preferredWidth: parent.width / 9 / 2
-            Layout.fillHeight: true
+                text: UiCore.workspaceSelectionRequired ? qsTr("Select workspace...") : UiCore.workspacePath
+                onClicked: {
+                    if (UiCore.workspaceAccessRequiresAuthorization)
+                        UiCore.requestWorkspaceSelection();
+                    else
+                        _folderDialog.open();
+                }
 
-            value: SoundCore.track1Volume
-            muted: SoundCore.track1Muted
-            leftEnabled: SoundCore.track1LEnabled
-            rightEnabled: SoundCore.track1REnabled
-
-            label: "T1"
-
-            onSliderValueChanged: newValue => {
-                SoundCore.track1Volume = newValue;
-            }
-
-            onTrackMuteChanged: {
-                SoundCore.track1Muted = !SoundCore.track1Muted;
-            }
-
-            onLeftMuteChanged: newValue => {
-                SoundCore.track1LEnabled = newValue;
-            }
-
-            onRightMuteChanged: newValue => {
-                SoundCore.track1REnabled = newValue;
+                FolderDialog {
+                    id: _folderDialog
+                    currentFolder: _workspaceDiscoveryDialog.folderDialogCurrentFolder
+                    onAccepted: UiCore.setWorkspace(_folderDialog.selectedFolder)
+                }
             }
         }
 
-        VolumeControl {
-            id: _track2VolumeControl
-            objectName: "track2VolumeControl"
-            Layout.preferredWidth: parent.width / 9 / 2
-            Layout.fillHeight: true
-
-            value: SoundCore.track2Volume
-            muted: SoundCore.track2Muted
-            leftEnabled: SoundCore.track2LEnabled
-            rightEnabled: SoundCore.track2REnabled
-
-            label: "T2"
-
-            onSliderValueChanged: newValue => {
-                SoundCore.track2Volume = newValue;
-            }
-
-            onTrackMuteChanged: {
-                SoundCore.track2Muted = !SoundCore.track2Muted;
-            }
-
-            onLeftMuteChanged: newValue => {
-                SoundCore.track2LEnabled = newValue;
-            }
-
-            onRightMuteChanged: newValue => {
-                SoundCore.track2REnabled = newValue;
-            }
-        }
-
-        PlaylistEditor {
-            id: _playlistEditor
-            enabled: !UiCore.workspaceSelectionRequired
-
+        RowLayout {
+            id: _editorLayout
             Layout.fillWidth: true
             Layout.fillHeight: true
-        }
 
-        SdContentEditor {
-            id: _sdContentEditor
-            enabled: !UiCore.workspaceSelectionRequired
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
+            VolumeControl {
+                id: _track1VolumeControl
+                objectName: "track1VolumeControl"
+                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
+                Layout.fillHeight: true
 
-        VolumeControl {
-            id: _sdTrackVolumeControl
-            objectName: "sdTrackVolumeControl"
-            Layout.preferredWidth: parent.width / 9 / 2
-            Layout.fillHeight: true
+                value: SoundCore.track1Volume
+                muted: SoundCore.track1Muted
+                leftEnabled: SoundCore.track1LEnabled
+                rightEnabled: SoundCore.track1REnabled
 
-            value: SoundCore.sdTrackVolume
-            muted: SoundCore.sdTrackMuted
-            leftEnabled: SoundCore.sdTrackLEnabled
-            rightEnabled: SoundCore.sdTrackREnabled
+                label: "T1"
 
-            label: "WAV"
+                onSliderValueChanged: newValue => {
+                    SoundCore.track1Volume = newValue;
+                }
 
-            onSliderValueChanged: newValue => {
-                SoundCore.sdTrackVolume = newValue;
+                onTrackMuteChanged: {
+                    SoundCore.track1Muted = !SoundCore.track1Muted;
+                }
+
+                onLeftMuteChanged: newValue => {
+                    SoundCore.track1LEnabled = newValue;
+                }
+
+                onRightMuteChanged: newValue => {
+                    SoundCore.track1REnabled = newValue;
+                }
             }
 
-            onTrackMuteChanged: {
-                SoundCore.sdTrackMuted = !SoundCore.sdTrackMuted;
+            VolumeControl {
+                id: _track2VolumeControl
+                objectName: "track2VolumeControl"
+                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
+                Layout.fillHeight: true
+
+                value: SoundCore.track2Volume
+                muted: SoundCore.track2Muted
+                leftEnabled: SoundCore.track2LEnabled
+                rightEnabled: SoundCore.track2REnabled
+
+                label: "T2"
+
+                onSliderValueChanged: newValue => {
+                    SoundCore.track2Volume = newValue;
+                }
+
+                onTrackMuteChanged: {
+                    SoundCore.track2Muted = !SoundCore.track2Muted;
+                }
+
+                onLeftMuteChanged: newValue => {
+                    SoundCore.track2LEnabled = newValue;
+                }
+
+                onRightMuteChanged: newValue => {
+                    SoundCore.track2REnabled = newValue;
+                }
             }
 
-            onLeftMuteChanged: newValue => {
-                SoundCore.sdTrackLEnabled = newValue;
+            SplitView {
+                id: _workspaceEditorsSplitView
+                objectName: "workspaceEditorsSplitView"
+                orientation: Qt.Horizontal
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumWidth: 736
+                Layout.preferredWidth: _mainWindow.width - 3 * 48 - 30
+                clip: true
+
+                handle: Rectangle {
+                    implicitWidth: 6
+                    color: palette.mid
+                    radius: 3
+                }
+
+                PlaylistEditor {
+                    id: _playlistEditor
+                    objectName: "playlistEditor"
+                    enabled: !UiCore.workspaceSelectionRequired
+                    SplitView.minimumWidth: 360
+                    SplitView.preferredWidth: _mainWindow.width * 0.42
+                }
+
+                SdContentEditor {
+                    id: _sdContentEditor
+                    objectName: "sdContentEditor"
+                    enabled: !UiCore.workspaceSelectionRequired
+                    SplitView.minimumWidth: 370
+                    SplitView.fillWidth: true
+                }
             }
 
-            onRightMuteChanged: newValue => {
-                SoundCore.sdTrackREnabled = newValue;
+            VolumeControl {
+                id: _sdTrackVolumeControl
+                objectName: "sdTrackVolumeControl"
+                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
+                Layout.fillHeight: true
+
+                value: SoundCore.sdTrackVolume
+                muted: SoundCore.sdTrackMuted
+                leftEnabled: SoundCore.sdTrackLEnabled
+                rightEnabled: SoundCore.sdTrackREnabled
+
+                label: "WAV"
+
+                onSliderValueChanged: newValue => {
+                    SoundCore.sdTrackVolume = newValue;
+                }
+
+                onTrackMuteChanged: {
+                    SoundCore.sdTrackMuted = !SoundCore.sdTrackMuted;
+                }
+
+                onLeftMuteChanged: newValue => {
+                    SoundCore.sdTrackLEnabled = newValue;
+                }
+
+                onRightMuteChanged: newValue => {
+                    SoundCore.sdTrackREnabled = newValue;
+                }
             }
         }
     }

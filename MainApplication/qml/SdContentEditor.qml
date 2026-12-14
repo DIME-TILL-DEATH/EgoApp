@@ -33,12 +33,14 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 30
 
             spacing: 5
 
             Label {
                 text: qsTr("Filter:")
+                Layout.leftMargin: AppGlobals.editorEdgeInset
 
                 Layout.preferredHeight: parent.height
 
@@ -46,8 +48,8 @@ Item {
             }
 
             TextField {
-
-                Layout.preferredWidth: parent.width / 3
+                Layout.fillWidth: true
+                Layout.minimumWidth: 70
 
                 onTextEdited: {
                     UiCore.sdContentModel.filterString = text;
@@ -57,7 +59,8 @@ Item {
             Button {
                 text: qsTr("Expand all")
 
-                Layout.fillWidth: true
+                Layout.minimumWidth: 120
+                Layout.preferredWidth: 120
 
                 onClicked: {
                     _treeView.expandRecursively(0);
@@ -67,7 +70,8 @@ Item {
             Button {
                 text: qsTr("Collapse all")
 
-                Layout.fillWidth: true
+                Layout.minimumWidth: 120
+                Layout.preferredWidth: 120
 
                 onClicked: {
                     _treeView.collapseRecursively(0);
@@ -207,12 +211,13 @@ Item {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Button {
                 text: qsTr("ADD FOLDER")
+                Layout.leftMargin: AppGlobals.editorEdgeInset
 
                 Layout.fillWidth: true
 
@@ -250,8 +255,10 @@ Item {
             label: qsTr("WAV player")
             trackLabel: SoundCore.wavPlaying
 
-            Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 7
+            Layout.fillWidth: true
+            Layout.minimumHeight: 88
+            Layout.preferredHeight: Math.max(88, parent.height / 9)
+            Layout.leftMargin: AppGlobals.editorEdgeInset
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration

@@ -38,9 +38,10 @@ Rectangle {
         anchors.fill: parent
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 30
+            spacing: 6
 
             Label {
                 text: qsTr("Playlist:")
@@ -48,6 +49,7 @@ Rectangle {
 
             Rectangle {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 48
                 Layout.preferredHeight: 28
                 radius: 4
                 color: "transparent"
@@ -66,15 +68,19 @@ Rectangle {
             }
 
             Button {
+                objectName: "managePlaylistsButton"
                 text: qsTr("Manage playlists…")
+                Layout.minimumWidth: 240
+                Layout.preferredWidth: Math.max(implicitWidth, 240)
+                Layout.maximumWidth: 270
+                Layout.rightMargin: AppGlobals.editorEdgeInset
                 onClicked: _playlistManager.open()
             }
         }
 
         Rectangle {
-            Layout.preferredWidth: parent.width
+            Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.verticalStretchFactor: 5
 
             color: "transparent"
 
@@ -286,9 +292,9 @@ Rectangle {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Button {
                 id: _btnAddSong
@@ -357,6 +363,7 @@ Rectangle {
                 Layout.fillWidth: true
 
                 text: qsTr("CHECK")
+                Layout.rightMargin: AppGlobals.editorEdgeInset
 
                 enabled: UiCore.currentPlaylist !== null
 
@@ -368,6 +375,8 @@ Rectangle {
 
         CheckBox {
             id: _cbPlayNext
+            Layout.fillHeight: false
+            Layout.preferredHeight: 30
 
             text: qsTr("Play next")
             enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
@@ -402,9 +411,9 @@ Rectangle {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Label {
                 text: "T1"
@@ -424,6 +433,7 @@ Rectangle {
                 id: _btnSetLinkT1
 
                 text: qsTr("Set link")
+                Layout.rightMargin: AppGlobals.editorEdgeInset
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -453,9 +463,9 @@ Rectangle {
         }
 
         RowLayout {
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 1
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
 
             Label {
                 text: "T2"
@@ -487,6 +497,7 @@ Rectangle {
                 id: _btnSetLinkT2
 
                 text: qsTr("Set link")
+                Layout.rightMargin: AppGlobals.editorEdgeInset
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -515,14 +526,16 @@ Rectangle {
         }
 
         PlayerPanel {
-            enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
+            controlsEnabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong
             opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
 
             label: qsTr("EGO player")
             trackLabel: SoundCore.egoSongPlaying
 
-            Layout.preferredWidth: parent.width
-            Layout.preferredHeight: parent.height / 7
+            Layout.fillWidth: true
+            Layout.minimumHeight: 88
+            Layout.preferredHeight: Math.max(88, parent.height / 9)
+            Layout.rightMargin: AppGlobals.editorEdgeInset
 
             value: SoundCore.egoTrackPosition
             duration: SoundCore.egoTrackDuration

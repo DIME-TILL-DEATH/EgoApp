@@ -45,6 +45,8 @@ The diagram is conceptual, not a complete call graph.
 
 ## Runtime and QML boundary
 
+The main window keeps workspace selection in a dedicated full-width row above the editors. A horizontal RowLayout places the two narrow track-volume controls, the playlist/SD-browser SplitView, and the WAV-volume control in one predictable row; the SplitView reserves at least 736 px for its two editors and has a draggable divider. The main window minimum width is 960 px so the side controls and both editor minimum widths can coexist. Side volume controls use 25% less width than the original width/18 allocation. In the playlist editor, only the song list receives flexible height; action and track-link rows have fixed compact heights. Both player panels reserve at least 88 px, and their transport buttons have a 36 px minimum size. Player frames use the application window's theme accent color independently of each panel's enabled state; this keeps the disabled EGO player visually consistent with the WAV player before a song is selected. The active source (playing or paused) has a 3 px frame and inactive players have a 1 px frame. Player content is inset 7 px from the frame so the title labels do not overlap its top edge. Playlist management receives a reserved toolbar width while the playlist path field uses the remaining space; the management button has a trailing inset from the SplitView divider. The CHECK and Set link actions also reserve trailing insets from their respective editor dividers. In the SD browser, the Filter label and Add folder action have leading insets. These shared editor-edge insets are defined once as `AppGlobals.editorEdgeInset` (8 px); the EGO player uses it on the right and the WAV player on the left so both player frames align inward from the SplitView divider. the filter field is flexible, while expand/collapse actions retain stable widths.
+
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.
 - QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.
@@ -53,6 +55,8 @@ The diagram is conceptual, not a complete call graph.
 - `UiCoreSettingsStore` is an application-wide persistence port in `settings/`; `QtSettingsStore` is its production QSettings adapter. Workspace path/bookmark transaction and rollback policy belongs to `WorkspaceCoordinator`, while language preference policy belongs to `LocalizationService`. Neither feature subsystem owns or constructs QSettings directly. The default adapter uses Qt's existing organization/application identifiers and platform storage location; existing keys and stored QVariant types remain compatibility contracts.
 - The primary audio path uses Qt Multimedia. SoX-based conversion remains an isolated legacy path.
 - Both `MediaImportService` and the legacy converter use `WavHeader`; WAV header serialization does not depend on SoX.
+
+`PlayerPanel` is a reusable visual component: its root remains enabled so palette and frame rendering stay consistent between player instances. The `controlsEnabled` property gates only transport buttons and the seek slider; callers must retain domain guards in playback handlers as well.
 
 ## Responsibility map
 

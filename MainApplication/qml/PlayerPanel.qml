@@ -5,11 +5,14 @@ import QtQuick.Layouts
 Rectangle {
     id: _root
 
-    border.width: 1
+    border.width: playbackActive ? 3 : 1
     border.color: palette.highlight
     radius: 4
 
     color: "transparent"
+
+    implicitHeight: 88
+    implicitWidth: 240
 
     property alias label: _label.text
     property alias trackLabel: _trackLabel.text
@@ -17,6 +20,7 @@ Rectangle {
     property alias duration: _slider.to
     property alias value: _slider.value
     property alias position: _slider.position
+    property bool controlsEnabled: true
     property bool playbackActive: false
     property bool playbackPaused: SoundCore.playbackPaused
 
@@ -29,6 +33,7 @@ Rectangle {
 
     Column {
         anchors.fill: parent
+        anchors.margins: 7
 
         Column {
             x: 5
@@ -54,13 +59,17 @@ Rectangle {
             id: _layout
 
             width: parent.width - x * 2
-            height: parent.height - _label.height - _trackLabel.height - 2
+            height: Math.max(40, parent.height - _label.height - _trackLabel.height - 2)
 
             x: 5
+            Layout.minimumHeight: 40
 
             Button {
-                Layout.preferredHeight: parent.height * 0.7
-                Layout.preferredWidth: height
+                enabled: _root.controlsEnabled
+                Layout.minimumWidth: 36
+                Layout.minimumHeight: 36
+                Layout.preferredHeight: Math.max(36, parent.height * 0.7)
+                Layout.preferredWidth: Math.max(36, height)
 
                 icon.source: _root.playbackActive && !_root.playbackPaused ? "qrc:/icons/pause.svg" : "qrc:/icons/play.svg"
 
@@ -68,8 +77,11 @@ Rectangle {
             }
 
             Button {
-                Layout.preferredHeight: parent.height * 0.7
-                Layout.preferredWidth: height
+                enabled: _root.controlsEnabled
+                Layout.minimumWidth: 36
+                Layout.minimumHeight: 36
+                Layout.preferredHeight: Math.max(36, parent.height * 0.7)
+                Layout.preferredWidth: Math.max(36, height)
 
                 icon.source: "qrc:/icons/stop.svg"
 
@@ -78,6 +90,7 @@ Rectangle {
 
             Slider {
                 id: _slider
+                enabled: _root.controlsEnabled
 
                 Layout.fillWidth: true
 

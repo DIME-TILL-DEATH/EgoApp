@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-15  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
+**Active topic branch:** `feature/main-window-layout-polish`  
 **Latest integration:** [PR #62 — Reduce SD-card reads during playlist filesystem notifications](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62), squash-merged to `dev` (`6b648da044e92e0db9126028adc70d97dc3d7c0c`).
 
 ## Latest completed work
@@ -42,7 +42,16 @@ Validation: [PR workflow run #49398021268](https://github.com/DIME-TILL-DEATH/Eg
 
 ## Active work
 
-No active implementation task. PR #61 is integrated into `dev`; its documentation and CI evidence are recorded above.
+**Main-window layout polish** is in progress on `feature/main-window-layout-polish`:
+- Move workspace selection into its own compact full-width row so its label is adjacent to the selector.
+- Reserve enough width for the localized playlist-management action, keep an 8 px trailing inset between its right edge and the SplitView divider, and let the playlist path field use the remaining toolbar space. The CHECK and both Set link actions also keep an 8 px trailing inset from the editor divider. The SD-browser Filter label and Add folder action each have an 8 px leading inset.
+- Keep the SD filter flexible while expand/collapse actions retain stable widths.
+- Place both editors in a horizontal RowLayout containing narrow side volume controls and an adjustable playlist/SD-browser SplitView; reserve 736 px for the editors and set a 960 px main-window minimum width.
+- Fix playlist toolbar, play-next, and track-link rows to compact heights so only the song list expands; fix the SD action row similarly.
+- Keep player panels at least 88 px tall and play/pause/stop buttons at least 36 × 36 px so the transport remains visible at minimum window height.
+- Both player panels use their own enabled-state-independent theme accent; active playback (including pause) uses a 3 px frame and inactive players use a 1 px frame. `PlayerPanel` remains enabled for consistent styling; its `controlsEnabled` property gates the transport buttons and seek slider. The EGO controls are disabled when no song is selected or the playlist is corrupted. Panel content is inset by 7 px so title labels clear the frame.
+- Reduce side volume-control width by 25% versus the original width/18 allocation. Documentation is updated. PR #63 is open; the latest layout/player styling update is being prepared for CI. Manual rendering on macOS remains unverified.
 
+The EGO player no longer disables its root item when playback is unavailable: only its transport and seek controls are disabled. The temporary `ApplicationWindow.window.palette` workaround has been removed; both players use the same local theme palette behavior. The playlist-management button now reserves a trailing inset from the SplitView divider. The CHECK and both Set link buttons reserve the same trailing inset; the SD-browser Filter label and Add folder button reserve a leading inset. All these insets, plus the EGO/WAV player alignment insets, use the shared `AppGlobals.editorEdgeInset` value (8 px).
 
-Review and agree on the next feature or refactor scope before adding it to the roadmap. The currently approved roadmap items are complete; do not invent or start a new feature without an approved scope.
+Next action: inspect CI for the latest PR #63 commits and confirm the rendered layout at minimum window dimensions before squash merge.
