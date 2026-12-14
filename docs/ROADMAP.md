@@ -64,6 +64,18 @@ This document contains approved future work only. It is intentionally ordered to
 
 ## Completed roadmap work
 
+### Application tour, changelog, SD browser and player usability
+
+**Status:** Completed and integrated via [PR #59](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59).
+
+- Added the localized first-run application tour and version-aware changelog dialog, including persisted completion/acknowledgement state and Help-menu replay.
+- Clarified playlist playback versus SD-library preview volume in separate tour steps; player panels show player and current-work labels on separate lines.
+- SD browser displays device-supported WAV tracks and their same-basename MIDI sidecars; MP3 remains an import-only source format converted to WAV.
+- Added full-tree drag-and-drop to SONGS while preserving directory-specific delegate drops; corrected folder imports from URLs with trailing separators.
+- Restored centralized workspace/playlist issue notifications and extracted the bounded, scrollable changelog dialog.
+- Regression coverage includes onboarding content/state, media filtering/import behavior, and related model/UI contracts.
+- CI passed on macOS 15 Intel / Qt 6.7.3, Windows 11 ARM64 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, both Ubuntu and Windows Release builds, and repository formatting in [PR workflow run #49273407419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49273407419).
+
 ### Playlist model refresh for externally created directories
 
 **Status:** Completed and integrated into `dev`.

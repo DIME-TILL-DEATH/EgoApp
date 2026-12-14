@@ -4,20 +4,23 @@
 
 **Updated:** 2026-12-14  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/application-tour`  
-**Active PR:** [#59 — Application tour and changelog](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59)
+**Active topic branch:** none  
+**Latest integration:** [PR #59 — Application tour and changelog](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59), squash-merged after all required CI jobs passed.
 
-## Latest fix in progress
+## Latest completed work
 
-The active PR additionally fixes:
-- Application tour volume guidance separates the two playlist playback controls from the SD-library preview control, highlighting each group independently. The SD browser is described as the SD-card file library.
-- Player panels display the player name and current work on separate lines; the work-name line is empty while idle, with more vertical space reserved for the player panel.
-- Folder imports whose source URL ends with a path separator by normalizing the source path before deriving its folder name.
-- SD browser filtering: WAV tracks and their MIDI sidecar files (`.mid`) appear in the proxy tree; MP3 remains an import-only source format and is converted to WAV.
-- Workspace playlist/load issue notifications are connected centrally in Main.qml and displayed in CheckResultWindow.
-- Changelog is extracted to ChangelogDialog.qml with bounded rich-text width, wrapping, and scrolling.
-- The full SD TreeView accepts drops. Delegate drops retain directory targeting; drops in empty tree space import to SONGS root and display an add-to-SONGS cursor indicator.
+PR #59 completed the application-tour and usability stage:
+- Localized first-run application tour and version-aware changelog dialog, with persisted state and Help-menu replay.
+- Distinct tour guidance/highlighting for playlist playback volume and SD-library preview volume.
+- Player name and current-work labels on separate lines.
+- SD browser shows device-supported WAV tracks and same-basename MIDI sidecars; MP3 remains import-only and is converted to WAV.
+- Full-tree SD drag-and-drop, with directory-specific delegate drops and SONGS-root fallback.
+- Folder import handles source URLs with trailing separators.
+- Workspace/playlist issue notifications are centralized; changelog presentation is a dedicated bounded, scrollable QML component.
+- Firmware behavior for MIDI sidecars was checked against EgoGIG source commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f` (development `main` snapshot; not a release-tag claim).
 
-The earlier MIDI visibility fix was validated against EgoGIG source at `main` (`0de5fa0ed97411b39cc1c98e40972767b7006a4f`): a WAV playlist track can have a same-basename `.mid` sidecar which `MidiPlayer` opens automatically. The SD browser exposes both `.wav` and `.mid`, while keeping MP3 import-only.
+Validation: PR workflow [#49273407419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49273407419) completed successfully. macOS 15 Intel / Qt 6.7.3, Windows 11 ARM64 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and Repository formatting all concluded `success`.
 
-The CI run for commit `9e04346c93e5c62538835ea3ac0cea247deeb7b6` exposed a more fundamental regression: the previous edit accidentally replaced the entire `sdcontentmodel_tests.cpp` translation unit with only the new test function. Consequently all four Qt test builds failed because the Qt includes, test class, helpers, and other test cases were missing; the formatting job also failed. The two Release packaging jobs passed, but they do not compile the test target. The test source has now been restored from its parent commit `061951920e01e643bcf4db12ff57751b2889552d`, with only the intended MIDI fixture addition applied. CI must be rerun and all Debug test jobs plus formatting must pass before this change is considered validated.
+## Next action
+
+Continue with the next approved item in `docs/ROADMAP.md`; create a fresh topic branch from `dev` and follow TDD and the remote PR/CI workflow in `AGENTS.md`.
