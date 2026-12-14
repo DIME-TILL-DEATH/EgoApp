@@ -9,6 +9,7 @@
 #include <QTimeZone>
 #include <QtTest>
 
+#include "directorytreewatcher.h"
 #include "playlistmodel.h"
 #include "playlistrepository.h"
 #include "playlistservice.h"
@@ -387,6 +388,38 @@ private slots:
 
         QVERIFY(repository.remove(m_workspacePath, "Collections"));
         QVERIFY(!QFileInfo::exists(QDir(m_workspacePath).filePath("PLAYLIST/Collections")));
+    }
+
+    void directoryTreeWatcherCoalescesFilesystemEvents()
+    {
+        const QString songsDirectory = QDir(m_workspacePath).filePath("SONGS");
+        QVERIFY(QDir().mkpath(songsDirectory));
+
+        DirectoryTreeWatcher watcher;
+        int changeCount = 0;
+        watcher.setRootPath(m_workspacePath, QStringLiteral("SONGS"), [&changeCount] { ++changeCount; });
+
+        QVERIFY(writeFile(QDir(songsDirectory).filePath("one.wav"), "one"));
+        QVERIFY(writeFile(QDir(songsDirectory).filePath("two.wav"), "two"));
+        QVERIFY(writeFile(QDir(songsDirectory).filePath("three.wav"), "three"));
+
+        QTRY_COMPARE_WITH_TIMEOUT(changeCount, 1, 2000);
+        QTest::qWait(700);
+        QCOMPARE(changeCount, 1);
+    }
+
+    void repositoryListsDirectoryIdentifiersWithoutParsingEgoRecords()
+    {
+        PlaylistRepository repository;
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath("malformed.ego"), "not a valid record"));
+        QVERIFY(QDir().mkpath(QDir(m_playlistDirectory).filePath("Nested/Child")));
+
+        QString error;
+        const QStringList paths = repository.listPlaylistDirectories(m_workspacePath, &error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(paths,
+                 QStringList({ QStringLiteral("Test"), QStringLiteral("Test/Nested"),
+                               QStringLiteral("Test/Nested/Child") }));
     }
 
     void modelTreatsTrackTwoOnlyAsAValidLinkedSong()

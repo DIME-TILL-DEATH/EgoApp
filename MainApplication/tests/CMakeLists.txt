@@ -70,6 +70,7 @@
         ${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
@@ -229,6 +230,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
@@ -248,6 +250,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
@@ -287,6 +290,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
@@ -361,6 +365,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
@@ -431,6 +436,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp

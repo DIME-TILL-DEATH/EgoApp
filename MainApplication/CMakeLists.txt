@@ -160,6 +160,8 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/playlistmodel.cpp
         playlists/playlistrepository.h
         playlists/playlistrepository.cpp
+        playlists/directorytreewatcher.h
+        playlists/directorytreewatcher.cpp
         playlists/playlistservice.h
         playlists/playlistservice.cpp
         playlists/playliststorage.h
