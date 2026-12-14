@@ -90,10 +90,8 @@ PlaylistService::PlaylistService(QObject *parent)
 
 void PlaylistService::configureDirectoryWatchers()
 {
-    m_mediaTreeWatcher.setRootPath(m_workspacePath, QStringLiteral("SONGS"),
-                                   [this] { refreshMediaValidity(); });
-    m_playlistTreeWatcher.setRootPath(m_workspacePath, QStringLiteral("PLAYLIST"),
-                                      [this] { refreshPlaylists(); });
+    m_mediaTreeWatcher.setRootPath(m_workspacePath, QStringLiteral("SONGS"), [this] { refreshMediaValidity(); });
+    m_playlistTreeWatcher.setRootPath(m_workspacePath, QStringLiteral("PLAYLIST"), [this] { refreshPlaylists(); });
 }
 
 bool PlaylistService::prepareWorkspacePath(const QString &workspacePath, PreparedWorkspace *prepared,
