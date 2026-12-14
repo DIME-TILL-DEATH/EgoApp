@@ -73,7 +73,7 @@ Rectangle {
                 Layout.minimumWidth: 240
                 Layout.preferredWidth: Math.max(implicitWidth, 240)
                 Layout.maximumWidth: 270
-                Layout.rightMargin: 8
+                Layout.rightMargin: AppGlobals.editorEdgeInset
                 onClicked: _playlistManager.open()
             }
         }
@@ -363,7 +363,7 @@ Rectangle {
                 Layout.fillWidth: true
 
                 text: qsTr("CHECK")
-                Layout.rightMargin: 8
+                Layout.rightMargin: AppGlobals.editorEdgeInset
 
                 enabled: UiCore.currentPlaylist !== null
 
@@ -433,7 +433,7 @@ Rectangle {
                 id: _btnSetLinkT1
 
                 text: qsTr("Set link")
-                Layout.rightMargin: 8
+                Layout.rightMargin: AppGlobals.editorEdgeInset
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -497,7 +497,7 @@ Rectangle {
                 id: _btnSetLinkT2
 
                 text: qsTr("Set link")
-                Layout.rightMargin: 8
+                Layout.rightMargin: AppGlobals.editorEdgeInset
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -535,6 +535,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.minimumHeight: 88
             Layout.preferredHeight: Math.max(88, parent.height / 9)
+            Layout.rightMargin: AppGlobals.editorEdgeInset
 
             value: SoundCore.egoTrackPosition
             duration: SoundCore.egoTrackDuration

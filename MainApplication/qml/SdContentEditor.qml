@@ -40,7 +40,7 @@ Item {
 
             Label {
                 text: qsTr("Filter:")
-                Layout.leftMargin: 8
+                Layout.leftMargin: AppGlobals.editorEdgeInset
 
                 Layout.preferredHeight: parent.height
 
@@ -217,7 +217,7 @@ Item {
 
             Button {
                 text: qsTr("ADD FOLDER")
-                Layout.leftMargin: 8
+                Layout.leftMargin: AppGlobals.editorEdgeInset
 
                 Layout.fillWidth: true
 
@@ -258,6 +258,7 @@ Item {
             Layout.fillWidth: true
             Layout.minimumHeight: 88
             Layout.preferredHeight: Math.max(88, parent.height / 9)
+            Layout.leftMargin: AppGlobals.editorEdgeInset
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration
