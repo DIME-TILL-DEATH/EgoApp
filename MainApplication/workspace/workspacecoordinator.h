@@ -4,6 +4,7 @@
 #include <QUrl>
 
 #include "uicoredependencies.h"
+#include "settings/settingsstore.h"
 #include "sdcontentmodel.h"
 #include "playlists/playlistservice.h"
 

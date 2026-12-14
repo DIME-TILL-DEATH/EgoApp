@@ -178,6 +178,9 @@ target_sources(${EGOGIG_APP_TARGET}
         uicoredependencies.h
         uicoredependencies_p.h
         uicoredependencies.cpp
+        settings/settingsstore.h
+        settings/qtsettingsstore.h
+        settings/qtsettingsstore.cpp
         workspace/workspacediscovery.h
         workspace/workspacediscovery.cpp
         workspace/workspacecoordinator.h

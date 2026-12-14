@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-14  
 **Integration branch:** `dev`  
-**Active topic branch:** `fix/eager-playlist-validation` (workspace playlist diagnostics and visual warning state)  
-**Latest integration:** [PR #59 — Application tour and changelog](https://github.com/DIME-TILL-DEATH/EgoApp/pull/59), squash-merged after all required CI jobs passed.
+**Active topic branch:** `refactor/settings-abstraction` (settings persistence boundary and Qt adapter)  
+**Latest integration:** [PR #60 — Validate playlists when switching workspace](https://github.com/DIME-TILL-DEATH/EgoApp/pull/60), squash-merged to `dev`.
 
 ## Latest completed work
 
@@ -21,10 +21,14 @@ PR #59 completed the application-tour and usability stage:
 
 Validation: PR workflow [#49273407419](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49273407419) completed successfully. macOS 15 Intel / Qt 6.7.3, Windows 11 ARM64 / Qt 6.12.1, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and Repository formatting all concluded `success`.
 
+## Latest completed work
+
+PR #60 restored eager, read-only validation of all playlists when a workspace is activated. Structural and media-link issues are aggregated immediately, affected playlist models expose `hasIssues`, and the playlist manager renders those names in red. Regression coverage verifies workspace switching, invalid/missing links, issue notification, and the model role. The squash merge is integrated into `dev`; the post-merge CI run is a duplicate validation of the merged commit, not a pending feature task.
+
 ## Active work
 
-Restore eager read-only validation of every playlist when a workspace is activated. Aggregate structural and media-link diagnostics immediately, mark affected playlist models as having issues, and expose that state to the playlist-manager tree as a red label. Regression tests cover workspace switching, missing/invalid media paths, immediate issue notification, and the model role. The initial manual check exposed a UI ordering defect: workspace activation raised the main window after the diagnostics window was shown. The result window is now deferred and explicitly raised; the playlist-manager delegate supplies an explicit red text label. Regression fixtures use valid two-line `.ego` records so they exercise media-link validation rather than only parser errors. Implementation is on `fix/eager-playlist-validation`; CI evidence is pending.
+Settings abstraction and adapter organization. The existing `UiCoreSettingsStore` contract and QSettings implementation are being extracted from UiCore composition glue into `MainApplication/settings/`. Workspace path/bookmark persistence and rollback remain in `WorkspaceCoordinator`; language preference policy remains in `LocalizationService`. Preserve Qt's default QSettings organization/application identity, all existing keys, QVariant types, startup behavior, and injectable fakes. Adapter tests cover defaults, typed persistence, removal, and sync failure.
 
 ## Next action
 
-Run the PR CI matrix, resolve any failures, then refresh this handoff with the verified result.
+Complete the module extraction and test integration, update architecture documentation, then open a PR to `dev` and validate the feature branch with GitHub Actions.

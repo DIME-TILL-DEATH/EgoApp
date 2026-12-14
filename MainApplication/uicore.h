@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "uicoredependencies.h"
+#include "settings/settingsstore.h"
 #include "localizationservice.h"
 #include "externaltoollauncher.h"
 #include "workspace/workspacestartupcontroller.h"

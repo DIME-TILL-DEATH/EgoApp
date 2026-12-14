@@ -6,6 +6,8 @@
     )
     link_libraries(WavHeader)
 
+    add_subdirectory(settings)
+
     # Tests that exercise the production translator need the bundled catalogs,
     # but must generate their own resource sources instead of reusing the
     # application target's generated RCC files.
@@ -274,6 +276,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
@@ -347,6 +350,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
@@ -416,6 +420,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp

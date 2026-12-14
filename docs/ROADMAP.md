@@ -47,6 +47,8 @@ This document contains approved future work only. It is intentionally ordered to
 
 ## 2 Settings abstraction and adapter organization
 
+**Status:** In implementation on `refactor/settings-abstraction`.
+
 **Goal:** Isolate application settings persistence from workspace and UI composition without changing stored keys, values, or startup behavior.
 
 **Implementation plan:**

@@ -1,7 +1,7 @@
 #ifndef LOCALIZATIONSERVICE_H
 #define LOCALIZATIONSERVICE_H
 
-#include "uicoredependencies.h"
+#include "settings/settingsstore.h"
 
 #include <QString>
 #include <functional>

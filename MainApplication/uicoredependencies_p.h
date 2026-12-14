@@ -2,6 +2,7 @@
 #define UICOREDEPENDENCIES_P_H
 
 #include "uicoredependencies.h"
+#include "settings/settingsstore.h"
 
 #include <memory>
 

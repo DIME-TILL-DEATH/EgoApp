@@ -33,6 +33,7 @@ The diagram is conceptual, not a complete call graph.
 
 - `MainApplication/qml/` — QML presentation, compiled into the `EgoApp` module; localized onboarding tour copy and changelog bodies are maintained separately as JSON/HTML Qt resources in `MainApplication/resources/onboarding/` and exposed to QML by `OnboardingContent`; `EditorNavigationController` centralizes playlist/audio-tree context and key routing. Selection remains independent from playback; the active delegate shows a separate keyboard-focus outline.
 - `MainApplication/` — application entry point and QML-facing facade.
+- `MainApplication/settings/` — application-wide settings-store contract and QSettings adapter; no workspace or localization policy.
 - `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
 - `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation.
 - `MainApplication/midi/` — MIDI settings controller and safe persistence for firmware `ctrl.ego` and `midi_map.ego` files.
@@ -49,6 +50,7 @@ The diagram is conceptual, not a complete call graph.
 - QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.
 - The application menu is a QML `Qt.labs.platform.MenuBar` attached to the main window. The application uses `QApplication` (while the UI remains Qt Quick/QML) because Qt Labs Platform uses Qt Widgets as its fallback on platforms without a native menu implementation.
 - UiCore is the QML-facing application facade and composition root. It owns the QML-facing models and delegates workspace startup, discovery, and platform access to `WorkspaceStartupController`; playlist operations remain coordinated through `PlaylistService`. Localization and external-tool workflows remain separate collaborators. Keep internal services and filesystem policy in C++ rather than exposing them to QML merely to remove short delegations.
+- `UiCoreSettingsStore` is an application-wide persistence port in `settings/`; `QtSettingsStore` is its production QSettings adapter. Workspace path/bookmark transaction and rollback policy belongs to `WorkspaceCoordinator`, while language preference policy belongs to `LocalizationService`. Neither feature subsystem owns or constructs QSettings directly. The default adapter uses Qt's existing organization/application identifiers and platform storage location; existing keys and stored QVariant types remain compatibility contracts.
 - The primary audio path uses Qt Multimedia. SoX-based conversion remains an isolated legacy path.
 - Both `MediaImportService` and the legacy converter use `WavHeader`; WAV header serialization does not depend on SoX.
 
@@ -57,6 +59,7 @@ The diagram is conceptual, not a complete call graph.
 | Component | Responsibility |
 |---|---|
 | UiCore | QML facade, collaborator composition, playlist presentation, high-level QML-facing signals |
+| UiCoreSettingsStore / QtSettingsStore | Narrow key/value persistence contract and QSettings-backed adapter; no feature-specific key or transaction policy |
 | WorkspaceStartupController | Saved-workspace startup, security-bookmark lifecycle, asynchronous discovery, candidate validation, selection flow, and coordination of activation |
 | WorkspaceCoordinator | Structural validation and transactional workspace switching (including path/bookmark persistence) |
 | Platform workspace-access adapter | macOS App Store native folder authorization, security-scoped bookmark restore/refresh, and scope lifetime; isolated from domain logic |
