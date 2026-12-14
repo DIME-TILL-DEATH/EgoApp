@@ -63,7 +63,7 @@ This document contains approved future work only. It is intentionally ordered to
 - Place the playlist/SD-browser SplitView in a RowLayout with an explicit combined minimum width.
 - Give the playlist song list the flexible vertical space; keep playlist actions and track-link rows compact.
 - Give player panels and transport buttons explicit minimum sizes so they remain visible at minimum window height.
-- Give player frames a 3 px border; highlight only the currently active playback source (including paused playback), with black inactive frames in both themes.
+- Use the theme accent for both player frames; active playback (including pause) uses a 3 px frame and inactive players use a 1 px frame. Inset player content so title labels clear the frame.
 - Keep playback behavior unchanged.
 
 ### 1 Workspace startup discovery and rollback cleanup

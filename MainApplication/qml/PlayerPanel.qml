@@ -5,8 +5,8 @@ import QtQuick.Layouts
 Rectangle {
     id: _root
 
-    border.width: 3
-    border.color: playbackActive ? palette.highlight : "black"
+    border.width: playbackActive ? 3 : 1
+    border.color: palette.highlight
     radius: 4
 
     color: "transparent"
@@ -32,6 +32,7 @@ Rectangle {
 
     Column {
         anchors.fill: parent
+        anchors.margins: 7
 
         Column {
             x: 5

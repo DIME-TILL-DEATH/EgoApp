@@ -49,7 +49,7 @@ Validation: [PR workflow run #49398021268](https://github.com/DIME-TILL-DEATH/Eg
 - Place both editors in a horizontal RowLayout containing narrow side volume controls and an adjustable playlist/SD-browser SplitView; reserve 736 px for the editors and set a 960 px main-window minimum width.
 - Fix playlist toolbar, play-next, and track-link rows to compact heights so only the song list expands; fix the SD action row similarly.
 - Keep player panels at least 88 px tall and play/pause/stop buttons at least 36 × 36 px so the transport remains visible at minimum window height.
-- Use a 3 px player frame; highlight only the player whose source is playing or paused, and render inactive frames black in light and dark themes.
-- Reduce side volume-control width by 25% versus the original width/18 allocation. Documentation is updated. PR #63 is open; the latest layout/player styling update is being prepared for CI. Manual rendering on macOS remains unverified. Manual rendering on macOS remains unverified.
+- Use the theme accent for both player frames; active playback (including pause) uses a 3 px frame and inactive players use a 1 px frame. Inset panel content by 7 px so title labels clear the frame.
+- Reduce side volume-control width by 25% versus the original width/18 allocation. Documentation is updated. PR #63 is open; the latest layout/player styling update is being prepared for CI. Manual rendering on macOS remains unverified.
 
 Next action: inspect the PR #63 CI run, address any QML formatting/build failures, and confirm the rendered layout at minimum window dimensions before squash merge.
