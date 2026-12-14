@@ -11,7 +11,7 @@ DirectoryTreeWatcher::DirectoryTreeWatcher(QObject *parent)
     : QObject(parent)
 {
     m_debounceTimer.setSingleShot(true);
-    m_debounceTimer.setInterval(350);
+    m_debounceTimer.setInterval(500);
     m_fallbackTimer.setSingleShot(true);
 
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this,
@@ -70,8 +70,7 @@ QStringList DirectoryTreeWatcher::desiredDirectories() const
         return result;
 
     result.append(treeInfo.absoluteFilePath());
-    QDirIterator iterator(treeRoot, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-                          QDirIterator::Subdirectories);
+    QDirIterator iterator(treeRoot, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDirIterator::Subdirectories);
     while (iterator.hasNext())
     {
         iterator.next();
@@ -101,7 +100,10 @@ void DirectoryTreeWatcher::refreshWatches()
             missing.append(directory);
     }
 
-    scheduleFallback(m_watcher.addPaths(missing));
+    if (missing.isEmpty())
+        scheduleFallback({});
+    else
+        scheduleFallback(m_watcher.addPaths(missing));
 }
 
 void DirectoryTreeWatcher::handleChange()
