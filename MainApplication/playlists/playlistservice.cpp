@@ -85,45 +85,15 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
 PlaylistService::PlaylistService(QObject *parent)
     : QObject { parent }
 {
-    m_mediaRefreshTimer.setSingleShot(true);
-    m_mediaRefreshTimer.setInterval(100);
-    m_mediaFallbackTimer.setSingleShot(true);
-    m_mediaFallbackTimer.setInterval(2000);
+    configureDirectoryWatchers();
+}
 
-    m_playlistRefreshTimer.setSingleShot(true);
-    m_playlistRefreshTimer.setInterval(100);
-    m_playlistFallbackTimer.setSingleShot(true);
-    m_playlistFallbackTimer.setInterval(2000);
-
-    connect(&m_mediaWatcher, &QFileSystemWatcher::directoryChanged, this,
-            [this](const QString &) { m_mediaRefreshTimer.start(); });
-    connect(&m_mediaRefreshTimer, &QTimer::timeout, this,
-            [this]
-            {
-                refreshMediaValidity();
-                refreshMediaWatches();
-            });
-    connect(&m_mediaFallbackTimer, &QTimer::timeout, this,
-            [this]
-            {
-                refreshMediaValidity();
-                refreshMediaWatches();
-            });
-
-    connect(&m_playlistWatcher, &QFileSystemWatcher::directoryChanged, this,
-            [this](const QString &) { m_playlistRefreshTimer.start(); });
-    connect(&m_playlistRefreshTimer, &QTimer::timeout, this,
-            [this]
-            {
-                refreshPlaylists();
-                refreshPlaylistWatches();
-            });
-    connect(&m_playlistFallbackTimer, &QTimer::timeout, this,
-            [this]
-            {
-                refreshPlaylists();
-                refreshPlaylistWatches();
-            });
+void PlaylistService::configureDirectoryWatchers()
+{
+    m_mediaTreeWatcher.setRootPath(m_workspacePath, QStringLiteral("SONGS"),
+                                   [this] { refreshMediaValidity(); });
+    m_playlistTreeWatcher.setRootPath(m_workspacePath, QStringLiteral("PLAYLIST"),
+                                      [this] { refreshPlaylists(); });
 }
 
 bool PlaylistService::prepareWorkspacePath(const QString &workspacePath, PreparedWorkspace *prepared,
@@ -186,22 +156,12 @@ QStringList PlaylistService::commitWorkspace(PreparedWorkspace &&prepared)
         newPlaylists.push_back(std::move(model));
     }
 
-    m_mediaRefreshTimer.stop();
-    m_mediaFallbackTimer.stop();
-    m_playlistRefreshTimer.stop();
-    m_playlistFallbackTimer.stop();
-    const QStringList watchedPlaylistDirectories = m_playlistWatcher.directories();
-    if (!watchedPlaylistDirectories.isEmpty())
-        m_playlistWatcher.removePaths(watchedPlaylistDirectories);
-    const QStringList watchedDirectories = m_mediaWatcher.directories();
-    if (!watchedDirectories.isEmpty())
-        m_mediaWatcher.removePaths(watchedDirectories);
-
+    m_mediaTreeWatcher.clear();
+    m_playlistTreeWatcher.clear();
     clearModels();
     m_workspacePath = prepared.workspacePath;
     m_playlists = std::move(newPlaylists);
-    refreshMediaWatches();
-    refreshPlaylistWatches();
+    configureDirectoryWatchers();
     return loadIssues;
 }
 
@@ -324,56 +284,6 @@ void PlaylistService::refreshMediaValidity()
         playlist->refreshMediaValidity();
 }
 
-void PlaylistService::refreshMediaWatches()
-{
-    QStringList desiredDirectories;
-    if (!m_workspacePath.isEmpty())
-    {
-        const QFileInfo workspaceInfo(m_workspacePath);
-        if (workspaceInfo.isDir())
-            desiredDirectories.append(workspaceInfo.absoluteFilePath());
-
-        const QString songsRoot = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));
-        const QFileInfo songsInfo(songsRoot);
-        if (songsInfo.isDir() && !songsInfo.isSymLink())
-        {
-            desiredDirectories.append(songsInfo.absoluteFilePath());
-
-            QDirIterator iterator(songsRoot, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-                                  QDirIterator::Subdirectories);
-            while (iterator.hasNext())
-            {
-                iterator.next();
-                const QFileInfo directoryInfo = iterator.fileInfo();
-                if (directoryInfo.isDir() && !directoryInfo.isSymLink())
-                    desiredDirectories.append(directoryInfo.absoluteFilePath());
-            }
-        }
-    }
-    desiredDirectories.removeDuplicates();
-
-    const QStringList currentlyWatched = m_mediaWatcher.directories();
-    for (const QString &directory : currentlyWatched)
-    {
-        if (!desiredDirectories.contains(directory))
-            m_mediaWatcher.removePath(directory);
-    }
-
-    const QStringList watchedAfterRemoval = m_mediaWatcher.directories();
-    QStringList missingDirectories;
-    for (const QString &directory : desiredDirectories)
-    {
-        if (!watchedAfterRemoval.contains(directory))
-            missingDirectories.append(directory);
-    }
-
-    const QStringList failedDirectories = m_mediaWatcher.addPaths(missingDirectories);
-    if (failedDirectories.isEmpty())
-        m_mediaFallbackTimer.stop();
-    else
-        m_mediaFallbackTimer.start();
-}
-
 void PlaylistService::reload()
 {
     clearModels();
@@ -413,57 +323,7 @@ void PlaylistService::reload()
     if (!loadIssues.isEmpty())
         emit loadIssuesFound(loadIssues);
 
-    refreshMediaWatches();
-    refreshPlaylistWatches();
-}
-
-void PlaylistService::refreshPlaylistWatches()
-{
-    QStringList desiredDirectories;
-    if (!m_workspacePath.isEmpty())
-    {
-        const QFileInfo workspaceInfo(m_workspacePath);
-        if (workspaceInfo.isDir() && !workspaceInfo.isSymLink())
-            desiredDirectories.append(workspaceInfo.absoluteFilePath());
-
-        const QString playlistRoot = QDir(m_workspacePath).filePath(QStringLiteral("PLAYLIST"));
-        const QFileInfo playlistInfo(playlistRoot);
-        if (playlistInfo.isDir() && !playlistInfo.isSymLink())
-        {
-            desiredDirectories.append(playlistInfo.absoluteFilePath());
-            QDirIterator iterator(playlistRoot, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-                                  QDirIterator::Subdirectories);
-            while (iterator.hasNext())
-            {
-                iterator.next();
-                const QFileInfo directoryInfo = iterator.fileInfo();
-                if (directoryInfo.isDir() && !directoryInfo.isSymLink())
-                    desiredDirectories.append(directoryInfo.absoluteFilePath());
-            }
-        }
-    }
-    desiredDirectories.removeDuplicates();
-
-    const QStringList currentlyWatched = m_playlistWatcher.directories();
-    for (const QString &directory : currentlyWatched)
-    {
-        if (!desiredDirectories.contains(directory))
-            m_playlistWatcher.removePath(directory);
-    }
-
-    const QStringList watchedAfterRemoval = m_playlistWatcher.directories();
-    QStringList missingDirectories;
-    for (const QString &directory : desiredDirectories)
-    {
-        if (!watchedAfterRemoval.contains(directory))
-            missingDirectories.append(directory);
-    }
-
-    const QStringList failedDirectories = m_playlistWatcher.addPaths(missingDirectories);
-    if (failedDirectories.isEmpty())
-        m_playlistFallbackTimer.stop();
-    else
-        m_playlistFallbackTimer.start();
+    configureDirectoryWatchers();
 }
 
 void PlaylistService::refreshPlaylists()
@@ -472,7 +332,7 @@ void PlaylistService::refreshPlaylists()
         return;
 
     QString repositoryError;
-    const QList<PlaylistData> discovered = m_repository.load(m_workspacePath, &repositoryError);
+    const QStringList discovered = m_repository.listPlaylistDirectories(m_workspacePath, &repositoryError);
     if (!repositoryError.isEmpty())
     {
         emit errorOccurred(
@@ -480,9 +340,7 @@ void PlaylistService::refreshPlaylists()
         return;
     }
 
-    QSet<QString> discoveredPaths;
-    for (const PlaylistData &playlist : discovered)
-        discoveredPaths.insert(playlist.relativePath);
+    const QSet<QString> discoveredPaths(discovered.cbegin(), discovered.cend());
 
     // Reconcile removals as well as additions. A filesystem rename is reported
     // as a directory change on the parent, so the old identifier must be
@@ -506,9 +364,13 @@ void PlaylistService::refreshPlaylists()
         knownPaths.insert(playlist->playlistPath());
 
     QStringList loadIssues;
-    for (const PlaylistData &playlist : discovered)
+    for (const QString &relativePath : discovered)
     {
-        if (knownPaths.contains(playlist.relativePath))
+        if (knownPaths.contains(relativePath))
+            continue;
+
+        PlaylistData playlist;
+        if (!m_repository.loadPlaylist(m_workspacePath, relativePath, &playlist))
             continue;
 
         bool hasIssues = false;
