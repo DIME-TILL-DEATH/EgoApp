@@ -31,11 +31,11 @@ This document contains approved future work only. It is intentionally ordered to
 
 **Validation:** [PR #61 workflow run #49318267355](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49318267355) completed successfully: Windows 11 ARM64 / Qt 6.12.1, macOS 15 Intel / Qt 6.7.3, Windows Server 2022 / Qt 6.12.1, Ubuntu 22.04 / Qt 6.12.1, Ubuntu Release build, Windows Release build, and repository formatting (7/7 jobs).
 
-## Approved implementation work
+## Completed roadmap work
 
-### 1 Playlist filesystem watcher and incremental discovery
+### 3 Playlist filesystem watcher and incremental discovery
 
-**Status:** In progress on `feature/directory-tree-watcher`.
+**Status:** Completed and integrated into `dev` via [PR #62](https://github.com/DIME-TILL-DEATH/EgoApp/pull/62) (squash commit `6b648da044e92e0db9126028adc70d97dc3d7c0c`). All 7 PR CI jobs passed.
 
 **Goal:** Reduce SD-card I/O caused by filesystem notifications while preserving external playlist/media change detection and model identity.
 
@@ -45,11 +45,15 @@ This document contains approved future work only. It is intentionally ordered to
 - Separate playlist-directory discovery from parsing numbered `.ego` files. A notification must not load existing playlists' song records merely to compare directory identifiers.
 - Reconcile additions/removals/renames while preserving models for unchanged playlist paths; load song records only for newly discovered playlists.
 - Cover watcher coalescing, watch registration retry, directory reconciliation, and no-reload behavior for unchanged playlists with regression tests.
-- Update playlist/workspace architecture documentation and HANDOFF with verified behavior and CI evidence.
+- Updated playlist/workspace architecture documentation and HANDOFF with verified behavior and CI evidence.
 
 **Acceptance criteria:** Existing playlist `.ego` files are not read during a directory-only refresh; new playlists are loaded once; removed/renamed paths are reconciled; media changes do not cause playlist record reads; filesystem watcher fallback remains bounded and does not poll continuously.
 
-### 2 Workspace startup discovery and rollback cleanup
+**Validation:** [PR #62 workflow run #49398021268](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49398021268) completed successfully across all 7 jobs, including macOS/Windows/Ubuntu tests, Windows ARM64 validation, Release builds, and formatting.
+
+## Approved implementation work
+
+### 1 Workspace startup discovery and rollback cleanup
 
 **Status:** Approved; not started.
 
