@@ -387,8 +387,8 @@ bool SongLibrary::copySongToPlaylist(const QString &workspacePath, const QString
                                    errorString))
         return false;
     QString playlistDirectory;
-    if (!resolveWorkspaceDirectory(workspacePath, playlistPath, QStringLiteral("PLAYLIST"), false,
-                                   &playlistDirectory, errorString))
+    if (!resolveWorkspaceDirectory(workspacePath, playlistPath, QStringLiteral("PLAYLIST"), false, &playlistDirectory,
+                                   errorString))
         return false;
     const QString sourcePath = QDir(sourceDirectory).filePath(sourceFileName);
     const QFileInfo sourceInfo(sourcePath);
