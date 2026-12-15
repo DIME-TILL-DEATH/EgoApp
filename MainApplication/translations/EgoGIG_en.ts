@@ -808,4 +808,34 @@
         <translation>Next</translation>
     </message>
 </context>
+
+<context>
+    <name>SdContentModel</name>
+    <message><source>Invalid EgoGIG filename: %1</source><translation>Invalid EgoGIG filename: %1</translation></message>
+</context>
+<context>
+    <name>SdContentEditor</name>
+    <message><source>Names may not display correctly</source><translation>Names may not display correctly</translation></message>
+    <message>
+        <source>These files were copied, but the device may not display their names correctly:
+%1
+
+Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
+        <translation>These files were copied, but the device may not display their names correctly:
+%1
+
+Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</translation>
+    </message>
+</context>
+<context>
+    <name>SdContentModel</name>
+    <message>
+        <source>Some copied filenames may not display correctly on the device:</source>
+        <translation>Some copied filenames may not display correctly on the device:</translation>
+    </message>
+    <message>
+        <source>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
+        <translation>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</translation>
+    </message>
+</context>
 </TS>

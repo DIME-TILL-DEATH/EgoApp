@@ -1,4 +1,5 @@
 #include "sdcontentmodel.h"
+#include "mediacompatibility.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -175,6 +176,7 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
     m_failedItems = 0;
     m_cancelledItems = 0;
     m_importIssues.clear();
+    m_displayWarnings.clear();
 
     if (m_workspacePath.isEmpty() || !QFileInfo(m_workspacePath).isDir())
     {
@@ -209,6 +211,40 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
             return;
         }
 
+        const QString destinationPath =
+                QDir(destinationDirectory)
+                        .filePath(isMidi ? sourceInfo.fileName()
+                                         : sourceInfo.completeBaseName() + QStringLiteral(".wav"));
+        const QString songsRoot = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));
+        const QString relativeDirectory =
+                QDir::fromNativeSeparators(QDir(songsRoot).relativeFilePath(destinationDirectory));
+        QStringList directoryComponents;
+        if (relativeDirectory != QStringLiteral("."))
+            directoryComponents = relativeDirectory.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+
+        QString invalidComponent;
+        for (const QString &component : directoryComponents)
+        {
+            if (!MediaFilenameCompatibility::isFatFsCompatibleComponent(component))
+            {
+                invalidComponent = component;
+                break;
+            }
+        }
+
+        const QString destinationFileName = QFileInfo(destinationPath).fileName();
+        if (invalidComponent.isEmpty() && !MediaFilenameCompatibility::isFatFsCompatibleComponent(destinationFileName))
+        {
+            invalidComponent = destinationFileName;
+        }
+        if (!invalidComponent.isEmpty())
+        {
+            ++m_failedItems;
+            m_importIssues.append(
+                    QCoreApplication::translate("SdContentModel", "Invalid EgoGIG filename: %1").arg(invalidComponent));
+            return;
+        }
+
         if (!ensureSafeImportDirectory(dstPath, destinationDirectory))
         {
             ++m_failedItems;
@@ -216,10 +252,6 @@ void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathLi
             return;
         }
 
-        const QString destinationPath =
-                QDir(destinationDirectory)
-                        .filePath(isMidi ? sourceInfo.fileName()
-                                         : sourceInfo.completeBaseName() + QStringLiteral(".wav"));
         const QPair<QUrl, QString> item { QUrl::fromLocalFile(sourcePath), destinationPath };
         if (isMidi)
             midiFiles.append(item);
@@ -474,6 +506,15 @@ void SdContentModel::collectWavImportResults(const QList<WavImportResult> &resul
         {
         case WavImportResult::Status::Imported:
             ++m_importedItems;
+            {
+                const QString relativePath =
+                        QDir::fromNativeSeparators(QDir(m_workspacePath).relativeFilePath(result.destinationPath));
+                if (!MediaFilenameCompatibility::isDeviceDisplayCompatiblePath(relativePath)
+                    && !m_displayWarnings.contains(relativePath))
+                {
+                    m_displayWarnings.append(relativePath);
+                }
+            }
             break;
         case WavImportResult::Status::Skipped:
             ++m_skippedItems;
@@ -496,10 +537,32 @@ void SdContentModel::collectWavImportResults(const QList<WavImportResult> &resul
 void SdContentModel::reportImportIssues()
 {
     if (m_importIssues.isEmpty())
+    {
+        if (!m_displayWarnings.isEmpty())
+            emit displayCompatibilityWarnings(m_displayWarnings);
         return;
+    }
+
+    const auto appendDisplayWarnings = [this](QString *message)
+    {
+        if (m_displayWarnings.isEmpty())
+            return;
+
+        *message += QStringLiteral("\n\n")
+                + QCoreApplication::translate("SdContentModel",
+                                              "Some copied filenames may not display correctly on the device:")
+                + QLatin1Char('\n') + m_displayWarnings.join(QLatin1Char('\n')) + QLatin1Char('\n')
+                + QCoreApplication::translate(
+                            "SdContentModel",
+                            "Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not "
+                            "yet available). Other unsupported characters may also display incorrectly.");
+    };
+
     if (m_importIssues.size() == 1 && m_importedItems == 0 && m_cancelledItems == 0)
     {
-        emit errorOccurred(m_importIssues.first());
+        QString message = m_importIssues.first();
+        appendDisplayWarnings(&message);
+        emit errorOccurred(message);
         return;
     }
 
@@ -508,6 +571,7 @@ void SdContentModel::reportImportIssues()
     QString summary = summaryTemplate.arg(m_importedItems);
     summary = summary.arg(m_skippedItems).arg(m_failedItems).arg(m_cancelledItems);
     summary += QLatin1Char('\n') + m_importIssues.join(QLatin1Char('\n'));
+    appendDisplayWarnings(&summary);
     emit errorOccurred(summary);
 }
 
@@ -551,7 +615,16 @@ void SdContentModel::addMidi(const QString &dstPath, const QList<QPair<QUrl, QSt
                                   + copyError + QLatin1Char(')'));
         }
         else
+        {
             ++m_importedItems;
+            const QString relativePath =
+                    QDir::fromNativeSeparators(QDir(m_workspacePath).relativeFilePath(destinationPath));
+            if (!MediaFilenameCompatibility::isDeviceDisplayCompatiblePath(relativePath)
+                && !m_displayWarnings.contains(relativePath))
+            {
+                m_displayWarnings.append(relativePath);
+            }
+        }
     }
 }
 

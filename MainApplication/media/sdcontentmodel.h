@@ -70,6 +70,7 @@ signals:
     void writingFinished(bool success);
     void decodingFinished();
     void errorOccurred(QString errorDescription);
+    void displayCompatibilityWarnings(const QStringList &filePaths);
     void mediaFilesystemChanged();
     void canSetTrackChanged();
     void selectedPathChanged();
@@ -86,6 +87,7 @@ private:
     int m_failedItems = 0;
     int m_cancelledItems = 0;
     QStringList m_importIssues;
+    QStringList m_displayWarnings;
 
     bool m_canSetTrack { false };
     QString m_workspacePath;

@@ -27,6 +27,17 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 - Workspace changes cancel the active WAV item and mark pending items cancelled; late decoder callbacks cannot mutate the next workspace.
 - Import preparation must not delete source media.
 
+## EgoGIG filename compatibility
+
+Every imported destination path is checked component by component before creating destination directories or writing media:
+
+- The filesystem check follows the companion EgoGIG firmware's FatFs configuration at `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`: long filenames are enabled (`FF_USE_LFN=3`, `FF_MAX_LFN=255`), the OEM code page is CP866 (`FF_CODE_PAGE=866`), and the FatFs API uses ANSI/OEM strings (`FF_LFN_UNICODE=0`). The branch reports firmware version 1.04.08; no firmware tags are currently published.
+- A component is rejected when it exceeds 255 UTF-16 code units, cannot be represented in CP866, is empty or `.`/`..`, ends in a dot or space, contains control characters, or contains a FAT-forbidden character (`"`, `*`, `/`, `:`, `<`, `>`, `?`, `\`, or `|`). Rejected items are not copied; the source remains untouched. Invalid directory components prevent creation of the corresponding destination subtree.
+- Display compatibility is a separate check and reuses the same character whitelist previously used by playlist diagnostics. Filesystem-valid names outside that display whitelist are still copied. After successful copies, one warning lists their workspace-relative paths.
+- Cyrillic letters are representable in CP866 and therefore pass the filesystem check, but the current display whitelist excludes them. The warning states that names containing Cyrillic will display only with firmware newer than 1.05.xx, which is planned but not yet available. Other non-displayable names receive the same warning without being blocked solely for display reasons.
+
+The filesystem check is deliberately stricter than FatFs' storage format where host filesystems impose additional trailing-dot/space restrictions. It does not claim that every CP866 character is supported by the LCD font.
+
 ## WAV output write-performance contract
 
 - For each decoded WAV destination, `WavImportQueue` creates one output writer and opens it once before starting `QAudioDecoder`.

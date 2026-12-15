@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "sdcontentmodel.h"
+#include "mediacompatibility.h"
 
 struct FakeWavOutputState
 {
@@ -1176,7 +1177,7 @@ private slots:
         const QString songsPath = QDir(workspace.path()).filePath("SONGS");
         QVERIFY(QDir().mkpath(songsPath));
 
-        const QString midiSourcePath = QDir(sourceDirectory.path()).filePath("success.mid");
+        const QString midiSourcePath = QDir(sourceDirectory.path()).filePath("Трек.mid");
         QFile midiSource(midiSourcePath);
         QVERIFY(midiSource.open(QIODevice::WriteOnly));
         QCOMPARE(midiSource.write("valid midi"), qint64(10));
@@ -1193,14 +1194,19 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
 
         QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        QSignalSpy warnings(&model, &SdContentModel::displayCompatibilityWarnings);
         QSignalSpy finished(&model, &SdContentModel::decodingFinished);
         model.addContent(proxyIndexForPath(model, songsPath),
                          { QUrl::fromLocalFile(midiSourcePath), QUrl::fromLocalFile(wavSourcePath) });
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QVERIFY(!errors.isEmpty());
+        QVERIFY(warnings.isEmpty());
+        QVERIFY(errors.first().first().toString().contains(
+                QStringLiteral("Some copied filenames may not display correctly")));
+        QVERIFY(errors.first().first().toString().contains(QStringLiteral("SONGS/Трек.mid")));
 
-        QFile importedMidi(QDir(songsPath).filePath("success.mid"));
+        QFile importedMidi(QDir(songsPath).filePath("Трек.mid"));
         QVERIFY(importedMidi.open(QIODevice::ReadOnly));
         QCOMPARE(importedMidi.readAll(), QByteArray("valid midi"));
 
@@ -1571,6 +1577,181 @@ private slots:
         QCOMPARE(preservedCollision.readAll(), QByteArray("keep existing"));
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("first.wav")));
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("second.wav")));
+    }
+
+    void addContentCopiesCp866FilenameAndReportsDisplayWarning()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath(QStringLiteral("Трек.mid"));
+        QFile source(sourcePath);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write("midi payload"), qint64(12));
+        source.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+
+        QSignalSpy warnings(&model, &SdContentModel::displayCompatibilityWarnings);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
+
+        const QString destinationPath = QDir(songsPath).filePath(QStringLiteral("Трек.mid"));
+        QVERIFY(QFileInfo::exists(destinationPath));
+        QFile copied(destinationPath);
+        QVERIFY(copied.open(QIODevice::ReadOnly));
+        QCOMPARE(copied.readAll(), QByteArray("midi payload"));
+
+        QCOMPARE(warnings.count(), 1);
+        const QStringList warnedPaths = warnings.first().first().toStringList();
+        QCOMPARE(warnedPaths, QStringList { QStringLiteral("SONGS/Трек.mid") });
+        QVERIFY(errors.isEmpty());
+
+        QFile preservedSource(sourcePath);
+        QVERIFY(preservedSource.open(QIODevice::ReadOnly));
+        QCOMPARE(preservedSource.readAll(), QByteArray("midi payload"));
+    }
+
+    void addContentRejectsFilenameUnsupportedByEgoGigFilesystem()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        QVERIFY(!MediaFilenameCompatibility::isFatFsCompatibleComponent(QStringLiteral("bad?.mid")));
+        QVERIFY(!MediaFilenameCompatibility::isFatFsCompatibleComponent(QString(256, QLatin1Char('a'))));
+        QVERIFY(!MediaFilenameCompatibility::isFatFsCompatibleComponent(QStringLiteral("bad🎵.mid")));
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath(QStringLiteral("bad🎵.mid"));
+        QFile source(sourcePath);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write("midi"), qint64(4));
+        source.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+
+        QSignalSpy warnings(&model, &SdContentModel::displayCompatibilityWarnings);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
+
+        QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath(QStringLiteral("bad🎵.mid"))));
+        QCOMPARE(warnings.count(), 0);
+        QCOMPARE(errors.count(), 1);
+        QVERIFY(errors.first().first().toString().contains(QStringLiteral("Invalid EgoGIG filename: bad🎵.mid")));
+
+        QFile preservedSource(sourcePath);
+        QVERIFY(preservedSource.open(QIODevice::ReadOnly));
+        QCOMPARE(preservedSource.readAll(), QByteArray("midi"));
+    }
+
+    void folderImportRejectsFilesystemInvalidDirectoryComponents()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceRoot;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceRoot.isValid());
+
+        const QString sourceFolder = QDir(sourceRoot.path()).filePath(QStringLiteral("Artist🎵"));
+        QVERIFY(QDir().mkpath(sourceFolder));
+        const QString sourcePath = QDir(sourceFolder).filePath(QStringLiteral("track.mid"));
+        QFile source(sourcePath);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write("midi"), qint64(4));
+        source.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QSignalSpy warnings(&model, &SdContentModel::displayCompatibilityWarnings);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        model.addContent({}, { QUrl::fromLocalFile(sourceFolder) });
+
+        QVERIFY(!QFileInfo::exists(QDir(workspace.path()).filePath(QStringLiteral("SONGS/Artist🎵/track.mid"))));
+        QCOMPARE(warnings.count(), 0);
+        QCOMPARE(errors.count(), 1);
+        QVERIFY(errors.first().first().toString().contains(QStringLiteral("Invalid EgoGIG filename: Artist🎵")));
+        QVERIFY(QFileInfo::exists(sourcePath));
+    }
+
+    void addWavContentCopiesCp866FilenameAndReportsDisplayWarning()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath(QStringLiteral("Трек.wav"));
+        QFile source(sourcePath);
+        const QByteArray wavData = makePcmWavFixture();
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write(wavData), qint64(wavData.size()));
+        source.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+
+        QSignalSpy warnings(&model, &SdContentModel::displayCompatibilityWarnings);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        QSignalSpy finished(&model, &SdContentModel::decodingFinished);
+        model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
+
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(warnings.count(), 1, 10000);
+        const QString destinationPath = QDir(songsPath).filePath(QStringLiteral("Трек.wav"));
+        QVERIFY(QFileInfo::exists(destinationPath));
+        QCOMPARE(warnings.first().first().toStringList(), QStringList { QStringLiteral("SONGS/Трек.wav") });
+        QVERIFY(errors.isEmpty());
+
+        QFile preservedSource(sourcePath);
+        QVERIFY(preservedSource.open(QIODevice::ReadOnly));
+        QCOMPARE(preservedSource.readAll(), wavData);
+    }
+
+    void addContentRejectsFilesystemInvalidExistingDestinationDirectory()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        const QString invalidDirectory = QDir(workspace.path()).filePath(QStringLiteral("SONGS/Artist🎵"));
+        QVERIFY(QDir().mkpath(invalidDirectory));
+
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath(QStringLiteral("track.mid"));
+        QFile source(sourcePath);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write("midi"), qint64(4));
+        source.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, invalidDirectory).isValid(), 5000);
+
+        QSignalSpy warnings(&model, &SdContentModel::displayCompatibilityWarnings);
+        QSignalSpy errors(&model, &SdContentModel::errorOccurred);
+        model.addContent(proxyIndexForPath(model, invalidDirectory), { QUrl::fromLocalFile(sourcePath) });
+
+        QVERIFY(!QFileInfo::exists(QDir(invalidDirectory).filePath(QStringLiteral("track.mid"))));
+        QCOMPARE(warnings.count(), 0);
+        QCOMPARE(errors.count(), 1);
+        QVERIFY(errors.first().first().toString().contains(QStringLiteral("Invalid EgoGIG filename: Artist🎵")));
+        QVERIFY(QFileInfo::exists(sourcePath));
     }
 };
 

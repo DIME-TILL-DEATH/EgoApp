@@ -943,4 +943,34 @@
         <translation>Далее</translation>
     </message>
 </context>
+
+<context>
+    <name>SdContentModel</name>
+    <message><source>Invalid EgoGIG filename: %1</source><translation>Недопустимое имя файла для файловой системы EgoGIG: %1</translation></message>
+</context>
+<context>
+    <name>SdContentEditor</name>
+    <message><source>Names may not display correctly</source><translation>Имена могут отображаться некорректно</translation></message>
+    <message>
+        <source>These files were copied, but the device may not display their names correctly:
+%1
+
+Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
+        <translation>Эти файлы скопированы, но устройство может некорректно отображать их имена:
+%1
+
+Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (планируется, пока недоступна). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+    </message>
+</context>
+<context>
+    <name>SdContentModel</name>
+    <message>
+        <source>Some copied filenames may not display correctly on the device:</source>
+        <translation>Некоторые скопированные имена файлов могут отображаться на устройстве некорректно:</translation>
+    </message>
+    <message>
+        <source>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
+        <translation>Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (планируется, пока недоступна). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+    </message>
+</context>
 </TS>
