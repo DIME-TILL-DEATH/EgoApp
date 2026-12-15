@@ -1,11 +1,11 @@
 #include "playlistservice.h"
 #include "mediapath.h"
+#include "../media/mediacompatibility.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
-#include <QRegularExpression>
 #include <QSet>
 #include <utility>
 
@@ -13,7 +13,6 @@ namespace
 {
 QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &playlist, bool *hasIssues = nullptr)
 {
-    const QRegularExpression englishRegex(QStringLiteral("^[a-zA-Z0-9\\\\:/._\\-\\s()&]+$"));
     QStringList result;
     QStringList errors;
     result.append(playlist.relativePath + QStringLiteral(":"));
@@ -57,7 +56,7 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
                 }
             }
 
-            if (!englishRegex.match(storedPath).hasMatch())
+            if (!MediaFilenameCompatibility::isDeviceDisplayCompatiblePath(storedPath))
             {
                 appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) contains non-Latin characters.")
                                          .arg(songNumber, trackLabel));
