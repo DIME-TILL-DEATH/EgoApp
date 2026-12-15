@@ -17,6 +17,18 @@
 #include "midi/midi_settings.h"
 #include "playlists/playlistservice.h"
 
+// Borrowed dependencies must outlive UiCore. Optional discovery and access
+// collaborators are also borrowed; the production default constructor owns its
+// adapters independently. The translator factory is moved into LocalizationService.
+struct UiCoreDependencies
+{
+    UiCoreSettingsStore &settingsStore;
+    UiCoreWorkspaceFileSystem &workspaceFileSystem;
+    UiCoreWorkspaceDiscovery *workspaceDiscovery { nullptr };
+    UiCoreWorkspaceAccess *workspaceAccess { nullptr };
+    LocalizationService::TranslatorFactory translatorFactory;
+};
+
 class UiCore : public QObject
 {
     Q_OBJECT
@@ -45,16 +57,8 @@ class UiCore : public QObject
     Q_PROPERTY(QString appLanguagePreference READ appLanguagePreference NOTIFY translatorChanged)
 public:
     explicit UiCore(QObject *parent = nullptr);
-    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
-           QObject *parent = nullptr);
-    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
-           UiCoreWorkspaceDiscovery &workspaceDiscovery, QObject *parent = nullptr);
-    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
-           UiCoreWorkspaceDiscovery &workspaceDiscovery, UiCoreWorkspaceAccess &workspaceAccess,
-           QObject *parent = nullptr);
+    explicit UiCore(UiCoreDependencies dependencies, QObject *parent = nullptr);
     ~UiCore() override;
-    UiCore(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &workspaceFileSystem,
-           LocalizationService::TranslatorFactory translatorFactory, QObject *parent = nullptr);
     Q_INVOKABLE void initialize();
 
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
