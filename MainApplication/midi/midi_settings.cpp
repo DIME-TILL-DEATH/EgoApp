@@ -202,7 +202,7 @@ bool MidiSettingsController::saveControlSettings()
         || !writeSettingsFile(QStringLiteral("ctrl.ego"), m_controlData, &error))
     {
         if (error.isEmpty())
-            error = MidiSettingsFile::validationErrorMessage(validationError, QStringLiteral("ctrl.ego"));
+            error = validationErrorMessage(validationError, QStringLiteral("ctrl.ego"));
         setErrorMessage(error.isEmpty() ? tr("MIDI control settings are not loaded.") : error);
         return false;
     }
@@ -218,7 +218,7 @@ bool MidiSettingsController::saveSongMappings()
         || !writeSettingsFile(QStringLiteral("midi_map.ego"), m_mappingData, &error))
     {
         if (error.isEmpty())
-            error = MidiSettingsFile::validationErrorMessage(validationError, QStringLiteral("midi_map.ego"));
+            error = validationErrorMessage(validationError, QStringLiteral("midi_map.ego"));
         setErrorMessage(error.isEmpty() ? tr("MIDI song mappings are not loaded.") : error);
         return false;
     }
