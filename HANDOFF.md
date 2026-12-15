@@ -2,9 +2,9 @@
 
 > Current engineering checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-15  
+**Updated:** 2026-12-16  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
+**Active topic branch:** `feature/reusable-ego-library-backend`  
 **Latest integration:** PR #69 squash-merged as `238f7ffe59ac52eb104d16dd640c4e8bdb940b42`.
 
 ## Completed immediately before this work
@@ -30,8 +30,9 @@
 
 The future LIBRARY/ feature stores reusable copies of generated .ego records. Playlist-to-library and library-to-playlist operations are copy-only; neither operation removes or renames its source. Library records use user-defined subfolder and filename names; copies inserted into playlists receive the destination playlist's numeric .ego filename. The backend is to be completed before frontend design. The approved details are recorded in `docs/ROADMAP.md`.
 
-## Validation status and next action
+## Active work: reusable .ego song library backend
 
-- PR #69 is merged; no active topic branch is currently recorded.
-- Check CI run #2458 (`49642644122`) for its final status and investigate any failure even though the PR has already been merged.
-- Next planned feature remains the copy-only LIBRARY backend described in `docs/ROADMAP.md`; wait for the owner's next instruction before starting it.
+- Implement the workspace-level `LIBRARY/` backend on `feature/reusable-ego-library-backend`.
+- Both transfer directions are copy-only; source playlist/library records remain unchanged.
+- Backend implementation and regression tests are being added. CI evidence is pending; do not describe the feature as validated until the topic-branch workflow completes.
+- Frontend design remains out of scope until the backend contract is reviewed and complete.

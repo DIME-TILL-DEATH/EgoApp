@@ -80,3 +80,7 @@ A song may link track 1 only, track 2 only, or both; at least one path must be l
 ## QML safety
 
 Song-editing controls require an active playlist and valid selected row. Failed persistence restores the control from model state. PlaylistModel moves one song per operation; grouped row moves are rejected.
+
+## Reusable song library
+
+The workspace-level reusable `.ego` store is specified in [SONG_LIBRARY.md](SONG_LIBRARY.md). It is distinct from `PLAYLIST/`; both transfer directions copy records and preserve their sources.

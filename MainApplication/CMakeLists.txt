@@ -158,6 +158,8 @@ target_sources(${EGOGIG_APP_TARGET}
         audio/soundcore.cpp
         audio/soundplayer.cpp
         playlists/playlistmodel.cpp
+        playlists/songlibrary.h
+        playlists/songlibrary.cpp
         playlists/playlistrepository.h
         playlists/playlistrepository.cpp
         playlists/directorytreewatcher.h
