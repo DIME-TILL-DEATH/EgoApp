@@ -49,6 +49,17 @@ private slots:
         QCOMPARE(libraryCopy.readAll(), QByteArray("/SONGS/Track.wav\r\n"));
     }
 
+    void playlistToLibraryFindsLegacyZeroPaddedRecordNames()
+    {
+        QVERIFY(QFile::remove(QDir(m_playlist).filePath("0.ego")));
+        QVERIFY(writeFile(QDir(m_playlist).filePath("01.ego"), "/SONGS/Legacy.wav\n"));
+        QVERIFY(m_library.copySongToLibrary(m_workspace, "Rock", 1, {}, "Legacy.ego"));
+        QVERIFY(QFileInfo::exists(QDir(m_playlist).filePath("01.ego")));
+        QFile copy(QDir(m_workspace).filePath("LIBRARY/Legacy.ego"));
+        QVERIFY(copy.open(QIODevice::ReadOnly));
+        QCOMPARE(copy.readAll(), QByteArray("/SONGS/Legacy.wav\n"));
+    }
+
     void libraryToPlaylistCopiesAtRequestedPositionAndPreservesLibrary()
     {
         QVERIFY(m_library.createDirectory(m_workspace, {}, "Favorites"));

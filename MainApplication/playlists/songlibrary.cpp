@@ -316,8 +316,29 @@ bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString 
             *errorString = QObject::tr("The selected playlist record does not exist.");
         return false;
     }
-    const QString sourcePath = QDir(playlistDirectory).filePath(QString::number(sourceFileNum) + ".ego");
-    const QFileInfo sourceInfo(sourcePath);
+    QString sourceFileName;
+    const QStringList recordNames =
+            QDir(playlistDirectory).entryList({ QStringLiteral("*.ego") }, QDir::Files | QDir::NoSymLinks, QDir::Name);
+    for (const QString &recordName : recordNames)
+    {
+        const QString numberText = recordName.left(recordName.size() - 4);
+        const bool numeric = !numberText.isEmpty()
+                && std::all_of(numberText.cbegin(), numberText.cend(),
+                               [](QChar character) { return character >= '0' && character <= '9'; });
+        bool numberOk = false;
+        const qulonglong number = numberText.toULongLong(&numberOk);
+        if (numeric && numberOk && number == sourceFileNum)
+        {
+            sourceFileName = recordName;
+            break;
+        }
+    }
+    if (sourceFileName.isEmpty())
+        return false;
+
+    const QString sourcePath = QDir(playlistDirectory).filePath(sourceFileName);
+    QFileInfo sourceInfo(sourcePath);
+    sourceInfo.refresh();
     if (!sourceInfo.exists() || !sourceInfo.isFile() || sourceInfo.isSymLink())
         return false;
     QFile sourceFile(sourcePath);
