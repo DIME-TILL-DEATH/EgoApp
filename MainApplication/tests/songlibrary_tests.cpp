@@ -64,7 +64,7 @@ private slots:
     {
         QVERIFY(m_library.createDirectory(m_workspace, {}, "Favorites"));
         QVERIFY(writeFile(QDir(m_workspace).filePath("LIBRARY/Favorites/Reusable.ego"),
-                          "> /SONGS/Reusable.wav\n/SONGS/Second.wav"));
+                          ">/SONGS/Reusable.wav\n/SONGS/Second.wav"));
         QVERIFY(writeFile(QDir(m_playlist).filePath("1.ego"), "/SONGS/Existing.wav\n"));
         const QString librarySourcePath = QDir(m_workspace).filePath("LIBRARY/Favorites/Reusable.ego");
         QFile librarySource(librarySourcePath);
