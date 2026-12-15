@@ -4,17 +4,24 @@
 
 **Updated:** 2026-12-15  
 **Integration branch:** `dev`  
-**Working branch:** `feature/midi-settings-file-boundary`  
-**Base:** `aa115c1cfa5b7b2a2bd155b43178bd56a549858b`
+**Active topic branch:** `feature/dependency-constructor-consolidation`  
+**Latest integration:** MIDI settings file boundary, squash-merged from PR #65 as `6d9edcedbea2b422ba17522e9c07b1efb12e3d30`.
 
-## Current status
+## Active work
 
-- The latest integration change is present on `dev`.
-- Required CI jobs for the latest pull request completed successfully: repository formatting, Windows 11 ARM64, macOS 15 Intel, Windows Server 2022, and Ubuntu 22.04.
-- The release-build job was skipped by the workflow.
-- MIDI settings binary-format extraction is implemented in [PR #65](https://github.com/DIME-TILL-DEATH/EgoApp/pull/65) on `feature/midi-settings-file-boundary`.
-- Repository formatting passed in CI run `2410`; platform build and test jobs are still running. The PR has not been merged.
+**Dependency-constructor consolidation — PR #66**
+
+- Consolidates injected `UiCore` construction around `UiCoreDependencies`.
+- Mandatory settings/filesystem collaborators and optional discovery/access collaborators are borrowed and must outlive `UiCore`; the translator factory is moved into `LocalizationService`.
+- Production adapter ownership is unchanged. `WorkspaceStartupController` retains distinct borrowed and owning construction paths because they represent different lifetime contracts.
+- Architecture and roadmap documentation are updated on the PR branch. The roadmap contains only approved work not yet implemented; completed MIDI work is intentionally absent.
+
+## Validation status
+
+- PR #66 CI run `49496332414`: repository formatting, Ubuntu Qt 6.12.1, Windows Qt 6.12.1, Windows Release, and Windows ARM64 jobs passed. macOS 15 Intel failed in the pre-existing `playlist_tests::directoryTreeWatcherCoalescesFilesystemEvents` test: the watcher emitted two notifications where the test expected one. The same test failed on the MIDI PR's macOS run; PR #66's `uicore_tests` passed (38/38), as did workspace startup/controller tests.
+- PR #65 MIDI-specific tests passed (13/13). The full PR #65 workflow also reported unrelated playlist watcher and platform Release-build failures; those are not MIDI settings test failures. PR #65 was squash-merged after owner approval.
+- Re-run/inspect the macOS watcher test separately if a fully green aggregate workflow is required; do not attribute that failure to the dependency-constructor change without further evidence.
 
 ## Next action
 
-Finish the platform build and regression-test jobs for PR #65 and fix any failures on the topic branch. Wait for owner approval before merging; then choose the next approved item from `docs/ROADMAP.md`.
+Investigate the macOS watcher test's duplicate notification behavior and verify PR #66 after any required fixes. Before merging PR #66, refresh its branch against the updated `dev` so it includes the MIDI integration and resolves shared documentation changes. Do not merge without owner approval.
