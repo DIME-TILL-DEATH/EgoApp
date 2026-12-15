@@ -34,5 +34,5 @@ The future LIBRARY/ feature stores reusable copies of generated .ego records. Pl
 
 - Implement the workspace-level `LIBRARY/` backend on `feature/reusable-ego-library-backend`.
 - Both transfer directions are copy-only; source playlist/library records remain unchanged.
-- Backend implementation and regression tests are in the topic branch. The first CI attempt caught clang-format differences; those have been corrected. A fresh run is required for the latest branch HEAD before validation can be claimed.
+- Backend implementation and regression tests are in the topic branch. The first CI attempt caught clang-format differences; those have been corrected. Source lookup also preserves support for legacy zero-padded numeric playlist filenames. CI for the latest branch HEAD is pending.
 - Frontend design remains out of scope until the backend contract is reviewed and complete.
