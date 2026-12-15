@@ -6,7 +6,7 @@ The workspace-level `LIBRARY/` directory stores reusable copies of existing gene
 
 - Library folders are relative to `LIBRARY/`; nested folders are supported.
 - Library filenames are user-defined and must end in `.ego`. They are not playlist record numbers.
-- Playlist to library copies the selected numbered record into the chosen library folder. The source playlist file is never removed or changed.
+- Playlist to library copies the selected numbered record into the chosen library folder. The source playlist file is never removed or changed; legacy numeric filenames with leading zeroes are resolved by their parsed record number and copied byte-for-byte.
 - Library to playlist copies a validated library record at the requested row. The destination filename is selected using the playlist's existing insertion numbering rules; the library file is never removed or renamed.
 - Both source and destination paths are checked for traversal and symbolic-link components. Library paths cannot escape the workspace.
 - Existing library filenames are never overwritten. Invalid source records and invalid playlists are rejected before writes.
