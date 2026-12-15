@@ -4,24 +4,15 @@
 
 **Updated:** 2026-12-15  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/workspace-startup-discovery-cleanup`  
-**Base:** current `dev` at branch creation.
+**Working tree:** clean after the latest squash merge.
 
-## Active work
+## Current status
 
-**Workspace startup discovery and rollback cleanup**
-
-- Startup now uses the same asynchronous mounted-volume discovery path as manual rediscovery when a saved workspace cannot be activated or no saved workspace exists.
-- Saved App Store workspace recovery clears the path and bookmark through one helper before entering selection-required mode when bookmark restoration, validation, or persistence fails.
-- Candidate validation remains on the controller thread after the read-only mounted-volume scan; selection and activation continue through the existing workspace transaction.
-- Automated regression tests cover asynchronous startup discovery, candidate validation, and saved-bookmark cleanup.
-
-## Validation status
-
-- Source and tests updated on the topic branch.
-- CI has not yet run; validation will be reported after the pull request workflow completes.
-- Real App Store sandbox relaunch and NSOpenPanel behavior remain owner-side macOS checks.
+- The latest integration change is present on `dev`.
+- Required CI jobs for the latest pull request completed successfully: repository formatting, Windows 11 ARM64, macOS 15 Intel, Windows Server 2022, and Ubuntu 22.04.
+- The release-build job was skipped by the workflow.
+- No active implementation branch or in-progress task is recorded here.
 
 ## Next action
 
-Run repository formatting and inspect the required CI jobs on the pull request. Fix failures on this branch before requesting review.
+Choose the next approved item from `docs/ROADMAP.md` before starting implementation. Follow the repository workflow in `AGENTS.md`, including reading the relevant architecture/context documents and adding regression tests before implementation.
