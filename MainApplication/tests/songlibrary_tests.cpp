@@ -66,8 +66,15 @@ private slots:
         QVERIFY(writeFile(QDir(m_workspace).filePath("LIBRARY/Favorites/Reusable.ego"),
                           "> /SONGS/Reusable.wav\n/SONGS/Second.wav"));
         QVERIFY(writeFile(QDir(m_playlist).filePath("1.ego"), "/SONGS/Existing.wav\n"));
+        const QString librarySourcePath = QDir(m_workspace).filePath("LIBRARY/Favorites/Reusable.ego");
+        QFile librarySource(librarySourcePath);
+        QVERIFY(librarySource.open(QIODevice::ReadOnly));
+        const QByteArray originalLibraryBytes = librarySource.readAll();
+        librarySource.close();
         QVERIFY(m_library.copySongToPlaylist(m_workspace, "Favorites", "Reusable.ego", "Rock", 1));
-        QVERIFY(QFileInfo::exists(QDir(m_workspace).filePath("LIBRARY/Favorites/Reusable.ego")));
+        QVERIFY(QFileInfo::exists(librarySourcePath));
+        QVERIFY(librarySource.open(QIODevice::ReadOnly));
+        QCOMPARE(librarySource.readAll(), originalLibraryBytes);
         const PlaylistLoadResult loaded = PlaylistStorage().loadSongs(m_playlist);
         QVERIFY2(loaded.errors.isEmpty(), qPrintable(loaded.errors.join("\n")));
         QCOMPARE(loaded.songs.size(), 3);

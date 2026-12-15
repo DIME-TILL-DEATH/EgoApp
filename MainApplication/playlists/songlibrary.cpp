@@ -29,7 +29,10 @@ bool validSingleName(const QString &name)
 {
     return !name.isEmpty() && name != "." && name != ".." && !name.contains('/') && !name.contains('\\')
             && !name.contains(':')
-            && std::none_of(name.cbegin(), name.cend(), [](QChar c) { return c.isNull() || c.isControl(); });
+            && std::none_of(name.cbegin(), name.cend(), [](QChar c) {
+                const ushort code = c.unicode();
+                return code < 0x20 || (code >= 0x7f && code <= 0x9f);
+            });
 }
 
 bool validateRecordBytes(const QByteArray &bytes, Song *song, QString *errorString)
