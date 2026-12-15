@@ -27,8 +27,8 @@ bool isInside(const QString &rootPath, const QString &path)
 
 bool validSingleName(const QString &name)
 {
-    return !name.isEmpty() && name != "." && name != ".." && !name.contains('/')
-            && !name.contains('\\') && !name.contains(':')
+    return !name.isEmpty() && name != "." && name != ".." && !name.contains('/') && !name.contains('\\')
+            && !name.contains(':')
             && std::none_of(name.cbegin(), name.cend(), [](QChar c) { return c.isNull() || c.isControl(); });
 }
 
@@ -87,8 +87,8 @@ bool writeNewFile(const QString &path, const QByteArray &contents, QString *erro
     return true;
 }
 
-bool buildInsertedSongs(const QList<Song> &currentSongs, int position, const Song &source,
-                        QList<Song> *updatedSongs, QString *errorString)
+bool buildInsertedSongs(const QList<Song> &currentSongs, int position, const Song &source, QList<Song> *updatedSongs,
+                        QString *errorString)
 {
     if (position < 0 || position > currentSongs.size())
     {
@@ -237,8 +237,8 @@ QStringList SongLibrary::listDirectories(const QString &workspacePath, QString *
     QStringList result;
     const auto visit = [&](const auto &self, const QString &path, const QString &relative) -> void
     {
-        const QFileInfoList children = QDir(path).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-                                                                 QDir::Name);
+        const QFileInfoList children =
+                QDir(path).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDir::Name);
         for (const QFileInfo &child : children)
         {
             if (child.isSymLink() || !child.isDir())
@@ -259,26 +259,26 @@ QStringList SongLibrary::listSongs(const QString &workspacePath, const QString &
                                    QString *errorString) const
 {
     QString directory;
-    if (!resolveWorkspaceDirectory(workspacePath, relativeDirectory, QStringLiteral("LIBRARY"), false,
-                                   &directory, errorString))
+    if (!resolveWorkspaceDirectory(workspacePath, relativeDirectory, QStringLiteral("LIBRARY"), false, &directory,
+                                   errorString))
         return {};
     QStringList result;
-    const QFileInfoList files = QDir(directory).entryInfoList({ QStringLiteral("*.ego") },
-                                                               QDir::Files | QDir::NoSymLinks, QDir::Name);
+    const QFileInfoList files =
+            QDir(directory).entryInfoList({ QStringLiteral("*.ego") }, QDir::Files | QDir::NoSymLinks, QDir::Name);
     for (const QFileInfo &file : files)
         if (!file.isSymLink() && file.isFile())
             result.append(file.fileName());
     return result;
 }
 
-bool SongLibrary::createDirectory(const QString &workspacePath, const QString &parentDirectory,
-                                 const QString &name, QString *errorString) const
+bool SongLibrary::createDirectory(const QString &workspacePath, const QString &parentDirectory, const QString &name,
+                                  QString *errorString) const
 {
     if (!validSingleName(name) || !isValidRelativePath(parentDirectory, true))
         return false;
     QString parent;
-    if (!resolveWorkspaceDirectory(workspacePath, parentDirectory, QStringLiteral("LIBRARY"), true,
-                                   &parent, errorString))
+    if (!resolveWorkspaceDirectory(workspacePath, parentDirectory, QStringLiteral("LIBRARY"), true, &parent,
+                                   errorString))
         return false;
     return QDir(parent).mkdir(name);
 }
@@ -288,13 +288,13 @@ bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString 
                                     QString *errorString) const
 {
     if (!isValidRelativePath(playlistPath, false) || !isValidRelativePath(libraryDirectory, true)
-        || !validSingleName(destinationFileName) || !destinationFileName.endsWith(QStringLiteral(".ego"),
-                                                                                   Qt::CaseInsensitive))
+        || !validSingleName(destinationFileName)
+        || !destinationFileName.endsWith(QStringLiteral(".ego"), Qt::CaseInsensitive))
         return false;
 
     QString playlistDirectory;
-    if (!resolveWorkspaceDirectory(workspacePath, playlistPath, QStringLiteral("PLAYLIST"), false,
-                                   &playlistDirectory, errorString))
+    if (!resolveWorkspaceDirectory(workspacePath, playlistPath, QStringLiteral("PLAYLIST"), false, &playlistDirectory,
+                                   errorString))
         return false;
     QString destinationDirectory;
     if (!resolveWorkspaceDirectory(workspacePath, libraryDirectory, QStringLiteral("LIBRARY"), true,
@@ -362,8 +362,8 @@ bool SongLibrary::copySongToPlaylist(const QString &workspacePath, const QString
         return false;
 
     QString sourceDirectory;
-    if (!resolveWorkspaceDirectory(workspacePath, libraryDirectory, QStringLiteral("LIBRARY"), false,
-                                   &sourceDirectory, errorString))
+    if (!resolveWorkspaceDirectory(workspacePath, libraryDirectory, QStringLiteral("LIBRARY"), false, &sourceDirectory,
+                                   errorString))
         return false;
     QString playlistDirectory;
     if (!resolveWorkspaceDirectory(workspacePath, playlistPath, QStringLiteral("PLAYLIST"), false,

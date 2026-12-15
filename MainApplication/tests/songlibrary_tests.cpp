@@ -43,7 +43,7 @@ private slots:
         QFile source(QDir(m_playlist).filePath("0.ego"));
         QVERIFY(source.open(QIODevice::ReadOnly));
         QCOMPARE(source.readAll(), QByteArray("/SONGS/Track.wav\r\n"));
-        QCOMPARE(m_library.listSongs(m_workspace, "Favorites"), QStringList({"Track.ego"}));
+        QCOMPARE(m_library.listSongs(m_workspace, "Favorites"), QStringList({ "Track.ego" }));
         QFile libraryCopy(QDir(m_workspace).filePath("LIBRARY/Favorites/Track.ego"));
         QVERIFY(libraryCopy.open(QIODevice::ReadOnly));
         QCOMPARE(libraryCopy.readAll(), QByteArray("/SONGS/Track.wav\r\n"));
