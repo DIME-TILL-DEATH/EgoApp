@@ -63,7 +63,7 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
         FakeWorkspaceFileSystem fileSystem;
 
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         core.initialize();
 
         QVERIFY(core.workspacePath().isEmpty());
@@ -92,7 +92,7 @@ private slots:
         discovery.result.completeness = WorkspaceDiscoveryCompleteness::Partial;
         discovery.result.inaccessibleVolumes.append(QStringLiteral("External Drive"));
 
-        UiCore core(settings, fileSystem, discovery);
+        UiCore core({ settings, fileSystem, &discovery });
         QSignalSpy discoveryChanges(&core, &UiCore::workspaceDiscoveryChanged);
         QVERIFY(discoveryChanges.isValid());
         core.initialize();
@@ -129,7 +129,7 @@ private slots:
         FakeWorkspaceDiscovery discovery;
         discovery.result.candidates = { { QStringLiteral("EgoGIG SD"), discoveredWorkspace, true } };
 
-        UiCore core(settings, fileSystem, discovery);
+        UiCore core({ settings, fileSystem, &discovery });
         core.initialize();
 
         QCOMPARE(discovery.calls.load(), 0);
@@ -167,7 +167,7 @@ private slots:
         FakeWorkspaceAccess access;
         access.required = false;
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
         QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
         QVERIFY(core.workspaceSelectionRequired());
@@ -199,7 +199,7 @@ private slots:
             WorkspaceAccessOutcome::Granted, authorizedPath, QByteArray("app-store-bookmark"), false, {}
         };
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
         QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
         QVERIFY(core.workspaceSelectionRequired());
@@ -233,7 +233,7 @@ private slots:
             { QStringLiteral("Malformed SD"), workspacePath, true },
         };
 
-        UiCore core(settings, fileSystem, discovery);
+        UiCore core({ settings, fileSystem, &discovery });
         core.initialize();
         QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
 
@@ -256,7 +256,7 @@ private slots:
         FakeWorkspaceDiscovery discovery;
         discovery.result.candidates = { { QStringLiteral("Locked SD"), workspacePath, true } };
 
-        UiCore core(settings, fileSystem, discovery);
+        UiCore core({ settings, fileSystem, &discovery });
         core.initialize();
         QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
 
@@ -280,7 +280,7 @@ private slots:
         FakeWorkspaceDiscovery discovery;
         discovery.result.candidates = { { QStringLiteral("Locked SD"), workspacePath, true } };
 
-        UiCore core(settings, fileSystem, discovery);
+        UiCore core({ settings, fileSystem, &discovery });
         core.initialize();
         QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
 
@@ -302,7 +302,7 @@ private slots:
         FakeWorkspaceFileSystem fileSystem;
         FakeWorkspaceDiscovery discovery;
 
-        UiCore core(settings, fileSystem, discovery);
+        UiCore core({ settings, fileSystem, &discovery });
         core.initialize();
 
         QCOMPARE(discovery.calls.load(), 0);
@@ -329,7 +329,7 @@ private slots:
             WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("refreshed-bookmark"), true, {}
         };
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
 
         QCOMPARE(access.restoreCalls, 1);
@@ -362,7 +362,7 @@ private slots:
             WorkspaceAccessOutcome::Unavailable, {}, {}, false, QStringLiteral("Bookmark unavailable")
         };
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
 
         QCOMPARE(access.restoreCalls, 1);
@@ -391,7 +391,7 @@ private slots:
             WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("new-bookmark"), false, {}
         };
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspaceAccessRequiresAuthorization());
@@ -423,7 +423,7 @@ private slots:
         };
         access.requestResult = { WorkspaceAccessOutcome::Cancelled, {}, {}, false, {} };
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
         QCOMPARE(access.commitCalls, 1);
         const QString activePath = core.workspacePath();
@@ -455,7 +455,7 @@ private slots:
         };
 
         {
-            UiCore core(settings, fileSystem, discovery, access);
+            UiCore core({ settings, fileSystem, &discovery, &access });
             core.initialize();
             QCOMPARE(access.commitCalls, 1);
             QCOMPARE(access.releaseCalls, 0);
@@ -477,7 +477,7 @@ private slots:
         FakeWorkspaceDiscovery discovery;
         FakeWorkspaceAccess access;
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
 
         QVERIFY(core.workspaceSelectionRequired());
@@ -503,7 +503,7 @@ private slots:
             WorkspaceAccessOutcome::Granted, workspacePath, QByteArray("pending-bookmark"), false, {}
         };
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
         QSignalSpy errors(&core, &UiCore::errorOccurred);
         QVERIFY(errors.isValid());
@@ -533,7 +533,7 @@ private slots:
         FakeWorkspaceAccess access;
         access.required = false;
 
-        UiCore core(settings, fileSystem, discovery, access);
+        UiCore core({ settings, fileSystem, &discovery, &access });
         core.initialize();
         QVERIFY(!core.workspaceAccessRequiresAuthorization());
 
@@ -550,7 +550,7 @@ private slots:
     {
         FakeSettingsStore settings;
         FakeWorkspaceFileSystem fileSystem;
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
 
         const QMetaObject *const uiMetaObject = core.metaObject();
         QVERIFY(uiMetaObject->indexOfProperty("availablePlaylists") >= 0);
@@ -582,7 +582,7 @@ private slots:
         FakeSettingsStore settings;
         FakeWorkspaceFileSystem fileSystem;
         FakeLocalizationFactory factory;
-        UiCore core(settings, fileSystem, factory.factory());
+        UiCore core({ settings, fileSystem, nullptr, nullptr, factory.factory() });
 
         QSignalSpy languageChanges(&core, &UiCore::translatorChanged);
         QSignalSpy errors(&core, &UiCore::errorOccurred);
@@ -626,7 +626,7 @@ private slots:
 
         FakeWorkspaceFileSystem fileSystem;
 
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         core.initialize();
 
         QCOMPARE(core.workspacePath(), QDir(workspacePath).absolutePath());
@@ -647,7 +647,7 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
         FakeWorkspaceFileSystem fileSystem;
 
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         QSignalSpy workspaceChanges(&core, &UiCore::workspaceChanged);
         QVERIFY(workspaceChanges.isValid());
 
@@ -679,7 +679,7 @@ private slots:
         FakeWorkspaceFileSystem fileSystem;
         fileSystem.unreadablePaths.append(QDir::cleanPath(workspacePath));
 
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         core.initialize();
         QVERIFY(core.workspacePath().isEmpty());
         QVERIFY(core.workspaceSelectionRequired());
@@ -708,7 +708,7 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
 
         FakeWorkspaceFileSystem fileSystem;
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         core.initialize();
         core.addPlaylist(QStringLiteral("Alpha"));
         PlaylistModel *const oldPlaylist = core.currentPlaylist();
@@ -740,7 +740,7 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
 
         FakeWorkspaceFileSystem fileSystem;
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         core.initialize();
         core.addPlaylist(QStringLiteral("Alpha"));
         PlaylistModel *const oldPlaylist = core.currentPlaylist();
@@ -786,7 +786,7 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
 
         FakeWorkspaceFileSystem fileSystem;
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         core.initialize();
         core.addPlaylist(QStringLiteral("Alpha"));
         PlaylistModel *const oldPlaylist = core.currentPlaylist();
@@ -828,7 +828,7 @@ private slots:
         settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
 
         FakeWorkspaceFileSystem fileSystem;
-        UiCore core(settings, fileSystem);
+        UiCore core({ settings, fileSystem });
         core.initialize();
 
         QSignalSpy errors(&core, &UiCore::errorOccurred);

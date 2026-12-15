@@ -22,31 +22,15 @@ UiCore::UiCore(QObject *parent)
             createQtWorkspaceDiscovery(m_workspaceFileSystem), createPlatformWorkspaceAccess());
     connectWorkspaceStartupController();
 }
-UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, QObject *p)
-    : UiCore(s, f, LocalizationService::TranslatorFactory {}, p)
+UiCore::UiCore(UiCoreDependencies dependencies, QObject *parent)
+    : QObject { parent }
+    , m_settingsStore(dependencies.settingsStore)
+    , m_workspaceFileSystem(dependencies.workspaceFileSystem)
 {
-}
-UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, UiCoreWorkspaceDiscovery &d, QObject *p)
-    : UiCore(s, f, LocalizationService::TranslatorFactory {}, p)
-{
-    createWorkspaceStartupController(&d, nullptr);
-}
-UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, UiCoreWorkspaceDiscovery &d,
-               UiCoreWorkspaceAccess &a, QObject *p)
-    : UiCore(s, f, d, p)
-{
-    createWorkspaceStartupController(&d, &a);
+    initializeServices(std::move(dependencies.translatorFactory));
+    createWorkspaceStartupController(dependencies.workspaceDiscovery, dependencies.workspaceAccess);
 }
 UiCore::~UiCore() = default;
-UiCore::UiCore(UiCoreSettingsStore &s, UiCoreWorkspaceFileSystem &f, LocalizationService::TranslatorFactory factory,
-               QObject *p)
-    : QObject { p }
-    , m_settingsStore(s)
-    , m_workspaceFileSystem(f)
-{
-    initializeServices(std::move(factory));
-    createWorkspaceStartupController(nullptr, nullptr);
-}
 void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
 {
     m_playlistTreeModel.setItemRoleNames({ { Qt::DisplayRole, "display" },
