@@ -8,6 +8,16 @@
 
     add_subdirectory(settings)
 
+    # Keep every UiCore test target linked to the complete production MIDI
+    # settings implementation. The controller delegates its binary operations
+    # to MidiSettingsFile, so both translation units are required together.
+    set(EGOGIG_MIDI_SETTINGS_SOURCES
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.h
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.h
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.cpp
+    )
+
     # Tests that exercise the production translator need the bundled catalogs,
     # but must generate their own resource sources instead of reusing the
     # application target's generated RCC files.
@@ -277,8 +287,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.cpp
+        ${EGOGIG_MIDI_SETTINGS_SOURCES}
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
@@ -353,7 +362,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
+        ${EGOGIG_MIDI_SETTINGS_SOURCES}
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
@@ -424,7 +433,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
+        ${EGOGIG_MIDI_SETTINGS_SOURCES}
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
@@ -637,9 +646,7 @@ endforeach()
 
     add_executable(midi_settings_tests
         midi_settings_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.cpp
+        ${EGOGIG_MIDI_SETTINGS_SOURCES}
     )
     target_include_directories(midi_settings_tests
         PRIVATE
