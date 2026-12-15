@@ -239,7 +239,6 @@ void WorkspaceStartupController::applyWorkspaceDiscoveryResult(WorkspaceDiscover
         }
     }
     m_discoveryResult.candidates = std::move(valid);
-    emit workspaceDiscoveryChanged();
 }
 void WorkspaceStartupController::clearDiscoveryResult()
 {
