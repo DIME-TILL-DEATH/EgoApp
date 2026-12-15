@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-15  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/media-import-filename-warnings`  
-**Baseline:** `dev` at `d64556b17372ed6f8d74294e2817b92ac58c3656` (PR #68 squash-merged).
+**Active topic branch:** none  
+**Latest integration:** PR #69 squash-merged as `238f7ffe59ac52eb104d16dd640c4e8bdb940b42`.
 
 ## Completed immediately before this work
 
@@ -15,16 +15,16 @@
 - CI run #2444 passed repository formatting, Windows x64, Windows ARM64, Ubuntu, and macOS Intel jobs.
 - The owner manually confirmed that the repaired-playlist issue state refresh works.
 
-## Active work
+**Media import filename and display compatibility warnings — PR #69**
 
-**Media import filename and display compatibility warnings**
-
-- Apply the existing playlist diagnostic display whitelist to imported destination paths; keep that rule shared rather than duplicating it.
-- Validate each destination filename and folder component separately against the companion EgoGIG FatFs configuration.
-- Do not copy filesystem-invalid names. Preserve their source files and report the rejected component.
-- Copy filesystem-valid files even when their names are outside the device display whitelist. After successful copies, show one warning listing affected workspace-relative paths.
-- The Cyrillic warning must state that Cyrillic fonts are planned only for firmware newer than 1.05.xx and that this firmware is not yet available.
-- Companion firmware evidence: EgoGIG `main` is commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`, `FIRMWARE_VER=1.04.08`, `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, and `FF_LFN_UNICODE=0`. No tags are currently published.
+- Squash-merged to `dev` as `238f7ffe59ac52eb104d16dd640c4e8bdb940b42` (source HEAD `c8ed0d6a9a120fa9305b87a602d1c6a81f170ae4`).
+- Reuses the playlist diagnostic display whitelist through a shared media compatibility helper.
+- Validates each destination filename and folder component against the companion EgoGIG FatFs configuration; filesystem-incompatible names are rejected without deleting source files.
+- Filesystem-compatible paths outside the device display whitelist are copied and reported in a warning. The warning explains that Cyrillic fonts require firmware newer than 1.05.xx, which is not yet available.
+- Added regression coverage for MIDI/WAV Cyrillic imports, unsupported CP866 characters in files and directories (including existing destination directories), FAT-forbidden characters, the 255 UTF-16-unit limit, and mixed success/failure imports.
+- Updated `docs/architecture/MEDIA_IMPORT.md` and English/Russian translations.
+- The owner confirmed that tests are successful.
+- CI run #2458 for the final source HEAD was still in progress at the time of merge. An earlier run exposed only clang-format alignment issues; those were corrected in the final branch commit. Do not describe run #2458 as passed until its final conclusion is checked.
 
 ## Agreed library contract
 
@@ -32,7 +32,6 @@ The future LIBRARY/ feature stores reusable copies of generated .ego records. Pl
 
 ## Validation status and next action
 
-- PR #69 is open against `dev`: https://github.com/DIME-TILL-DEATH/EgoApp/pull/69
-- Initial PR CI run #2453 found formatting-only violations in the new C++ helper, model, and tests. Those formatting changes are applied; a fresh full CI run is pending. No build/test result is claimed yet.
-- Regression coverage includes successful MIDI and WAV imports with CP866 Cyrillic names, unsupported file and directory components, an already-existing unsupported destination directory, FAT-forbidden characters, the 255 UTF-16-unit limit, and mixed success/failure batches.
-- Monitor the full CI matrix, fix any failures on this branch, and update this handoff with the final CI evidence. Do not merge until explicitly requested.
+- PR #69 is merged; no active topic branch is currently recorded.
+- Check CI run #2458 (`49642644122`) for its final status and investigate any failure even though the PR has already been merged.
+- Next planned feature remains the copy-only LIBRARY backend described in `docs/ROADMAP.md`; wait for the owner's next instruction before starting it.
