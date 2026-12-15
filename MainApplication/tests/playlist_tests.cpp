@@ -572,6 +572,40 @@ private slots:
         QCOMPARE(service.playlistPaths().size(), 6);
     }
 
+    void serviceCheckClearsIssueStateAfterMissingMediaIsRestored()
+    {
+        const QString songsDirectory = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsDirectory));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath(QStringLiteral("0.ego")),
+                          QByteArray("/SONGS/restored.wav\n\n")));
+
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+        PlaylistModel *const model = service.playlistAt(0);
+        QVERIFY(model);
+        QVERIFY(model->hasIssues());
+
+        QSignalSpy modelIssuesSpy(model, &PlaylistModel::hasIssuesChanged);
+        QVERIFY(modelIssuesSpy.isValid());
+        QSignalSpy serviceIssuesSpy(&service, &PlaylistService::playlistIssuesChanged);
+        QVERIFY(serviceIssuesSpy.isValid());
+
+        const QString restoredTrackPath = QDir(songsDirectory).filePath(QStringLiteral("restored.wav"));
+        QVERIFY(writeFile(restoredTrackPath, QByteArray("audio")));
+
+        const QStringList diagnostics = service.checkPlaylist(QStringLiteral("Test"));
+        QVERIFY(diagnostics.join(QLatin1Char('\n')).contains(QStringLiteral("Playlist is OK")));
+        QVERIFY(!model->hasIssues());
+        QCOMPARE(modelIssuesSpy.count(), 1);
+        QCOMPARE(serviceIssuesSpy.count(), 1);
+        QCOMPARE(serviceIssuesSpy.takeFirst().at(0).toString(), QStringLiteral("Test"));
+
+        // An unchanged result must not emit redundant notifications.
+        service.checkPlaylist(QStringLiteral("Test"));
+        QCOMPARE(modelIssuesSpy.count(), 1);
+        QCOMPARE(serviceIssuesSpy.count(), 0);
+    }
+
     void serviceChecksEveryPlaylistAndMarksBrokenLinksCorrupted()
     {
         const QString songsDirectory = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));

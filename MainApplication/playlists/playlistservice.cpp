@@ -267,13 +267,24 @@ bool PlaylistService::removePlaylist(const QString &relativePath, QString *error
     return true;
 }
 
-QStringList PlaylistService::checkPlaylist(const QString &relativePath) const
+QStringList PlaylistService::checkPlaylist(const QString &relativePath)
 {
     PlaylistData playlist;
     if (m_workspacePath.isEmpty() || !m_repository.loadPlaylist(m_workspacePath, relativePath, &playlist))
         return { QCoreApplication::translate("UiCore", "Playlist not found: %1").arg(relativePath) };
 
-    return checkPlaylistData(m_workspacePath, playlist);
+    bool hasIssues = false;
+    const QStringList diagnostics = checkPlaylistData(m_workspacePath, playlist, &hasIssues);
+
+    const int playlistIndex = indexOfPath(relativePath);
+    PlaylistModel *const model = playlistAt(playlistIndex);
+    if (model && model->hasIssues() != hasIssues)
+    {
+        model->setHasIssues(hasIssues);
+        emit playlistIssuesChanged(relativePath);
+    }
+
+    return diagnostics;
 }
 
 void PlaylistService::refreshMediaValidity()

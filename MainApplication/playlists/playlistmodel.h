@@ -16,7 +16,7 @@ class PlaylistModel : public QAbstractListModel
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(bool corrupted READ isCorrupted CONSTANT)
-    Q_PROPERTY(bool hasIssues READ hasIssues CONSTANT)
+    Q_PROPERTY(bool hasIssues READ hasIssues NOTIFY hasIssuesChanged)
     Q_PROPERTY(QString playlistPath READ playlistPath CONSTANT)
     Q_PROPERTY(QString playlistName READ playlistName CONSTANT)
 
@@ -66,12 +66,19 @@ public:
 
 signals:
     void errorOccurred(QString errorString);
+    void hasIssuesChanged();
 
 private:
     friend class PlaylistService;
 
     void setCorrupted(bool corrupted);
-    void setHasIssues(bool hasIssues) { m_hasIssues = hasIssues; }
+    void setHasIssues(bool hasIssues)
+    {
+        if (m_hasIssues == hasIssues)
+            return;
+        m_hasIssues = hasIssues;
+        emit hasIssuesChanged();
+    }
     void refreshMediaValidity();
     bool ensureEditable();
 
