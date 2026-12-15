@@ -174,6 +174,8 @@ target_sources(${EGOGIG_APP_TARGET}
         media/wavimportqueue.h
         media/wavimportqueue.cpp
         midi/midi_settings.cpp
+        midi/midi_settings_file.h
+        midi/midi_settings_file.cpp
         uicore.cpp
         onboardingpolicy.cpp
         onboardingcontent.cpp

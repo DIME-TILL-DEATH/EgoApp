@@ -1,21 +1,15 @@
 #include "midi_settings.h"
+#include "midi_settings_file.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QVariantMap>
 #include <utility>
-namespace
-{
-constexpr int MidiChannelOffset = 1;
-constexpr int FirstCommandOffset = 2;
-constexpr int MessageTypeCount = 3;
-constexpr int MidiValueMaximum = 127;
-}
 MidiSettingsController::MidiSettingsController(QObject *parent)
     : QObject(parent)
-    , m_controlData(ControlFileSize, '\0')
-    , m_mappingData(MappingFileSize, '\0')
+    , m_controlData(MidiSettingsFile::ControlFileSize, '\0')
+    , m_mappingData(MidiSettingsFile::MappingFileSize, '\0')
 {
 }
 
@@ -43,17 +37,14 @@ void MidiSettingsController::setWorkspacePath(const QString &path)
 }
 int MidiSettingsController::midiChannel() const
 {
-    return m_controlData.size() == ControlFileSize
-            ? static_cast<int>(static_cast<quint8>(m_controlData.at(MidiChannelOffset))) + 1
-            : 1;
+    return MidiSettingsFile::midiChannel(m_controlData);
 }
 QVariantList MidiSettingsController::commands() const
 {
     QVariantList result;
-    result.reserve(CommandCount);
-    for (int i = 0; i < CommandCount; ++i)
+    result.reserve(MidiSettingsFile::CommandCount);
+    for (int i = 0; i < MidiSettingsFile::CommandCount; ++i)
     {
-        const int offset = FirstCommandOffset + i * 2;
         QString commandName;
         switch (i)
         {
@@ -73,26 +64,25 @@ QVariantList MidiSettingsController::commands() const
             commandName = tr("Previous song");
             break;
         }
-        const int type = static_cast<quint8>(m_controlData.at(offset));
-        const int rawValue = static_cast<quint8>(m_controlData.at(offset + 1));
+        const int type = MidiSettingsFile::commandType(m_controlData, i);
+        const int rawValue = MidiSettingsFile::commandValue(m_controlData, i);
         result.append(QVariantMap { { QStringLiteral("name"), commandName },
                                     { QStringLiteral("type"), type },
-                                    { QStringLiteral("value"), rawValue + (type == 0 ? 1 : 0) } });
+                                    { QStringLiteral("value"), MidiSettingsFile::displayValue(type, rawValue) } });
     }
     return result;
 }
 QVariantList MidiSettingsController::songMappings() const
 {
     QVariantList result;
-    result.reserve(SongCount);
-    for (int i = 0; i < SongCount; ++i)
+    result.reserve(MidiSettingsFile::SongCount);
+    for (int i = 0; i < MidiSettingsFile::SongCount; ++i)
     {
-        const int offset = i * 2;
-        const int type = static_cast<quint8>(m_mappingData.at(offset));
-        const int rawValue = static_cast<quint8>(m_mappingData.at(offset + 1));
+        const int type = MidiSettingsFile::songMappingType(m_mappingData, i);
+        const int rawValue = MidiSettingsFile::songMappingValue(m_mappingData, i);
         result.append(QVariantMap { { QStringLiteral("songNumber"), i + 1 },
                                     { QStringLiteral("type"), type },
-                                    { QStringLiteral("value"), rawValue + (type == 0 ? 1 : 0) } });
+                                    { QStringLiteral("value"), MidiSettingsFile::displayValue(type, rawValue) } });
     }
     return result;
 }
@@ -135,13 +125,26 @@ bool MidiSettingsController::load()
         return false;
     }
     QByteArray controlData, mappingData;
+    MidiSettingsFile::ValidationError validationError = MidiSettingsFile::ValidationError::None;
     QString error;
-    if (!readSettingsFile(QStringLiteral("ctrl.ego"), ControlFileSize, &controlData, &error)
-        || !validateControlData(controlData, &error)
-        || !readSettingsFile(QStringLiteral("midi_map.ego"), MappingFileSize, &mappingData, &error)
-        || !validateMappingData(mappingData, &error))
+    if (!readSettingsFile(QStringLiteral("ctrl.ego"), MidiSettingsFile::ControlFileSize, &controlData, &error))
     {
         setErrorMessage(error);
+        return false;
+    }
+    if (!MidiSettingsFile::validateControlData(controlData, &validationError))
+    {
+        setErrorMessage(validationErrorMessage(validationError, QStringLiteral("ctrl.ego")));
+        return false;
+    }
+    if (!readSettingsFile(QStringLiteral("midi_map.ego"), MidiSettingsFile::MappingFileSize, &mappingData, &error))
+    {
+        setErrorMessage(error);
+        return false;
+    }
+    if (!MidiSettingsFile::validateMappingData(mappingData, &validationError))
+    {
+        setErrorMessage(validationErrorMessage(validationError, QStringLiteral("midi_map.ego")));
         return false;
     }
     m_controlData = std::move(controlData);
@@ -160,7 +163,7 @@ bool MidiSettingsController::setMidiChannel(int channel)
         return false;
     if (midiChannel() == channel)
         return true;
-    m_controlData[MidiChannelOffset] = static_cast<char>(channel - 1);
+    MidiSettingsFile::setMidiChannel(m_controlData, channel);
     setControlDirty(true);
     emit midiChannelChanged();
 
@@ -168,31 +171,25 @@ bool MidiSettingsController::setMidiChannel(int channel)
 }
 bool MidiSettingsController::setCommand(int commandIndex, int type, int value)
 {
-    if (!m_loaded || commandIndex < 0 || commandIndex >= CommandCount || type < 0 || type >= MessageTypeCount
-        || value < (type == 0 ? 1 : 0) || value > (type == 0 ? 128 : MidiValueMaximum))
+    if (!m_loaded || commandIndex < 0 || commandIndex >= MidiSettingsFile::CommandCount
+        || !MidiSettingsFile::isValidMessage(type, value))
         return false;
-    const int offset = FirstCommandOffset + commandIndex * 2;
-    const int storedValue = value - (type == 0 ? 1 : 0);
-    if (static_cast<quint8>(m_controlData.at(offset)) == type
-        && static_cast<quint8>(m_controlData.at(offset + 1)) == storedValue)
+    if (MidiSettingsFile::commandType(m_controlData, commandIndex) == type
+        && MidiSettingsFile::commandValue(m_controlData, commandIndex) == MidiSettingsFile::storedValue(type, value))
         return true;
-    m_controlData[offset] = static_cast<char>(type);
-    m_controlData[offset + 1] = static_cast<char>(storedValue);
+    MidiSettingsFile::setCommand(m_controlData, commandIndex, type, value);
     setControlDirty(true);
     return true;
 }
 bool MidiSettingsController::setSongMapping(int songIndex, int type, int value)
 {
-    if (!m_loaded || songIndex < 0 || songIndex >= SongCount || type < 0 || type >= MessageTypeCount || value < 0
-        || value < (type == 0 ? 1 : 0) || value > (type == 0 ? 128 : MidiValueMaximum))
+    if (!m_loaded || songIndex < 0 || songIndex >= MidiSettingsFile::SongCount
+        || !MidiSettingsFile::isValidMessage(type, value))
         return false;
-    const int offset = songIndex * 2;
-    const int storedValue = value - (type == 0 ? 1 : 0);
-    if (static_cast<quint8>(m_mappingData.at(offset)) == type
-        && static_cast<quint8>(m_mappingData.at(offset + 1)) == storedValue)
+    if (MidiSettingsFile::songMappingType(m_mappingData, songIndex) == type
+        && MidiSettingsFile::songMappingValue(m_mappingData, songIndex) == MidiSettingsFile::storedValue(type, value))
         return true;
-    m_mappingData[offset] = static_cast<char>(type);
-    m_mappingData[offset + 1] = static_cast<char>(storedValue);
+    MidiSettingsFile::setSongMapping(m_mappingData, songIndex, type, value);
     setMappingsDirty(true);
     emit songMappingsChanged();
     return true;
@@ -200,9 +197,12 @@ bool MidiSettingsController::setSongMapping(int songIndex, int type, int value)
 bool MidiSettingsController::saveControlSettings()
 {
     QString error;
-    if (!m_loaded || !validateControlData(m_controlData, &error)
+    MidiSettingsFile::ValidationError validationError = MidiSettingsFile::ValidationError::None;
+    if (!m_loaded || !MidiSettingsFile::validateControlData(m_controlData, &validationError)
         || !writeSettingsFile(QStringLiteral("ctrl.ego"), m_controlData, &error))
     {
+        if (error.isEmpty())
+            error = MidiSettingsFile::validationErrorMessage(validationError, QStringLiteral("ctrl.ego"));
         setErrorMessage(error.isEmpty() ? tr("MIDI control settings are not loaded.") : error);
         return false;
     }
@@ -213,9 +213,12 @@ bool MidiSettingsController::saveControlSettings()
 bool MidiSettingsController::saveSongMappings()
 {
     QString error;
-    if (!m_loaded || !validateMappingData(m_mappingData, &error)
+    MidiSettingsFile::ValidationError validationError = MidiSettingsFile::ValidationError::None;
+    if (!m_loaded || !MidiSettingsFile::validateMappingData(m_mappingData, &validationError)
         || !writeSettingsFile(QStringLiteral("midi_map.ego"), m_mappingData, &error))
     {
+        if (error.isEmpty())
+            error = MidiSettingsFile::validationErrorMessage(validationError, QStringLiteral("midi_map.ego"));
         setErrorMessage(error.isEmpty() ? tr("MIDI song mappings are not loaded.") : error);
         return false;
     }
@@ -244,54 +247,26 @@ void MidiSettingsController::setMappingsDirty(bool dirty)
     m_mappingsDirty = dirty;
     emit mappingsDirtyChanged();
 }
-bool MidiSettingsController::validateControlData(const QByteArray &data, QString *error)
+QString MidiSettingsController::validationErrorMessage(MidiSettingsFile::ValidationError error,
+                                                       const QString &fileName) const
 {
-    if (data.size() != ControlFileSize)
+    switch (error)
     {
-        if (error)
-            *error = MidiSettingsController::tr("ctrl.ego must contain exactly 32 bytes.");
-        return false;
+    case MidiSettingsFile::ValidationError::InvalidSize:
+        return fileName == QStringLiteral("ctrl.ego") ? tr("ctrl.ego must contain exactly 32 bytes.")
+                                                      : tr("midi_map.ego must contain exactly 256 bytes.");
+    case MidiSettingsFile::ValidationError::InvalidMidiChannel:
+        return tr("ctrl.ego contains an invalid MIDI channel.");
+    case MidiSettingsFile::ValidationError::InvalidMessageType:
+    case MidiSettingsFile::ValidationError::InvalidMessageValue:
+        return fileName == QStringLiteral("ctrl.ego") ? tr("ctrl.ego contains an invalid MIDI command.")
+                                                      : tr("midi_map.ego contains an invalid song mapping.");
+    case MidiSettingsFile::ValidationError::None:
+        break;
     }
-    if (static_cast<quint8>(data.at(MidiChannelOffset)) > 15)
-    {
-        if (error)
-            *error = MidiSettingsController::tr("ctrl.ego contains an invalid MIDI channel.");
-        return false;
-    }
-    for (int i = 0; i < CommandCount; ++i)
-    {
-        const int offset = FirstCommandOffset + i * 2;
-        if (static_cast<quint8>(data.at(offset)) >= MessageTypeCount
-            || static_cast<quint8>(data.at(offset + 1)) > MidiValueMaximum)
-        {
-            if (error)
-                *error = MidiSettingsController::tr("ctrl.ego contains an invalid MIDI command.");
-            return false;
-        }
-    }
-    return true;
+    return {};
 }
-bool MidiSettingsController::validateMappingData(const QByteArray &data, QString *error)
-{
-    if (data.size() != MappingFileSize)
-    {
-        if (error)
-            *error = MidiSettingsController::tr("midi_map.ego must contain exactly 256 bytes.");
-        return false;
-    }
-    for (int i = 0; i < SongCount; ++i)
-    {
-        const int offset = i * 2;
-        if (static_cast<quint8>(data.at(offset)) >= MessageTypeCount
-            || static_cast<quint8>(data.at(offset + 1)) > MidiValueMaximum)
-        {
-            if (error)
-                *error = MidiSettingsController::tr("midi_map.ego contains an invalid song mapping.");
-            return false;
-        }
-    }
-    return true;
-}
+
 bool MidiSettingsController::readSettingsFile(const QString &fileName, int expectedSize, QByteArray *data,
                                               QString *error) const
 {
