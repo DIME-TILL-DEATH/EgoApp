@@ -40,12 +40,13 @@ public:
 
     bool createPlaylist(const QString &relativePath, QString *errorString = nullptr);
     bool removePlaylist(const QString &relativePath, QString *errorString = nullptr);
-    QStringList checkPlaylist(const QString &relativePath) const;
+    QStringList checkPlaylist(const QString &relativePath);
     void refreshMediaValidity();
     void reload();
 
 signals:
     void playlistsChanged();
+    void playlistIssuesChanged(const QString &relativePath);
     void errorOccurred(const QString &errorString);
     void loadIssuesFound(const QStringList &issues);
 

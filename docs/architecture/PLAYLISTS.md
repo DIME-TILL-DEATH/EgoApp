@@ -53,6 +53,12 @@ The song list owns keyboard navigation only while it has active focus. It starts
 - `PlaylistModel::insertRows()` validates the Qt model request, asks a pure temporary-list builder to plan all inserted rows and numbering changes, persists the resulting affected range, and only then emits the row-insertion notifications and replaces model state.
 - The insertion planner never mutates the live model. If numbering overflows while inserting multiple rows, it discards the temporary candidate; no persistence is attempted and the existing model/files remain unchanged.
 
+## Explicit playlist check and issue state
+
+The explicit CHECK action reloads the selected playlist's records from disk and reruns the same read-only diagnostics used during workspace activation. When the result changes, PlaylistService updates the existing PlaylistModel hasIssues state and emits playlistIssuesChanged; PlaylistModel::hasIssuesChanged notifies direct property bindings, while UiCore refreshes the playlist-tree issue role. This clears the warning in the manager as soon as the underlying problem has been repaired, without replacing the active model or changing its selection. A check that produces the same result emits no redundant state notification. Structural/load corruption remains a separate read-only state and is not cleared by a successful media-link check.
+
+checkPlaylist() does not rewrite .ego files or mutate song assignments. A failed playlist reload returns a diagnostic and leaves the current model issue state unchanged.
+
 ## External playlist directory discovery
 
 Playlist directory enumeration is a metadata-only operation: `PlaylistRepository::listPlaylistDirectories()` returns relative directory identifiers without opening numbered `.ego` records. A filesystem notification therefore does not parse every playlist. `PlaylistService` retains models for unchanged identifiers and calls `loadPlaylist()` only for newly discovered identifiers; disappeared identifiers are removed, and a rename is reconciled as removal plus addition. Full playlist loading remains reserved for workspace preparation and explicit reloads.

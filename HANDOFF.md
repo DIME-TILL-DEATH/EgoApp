@@ -1,27 +1,27 @@
 # Engineering handoff
 
-> Current engineering checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
+> Current engineering checkpoint. Permanent engineering rules live in AGENTS.md; approved remaining work lives in docs/ROADMAP.md.
 
 **Updated:** 2026-12-15  
-**Integration branch:** `dev`  
-**Active topic branch:** `feature/dependency-constructor-consolidation`  
-**Latest integration:** MIDI settings file boundary from PR #65, followed by the MIDI settings validation/build correction from PR #67 (`224574c2c5102c53a11901716807c4d3246f7f4c`).
+**Integration branch:** dev  
+**Active topic branch:** fix/refresh-playlist-issues-on-check  
+**Baseline:** dev at 257792b486f2676a40abe1458db0f4dec110d195; latest integration PR #66 is squash-merged and its CI run #2442 passed.
 
 ## Active work
 
-**Dependency-constructor consolidation — PR #66**
+**Refresh playlist issue state after CHECK**
 
-- Consolidates injected `UiCore` construction around one `UiCoreDependencies` bundle.
-- Settings store and workspace filesystem are mandatory borrowed collaborators; workspace discovery and access are optional borrowed collaborators. All borrowed collaborators must outlive `UiCore`.
-- The translator factory is moved into `LocalizationService`; the default production constructor retains ownership of its adapters and production discovery/access objects.
-- `WorkspaceStartupController` keeps separate borrowed and owning construction paths because they express distinct lifetime contracts.
+- The CHECK action already reloads playlist records and computes current diagnostics, but it previously returned the diagnostics without updating the loaded model's hasIssues state.
+- The implementation updates the existing model only when the check result changes and notifies the playlist tree so its warning role is refreshed without replacing the active model.
+- Regression coverage verifies that restoring a missing media file clears the issue state and that repeated unchanged checks do not emit redundant notifications.
 
-## Validation and known risk
+## Agreed library contract
 
-- The pre-rebase PR #66 CI run `49496332414` passed formatting, Windows ARM64, Windows x64, Ubuntu Debug/Release, and Windows Release. macOS 15 Intel failed only in the playlist watcher test: the test required exactly one callback, but macOS delivered two filesystem notifications.
-- `QFileSystemWatcher` does not promise a fixed notification count for a sequence of filesystem changes. The test now verifies that changes are reported without asserting a platform-specific exact count; production watcher behavior is unchanged.
-- The final CI for the rebased PR #66 is pending. Do not treat source inspection or the previous partial CI run as final validation.
+The future LIBRARY/ feature stores reusable copies of generated .ego records. Playlist-to-library and library-to-playlist operations are copy-only; neither operation removes or renames its source. Library records use user-defined subfolder and filename names; copies inserted into playlists receive the destination playlist's numeric .ego filename. The backend is to be completed before frontend design. The approved details are recorded in docs/ROADMAP.md.
 
-## Next action
+## Validation and next action
 
-Review the final CI for PR #66. If all required jobs pass, squash-merge the PR and delete its topic branch.
+- Follow TDD: add the regression test first, then implement the model/service/tree notifications.
+- Run the playlist test target and repository formatting checks through CI.
+- Open a PR targeting dev; inspect every required CI job and fix failures on this branch. Do not merge until explicitly requested.
+- The subsequent approved task is media-import filename/display compatibility warnings, followed by the .ego library backend.
