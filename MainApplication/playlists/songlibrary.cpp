@@ -316,9 +316,30 @@ bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString 
             *errorString = QObject::tr("The selected playlist record does not exist.");
         return false;
     }
-    const QByteArray bytes = it->generateFileContent();
-    Song verified;
-    if (!validateRecordBytes(bytes, &verified, errorString))
+    const QString sourcePath = QDir(playlistDirectory).filePath(QString::number(sourceFileNum) + ".ego");
+    const QFileInfo sourceInfo(sourcePath);
+    if (!sourceInfo.exists() || !sourceInfo.isFile() || sourceInfo.isSymLink())
+        return false;
+    QFile sourceFile(sourcePath);
+    if (!sourceFile.open(QIODevice::ReadOnly))
+    {
+        if (errorString)
+            *errorString = QObject::tr("Can't read source playlist record: %1").arg(sourceFile.errorString());
+        return false;
+    }
+    const QByteArray bytes = sourceFile.readAll();
+    if (sourceFile.error() != QFile::NoError)
+    {
+        if (errorString)
+            *errorString = QObject::tr("Can't read source playlist record: %1").arg(sourceFile.errorString());
+        return false;
+    }
+    QFileInfo sourceInfoAfter(sourcePath);
+    sourceInfoAfter.refresh();
+    if (!sourceInfoAfter.exists() || sourceInfoAfter.size() != sourceInfo.size()
+        || sourceInfoAfter.lastModified() != sourceInfo.lastModified())
+        return false;
+    if (!validateRecordBytes(bytes, nullptr, errorString))
         return false;
     const QString destination = QDir(destinationDirectory).filePath(destinationFileName);
     if (!writeNewFile(destination, bytes, errorString))

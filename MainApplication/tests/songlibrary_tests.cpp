@@ -1,7 +1,7 @@
 #include <QDir>
 #include <QFile>
-#include <QTemporaryDir>
 #include <QFileInfo>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include <memory>
@@ -33,7 +33,7 @@ private slots:
         m_workspace = m_temp->path();
         m_playlist = QDir(m_workspace).filePath("PLAYLIST/Rock");
         QVERIFY(QDir().mkpath(m_playlist));
-        QVERIFY(writeFile(QDir(m_playlist).filePath("0.ego"), "/SONGS/Track.wav\n"));
+        QVERIFY(writeFile(QDir(m_playlist).filePath("0.ego"), "/SONGS/Track.wav\r\n"));
     }
 
     void playlistToLibraryCopiesAndPreservesSource()
@@ -42,8 +42,11 @@ private slots:
         QVERIFY(QFileInfo::exists(QDir(m_playlist).filePath("0.ego")));
         QFile source(QDir(m_playlist).filePath("0.ego"));
         QVERIFY(source.open(QIODevice::ReadOnly));
-        QCOMPARE(source.readAll(), QByteArray("/SONGS/Track.wav\n"));
+        QCOMPARE(source.readAll(), QByteArray("/SONGS/Track.wav\r\n"));
         QCOMPARE(m_library.listSongs(m_workspace, "Favorites"), QStringList({"Track.ego"}));
+        QFile libraryCopy(QDir(m_workspace).filePath("LIBRARY/Favorites/Track.ego"));
+        QVERIFY(libraryCopy.open(QIODevice::ReadOnly));
+        QCOMPARE(libraryCopy.readAll(), QByteArray("/SONGS/Track.wav\r\n"));
     }
 
     void libraryToPlaylistCopiesAtRequestedPositionAndPreservesLibrary()
