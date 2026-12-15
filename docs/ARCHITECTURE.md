@@ -36,7 +36,7 @@ The diagram is conceptual, not a complete call graph.
 - `MainApplication/settings/` — application-wide settings-store contract and QSettings adapter; no workspace or localization policy.
 - `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
 - `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation.
-- `MainApplication/midi/` — MIDI settings controller and safe persistence for firmware `ctrl.ego` and `midi_map.ego` files.
+- `MainApplication/midi/` — pure `MidiSettingsFile` binary-format component plus the MIDI settings controller and safe persistence for firmware `ctrl.ego` and `midi_map.ego` files.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
 - `MainApplication/tests/` — isolated Qt Test targets and shared test support.
@@ -92,7 +92,7 @@ Update this document when component boundaries or runtime loading change. Put im
 
 ## MIDI settings persistence
 
-`MidiSettingsController` is owned by `UiCore` and uses the active workspace directory as the SD-card root. It reads the firmware's `ctrl.ego` (32 bytes) and `midi_map.ego` (256 bytes) files directly; no USB settings protocol is assumed.
+`MidiSettingsController` is owned by `UiCore` and uses the active workspace directory as the SD-card root. It delegates binary layout, validation, field access, and Program Change value conversion to the pure `MidiSettingsFile` component; the controller retains workspace file I/O, atomic persistence, and user-facing error presentation. It reads the firmware's `ctrl.ego` (32 bytes) and `midi_map.ego` (256 bytes) files directly; no USB settings protocol is assumed.
 
 - `ctrl.ego`: byte 1 is the MIDI channel; bytes 2–11 contain five message-type/value pairs in Play, Pause, Stop, Next song, Previous song order. Byte 0 and bytes 12–31 are preserved.
 - `midi_map.ego`: bytes 0–197 contain 99 message-type/value pairs for song numbers 1–99. Bytes 198–255 are preserved.

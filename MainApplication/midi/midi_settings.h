@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QVariantList>
+#include "midi_settings_file.h"
 class MidiSettingsController final : public QObject
 {
     Q_OBJECT
@@ -43,10 +44,6 @@ signals:
     void errorMessageChanged();
 
 private:
-    static constexpr int ControlFileSize = 32;
-    static constexpr int MappingFileSize = 256;
-    static constexpr int CommandCount = 5;
-    static constexpr int SongCount = 99;
     QString m_workspacePath;
     QByteArray m_controlData;
     QByteArray m_mappingData;
@@ -57,8 +54,7 @@ private:
     void setErrorMessage(const QString &message);
     void setControlDirty(bool dirty);
     void setMappingsDirty(bool dirty);
-    static bool validateControlData(const QByteArray &data, QString *error);
-    static bool validateMappingData(const QByteArray &data, QString *error);
+    QString validationErrorMessage(MidiSettingsFile::ValidationError error, const QString &fileName) const;
     bool readSettingsFile(const QString &fileName, int expectedSize, QByteArray *data, QString *error) const;
     bool writeSettingsFile(const QString &fileName, const QByteArray &data, QString *error) const;
 };
