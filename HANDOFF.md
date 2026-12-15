@@ -20,7 +20,7 @@
 
 - PR #66 CI run `49496332414`: repository formatting, Ubuntu Qt 6.12.1, Windows Qt 6.12.1, Windows Release, and Windows ARM64 jobs passed. macOS 15 Intel failed in the pre-existing `playlist_tests::directoryTreeWatcherCoalescesFilesystemEvents` test: the watcher emitted two notifications where the test expected one. The same test failed on the MIDI PR's macOS run; PR #66's `uicore_tests` passed (38/38), as did workspace startup/controller tests.
 - PR #65 MIDI-specific tests passed (13/13), but its aggregate CI also exposed a compile error in the two save-path validation-message calls (`MidiSettingsFile::validationErrorMessage` was incorrectly qualified; the method belongs to `MidiSettingsController`). This was missed before squash merge and is being corrected in PR #67 (`fix/midi-settings-validation-build`).
-- PR #66's macOS failure is separate: `playlist_tests::directoryTreeWatcherCoalescesFilesystemEvents` observed two filesystem notifications instead of one. The same test failed on PR #65; `uicore_tests` and workspace startup tests passed on PR #66. This points to an existing macOS watcher-test timing/notification assumption, not the constructor consolidation.
+- PR #66's macOS failure is separate: `playlist_tests::directoryTreeWatcherCoalescesFilesystemEvents` observed two filesystem notifications instead of one (expected one). `uicore_tests` and workspace startup tests passed on PR #66. This points to a macOS watcher-test timing/notification assumption, not the constructor consolidation.
 - PR #67 is a follow-up compile fix; wait for its CI before considering the MIDI implementation fully validated.
 
 ## Next action
