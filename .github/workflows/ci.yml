@@ -443,6 +443,19 @@ jobs:
           ctest --test-dir build-arm64 -C Debug --output-on-failure --verbose 2>&1 | Tee-Object test-arm64.log
           if ($LASTEXITCODE -ne 0) { throw "ARM64 tests failed." }
 
+      - name: Capture native ARM64 song library test diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          $testExecutable = Join-Path $PWD "build-arm64/MainApplication/tests/Debug/songlibrary_tests.exe"
+          if (Test-Path $testExecutable) {
+            & $testExecutable -v2
+            $testExitCode = $LASTEXITCODE
+            Write-Host ("songlibrary_tests exit code: 0x{0:X8}" -f ($testExitCode -band 0xffffffffL))
+          } else {
+            Write-Host "songlibrary_tests executable was not produced."
+          }
+
       - name: Install Inno Setup
         shell: pwsh
         run: |
