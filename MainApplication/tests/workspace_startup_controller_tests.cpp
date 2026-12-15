@@ -1,11 +1,14 @@
 #include "workspace/workspacestartupcontroller.h"
 #include "support/fake_settings_store.h"
 #include "support/fake_workspace_file_system.h"
+#include "support/fake_workspace_access.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <QtTest>
+#include <atomic>
 using TestSupport::FakeSettingsStore;
+using TestSupport::FakeWorkspaceAccess;
 using TestSupport::FakeWorkspaceFileSystem;
 class FakeWorkspaceDiscovery final : public UiCoreWorkspaceDiscovery
 {
@@ -15,26 +18,34 @@ public:
         ++calls;
         return result;
     }
-    int calls { 0 };
+    std::atomic_int calls { 0 };
     WorkspaceDiscoveryResult result;
 };
 class WorkspaceStartupControllerTests final : public QObject
 {
     Q_OBJECT
 private slots:
-    void missingPreferenceRequiresExplicitSelectionAndRunsDiscovery()
+    void missingPreferenceRequiresExplicitSelectionAndRunsDiscoveryAsynchronously()
     {
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoStartupDiscovery-XXXXXX"));
+        QVERIFY(workspace.isValid());
         FakeSettingsStore settings;
         FakeWorkspaceFileSystem fs;
         PlaylistService playlists;
         SdContentModel sd;
         FakeWorkspaceDiscovery discovery;
+        discovery.result.candidates = { { QStringLiteral("SD Card"), workspace.path(), true } };
         WorkspaceStartupController controller(settings, fs, playlists, sd, &discovery, nullptr);
         const auto result = controller.initialize();
         QVERIFY(result.success);
         QVERIFY(result.selectionRequired);
         QVERIFY(controller.workspaceSelectionRequired());
-        QCOMPARE(discovery.calls, 1);
+        QVERIFY(controller.workspaceDiscoveryInProgress());
+        QTRY_COMPARE(discovery.calls.load(), 1);
+        QTRY_VERIFY(!controller.workspaceDiscoveryInProgress());
+        QCOMPARE(controller.workspaceCandidates().size(), 1);
+        QCOMPARE(controller.workspaceCandidates().first().toMap().value(QStringLiteral("rootPath")).toString(),
+                 QDir(workspace.path()).absolutePath());
         QVERIFY(playlists.workspacePath().isEmpty());
         QVERIFY(sd.workspacePath().isEmpty());
     }
@@ -56,9 +67,32 @@ private slots:
         QVERIFY(result.changed);
         QVERIFY(!result.selectionRequired);
         QVERIFY(!controller.workspaceSelectionRequired());
-        QCOMPARE(discovery.calls, 0);
+        QCOMPARE(discovery.calls.load(), 0);
         QCOMPARE(controller.workspacePath(), QDir(path).absolutePath());
         QCOMPARE(sd.workspacePath(), QDir(path).absolutePath());
+    }
+    void invalidSavedBookmarkIsResetAsOnePreferenceCleanup()
+    {
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), QStringLiteral("/unavailable"));
+        settings.values.insert(QStringLiteral("workspace_bookmark"), QByteArray("stale-bookmark"));
+        FakeWorkspaceFileSystem fs;
+        PlaylistService playlists;
+        SdContentModel sd;
+        FakeWorkspaceAccess access;
+        access.restoreResult.outcome = WorkspaceAccessOutcome::Failed;
+        access.restoreResult.error = QStringLiteral("Bookmark restore failed");
+        WorkspaceStartupController controller(settings, fs, playlists, sd, nullptr, &access);
+        const auto result = controller.initialize();
+        QVERIFY(result.success);
+        QVERIFY(result.selectionRequired);
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
+        QVERIFY(!settings.values.contains(QStringLiteral("workspace_bookmark")));
+        QCOMPARE(settings.syncCalls, 1);
+        QCOMPARE(settings.removedKeys,
+                 QStringList({ QStringLiteral("workspace_path"), QStringLiteral("workspace_bookmark") }));
+        QCOMPARE(access.discardCalls, 1);
+        QCOMPARE(access.restoreCalls, 1);
     }
     void explicitSelectionActivatesWorkspace()
     {

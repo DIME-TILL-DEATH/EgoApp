@@ -98,12 +98,13 @@ private slots:
         core.initialize();
 
         QTRY_COMPARE(discovery.calls.load(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
         QVERIFY(core.workspaceSelectionRequired());
         QCOMPARE(core.workspaceCandidates().size(), 2);
         QCOMPARE(core.workspaceCandidates().first().toMap().value(QStringLiteral("displayName")).toString(),
                  QStringLiteral("SD Card"));
         QVERIFY(core.workspaceDiscoveryIncomplete());
-        QCOMPARE(discoveryChanges.count(), 1);
+        QCOMPARE(discoveryChanges.count(), 2);
 
         core.retryWorkspaceDiscovery();
         QVERIFY(core.workspaceDiscoveryInProgress());
@@ -168,6 +169,7 @@ private slots:
 
         UiCore core(settings, fileSystem, discovery, access);
         core.initialize();
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
         QVERIFY(core.workspaceSelectionRequired());
         QCOMPARE(core.workspaceCandidates().size(), 1);
 
@@ -199,6 +201,7 @@ private slots:
 
         UiCore core(settings, fileSystem, discovery, access);
         core.initialize();
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
         QVERIFY(core.workspaceSelectionRequired());
 
         core.selectDiscoveredWorkspace(discoveredPath);
@@ -232,6 +235,7 @@ private slots:
 
         UiCore core(settings, fileSystem, discovery);
         core.initialize();
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
 
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspaceCandidates().isEmpty());
@@ -254,6 +258,7 @@ private slots:
 
         UiCore core(settings, fileSystem, discovery);
         core.initialize();
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
 
         QVERIFY(core.workspaceCandidates().isEmpty());
         QVERIFY(core.workspaceDiscoveryIncomplete());
@@ -277,6 +282,7 @@ private slots:
 
         UiCore core(settings, fileSystem, discovery);
         core.initialize();
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
 
         QVERIFY(core.workspaceCandidates().isEmpty());
         QVERIFY(core.workspaceDiscoveryIncomplete());
@@ -361,7 +367,8 @@ private slots:
 
         QCOMPARE(access.restoreCalls, 1);
         QCOMPARE(access.discardCalls, 1);
-        QCOMPARE(discovery.calls.load(), 1);
+        QTRY_COMPARE(discovery.calls.load(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
         QVERIFY(!settings.values.contains(QStringLiteral("workspace_path")));
@@ -475,7 +482,8 @@ private slots:
 
         QVERIFY(core.workspaceSelectionRequired());
         QVERIFY(core.workspacePath().isEmpty());
-        QCOMPARE(discovery.calls.load(), 1);
+        QTRY_COMPARE(discovery.calls.load(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(!core.workspaceDiscoveryInProgress(), 5000);
         QCOMPARE(access.restoreCalls, 0);
     }
 
