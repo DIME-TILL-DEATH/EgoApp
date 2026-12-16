@@ -4,7 +4,7 @@
 
 **Updated:** 2026-12-16  
 **Integration branch:** `dev`  
-**Active topic branch:** `docs/library-manager-ui-plan`  
+**Active topic branch:** `feature/library-manager-ui`  
 **Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
 
 ## Completed immediately before this work
@@ -34,6 +34,13 @@
 - Updated `docs/architecture/SONG_LIBRARY.md` and `docs/architecture/PLAYLISTS.md`.
 - CI run [49664621828](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49664621828) passed all seven jobs: repository formatting, Windows x64 Debug/Release, Ubuntu Debug/Release, Windows ARM64 Debug/installer, and macOS Intel Debug.
 
+## Library manager implementation in progress
+
+- Documentation plan PR #71 was squash-merged to `dev` as `b8033faf7862c2fbf476607ca8867f68247c2361`; CI was intentionally not awaited because this was documentation-only work.
+- Created `feature/library-manager-ui` from the updated `dev`.
+- First TDD increment: added `soundPlayerSupportsDistinctLibraryPlaybackState` and introduced the `PlayLibrary` source state in `SoundPlayer`, with independent track-1/track-2 gain, channel-enable, and mute configuration. The generic two-stream decoder/mixer is reused; no second audio engine was introduced.
+- This is only the low-level player increment. SoundCore Library identity, persisted settings, Library repository/model/controller, navigation context, and QML UI remain to be implemented and validated. No test/build result is claimed yet.
+
 ## Current planning work
 
 - Playback architecture was audited on the merged `dev`: `SoundPlayer` currently exposes only `Idle`, `PlaySd`, and `PlayEgo`; `SoundCore` tracks playlist EGO and SD WAV identities; volume state distinguishes two EGO tracks from one SD track; and `EditorNavigationController` has only playlist and SD-tree contexts.
@@ -45,4 +52,4 @@
 
 ## Next action
 
-Merge the documentation-only Library UI plan PR, then create the implementation branch from the updated `dev` and follow the TDD phases in `docs/ROADMAP.md`. CI is not a prerequisite for this documentation-only integration; run the full CI matrix for the implementation PR.
+Continue the TDD phases in `docs/ROADMAP.md`, beginning with SoundCore's Library playback target and independent persisted controls, then implement the Library repository/model/controller. Keep all implementation changes on `feature/library-manager-ui`; open a PR to `dev` when the coherent feature is ready for review. CI is not a prerequisite for this documentation-only integration; run the full CI matrix for the implementation PR.
