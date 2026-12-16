@@ -41,14 +41,22 @@ class SoundCore : public QObject
     Q_PROPERTY(float track1Volume READ track1Volume WRITE setTrack1Volume NOTIFY track1VolumeChanged FINAL)
     Q_PROPERTY(float track2Volume READ track2Volume WRITE setTrack2Volume NOTIFY track2VolumeChanged FINAL)
     Q_PROPERTY(float sdTrackVolume READ sdTrackVolume WRITE setSdTrackVolume NOTIFY sdTrackVolumeChanged FINAL)
-    Q_PROPERTY(float libraryTrack1Volume READ libraryTrack1Volume WRITE setLibraryTrack1Volume NOTIFY libraryTrack1VolumeChanged FINAL)
-    Q_PROPERTY(float libraryTrack2Volume READ libraryTrack2Volume WRITE setLibraryTrack2Volume NOTIFY libraryTrack2VolumeChanged FINAL)
-    Q_PROPERTY(bool libraryTrack1Muted READ libraryTrack1Muted WRITE setLibraryTrack1Muted NOTIFY libraryTracksMutedChanged FINAL)
-    Q_PROPERTY(bool libraryTrack2Muted READ libraryTrack2Muted WRITE setLibraryTrack2Muted NOTIFY libraryTracksMutedChanged FINAL)
-    Q_PROPERTY(bool libraryTrack1LEnabled READ libraryTrack1LEnabled WRITE setLibraryTrack1LEnabled NOTIFY libraryTracksEnabledChanged FINAL)
-    Q_PROPERTY(bool libraryTrack1REnabled READ libraryTrack1REnabled WRITE setLibraryTrack1REnabled NOTIFY libraryTracksEnabledChanged FINAL)
-    Q_PROPERTY(bool libraryTrack2LEnabled READ libraryTrack2LEnabled WRITE setLibraryTrack2LEnabled NOTIFY libraryTracksEnabledChanged FINAL)
-    Q_PROPERTY(bool libraryTrack2REnabled READ libraryTrack2REnabled WRITE setLibraryTrack2REnabled NOTIFY libraryTracksEnabledChanged FINAL)
+    Q_PROPERTY(float libraryTrack1Volume READ libraryTrack1Volume WRITE setLibraryTrack1Volume NOTIFY
+                       libraryTrack1VolumeChanged FINAL)
+    Q_PROPERTY(float libraryTrack2Volume READ libraryTrack2Volume WRITE setLibraryTrack2Volume NOTIFY
+                       libraryTrack2VolumeChanged FINAL)
+    Q_PROPERTY(bool libraryTrack1Muted READ libraryTrack1Muted WRITE setLibraryTrack1Muted NOTIFY
+                       libraryTracksMutedChanged FINAL)
+    Q_PROPERTY(bool libraryTrack2Muted READ libraryTrack2Muted WRITE setLibraryTrack2Muted NOTIFY
+                       libraryTracksMutedChanged FINAL)
+    Q_PROPERTY(bool libraryTrack1LEnabled READ libraryTrack1LEnabled WRITE setLibraryTrack1LEnabled NOTIFY
+                       libraryTracksEnabledChanged FINAL)
+    Q_PROPERTY(bool libraryTrack1REnabled READ libraryTrack1REnabled WRITE setLibraryTrack1REnabled NOTIFY
+                       libraryTracksEnabledChanged FINAL)
+    Q_PROPERTY(bool libraryTrack2LEnabled READ libraryTrack2LEnabled WRITE setLibraryTrack2LEnabled NOTIFY
+                       libraryTracksEnabledChanged FINAL)
+    Q_PROPERTY(bool libraryTrack2REnabled READ libraryTrack2REnabled WRITE setLibraryTrack2REnabled NOTIFY
+                       libraryTracksEnabledChanged FINAL)
 
     Q_PROPERTY(bool track1Muted READ track1LMuted WRITE setTrack1LMuted NOTIFY tracksMutedChanged FINAL)
     Q_PROPERTY(bool track2Muted READ track2LMuted WRITE setTrack2LMuted NOTIFY tracksMutedChanged FINAL)
