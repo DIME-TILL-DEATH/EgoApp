@@ -231,6 +231,70 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
     }
 }
 
+void SoundCore::playLibrary(const QString &track1Path, const QString &track2Path, const QString &songName,
+                              const QString &libraryIdentity)
+{
+    if (track1Path.isEmpty() && track2Path.isEmpty())
+    {
+        emit errorOccurred(QObject::tr("The selected library song has no linked audio tracks."));
+        return;
+    }
+
+    const auto validTrack = [](const QString &path)
+    {
+        if (path.isEmpty())
+            return true;
+        const QFileInfo info(path);
+        return info.exists() && info.isFile() && !info.isSymLink();
+    };
+    if (!validTrack(track1Path) || !validTrack(track2Path))
+    {
+        emit errorOccurred(QObject::tr("A linked audio track in the selected library song could not be found."));
+        return;
+    }
+
+    m_egoTrackPosition = 0;
+    m_sdTrackPosition = 0;
+    m_libraryTrackPosition = 0;
+    m_egoTrackDuration = 0;
+    m_sdTrackDuration = 0;
+    m_libraryTrackDuration = 0;
+    emit qmlTrackPositionChanged();
+    emit qmlTrackDurationChanged();
+
+    m_librarySongPlaying = songName;
+    m_playingLibraryIdentity = libraryIdentity;
+    m_playingLibraryTrack1Path = track1Path;
+    m_playingLibraryTrack2Path = track2Path;
+    m_egoSongPlaying.clear();
+    m_wavPlaying.clear();
+    m_playingEgoTrack1Path.clear();
+    m_playingEgoTrack2Path.clear();
+    m_playingEgoModel.clear();
+    m_playingEgoIndex = QPersistentModelIndex {};
+    m_playingSdModel.clear();
+    m_playingSdFilePath.clear();
+    emit playingStringChanged();
+
+    if (!m_soundPlayer.play(SoundPlayer::PlayLibrary, track1Path, track2Path))
+    {
+        stop();
+        emit errorOccurred(QObject::tr("Unable to open the selected library song."));
+    }
+}
+
+void SoundCore::playPauseLibrary(const QString &track1Path, const QString &track2Path, const QString &songName,
+                                 const QString &libraryIdentity)
+{
+    const bool sameSelection = m_soundPlayer.state() == SoundPlayer::PlayLibrary
+            && m_playingLibraryIdentity == libraryIdentity && m_playingLibraryTrack1Path == track1Path
+            && m_playingLibraryTrack2Path == track2Path;
+    if (sameSelection)
+        m_soundPlayer.pauseResume();
+    else
+        playLibrary(track1Path, track2Path, songName, libraryIdentity);
+}
+
 void SoundCore::PlayPause(SoundPlayer::State mode, const QModelIndex &contentIndex)
 {
     if (mode == SoundPlayer::PlayEgo)
@@ -315,6 +379,7 @@ void SoundCore::trackDurationChanged(qint64 duration)
     {
         m_egoTrackDuration = duration;
         m_sdTrackDuration = 0;
+        m_libraryTrackDuration = 0;
         break;
     }
 
@@ -322,8 +387,15 @@ void SoundCore::trackDurationChanged(qint64 duration)
     {
         m_sdTrackDuration = duration;
         m_egoTrackDuration = 0;
+        m_libraryTrackDuration = 0;
         break;
     }
+
+    case SoundPlayer::PlayLibrary:
+        m_libraryTrackDuration = duration;
+        m_egoTrackDuration = 0;
+        m_sdTrackDuration = 0;
+        break;
 
     default:
         break;
@@ -340,6 +412,7 @@ void SoundCore::trackPositionChanged(qint64 position)
     {
         m_egoTrackPosition = position;
         m_sdTrackPosition = 0;
+        m_libraryTrackPosition = 0;
         break;
     }
 
@@ -347,8 +420,15 @@ void SoundCore::trackPositionChanged(qint64 position)
     {
         m_sdTrackPosition = position;
         m_egoTrackPosition = 0;
+        m_libraryTrackPosition = 0;
         break;
     }
+
+    case SoundPlayer::PlayLibrary:
+        m_libraryTrackPosition = position;
+        m_egoTrackPosition = 0;
+        m_sdTrackPosition = 0;
+        break;
 
     default:
         break;
@@ -366,6 +446,10 @@ void SoundCore::clearPlaybackSelection()
 {
     m_egoSongPlaying.clear();
     m_wavPlaying.clear();
+    m_librarySongPlaying.clear();
+    m_playingLibraryIdentity.clear();
+    m_playingLibraryTrack1Path.clear();
+    m_playingLibraryTrack2Path.clear();
     m_playingEgoTrack1Path.clear();
     m_playingEgoTrack2Path.clear();
     m_playingEgoModel.clear();
@@ -394,6 +478,11 @@ bool SoundCore::egoPlaybackActive() const
 bool SoundCore::sdPlaybackActive() const
 {
     return m_soundPlayer.state() == SoundPlayer::PlaySd;
+}
+
+bool SoundCore::libraryPlaybackActive() const
+{
+    return m_soundPlayer.state() == SoundPlayer::PlayLibrary;
 }
 
 float SoundCore::track1Volume() const
@@ -555,6 +644,11 @@ qint64 SoundCore::sdTrackDuration() const
     return m_sdTrackDuration;
 }
 
+qint64 SoundCore::libraryTrackDuration() const
+{
+    return m_libraryTrackDuration;
+}
+
 qint64 SoundCore::egoTrackPosition() const
 {
     return m_egoTrackPosition;
@@ -563,6 +657,11 @@ qint64 SoundCore::egoTrackPosition() const
 qint64 SoundCore::sdTrackPosition() const
 {
     return m_sdTrackPosition;
+}
+
+qint64 SoundCore::libraryTrackPosition() const
+{
+    return m_libraryTrackPosition;
 }
 
 bool SoundCore::track1LMuted() const
@@ -621,4 +720,9 @@ QString SoundCore::egoSongPlaying() const
 QString SoundCore::wavPlaying() const
 {
     return m_wavPlaying;
+}
+
+QString SoundCore::librarySongPlaying() const
+{
+    return m_librarySongPlaying;
 }

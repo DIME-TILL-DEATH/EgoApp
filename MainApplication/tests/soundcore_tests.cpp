@@ -297,6 +297,51 @@ private slots:
         QVERIFY(!core.sdPlaybackActive());
     }
 
+    void libraryPlaybackHasIndependentIdentityAndTogglesOnlyForTheSameSong()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString track1 = workspace.filePath("library-track-1.wav");
+        const QString track2 = workspace.filePath("library-track-2.wav");
+        QVERIFY(writeWave(track1));
+        QVERIFY(writeWave(track2));
+
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundCore core(std::move(output));
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"),
+                              QStringLiteral("Folder/Saved song.ego"));
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        QVERIFY(core.libraryPlaybackActive());
+        QVERIFY(!core.egoPlaybackActive());
+        QVERIFY(!core.sdPlaybackActive());
+        QCOMPARE(core.librarySongPlaying(), QStringLiteral("Saved song"));
+        QTRY_VERIFY_WITH_TIMEOUT(core.libraryTrackDuration() > 0, 5000);
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"),
+                              QStringLiteral("Folder/Saved song.ego"));
+        QVERIFY(core.playbackPaused());
+        QVERIFY(core.libraryPlaybackActive());
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"),
+                              QStringLiteral("Folder/Saved song.ego"));
+        QVERIFY(!core.playbackPaused());
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Another song"),
+                              QStringLiteral("Folder/Another song.ego"));
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() >= 2, 5000);
+        QVERIFY(core.libraryPlaybackActive());
+        QCOMPARE(core.librarySongPlaying(), QStringLiteral("Another song"));
+        QCOMPARE(core.libraryTrackPosition(), qint64(0));
+
+        core.stop();
+        QVERIFY(!core.libraryPlaybackActive());
+        QVERIFY(core.librarySongPlaying().isEmpty());
+        QCOMPARE(core.libraryTrackDuration(), qint64(0));
+        QCOMPARE(core.libraryTrackPosition(), qint64(0));
+    }
+
     void playlistPlaybackUpdatesQmlProgressProperties()
     {
         QTemporaryDir workspace;

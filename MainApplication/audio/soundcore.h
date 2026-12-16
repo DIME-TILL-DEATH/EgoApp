@@ -23,16 +23,20 @@ class SoundCore : public QObject
 
     Q_PROPERTY(QString egoSongPlaying READ egoSongPlaying NOTIFY playingStringChanged FINAL)
     Q_PROPERTY(QString wavPlaying READ wavPlaying NOTIFY playingStringChanged FINAL)
+    Q_PROPERTY(QString librarySongPlaying READ librarySongPlaying NOTIFY playingStringChanged FINAL)
 
     Q_PROPERTY(qint64 egoTrackDuration READ egoTrackDuration NOTIFY qmlTrackDurationChanged FINAL)
     Q_PROPERTY(qint64 sdTrackDuration READ sdTrackDuration NOTIFY qmlTrackDurationChanged FINAL)
+    Q_PROPERTY(qint64 libraryTrackDuration READ libraryTrackDuration NOTIFY qmlTrackDurationChanged FINAL)
 
     Q_PROPERTY(qint64 egoTrackPosition READ egoTrackPosition NOTIFY qmlTrackPositionChanged FINAL)
     Q_PROPERTY(qint64 sdTrackPosition READ sdTrackPosition NOTIFY qmlTrackPositionChanged FINAL)
+    Q_PROPERTY(qint64 libraryTrackPosition READ libraryTrackPosition NOTIFY qmlTrackPositionChanged FINAL)
     Q_PROPERTY(bool playbackActive READ playbackActive NOTIFY playbackStateChanged FINAL)
     Q_PROPERTY(bool playbackPaused READ playbackPaused NOTIFY playbackStateChanged FINAL)
     Q_PROPERTY(bool egoPlaybackActive READ egoPlaybackActive NOTIFY playbackStateChanged FINAL)
     Q_PROPERTY(bool sdPlaybackActive READ sdPlaybackActive NOTIFY playbackStateChanged FINAL)
+    Q_PROPERTY(bool libraryPlaybackActive READ libraryPlaybackActive NOTIFY playbackStateChanged FINAL)
 
     Q_PROPERTY(float track1Volume READ track1Volume WRITE setTrack1Volume NOTIFY track1VolumeChanged FINAL)
     Q_PROPERTY(float track2Volume READ track2Volume WRITE setTrack2Volume NOTIFY track2VolumeChanged FINAL)
@@ -54,6 +58,10 @@ public:
 
     Q_INVOKABLE void playContent(const QModelIndex &contentIndex);
     Q_INVOKABLE void playEgo(const QModelIndex &contentIndex);
+    Q_INVOKABLE void playLibrary(const QString &track1Path, const QString &track2Path, const QString &songName,
+                                 const QString &libraryIdentity);
+    Q_INVOKABLE void playPauseLibrary(const QString &track1Path, const QString &track2Path, const QString &songName,
+                                      const QString &libraryIdentity);
     Q_INVOKABLE void stop();
     Q_INVOKABLE void PlayPause(SoundPlayer::State mode, const QModelIndex &contentIndex);
 
@@ -88,14 +96,17 @@ public:
 
     qint64 egoTrackDuration() const;
     qint64 sdTrackDuration() const;
+    qint64 libraryTrackDuration() const;
 
     qint64 egoTrackPosition() const;
 
     qint64 sdTrackPosition() const;
+    qint64 libraryTrackPosition() const;
     bool playbackActive() const;
     bool playbackPaused() const;
     bool egoPlaybackActive() const;
     bool sdPlaybackActive() const;
+    bool libraryPlaybackActive() const;
 
     bool track1LMuted() const;
     void setTrack1LMuted(bool newTrack1Muted);
@@ -109,6 +120,7 @@ public:
     QString egoSongPlaying() const;
 
     QString wavPlaying() const;
+    QString librarySongPlaying() const;
 
 public slots:
     void trackDurationChanged(qint64 duration);
@@ -138,6 +150,7 @@ private:
 
     qint64 m_egoTrackDuration { 0 };
     qint64 m_sdTrackDuration { 0 };
+    qint64 m_libraryTrackDuration { 0 };
 
     float m_track1Volume { 1.0 };
     float m_track2Volume { 1.0 };
@@ -151,11 +164,16 @@ private:
     bool m_sdTrackREnabled;
     qint64 m_egoTrackPosition { 0 };
     qint64 m_sdTrackPosition { 0 };
+    qint64 m_libraryTrackPosition { 0 };
     bool m_track1Muted { false };
     bool m_track2Muted { false };
     bool m_sdTrackMuted { false };
     QString m_egoSongPlaying;
     QString m_wavPlaying;
+    QString m_librarySongPlaying;
+    QString m_playingLibraryIdentity;
+    QString m_playingLibraryTrack1Path;
+    QString m_playingLibraryTrack2Path;
     QString m_playingEgoTrack1Path;
     QString m_playingEgoTrack2Path;
     QPointer<PlaylistModel> m_playingEgoModel;

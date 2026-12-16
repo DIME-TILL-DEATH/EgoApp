@@ -39,7 +39,8 @@
 - Documentation plan PR #71 was squash-merged to `dev` as `b8033faf7862c2fbf476607ca8867f68247c2361`; CI was intentionally not awaited because this was documentation-only work.
 - Created `feature/library-manager-ui` from the updated `dev`.
 - First TDD increment: added `soundPlayerSupportsDistinctLibraryPlaybackState` and introduced the `PlayLibrary` source state in `SoundPlayer`, with independent track-1/track-2 gain, channel-enable, and mute configuration. The generic two-stream decoder/mixer is reused; no second audio engine was introduced.
-- This is only the low-level player increment. SoundCore Library identity, persisted settings, Library repository/model/controller, navigation context, and QML UI remain to be implemented and validated. No test/build result is claimed yet.
+- Second TDD increment: added SoundCore Library target identity, explicit play/pause toggling keyed by library identity and both track paths, Library song label, duration/position routing, and cleanup on stop/source switch. Added `libraryPlaybackHasIndependentIdentityAndTogglesOnlyForTheSameSong` to `soundcore_tests`.
+- The SoundCore identity/progress increment is implemented but awaits CI validation. Independent persisted Library volume/channel/mute settings, Library repository/model/controller, navigation context, and QML UI remain to be implemented.
 
 ## Current planning work
 
