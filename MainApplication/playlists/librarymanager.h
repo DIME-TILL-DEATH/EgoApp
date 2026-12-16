@@ -33,6 +33,8 @@ public:
     Q_INVOKABLE QVariantMap copySongsToPlaylist(const QStringList &sourceRelativePaths, const QString &playlistPath,
                                                 int insertionPosition);
     Q_INVOKABLE QString suggestedFileName(const QString &playlistPath, quint16 sourceFileNum) const;
+    Q_INVOKABLE bool songExists(const QString &libraryDirectory, const QString &fileName) const;
+    Q_INVOKABLE QVariantMap playbackInfo(const QString &relativePath) const;
 
 signals:
     void workspacePathChanged();

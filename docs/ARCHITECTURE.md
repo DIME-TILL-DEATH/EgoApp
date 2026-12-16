@@ -31,7 +31,7 @@ The diagram is conceptual, not a complete call graph.
 
 ## Source layout
 
-- `MainApplication/qml/` — QML presentation, compiled into the `EgoApp` module; localized onboarding tour copy and changelog bodies are maintained separately as JSON/HTML Qt resources in `MainApplication/resources/onboarding/` and exposed to QML by `OnboardingContent`; `EditorNavigationController` centralizes playlist/audio-tree context and key routing. Selection remains independent from playback; the active delegate shows a separate keyboard-focus outline.
+- `MainApplication/qml/` — QML presentation, compiled into the `EgoApp` module; localized onboarding tour copy and changelog bodies are maintained separately as JSON/HTML Qt resources in `MainApplication/resources/onboarding/` and exposed to QML by `OnboardingContent`; `EditorNavigationController` centralizes playlist/audio-tree context and key routing. `MediaManager` hosts persistent MEDIA and SONGS views; the Library manager has its own extended selection and player while the playlist remains single-select. Selection remains independent from playback; the active delegate shows a separate keyboard-focus outline.
 - `MainApplication/` — application entry point and QML-facing facade.
 - `MainApplication/settings/` — application-wide settings-store contract and QSettings adapter; no workspace or localization policy.
 - `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
@@ -49,7 +49,7 @@ The main window keeps workspace selection in a dedicated full-width row above th
 
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.
-- QML-registered C++ types are UiCore, SoundCore, SdContentModel, PlaylistModel, and SoundPlayer.
+- QML-registered C++ types are UiCore, SoundCore, SdContentModel, LibraryManager, LibraryContentModel, PlaylistModel, and SoundPlayer.
 - The application menu is a QML `Qt.labs.platform.MenuBar` attached to the main window. The application uses `QApplication` (while the UI remains Qt Quick/QML) because Qt Labs Platform uses Qt Widgets as its fallback on platforms without a native menu implementation.
 - UiCore is the QML-facing application facade and composition root. It owns the QML-facing models and delegates workspace startup, discovery, and platform access to `WorkspaceStartupController`; playlist operations remain coordinated through `PlaylistService`. Tests inject borrowed collaborators through one `UiCoreDependencies` bundle: settings store and filesystem references are mandatory, while discovery and platform access are optional borrowed pointers. Those collaborators must outlive `UiCore`; the translator factory is moved into `LocalizationService`. The default production constructor retains ownership of its settings/filesystem adapters and production discovery/access objects. Localization and external-tool workflows remain separate collaborators. Keep internal services and filesystem policy in C++ rather than exposing them to QML merely to remove short delegations.
 - `UiCoreSettingsStore` is an application-wide persistence port in `settings/`; `QtSettingsStore` is its production QSettings adapter. Workspace path/bookmark transaction and rollback policy belongs to `WorkspaceCoordinator`, while language preference policy belongs to `LocalizationService`. Neither feature subsystem owns or constructs QSettings directly. The default adapter uses Qt's existing organization/application identifiers and platform storage location; existing keys and stored QVariant types remain compatibility contracts.
@@ -77,7 +77,7 @@ The main window keeps workspace selection in a dedicated full-width row above th
 | MediaImportService | Safe WAV/MIDI output transactions and shared SONGS directory preparation |
 | WavHeader | Shared, SoX-independent PCM WAV header serialization |
 | SoundCore | QML playback facade, playback-target identity, and source/model validation |
-| EditorNavigationController | Active playlist/audio-tree context, Tab switching, and routing Up/Down/Space to the focused editor |
+| EditorNavigationController | Active playlist/audio-tree context, Tab switching, and routing Up/Down/Space to the focused editor; the audio-tree context delegates to the active MEDIA or SONGS manager |
 | SoundPlayer | Decoder, mixer, and audio-output lifecycle |
 
 ## Detailed subsystem contracts

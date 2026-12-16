@@ -25,6 +25,8 @@ public:
                      QString *errorString = nullptr) const;
     bool deleteEntry(const QString &workspacePath, const QString &relativePath, QString *errorString = nullptr) const;
     QString suggestedFileName(const Song &song) const;
+    bool readSong(const QString &workspacePath, const QString &relativePath, Song *song, QString *errorString = nullptr) const;
+    bool songExists(const QString &workspacePath, const QString &relativeDirectory, const QString &fileName) const;
 
     // Both operations copy. The source record is never removed or renamed.
     bool copySongToLibrary(const QString &workspacePath, const QString &playlistPath, quint16 sourceFileNum,

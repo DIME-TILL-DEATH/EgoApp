@@ -10,6 +10,8 @@ Rectangle {
 
     property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted
     property bool hasSelectedSong: UiCore.currentPlaylist !== null && _listView.currentIndex >= 0 && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
+    readonly property int selectedRow: _listView.currentIndex
+    readonly property int selectedFileNum: hasSelectedSong ? UiCore.currentPlaylist.data(UiCore.currentPlaylist.index(_listView.currentIndex, 0), PlaylistModel.FileNumRole) : -1
     property alias navigationFocusItem: _listView
     property var navigationController: null
     signal navigationRequested

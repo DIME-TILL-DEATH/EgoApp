@@ -1,6 +1,7 @@
 #include "librarymanager.h"
 
 #include "playliststorage.h"
+#include "playlistmodel.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -128,6 +129,52 @@ QString LibraryManager::suggestedFileName(const QString &playlistPath, quint16 s
             return m_library.suggestedFileName(song);
     }
     return QStringLiteral("noname");
+}
+
+
+bool LibraryManager::songExists(const QString &libraryDirectory, const QString &fileName) const
+{
+    return m_library.songExists(m_workspacePath, libraryDirectory, fileName);
+}
+
+QVariantMap LibraryManager::playbackInfo(const QString &relativePath) const
+{
+    Song song;
+    QString error;
+    if (!m_library.readSong(m_workspacePath, relativePath, &song, &error))
+    {
+        if (!error.isEmpty())
+            emit const_cast<LibraryManager *>(this)->errorOccurred(error);
+        return {};
+    }
+
+    PlaylistModel pathResolver;
+    pathResolver.setWorkspacePath(m_workspacePath);
+    QString track1Path;
+    QString track2Path;
+    if ((!song.t1Path.isEmpty() && !pathResolver.resolveMediaPath(song.t1Path, &track1Path))
+        || (!song.t2Path.isEmpty() && !pathResolver.resolveMediaPath(song.t2Path, &track2Path)))
+    {
+        emit const_cast<LibraryManager *>(this)->errorOccurred(tr("The selected Library song contains an invalid media path."));
+        return {};
+    }
+    if (track1Path.isEmpty() && track2Path.isEmpty())
+    {
+        emit const_cast<LibraryManager *>(this)->errorOccurred(tr("The selected Library song has no linked audio tracks."));
+        return {};
+    }
+    if ((!track1Path.isEmpty() && (!QFileInfo(track1Path).isFile() || !QFileInfo(track1Path).exists()))
+        || (!track2Path.isEmpty() && (!QFileInfo(track2Path).isFile() || !QFileInfo(track2Path).exists())))
+    {
+        emit const_cast<LibraryManager *>(this)->errorOccurred(tr("One or more audio tracks linked to the Library song are missing."));
+        return {};
+    }
+
+    QVariantMap result;
+    result.insert(QStringLiteral("track1Path"), track1Path);
+    result.insert(QStringLiteral("track2Path"), track2Path);
+    result.insert(QStringLiteral("songName"), QFileInfo(relativePath).fileName());
+    return result;
 }
 
 bool LibraryManager::refreshAfterMutation()

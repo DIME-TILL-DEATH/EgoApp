@@ -72,7 +72,7 @@
 - Added a QML-facing `LibraryManager` facade owned by `UiCore`, with a `LibraryContentModel` property and workspace lifecycle wiring.
 - The facade delegates folder creation, rename/delete, Playlist → Library copy (including the explicit overwrite path), and ordered partial-success Library → Playlist transfers to `SongLibrary`. It also derives the automatic destination filename from the selected playlist record.
 - Added `librarymanager_tests` for model refresh after folder operations and safe failure behavior; wired the facade sources into all test targets that compile `UiCore`.
-- Visual MEDIA/SONGS host, multi-selection delegates, copy controls, dialogs, and Library playback remain the next implementation slice.
+- The visual MEDIA/SONGS host, extended Library selection, transfer controls, CRUD dialogs, safe overwrite flow, batch transfer reporting, and Library playback are now implemented on this branch.
 - Commit: `ec4d39b1` (facade/tests wiring completed in `5cf63a14`).
 
 ## CI formatting policy
@@ -81,9 +81,19 @@
 - Kept the independent macOS universal-app checker Python unit test in a small `Repository tooling tests` job. Cross-platform build and test jobs remain unchanged.
 - Local formatting rules and the formatter script remain documented and available; CI validation for the current feature slice has not yet been awaited.
 
+## Current UI integration slice
+
+- Renamed the former SD-only editor component to `SdContentManager.qml` and introduced a persistent `MediaManager.qml` host with MEDIA / SONGS mode buttons and a `StackLayout`; both manager components stay instantiated so their state survives mode switches.
+- Added `LibraryManagerView.qml`: hierarchical `.ego` tree, click/Ctrl-click/Shift-range/Ctrl+A selection, folder creation, single-item rename, grouped deletion, automatic/manual naming, explicit Yes/No overwrite confirmation, and error-only batch summaries.
+- Added Playlist ↔ Library transfer arrows in the center of the split view. Playlist → Library remains single-song and copy-only; Library → Playlist copies selected songs in visible order after the selected Playlist row or appends when no row is selected. Partial successes are retained.
+- Added validated `SongLibrary::readSong()` and `songExists()` operations plus `LibraryManager::playbackInfo()` so the player obtains safe, workspace-resolved media paths from a custom-named Library `.ego` record.
+- Added the Library player and independent track-1/track-2 volume, channel-enable, and mute controls, using the existing shared two-stream audio engine.
+- Added regression tests for playback-info path resolution, invalid/missing media, and safe destination-existence checks.
+- Updated subsystem and architecture documentation. Translation catalog synchronization (`egogig_mainapp_lupdate`) remains to be run in the build environment.
+
 ## Next action
 
-Implement the QML-facing LibraryManager controller and complete MEDIA/SONGS UI integration, including multi-selection and both copy directions. Then complete Library navigation/player integration and the final drag-and-drop audit/fix. Keep implementation changes on `feature/library-manager-ui`; do not merge PR #72 without owner approval.
+Audit existing drag-and-drop implementations and assess Library ↔ Playlist transfer feasibility, then implement the practical reusable path. After that, investigate the priority-0 failure when dropping directly into the SD content manager pane, with a regression test where the architecture permits. Keep all changes on `feature/library-manager-ui`; PR #72 remains Draft and must not be merged without owner approval.
 
 ## Latest CI result and correction
 

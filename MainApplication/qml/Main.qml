@@ -202,7 +202,7 @@ ApplicationWindow {
                 orientation: Qt.Horizontal
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.minimumWidth: 736
+                Layout.minimumWidth: 780
                 Layout.preferredWidth: _mainWindow.width - 3 * 48 - 30
                 clip: true
 
@@ -220,9 +220,34 @@ ApplicationWindow {
                     SplitView.preferredWidth: _mainWindow.width * 0.42
                 }
 
-                SdContentEditor {
-                    id: _sdContentEditor
-                    objectName: "sdContentEditor"
+                ColumnLayout {
+                    id: _libraryTransferControls
+                    SplitView.minimumWidth: 44
+                    SplitView.preferredWidth: 44
+                    SplitView.maximumWidth: 52
+                    spacing: 8
+
+                    Button {
+                        text: "←"
+                        Layout.fillWidth: true
+                        enabled: _mediaManager.mode === 1 && _mediaManager.libraryManagerView.selectedSongPaths().length > 0 && UiCore.currentPlaylist !== null && !UiCore.currentPlaylist.corrupted
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Copy selected Library songs to Playlist")
+                        onClicked: _mediaManager.copyToPlaylist(UiCore.currentPlaylist.playlistPath, _playlistEditor.selectedRow >= 0 ? _playlistEditor.selectedRow + 1 : UiCore.currentPlaylist.rowCount())
+                    }
+                    Button {
+                        text: "→"
+                        Layout.fillWidth: true
+                        enabled: _mediaManager.mode === 1 && _playlistEditor.hasSelectedSong && !_playlistEditor.currentPlaylistCorrupted
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Copy selected Playlist song to Library")
+                        onClicked: _mediaManager.copyFromPlaylist(UiCore.currentPlaylist.playlistPath, _playlistEditor.selectedFileNum)
+                    }
+                }
+
+                MediaManager {
+                    id: _mediaManager
+                    objectName: "mediaManager"
                     enabled: !UiCore.workspaceSelectionRequired
                     SplitView.minimumWidth: 370
                     SplitView.fillWidth: true
@@ -273,7 +298,7 @@ ApplicationWindow {
         content: _onboardingContent
         workspaceTarget: _workspaceButton
         playlistTarget: _playlistEditor
-        sdContentTarget: _sdContentEditor
+        sdContentTarget: _mediaManager
         playbackTarget: _track1VolumeControl
         playbackTargets: [_track1VolumeControl, _track2VolumeControl]
         previewTarget: _sdTrackVolumeControl
@@ -296,7 +321,7 @@ ApplicationWindow {
     EditorNavigationController {
         id: _navigationController
         playlistTarget: _playlistEditor
-        audioTreeTarget: _sdContentEditor
+        audioTreeTarget: _mediaManager
     }
     Binding {
         target: _playlistEditor
@@ -304,7 +329,7 @@ ApplicationWindow {
         value: _navigationController
     }
     Binding {
-        target: _sdContentEditor
+        target: _mediaManager
         property: "navigationController"
         value: _navigationController
     }
@@ -315,7 +340,7 @@ ApplicationWindow {
         }
     }
     Connections {
-        target: _sdContentEditor
+        target: _mediaManager
         function onNavigationRequested() {
             _navigationController.activateAudioTree();
         }

@@ -431,6 +431,54 @@ bool SongLibrary::deleteEntry(const QString &workspacePath, const QString &relat
     return true;
 }
 
+bool SongLibrary::readSong(const QString &workspacePath, const QString &relativePath, Song *song, QString *errorString) const
+{
+    if (!song || !isValidRelativePath(relativePath, false))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library song path is invalid.");
+        return false;
+    }
+    const int separator = relativePath.lastIndexOf('/');
+    const QString directory = separator < 0 ? QString() : relativePath.left(separator);
+    const QString fileName = separator < 0 ? relativePath : relativePath.mid(separator + 1);
+    if (!fileName.endsWith(QStringLiteral(".ego"), Qt::CaseInsensitive))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library item is not an .ego song.");
+        return false;
+    }
+    QString libraryDirectory;
+    if (!resolveWorkspaceDirectory(workspacePath, directory, QStringLiteral("LIBRARY"), false, &libraryDirectory, errorString))
+        return false;
+    const QString filePath = QDir(libraryDirectory).filePath(fileName);
+    const QFileInfo info(filePath);
+    const QString root = QDir(QFileInfo(workspacePath).canonicalFilePath()).filePath(QStringLiteral("LIBRARY"));
+    const QString canonical = info.canonicalFilePath();
+    if (!info.exists() || !info.isFile() || info.isSymLink() || canonical.isEmpty() || !isInside(root, canonical))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library song does not exist or is not a regular file.");
+        return false;
+    }
+    return loadLibrarySong(filePath, song, errorString);
+}
+
+bool SongLibrary::songExists(const QString &workspacePath, const QString &relativeDirectory, const QString &fileName) const
+{
+    if (!validSingleName(fileName) || !fileName.endsWith(QStringLiteral(".ego"), Qt::CaseInsensitive))
+        return false;
+    QString directory;
+    if (!resolveWorkspaceDirectory(workspacePath, relativeDirectory, QStringLiteral("LIBRARY"), false, &directory, nullptr))
+        return false;
+    const QFileInfo info(QDir(directory).filePath(fileName));
+    if (!info.exists() || !info.isFile() || info.isSymLink())
+        return false;
+    const QString root = QDir(QFileInfo(workspacePath).canonicalFilePath()).filePath(QStringLiteral("LIBRARY"));
+    const QString canonical = info.canonicalFilePath();
+    return !canonical.isEmpty() && isInside(root, canonical);
+}
+
 bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString &playlistPath, quint16 sourceFileNum,
                                     const QString &libraryDirectory, const QString &destinationFileName,
                                     QString *errorString) const
