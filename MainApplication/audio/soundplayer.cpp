@@ -259,6 +259,13 @@ void SoundPlayer::setMuted(bool track1Mute, bool track2Mute, bool sdMute)
     updateMixerSettings();
 }
 
+void SoundPlayer::setLibraryMuted(bool track1Mute, bool track2Mute)
+{
+    libraryT1Muted = track1Mute;
+    libraryT2Muted = track2Mute;
+    updateMixerSettings();
+}
+
 void SoundPlayer::handlePlayerStateChanged(QtAudio::State state)
 {
     if (m_stopping || m_state == State::Idle)
