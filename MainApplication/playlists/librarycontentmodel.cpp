@@ -166,9 +166,7 @@ bool LibraryContentModel::refresh(QString *errorString)
     {
         std::stable_sort(node->children.begin(), node->children.end(),
                          [](const std::unique_ptr<Node> &left, const std::unique_ptr<Node> &right)
-                         {
-                             return QString::compare(left->name, right->name, Qt::CaseSensitive) < 0;
-                         });
+                         { return QString::compare(left->name, right->name, Qt::CaseSensitive) < 0; });
         for (const auto &child : node->children)
             if (child->isDirectory)
                 self(self, child.get());
