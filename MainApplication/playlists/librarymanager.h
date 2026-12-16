@@ -2,6 +2,7 @@
 #define LIBRARYMANAGER_H
 
 #include <QObject>
+#include <QQmlEngine>
 #include <QVariantMap>
 
 #include "librarycontentmodel.h"
