@@ -140,7 +140,7 @@ jobs:
           set -euo pipefail
           cmake --build build-tests \
             --config Debug \
-            --target playlist_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspace_discovery_tests workspacecoordinator_tests workspace_startup_controller_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests onboardingpolicy_tests onboardingcontent_tests media_playback_integration_tests converter_core_tests converter_resampler_tests converter_qml_integration_tests wavheader_tests playlist_keyboard_navigation_tests midi_settings_file_tests midi_settings_tests settingsstore_tests \
+            --target playlist_tests songlibrary_tests audio_tests soundcore_tests sdcontentmodel_tests externaltoollauncher_tests localizationservice_tests workspace_discovery_tests workspacecoordinator_tests workspace_startup_controller_tests uicore_tests workspace_application_integration_tests uicore_qml_integration_tests onboardingpolicy_tests onboardingcontent_tests media_playback_integration_tests converter_core_tests converter_resampler_tests converter_qml_integration_tests wavheader_tests playlist_keyboard_navigation_tests midi_settings_file_tests midi_settings_tests settingsstore_tests \
             --parallel 2 2>&1 | tee build.log
 
       - name: Run tests
@@ -442,6 +442,19 @@ jobs:
         run: |
           ctest --test-dir build-arm64 -C Debug --output-on-failure --verbose 2>&1 | Tee-Object test-arm64.log
           if ($LASTEXITCODE -ne 0) { throw "ARM64 tests failed." }
+
+      - name: Capture native ARM64 song library test diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          $testExecutable = Join-Path $PWD "build-arm64/MainApplication/tests/Debug/songlibrary_tests.exe"
+          if (Test-Path $testExecutable) {
+            & $testExecutable -v2
+            $testExitCode = $LASTEXITCODE
+            Write-Host ("songlibrary_tests exit code: 0x{0:X8}" -f ($testExitCode -band 0xffffffffL))
+          } else {
+            Write-Host "songlibrary_tests executable was not produced."
+          }
 
       - name: Install Inno Setup
         shell: pwsh

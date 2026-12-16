@@ -11,6 +11,7 @@ Keep each fact in one primary document. Other documents should link to it rather
 | [ARCHITECTURE.md](ARCHITECTURE.md) | High-level component map and runtime/QML boundaries |
 | [architecture/WORKSPACES.md](architecture/WORKSPACES.md) | Workspace initialization/switching, watcher behavior, ownership, dependency seams |
 | [architecture/PLAYLISTS.md](architecture/PLAYLISTS.md) | PlaylistModel, nested playlist paths, numbered .ego format, path resolution and persistence |
+| [architecture/SONG_LIBRARY.md](architecture/SONG_LIBRARY.md) | Reusable workspace-level .ego copies and transfer safety |
 | [architecture/MEDIA_IMPORT.md](architecture/MEDIA_IMPORT.md) | Media browser, filesystem safety, import/delete transaction behavior |
 | [architecture/AUDIO.md](architecture/AUDIO.md) | Playback components, decoder/mixer/output lifecycle |
 | [PLATFORM_SUPPORT.md](PLATFORM_SUPPORT.md) | OS/Qt targets, CI matrix, packaging and support evidence |

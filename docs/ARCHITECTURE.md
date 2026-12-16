@@ -83,6 +83,7 @@ The main window keeps workspace selection in a dedicated full-width row above th
 
 - [Workspace lifecycle and ownership](architecture/WORKSPACES.md)
 - [Playlist format, paths, and model contracts](architecture/PLAYLISTS.md)
+- [Reusable .ego song library](architecture/SONG_LIBRARY.md)
 - [Media browsing and import safety](architecture/MEDIA_IMPORT.md)
 - Concurrent creation of an import destination between collision checks is theoretically possible but considered unlikely in the sequential, single-instance workflow. No additional no-clobber mechanism is currently justified; see the [media import contract](architecture/MEDIA_IMPORT.md).
 - [Audio playback lifecycle](architecture/AUDIO.md)
