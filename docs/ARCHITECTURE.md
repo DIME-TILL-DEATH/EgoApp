@@ -71,6 +71,7 @@ The main window keeps workspace selection in a dedicated full-width row above th
 | PlaylistRepository | Playlist directory discovery and safe create/remove operations |
 | PlaylistStorage | Numbered `.ego` persistence and format compatibility |
 | PlaylistModel | One playlist's song state and Qt Model/View contract |
+| LibraryContentModel | Read-only hierarchical view of `LIBRARY/` directories and `.ego` records; delegates enumeration/path safety to SongLibrary |
 | SdContentModel | Workspace media browser, path/destination validation, selection, QML-facing import state |
 | WavImportQueue | Sequential WAV decoder and batch lifecycle, cancellation, and structured per-file outcomes |
 | MediaImportService | Safe WAV/MIDI output transactions and shared SONGS directory preparation |

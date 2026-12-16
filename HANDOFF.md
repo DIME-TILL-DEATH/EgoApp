@@ -40,7 +40,8 @@
 - Created `feature/library-manager-ui` from the updated `dev`.
 - First TDD increment: added `soundPlayerSupportsDistinctLibraryPlaybackState` and introduced the `PlayLibrary` source state in `SoundPlayer`, with independent track-1/track-2 gain, channel-enable, and mute configuration. The generic two-stream decoder/mixer is reused; no second audio engine was introduced.
 - Second TDD increment: added SoundCore Library target identity, explicit play/pause toggling keyed by library identity and both track paths, Library song label, duration/position routing, and cleanup on stop/source switch. Added `libraryPlaybackHasIndependentIdentityAndTogglesOnlyForTheSameSong` to `soundcore_tests`.
-- The SoundCore identity/progress increment is implemented. A third increment adds independently persisted Library track-1/track-2 gain, channel-enable, and mute settings, with regression coverage for isolation from playlist EGO settings. These latest changes await CI validation. Library repository/model/controller, navigation context, and QML UI remain to be implemented.
+- SoundCore Library identity/progress and independently persisted track-1/track-2 gain, channel-enable, and mute settings are implemented with regression coverage. CI run [49771250357](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49771250357) passed all four platform Debug jobs and Repository formatting for commit `409dbb7a`; Release build was skipped by the workflow.
+- The first Library model TDD slice is now implemented: `LibraryContentModel` exposes a hierarchical read-only tree with directory and `.ego` file nodes, stable `name` / `relativePath` / `isDirectory` roles, case-sensitive name ordering, and refresh support. Tests cover nested directories, extension filtering, parent/index relationships, and refresh. The tests were added first in `b6b2e63d`, followed by the implementation in `da4cf81b`; CI for the latest model changes is pending.
 
 ## Current planning work
 
@@ -53,4 +54,4 @@
 
 ## Next action
 
-Continue the TDD phases in `docs/ROADMAP.md`, beginning with SoundCore's Library playback target and independent persisted controls, then implement the Library repository/model/controller. Keep all implementation changes on `feature/library-manager-ui`; open a PR to `dev` when the coherent feature is ready for review. CI is not a prerequisite for this documentation-only integration; run the full CI matrix for the implementation PR.
+Continue the TDD phases in `docs/ROADMAP.md` by extending the Library model/controller operations: multi-selection, safe rename/delete, explicit overwrite, ordered copy transfers, automatic filename derivation, and partial batch outcomes. Reuse `SongLibrary` for filesystem policy and preserve the existing no-overwrite default. Then add the Library navigation context and QML manager/player integration. Keep implementation changes on `feature/library-manager-ui`; do not merge PR #72 without owner approval. Validate each coherent increment with CI and keep documentation current.
