@@ -39,8 +39,10 @@
 - Playback architecture was audited on the merged `dev`: `SoundPlayer` currently exposes only `Idle`, `PlaySd`, and `PlayEgo`; `SoundCore` tracks playlist EGO and SD WAV identities; volume state distinguishes two EGO tracks from one SD track; and `EditorNavigationController` has only playlist and SD-tree contexts.
 - The two-stream decoder/mixer pipeline is already generic and should be reused. Library needs a third logical playback state/identity plus independent persisted track-1/track-2 volume, channel-enable, and mute settings, without creating a second playback engine.
 - The approved UI behavior and implementation phases are in `docs/ROADMAP.md`. Playlist remains single-select; Library alone gets extended selection. Group Library → Playlist copies are partial-success operations; the error report appears only if any item fails. Playlist → Library remains a single-record operation with a per-copy Yes/No overwrite prompt.
-- After Library UI is complete, perform the four approved polish tasks at the end of `docs/ROADMAP.md`.
+- Drag'n'drop in both directions between Library and Playlist is a desired enhancement, subject to an upfront complexity audit of the existing drag'n'drop mechanisms. The explicit copy-arrow controls remain available regardless.
+- A priority-0 follow-up is to investigate and fix why dropping items directly into the `SDContentManager` window/pane currently does not work. The roadmap records the investigation scope and regression expectations.
+- After Library UI is complete, perform the five follow-up tasks at the end of `docs/ROADMAP.md` (including the priority-0 SDContentManager drag'n'drop investigation).
 
 ## Next action
 
-Review and merge the documentation-only Library UI plan PR, then create the implementation branch from the updated `dev` and follow the TDD phases in `docs/ROADMAP.md`.
+Merge the documentation-only Library UI plan PR, then create the implementation branch from the updated `dev` and follow the TDD phases in `docs/ROADMAP.md`. CI is not a prerequisite for this documentation-only integration; run the full CI matrix for the implementation PR.
