@@ -71,6 +71,30 @@ bool LibraryManager::deleteEntry(const QString &relativePath)
     return refreshAfterMutation();
 }
 
+QVariantMap LibraryManager::deleteEntries(const QStringList &relativePaths)
+{
+    QStringList deleted;
+    QStringList errors;
+
+    for (const QString &relativePath : relativePaths)
+    {
+        QString error;
+        if (m_library.deleteEntry(m_workspacePath, relativePath, &error))
+            deleted.append(relativePath);
+        else
+            errors.append(QStringLiteral("%1: %2").arg(
+                    relativePath, error.isEmpty() ? tr("Can't delete this Library item.") : error));
+    }
+
+    if (!deleted.isEmpty())
+        refreshAfterMutation();
+
+    QVariantMap result;
+    result.insert(QStringLiteral("deleted"), deleted);
+    result.insert(QStringLiteral("errors"), errors);
+    return result;
+}
+
 bool LibraryManager::copyPlaylistSongToLibrary(const QString &playlistPath, quint16 sourceFileNum,
                                                const QString &libraryDirectory, const QString &destinationFileName,
                                                bool replaceExisting)
@@ -112,6 +136,9 @@ QVariantMap LibraryManager::copySongsToPlaylist(const QStringList &sourceRelativ
             errors.append(QStringLiteral("%1: %2").arg(relativePath, error));
     }
 
+    if (!copied.isEmpty())
+        emit playlistModified(playlistPath);
+
     result.insert(QStringLiteral("copied"), copied);
     result.insert(QStringLiteral("errors"), errors);
     return result;
@@ -144,7 +171,7 @@ QVariantMap LibraryManager::playbackInfo(const QString &relativePath)
     if (!m_library.readSong(m_workspacePath, relativePath, &song, &error))
     {
         if (!error.isEmpty())
-            emit const_cast<LibraryManager *>(this)->errorOccurred(error);
+            emit errorOccurred(error);
         return {};
     }
 
