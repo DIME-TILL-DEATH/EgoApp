@@ -11,6 +11,7 @@ The workspace-level `LIBRARY/` directory stores reusable copies of existing gene
 - Both source and destination paths are checked for traversal, symbolic-link components, and control characters. Library paths cannot escape the workspace.
 - Existing library filenames are never overwritten by the default copy operation. Explicit Library rename refuses destination collisions. Library entries can be renamed within their parent directory; song filenames must retain the `.ego` extension, and renaming a folder preserves its subtree. Deleting a selected `.ego` file removes only that record; deleting a folder removes its subtree after rejecting symbolic links and special files. Invalid source records and invalid playlists are rejected before writes.
 - Playlist insertion uses the existing transactional `PlaylistStorage::saveChanges()` operation, including backup and rollback of the affected numbered suffix.
-- A successful copy is followed by a read-back validation. This is a backend-only feature; no frontend behavior is implied.
+- A successful copy is followed by a read-back validation.
+- `LibraryContentModel` exposes the directory / `.ego` hierarchy to Qt Model/View consumers. The QML-facing `LibraryManager` facade is owned by `UiCore`, exposes that model, delegates folder/rename/delete and transfer operations to `SongLibrary`, returns ordered partial-success results for multi-record Library → Playlist copies, and refreshes the model after Library mutations. The visual MEDIA/SONGS host and Library delegates/actions are still in progress.
 
 This is an ordinary filesystem transaction, not crash/power-loss atomicity. A failed operation never intentionally deletes its source.

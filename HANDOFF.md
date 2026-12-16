@@ -66,6 +66,21 @@
 - The blocking repository-formatting job has been removed from GitHub Actions. Formatting remains a local development convention documented in README/AGENTS and can be run with `python scripts/format_code.py --write`; it is no longer a CI gate.
 - The independent Python unit test for the macOS universal-app checker remains in a lightweight `Repository tooling tests` job. Cross-platform build and test jobs are unchanged.
 
+
+## LibraryManager controller slice
+
+- Added a QML-facing `LibraryManager` facade owned by `UiCore`, with a `LibraryContentModel` property and workspace lifecycle wiring.
+- The facade delegates folder creation, rename/delete, Playlist → Library copy (including the explicit overwrite path), and ordered partial-success Library → Playlist transfers to `SongLibrary`. It also derives the automatic destination filename from the selected playlist record.
+- Added `librarymanager_tests` for model refresh after folder operations and safe failure behavior; wired the facade sources into all test targets that compile `UiCore`.
+- Visual MEDIA/SONGS host, multi-selection delegates, copy controls, dialogs, and Library playback remain the next implementation slice.
+- Commit: `ec4d39b1` (facade/tests wiring completed in `5cf63a14`).
+
+## CI formatting policy
+
+- Removed the blocking `Repository formatting` GitHub Actions job so formatter-only differences no longer fail the CI matrix.
+- Kept the independent macOS universal-app checker Python unit test in a small `Repository tooling tests` job. Cross-platform build and test jobs remain unchanged.
+- Local formatting rules and the formatter script remain documented and available; CI validation for the current feature slice has not yet been awaited.
+
 ## Next action
 
 Implement the QML-facing LibraryManager controller and complete MEDIA/SONGS UI integration, including multi-selection and both copy directions. Then complete Library navigation/player integration and the final drag-and-drop audit/fix. Keep implementation changes on `feature/library-manager-ui`; do not merge PR #72 without owner approval.
