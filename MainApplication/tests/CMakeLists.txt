@@ -110,6 +110,17 @@
     target_link_libraries(songlibrary_tests PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME songlibrary_tests COMMAND songlibrary_tests)
 
+    add_executable(librarycontentmodel_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/librarycontentmodel_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+    )
+    target_include_directories(librarycontentmodel_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
+    target_link_libraries(librarycontentmodel_tests PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME librarycontentmodel_tests COMMAND librarycontentmodel_tests)
+
     add_executable(audio_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/audio_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiooutput.cpp
