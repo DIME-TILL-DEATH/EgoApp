@@ -1,7 +1,7 @@
 #include "librarymanager.h"
 
 #include "playliststorage.h"
-#include "playlistmodel.h"
+#include "mediapath.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -148,12 +148,10 @@ QVariantMap LibraryManager::playbackInfo(const QString &relativePath) const
         return {};
     }
 
-    PlaylistModel pathResolver;
-    pathResolver.setWorkspacePath(m_workspacePath);
     QString track1Path;
     QString track2Path;
-    if ((!song.t1Path.isEmpty() && !pathResolver.resolveMediaPath(song.t1Path, &track1Path))
-        || (!song.t2Path.isEmpty() && !pathResolver.resolveMediaPath(song.t2Path, &track2Path)))
+    if ((!song.t1Path.isEmpty() && !MediaPath::resolveWorkspacePath(m_workspacePath, song.t1Path, &track1Path))
+        || (!song.t2Path.isEmpty() && !MediaPath::resolveWorkspacePath(m_workspacePath, song.t2Path, &track2Path)))
     {
         emit errorOccurred(tr("The selected Library song contains an invalid media path."));
         return {};
