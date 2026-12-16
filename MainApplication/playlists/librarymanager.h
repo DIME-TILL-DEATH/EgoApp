@@ -27,6 +27,7 @@ public:
     Q_INVOKABLE bool createFolder(const QString &parentDirectory, const QString &name);
     Q_INVOKABLE bool renameEntry(const QString &relativePath, const QString &newName);
     Q_INVOKABLE bool deleteEntry(const QString &relativePath);
+    Q_INVOKABLE QVariantMap deleteEntries(const QStringList &relativePaths);
     Q_INVOKABLE bool copyPlaylistSongToLibrary(const QString &playlistPath, quint16 sourceFileNum,
                                                const QString &libraryDirectory, const QString &destinationFileName,
                                                bool replaceExisting = false);
@@ -34,11 +35,12 @@ public:
                                                 int insertionPosition);
     Q_INVOKABLE QString suggestedFileName(const QString &playlistPath, quint16 sourceFileNum) const;
     Q_INVOKABLE bool songExists(const QString &libraryDirectory, const QString &fileName) const;
-    Q_INVOKABLE QVariantMap playbackInfo(const QString &relativePath) const;
+    Q_INVOKABLE QVariantMap playbackInfo(const QString &relativePath);
 
 signals:
     void workspacePathChanged();
     void errorOccurred(const QString &errorString);
+    void playlistModified(const QString &playlistPath);
 
 private:
     LibraryContentModel m_contentModel;

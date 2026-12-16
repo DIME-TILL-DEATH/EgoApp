@@ -21,12 +21,19 @@ Item {
 
     function selectedSongPaths() {
         var result = [];
-        for (var row = 0; row < _treeView.rows; ++row) {
-            var index = _treeView.index(row, 0);
-            if (index.valid && _selectionModel.isSelected(index)
-                    && !UiCore.libraryManager.contentModel.data(index, LibraryContentModel.IsDirectoryRole))
-                result.push(UiCore.libraryManager.contentModel.data(index, LibraryContentModel.RelativePathRole));
+        var model = UiCore.libraryManager.contentModel;
+        function collect(parentIndex) {
+            var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
+            for (var row = 0; row < count; ++row) {
+                var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
+                if (model.data(index, LibraryContentModel.IsDirectoryRole)) {
+                    collect(index);
+                } else if (_selectionModel.isSelected(index)) {
+                    result.push(model.data(index, LibraryContentModel.RelativePathRole));
+                }
+            }
         }
+        collect(null);
         return result;
     }
 
@@ -114,16 +121,21 @@ Item {
     }
 
     function selectedTopLevelPaths() {
-        var selected = selectedSongPaths();
-        // Add selected folders as well as songs, in visible order.
-        for (var row = 0; row < _treeView.rows; ++row) {
-            var index = _treeView.index(row, 0);
-            if (index.valid && _selectionModel.isSelected(index)) {
-                var path = UiCore.libraryManager.contentModel.data(index, LibraryContentModel.RelativePathRole);
-                if (selected.indexOf(path) < 0)
+        var selected = [];
+        var model = UiCore.libraryManager.contentModel;
+        function collect(parentIndex) {
+            var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
+            for (var row = 0; row < count; ++row) {
+                var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
+                var path = model.data(index, LibraryContentModel.RelativePathRole);
+                if (_selectionModel.isSelected(index))
                     selected.push(path);
+                if (model.data(index, LibraryContentModel.IsDirectoryRole))
+                    collect(index);
             }
         }
+        collect(null);
+
         var result = [];
         for (var i = 0; i < selected.length; ++i) {
             var nested = false;
@@ -212,11 +224,18 @@ Item {
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_A && (event.modifiers & Qt.ControlModifier)) {
                     _selectionModel.clearSelection();
-                    for (var row = 0; row < _treeView.rows; ++row) {
-                        var index = _treeView.index(row, 0);
-                        if (index.valid && !UiCore.libraryManager.contentModel.data(index, LibraryContentModel.IsDirectoryRole))
-                            _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
+                    var model = UiCore.libraryManager.contentModel;
+                    function selectAllSongs(parentIndex) {
+                        var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
+                        for (var row = 0; row < count; ++row) {
+                            var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
+                            if (model.data(index, LibraryContentModel.IsDirectoryRole))
+                                selectAllSongs(index);
+                            else
+                                _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
+                        }
                     }
+                    selectAllSongs(null);
                     event.accepted = true;
                     return;
                 }
@@ -371,12 +390,8 @@ Item {
         text: qsTr("Delete the selected files and folders? Folder contents will also be deleted.")
         buttons: MessageDialog.Yes | MessageDialog.No
         onAccepted: {
-            var paths = selectedTopLevelPaths();
-            var errors = [];
-            for (var i = 0; i < paths.length; ++i) {
-                if (!UiCore.libraryManager.deleteEntry(paths[i]))
-                    errors.push(paths[i]);
-            }
+            var result = UiCore.libraryManager.deleteEntries(selectedTopLevelPaths());
+            var errors = result.errors || [];
             if (errors.length > 0) {
                 _transferErrorsDialog.title = qsTr("Some items could not be deleted");
                 _transferErrorsDialog.text = errors.join("\n");

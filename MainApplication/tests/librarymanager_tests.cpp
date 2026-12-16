@@ -15,7 +15,9 @@ private slots:
     void failedMutationKeepsTheModelUsable();
     void playbackInfoResolvesBothWorkspaceTracks();
     void playbackInfoRejectsInvalidAndMissingTracks();
-    void songExistsChecksOnlyValidatedLibraryRecords();
+    void songExistsRequiresRegularEgoFileInsideLibrary();
+    void successfulBatchCopyNotifiesPlaylistReload();
+    void batchDeleteKeepsSuccessfulRemovalsWhenAnotherFails();
 };
 
 void LibraryManagerTests::folderOperationsRefreshTheExposedModel()
@@ -112,7 +114,7 @@ void LibraryManagerTests::playbackInfoRejectsInvalidAndMissingTracks()
     QCOMPARE(errors.count(), 2);
 }
 
-void LibraryManagerTests::songExistsChecksOnlyValidatedLibraryRecords()
+void LibraryManagerTests::songExistsRequiresRegularEgoFileInsideLibrary()
 {
     QTemporaryDir workspace;
     QVERIFY(workspace.isValid());
@@ -128,6 +130,48 @@ void LibraryManagerTests::songExistsChecksOnlyValidatedLibraryRecords()
     QVERIFY(!manager.songExists({}, QStringLiteral("missing.ego")));
     QVERIFY(!manager.songExists({}, QStringLiteral("../existing.ego")));
     QVERIFY(!manager.songExists({}, QStringLiteral("not-a-song.txt")));
+}
+
+
+void LibraryManagerTests::successfulBatchCopyNotifiesPlaylistReload()
+{
+    QTemporaryDir workspace;
+    QVERIFY(workspace.isValid());
+    QVERIFY(QDir(workspace.path()).mkdir(QStringLiteral("LIBRARY")));
+    QVERIFY(QDir(workspace.path()).mkdir(QStringLiteral("PLAYLIST")));
+    QVERIFY(QDir(QDir(workspace.path()).filePath(QStringLiteral("PLAYLIST"))).mkdir(QStringLiteral("Set")));
+
+    Song song;
+    QFile record(QDir(workspace.path()).filePath(QStringLiteral("LIBRARY/song.ego")));
+    QVERIFY(record.open(QIODevice::WriteOnly));
+    const QByteArray bytes = song.generateFileContent();
+    QCOMPARE(record.write(bytes), bytes.size());
+    record.close();
+
+    LibraryManager manager;
+    manager.setWorkspacePath(workspace.path());
+    QSignalSpy modified(&manager, &LibraryManager::playlistModified);
+    const QVariantMap result = manager.copySongsToPlaylist({ QStringLiteral("song.ego") }, QStringLiteral("Set"), 0);
+    QCOMPARE(result.value(QStringLiteral("copied")).toStringList(), QStringList { QStringLiteral("song.ego") });
+    QVERIFY(result.value(QStringLiteral("errors")).toStringList().isEmpty());
+    QCOMPARE(modified.count(), 1);
+    QCOMPARE(modified.takeFirst().at(0).toString(), QStringLiteral("Set"));
+}
+
+
+void LibraryManagerTests::batchDeleteKeepsSuccessfulRemovalsWhenAnotherFails()
+{
+    QTemporaryDir workspace;
+    QVERIFY(workspace.isValid());
+    QVERIFY(QDir(workspace.path()).mkdir(QStringLiteral("LIBRARY")));
+    QVERIFY(QDir(QDir(workspace.path()).filePath(QStringLiteral("LIBRARY"))).mkdir(QStringLiteral("Favorites")));
+
+    LibraryManager manager;
+    manager.setWorkspacePath(workspace.path());
+    const QVariantMap result = manager.deleteEntries({ QStringLiteral("missing.ego"), QStringLiteral("Favorites") });
+    QCOMPARE(result.value(QStringLiteral("deleted")).toStringList(), QStringList { QStringLiteral("Favorites") });
+    QCOMPARE(result.value(QStringLiteral("errors")).toStringList().size(), 1);
+    QCOMPARE(manager.contentModel()->rowCount(), 0);
 }
 
 QTEST_GUILESS_MAIN(LibraryManagerTests)

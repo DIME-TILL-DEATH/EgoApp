@@ -155,18 +155,18 @@ QVariantMap LibraryManager::playbackInfo(const QString &relativePath) const
     if ((!song.t1Path.isEmpty() && !pathResolver.resolveMediaPath(song.t1Path, &track1Path))
         || (!song.t2Path.isEmpty() && !pathResolver.resolveMediaPath(song.t2Path, &track2Path)))
     {
-        emit const_cast<LibraryManager *>(this)->errorOccurred(tr("The selected Library song contains an invalid media path."));
+        emit errorOccurred(tr("The selected Library song contains an invalid media path."));
         return {};
     }
     if (track1Path.isEmpty() && track2Path.isEmpty())
     {
-        emit const_cast<LibraryManager *>(this)->errorOccurred(tr("The selected Library song has no linked audio tracks."));
+        emit errorOccurred(tr("The selected Library song has no linked audio tracks."));
         return {};
     }
     if ((!track1Path.isEmpty() && (!QFileInfo(track1Path).isFile() || !QFileInfo(track1Path).exists()))
         || (!track2Path.isEmpty() && (!QFileInfo(track2Path).isFile() || !QFileInfo(track2Path).exists())))
     {
-        emit const_cast<LibraryManager *>(this)->errorOccurred(tr("One or more audio tracks linked to the Library song are missing."));
+        emit errorOccurred(tr("One or more audio tracks linked to the Library song are missing."));
         return {};
     }
 
