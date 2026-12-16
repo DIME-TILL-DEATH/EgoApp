@@ -33,7 +33,7 @@ public:
 
     QString workspacePath() const;
     void setWorkspacePath(const QString &workspacePath);
-    Q_INVOKABLE bool refresh(QString *errorString = nullptr);
+    bool refresh(QString *errorString = nullptr);
 
 signals:
     void workspacePathChanged();

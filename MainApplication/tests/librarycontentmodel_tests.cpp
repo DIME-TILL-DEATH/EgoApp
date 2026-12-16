@@ -3,6 +3,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <memory>
+
 #include "librarycontentmodel.h"
 #include "songlibrary.h"
 
@@ -11,7 +13,7 @@ class LibraryContentModelTests : public QObject
     Q_OBJECT
 
 private:
-    QTemporaryDir m_temporaryDirectory;
+    std::unique_ptr<QTemporaryDir> m_temporaryDirectory;
     QString m_workspace;
     SongLibrary m_library;
 
@@ -22,10 +24,11 @@ private:
     }
 
 private slots:
-    void initTestCase()
+    void init()
     {
-        QVERIFY(m_temporaryDirectory.isValid());
-        m_workspace = m_temporaryDirectory.path();
+        m_temporaryDirectory = std::make_unique<QTemporaryDir>();
+        QVERIFY(m_temporaryDirectory->isValid());
+        m_workspace = m_temporaryDirectory->path();
     }
 
     void buildsNestedTreeAndFiltersNonEgoFiles()
