@@ -353,8 +353,7 @@ private slots:
         auto *fake = output.get();
         SoundCore core(std::move(output));
 
-        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"),
-                              QStringLiteral("Folder/Saved song.ego"));
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Folder/Saved song.ego"));
         QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
         QVERIFY(core.libraryPlaybackActive());
         QVERIFY(!core.egoPlaybackActive());
@@ -362,13 +361,11 @@ private slots:
         QCOMPARE(core.librarySongPlaying(), QStringLiteral("Saved song"));
         QTRY_VERIFY_WITH_TIMEOUT(core.libraryTrackDuration() > 0, 5000);
 
-        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"),
-                              QStringLiteral("Folder/Saved song.ego"));
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Folder/Saved song.ego"));
         QVERIFY(core.playbackPaused());
         QVERIFY(core.libraryPlaybackActive());
 
-        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"),
-                              QStringLiteral("Folder/Saved song.ego"));
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Folder/Saved song.ego"));
         QVERIFY(!core.playbackPaused());
 
         core.playPauseLibrary(track1, track2, QStringLiteral("Another song"),

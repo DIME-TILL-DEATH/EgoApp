@@ -244,7 +244,7 @@ void SoundCore::playEgo(const QModelIndex &contentIndex)
 }
 
 void SoundCore::playLibrary(const QString &track1Path, const QString &track2Path, const QString &songName,
-                              const QString &libraryIdentity)
+                            const QString &libraryIdentity)
 {
     if (track1Path.isEmpty() && track2Path.isEmpty())
     {
