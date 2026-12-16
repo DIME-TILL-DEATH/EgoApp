@@ -95,7 +95,6 @@ private slots:
         QVERIFY(!m_library.copySongToLibrary(m_workspace, "../Rock", 0, "Favorites", "Other.ego"));
     }
 
-
     void renameLibrarySongPreservesContents()
     {
         QVERIFY(m_library.createDirectory(m_workspace, {}, "Favorites"));
@@ -120,7 +119,7 @@ private slots:
         QVERIFY(m_library.renameEntry(m_workspace, "OldFolder", "NewFolder"));
         QVERIFY(!QFileInfo::exists(QDir(m_workspace).filePath("LIBRARY/OldFolder")));
         QVERIFY(QFileInfo::exists(QDir(m_workspace).filePath("LIBRARY/NewFolder/Nested/Keep.ego")));
-        QCOMPARE(m_library.listDirectories(m_workspace), QStringList({"NewFolder", "NewFolder/Nested"}));
+        QCOMPARE(m_library.listDirectories(m_workspace), QStringList({ "NewFolder", "NewFolder/Nested" }));
     }
 
     void renameDoesNotOverwriteOrAllowInvalidSongExtension()
@@ -172,6 +171,64 @@ private slots:
         QVERIFY(!m_library.deleteEntry(m_workspace, "Favorites/notes.txt"));
         QVERIFY(QFileInfo::exists(QDir(m_workspace).filePath("LIBRARY/Favorites/notes.txt")));
         QVERIFY(!m_library.deleteEntry(m_workspace, "LIBRARY"));
+    }
+
+    void confirmedOverwriteReplacesValidatedRecord()
+    {
+        QVERIFY(m_library.createDirectory(m_workspace, {}, "Favorites"));
+        const QString destination = QDir(m_workspace).filePath("LIBRARY/Favorites/Track.ego");
+        QVERIFY(writeFile(destination, "/SONGS/Old.wav\n"));
+
+        QVERIFY(m_library.copySongToLibraryReplacing(m_workspace, "Rock", 0, "Favorites", "Track.ego"));
+        QFile replaced(destination);
+        QVERIFY(replaced.open(QIODevice::ReadOnly));
+        QCOMPARE(replaced.readAll(), QByteArray("/SONGS/Track.wav\r\n"));
+    }
+
+    void confirmedOverwriteRejectsInvalidSourceAndPreservesDestination()
+    {
+        QVERIFY(m_library.createDirectory(m_workspace, {}, "Favorites"));
+        const QString destination = QDir(m_workspace).filePath("LIBRARY/Favorites/Track.ego");
+        QVERIFY(writeFile(destination, "keep"));
+        QVERIFY(QFile::remove(QDir(m_playlist).filePath("0.ego")));
+        QVERIFY(writeFile(QDir(m_playlist).filePath("0.ego"), "invalid"));
+
+        QVERIFY(!m_library.copySongToLibraryReplacing(m_workspace, "Rock", 0, "Favorites", "Track.ego"));
+        QFile existing(destination);
+        QVERIFY(existing.open(QIODevice::ReadOnly));
+        QCOMPARE(existing.readAll(), QByteArray("keep"));
+    }
+
+    void batchLibraryToPlaylistPreservesOrderAndPartialSuccess()
+    {
+        QVERIFY(m_library.createDirectory(m_workspace, {}, "Favorites"));
+        QVERIFY(writeFile(QDir(m_workspace).filePath("LIBRARY/Favorites/01.ego"), "/SONGS/First.wav\n"));
+        QVERIFY(writeFile(QDir(m_workspace).filePath("LIBRARY/Favorites/02.ego"), "invalid"));
+        QVERIFY(writeFile(QDir(m_workspace).filePath("LIBRARY/Favorites/03.ego"), "/SONGS/Third.wav\n"));
+
+        const auto result = m_library.copySongsToPlaylist(m_workspace, "Favorites",
+                                                           { "01.ego", "02.ego", "03.ego" }, "Rock", 1);
+        QCOMPARE(result.copiedFiles, QStringList({ "01.ego", "03.ego" }));
+        QCOMPARE(result.errors.size(), 1);
+        const PlaylistLoadResult loaded = PlaylistStorage().loadSongs(m_playlist);
+        QVERIFY(loaded.errors.isEmpty());
+        QCOMPARE(loaded.songs.size(), 3);
+        QCOMPARE(loaded.songs.at(1).t1Path, QString("/SONGS/First.wav"));
+        QCOMPARE(loaded.songs.at(2).t1Path, QString("/SONGS/Third.wav"));
+    }
+
+    void suggestedFileNameUsesFirstLinkedTrackAndFallsBack()
+    {
+        Song song;
+        song.t1Path = "/SONGS/First Mix.WAV";
+        song.t2Path = "/SONGS/Second.wav";
+        QCOMPARE(m_library.suggestedFileName(song), QString("First Mix"));
+
+        song.t1Path.clear();
+        QCOMPARE(m_library.suggestedFileName(song), QString("Second"));
+
+        song.t2Path = "/SONGS/.wav";
+        QCOMPARE(m_library.suggestedFileName(song), QString("noname"));
     }
 
     void malformedLibraryRecordIsRejectedWithoutPlaylistChanges()
