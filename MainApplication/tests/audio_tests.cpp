@@ -597,6 +597,38 @@ private slots:
         QCOMPARE(fake->startCount(), 0);
     }
 
+    void soundPlayerSupportsDistinctLibraryPlaybackState()
+    {
+        auto track1 = makeWaveFile(30000);
+        auto track2 = makeWaveFile(30000);
+        QVERIFY(track1);
+        QVERIFY(track2);
+
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundPlayer player(std::move(output));
+
+        player.setTracksVolume(SoundPlayer::PlayEgo, 0.2f, 0.3f);
+        player.setTracksVolume(SoundPlayer::PlayLibrary, 0.8f, 0.9f);
+        player.setTracksEn(SoundPlayer::PlayLibrary, true, false, false, true);
+        player.setLibraryMuted(false, true);
+
+        QVERIFY(player.play(SoundPlayer::PlayLibrary, track1->fileName(), track2->fileName()));
+        QCOMPARE(player.state(), SoundPlayer::PlayLibrary);
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+
+        player.pauseResume();
+        QVERIFY(player.isPaused());
+        QCOMPARE(player.state(), SoundPlayer::PlayLibrary);
+
+        player.pauseResume();
+        QVERIFY(!player.isPaused());
+        QCOMPARE(player.state(), SoundPlayer::PlayLibrary);
+
+        player.stop();
+        QCOMPARE(player.state(), SoundPlayer::Idle);
+    }
+
     void soundPlayerCanSeekBothTracksBeforeDecoderProducesPcm()
     {
         auto track1 = makeWaveFile(30000);

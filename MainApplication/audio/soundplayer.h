@@ -22,7 +22,8 @@ public:
     {
         Idle,
         PlaySd,
-        PlayEgo
+        PlayEgo,
+        PlayLibrary
     };
     Q_ENUM(State)
 
@@ -42,6 +43,7 @@ public:
     void setTracksEn(State mode, bool track1LeftEnabled, bool track1RightEnabled, bool track2LeftEnabled = false,
                      bool track2RightEnabled = false);
     void setMuted(bool track1Mute, bool track2Mute, bool sdMute);
+    void setLibraryMuted(bool track1Mute, bool track2Mute);
 
 signals:
     void playbackStateChanged();
@@ -74,10 +76,14 @@ private:
     float egoT1Volume { 1.0f };
     float egoT2Volume { 1.0f };
     float sdVolume { 1.0f };
+    float libraryT1Volume { 1.0f };
+    float libraryT2Volume { 1.0f };
 
     bool egoT1Muted { false };
     bool egoT2Muted { false };
     bool sdMuted { false };
+    bool libraryT1Muted { false };
+    bool libraryT2Muted { false };
 
     bool egoT1LeftEnabled { true };
     bool egoT1RightEnabled { true };
@@ -85,6 +91,10 @@ private:
     bool egoT2RightEnabled { true };
     bool sdLeftEnabled { true };
     bool sdRightEnabled { true };
+    bool libraryT1LeftEnabled { true };
+    bool libraryT1RightEnabled { true };
+    bool libraryT2LeftEnabled { true };
+    bool libraryT2RightEnabled { true };
 
     bool m_hasTrack1 { false };
     bool m_hasTrack2 { false };
