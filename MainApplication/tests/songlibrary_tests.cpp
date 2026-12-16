@@ -206,8 +206,8 @@ private slots:
         QVERIFY(writeFile(QDir(m_workspace).filePath("LIBRARY/Favorites/02.ego"), "invalid"));
         QVERIFY(writeFile(QDir(m_workspace).filePath("LIBRARY/Favorites/03.ego"), "/SONGS/Third.wav\n"));
 
-        const auto result = m_library.copySongsToPlaylist(m_workspace, "Favorites",
-                                                           { "01.ego", "02.ego", "03.ego" }, "Rock", 1);
+        const auto result =
+                m_library.copySongsToPlaylist(m_workspace, "Favorites", { "01.ego", "02.ego", "03.ego" }, "Rock", 1);
         QCOMPARE(result.copiedFiles, QStringList({ "01.ego", "03.ego" }));
         QCOMPARE(result.errors.size(), 1);
         const PlaylistLoadResult loaded = PlaylistStorage().loadSongs(m_playlist);

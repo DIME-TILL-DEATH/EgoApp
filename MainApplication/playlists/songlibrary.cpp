@@ -435,16 +435,16 @@ bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString 
                                     const QString &libraryDirectory, const QString &destinationFileName,
                                     QString *errorString) const
 {
-    return copySongToLibraryInternal(workspacePath, playlistPath, sourceFileNum, libraryDirectory,
-                                     destinationFileName, false, errorString);
+    return copySongToLibraryInternal(workspacePath, playlistPath, sourceFileNum, libraryDirectory, destinationFileName,
+                                     false, errorString);
 }
 
 bool SongLibrary::copySongToLibraryReplacing(const QString &workspacePath, const QString &playlistPath,
                                              quint16 sourceFileNum, const QString &libraryDirectory,
                                              const QString &destinationFileName, QString *errorString) const
 {
-    return copySongToLibraryInternal(workspacePath, playlistPath, sourceFileNum, libraryDirectory,
-                                     destinationFileName, true, errorString);
+    return copySongToLibraryInternal(workspacePath, playlistPath, sourceFileNum, libraryDirectory, destinationFileName,
+                                     true, errorString);
 }
 
 bool SongLibrary::copySongToLibraryInternal(const QString &workspacePath, const QString &playlistPath,
@@ -638,10 +638,10 @@ bool SongLibrary::copySongToPlaylist(const QString &workspacePath, const QString
 }
 
 SongLibrary::BatchCopyResult SongLibrary::copySongsToPlaylist(const QString &workspacePath,
-                                                                      const QString &libraryDirectory,
-                                                                      const QStringList &sourceFileNames,
-                                                                      const QString &playlistPath,
-                                                                      int destinationPosition) const
+                                                              const QString &libraryDirectory,
+                                                              const QStringList &sourceFileNames,
+                                                              const QString &playlistPath,
+                                                              int destinationPosition) const
 {
     BatchCopyResult result;
     int nextPosition = destinationPosition;
