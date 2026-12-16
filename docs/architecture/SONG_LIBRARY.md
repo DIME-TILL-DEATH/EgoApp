@@ -9,7 +9,7 @@ The workspace-level `LIBRARY/` directory stores reusable copies of existing gene
 - Playlist to library copies the selected numbered record into the chosen library folder. The source playlist file is never removed or changed; legacy numeric filenames with leading zeroes are resolved by their parsed record number and copied byte-for-byte.
 - Library to playlist copies a validated library record at the requested row. The destination filename is selected using the playlist's existing insertion numbering rules; the library file is never removed or renamed.
 - Both source and destination paths are checked for traversal, symbolic-link components, and control characters. Library paths cannot escape the workspace.
-- Existing library filenames are never overwritten. Invalid source records and invalid playlists are rejected before writes.
+- Existing library filenames are never overwritten by the default copy operation. Explicit Library rename refuses destination collisions. Library entries can be renamed within their parent directory; song filenames must retain the `.ego` extension, and renaming a folder preserves its subtree. Deleting a selected `.ego` file removes only that record; deleting a folder removes its subtree after rejecting symbolic links and special files. Invalid source records and invalid playlists are rejected before writes.
 - Playlist insertion uses the existing transactional `PlaylistStorage::saveChanges()` operation, including backup and rollback of the affected numbered suffix.
 - A successful copy is followed by a read-back validation. This is a backend-only feature; no frontend behavior is implied.
 

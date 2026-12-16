@@ -288,6 +288,145 @@ bool SongLibrary::createDirectory(const QString &workspacePath, const QString &p
     return QDir(parent).mkdir(name);
 }
 
+bool SongLibrary::renameEntry(const QString &workspacePath, const QString &relativePath, const QString &newName,
+                               QString *errorString) const
+{
+    if (!isValidRelativePath(relativePath, false) || !validSingleName(newName))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library path or new name is invalid.");
+        return false;
+    }
+
+    const int separator = relativePath.lastIndexOf('/');
+    const QString parentDirectory = separator < 0 ? QString() : relativePath.left(separator);
+    const QString oldName = separator < 0 ? relativePath : relativePath.mid(separator + 1);
+    QString parentPath;
+    if (!resolveWorkspaceDirectory(workspacePath, parentDirectory, QStringLiteral("LIBRARY"), false, &parentPath,
+                                   errorString))
+        return false;
+
+    const QString sourcePath = QDir(parentPath).filePath(oldName);
+    const QString destinationPath = QDir(parentPath).filePath(newName);
+    QFileInfo sourceInfo(sourcePath);
+    sourceInfo.refresh();
+    if (!sourceInfo.exists() || sourceInfo.isSymLink() || (!sourceInfo.isDir() && !sourceInfo.isFile()))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library item does not exist or is not a regular file or directory.");
+        return false;
+    }
+    const QString rootPath = QDir(QFileInfo(workspacePath).canonicalFilePath()).filePath(QStringLiteral("LIBRARY"));
+    const QString canonicalSource = sourceInfo.canonicalFilePath();
+    if (canonicalSource.isEmpty() || !isInside(rootPath, canonicalSource))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library item is outside the Library workspace.");
+        return false;
+    }
+    if (sourceInfo.isFile() && !newName.endsWith(QStringLiteral(".ego"), Qt::CaseInsensitive))
+    {
+        if (errorString)
+            *errorString = QObject::tr("Library song filenames must end in .ego.");
+        return false;
+    }
+    if (QFileInfo::exists(destinationPath))
+    {
+        if (errorString)
+            *errorString = QObject::tr("A Library item with that name already exists.");
+        return false;
+    }
+
+    const bool renamed = sourceInfo.isDir() ? QDir().rename(sourcePath, destinationPath)
+                                             : QFile::rename(sourcePath, destinationPath);
+    if (!renamed && errorString)
+        *errorString = QObject::tr("Can't rename the selected Library item.");
+    return renamed;
+}
+
+bool SongLibrary::deleteEntry(const QString &workspacePath, const QString &relativePath, QString *errorString) const
+{
+    if (!isValidRelativePath(relativePath, false))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library path is invalid.");
+        return false;
+    }
+
+    const int separator = relativePath.lastIndexOf('/');
+    const QString parentDirectory = separator < 0 ? QString() : relativePath.left(separator);
+    const QString name = separator < 0 ? relativePath : relativePath.mid(separator + 1);
+    QString parentPath;
+    if (!resolveWorkspaceDirectory(workspacePath, parentDirectory, QStringLiteral("LIBRARY"), false, &parentPath,
+                                   errorString))
+        return false;
+
+    const QString entryPath = QDir(parentPath).filePath(name);
+    QFileInfo entryInfo(entryPath);
+    entryInfo.refresh();
+    if (!entryInfo.exists() || entryInfo.isSymLink() || (!entryInfo.isDir() && !entryInfo.isFile()))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library item does not exist or is not a regular file or directory.");
+        return false;
+    }
+    const QString rootPath = QDir(QFileInfo(workspacePath).canonicalFilePath()).filePath(QStringLiteral("LIBRARY"));
+    const QString canonicalEntry = entryInfo.canonicalFilePath();
+    if (canonicalEntry.isEmpty() || !isInside(rootPath, canonicalEntry))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library item is outside the Library workspace.");
+        return false;
+    }
+
+    if (entryInfo.isFile())
+    {
+        if (!entryInfo.fileName().endsWith(QStringLiteral(".ego"), Qt::CaseInsensitive))
+        {
+            if (errorString)
+                *errorString = QObject::tr("Only .ego song files can be deleted from the Library.");
+            return false;
+        }
+        if (!QFile::remove(entryPath))
+        {
+            if (errorString)
+                *errorString = QObject::tr("Can't delete the selected Library song.");
+            return false;
+        }
+        return true;
+    }
+
+    const auto containsUnsafeEntry = [&](const auto &self, const QString &directoryPath) -> bool
+    {
+        const QFileInfoList children =
+                QDir(directoryPath).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden
+                                                          | QDir::System,
+                                                  QDir::NoSort);
+        for (const QFileInfo &child : children)
+        {
+            if (child.isSymLink() || (!child.isDir() && !child.isFile()))
+                return true;
+            if (child.isDir() && self(self, child.filePath()))
+                return true;
+        }
+        return false;
+    };
+    if (containsUnsafeEntry(containsUnsafeEntry, entryPath))
+    {
+        if (errorString)
+            *errorString = QObject::tr("The selected Library folder contains an unsupported symbolic link or special file.");
+        return false;
+    }
+
+    if (!QDir(entryPath).removeRecursively())
+    {
+        if (errorString)
+            *errorString = QObject::tr("Can't completely delete the selected Library folder.");
+        return false;
+    }
+    return true;
+}
+
 bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString &playlistPath, quint16 sourceFileNum,
                                     const QString &libraryDirectory, const QString &destinationFileName,
                                     QString *errorString) const

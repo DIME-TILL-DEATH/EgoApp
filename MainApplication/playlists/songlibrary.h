@@ -15,6 +15,10 @@ public:
                           QString *errorString = nullptr) const;
     bool createDirectory(const QString &workspacePath, const QString &parentDirectory, const QString &name,
                          QString *errorString = nullptr) const;
+    bool renameEntry(const QString &workspacePath, const QString &relativePath, const QString &newName,
+                     QString *errorString = nullptr) const;
+    bool deleteEntry(const QString &workspacePath, const QString &relativePath,
+                     QString *errorString = nullptr) const;
 
     // Both operations copy. The source record is never removed or renamed.
     bool copySongToLibrary(const QString &workspacePath, const QString &playlistPath, quint16 sourceFileNum,
