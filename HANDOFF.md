@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-16  
 **Integration branch:** `dev`  
-**Active topic branch:** none  
-**Latest integration:** PR #70 (reusable .ego song library backend), squash merge pending.
+**Active topic branch:** `docs/library-manager-ui-plan`  
+**Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
 
 ## Completed immediately before this work
 
@@ -24,7 +24,8 @@
 
 ## Reusable .ego song library backend — PR #70
 
-- Implemented workspace-level `LIBRARY/` storage with nested directories and user-defined `.ego` filenames.
+- Squash-merged to `dev` as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
+- Implements workspace-level `LIBRARY/` storage with nested directories and user-defined `.ego` filenames.
 - Playlist → Library and Library → Playlist are copy-only. Neither source record is removed or renamed.
 - Rejects traversal, symlink components, malformed records, invalid playlist state, and destination filename collisions without overwriting.
 - Library-to-playlist insertion uses existing playlist numbering and transactional persistence.
@@ -32,8 +33,16 @@
 - Added backend regression tests for source preservation, insertion position, collisions, traversal, and malformed records.
 - Updated `docs/architecture/SONG_LIBRARY.md` and `docs/architecture/PLAYLISTS.md`.
 - CI run [49664621828](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49664621828) passed all seven jobs: repository formatting, Windows x64 Debug/Release, Ubuntu Debug/Release, Windows ARM64 Debug/installer, and macOS Intel Debug.
-- PR #70 is approved for squash merge into `dev`; merge it before beginning Library UI implementation.
 
-## Next approved work
+## Current planning work
 
-Implement the Library UI and its integration with the existing audio playback architecture, following the detailed phases in `docs/ROADMAP.md`. The user-approved interaction contract is recorded there. After the Library UI, complete the four finishing tasks listed at the end of that plan.
+- Playback architecture was audited on the merged `dev`: `SoundPlayer` currently exposes only `Idle`, `PlaySd`, and `PlayEgo`; `SoundCore` tracks playlist EGO and SD WAV identities; volume state distinguishes two EGO tracks from one SD track; and `EditorNavigationController` has only playlist and SD-tree contexts.
+- The two-stream decoder/mixer pipeline is already generic and should be reused. Library needs a third logical playback state/identity plus independent persisted track-1/track-2 volume, channel-enable, and mute settings, without creating a second playback engine.
+- The approved UI behavior and implementation phases are in `docs/ROADMAP.md`. Playlist remains single-select; Library alone gets extended selection. Group Library → Playlist copies are partial-success operations; the error report appears only if any item fails. Playlist → Library remains a single-record operation with a per-copy Yes/No overwrite prompt.
+- Drag'n'drop in both directions between Library and Playlist is a desired enhancement, subject to an upfront complexity audit of the existing drag'n'drop mechanisms. The explicit copy-arrow controls remain available regardless.
+- A priority-0 follow-up is to investigate and fix why dropping items directly into the `SDContentManager` window/pane currently does not work. The roadmap records the investigation scope and regression expectations.
+- After Library UI is complete, perform the five follow-up tasks at the end of `docs/ROADMAP.md` (including the priority-0 SDContentManager drag'n'drop investigation).
+
+## Next action
+
+Merge the documentation-only Library UI plan PR, then create the implementation branch from the updated `dev` and follow the TDD phases in `docs/ROADMAP.md`. CI is not a prerequisite for this documentation-only integration; run the full CI matrix for the implementation PR.
