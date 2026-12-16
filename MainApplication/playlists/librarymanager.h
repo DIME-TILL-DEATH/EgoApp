@@ -16,6 +16,14 @@ class LibraryManager : public QObject
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspacePathChanged)
 
 public:
+    enum ContentRole
+    {
+        NameRole = LibraryContentModel::NameRole,
+        RelativePathRole = LibraryContentModel::RelativePathRole,
+        IsDirectoryRole = LibraryContentModel::IsDirectoryRole
+    };
+    Q_ENUM(ContentRole)
+
     explicit LibraryManager(QObject *parent = nullptr);
 
     LibraryContentModel *contentModel() { return &m_contentModel; }

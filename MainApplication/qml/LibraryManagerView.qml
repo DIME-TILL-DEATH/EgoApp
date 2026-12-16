@@ -39,10 +39,10 @@ Item {
             var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
             for (var row = 0; row < count; ++row) {
                 var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
-                if (model.data(index, LibraryContentModel.IsDirectoryRole)) {
+                if (model.data(index, LibraryManager.IsDirectoryRole)) {
                     collect(index);
                 } else if (_selectionModel.isSelected(index)) {
-                    result.push(model.data(index, LibraryContentModel.RelativePathRole));
+                    result.push(model.data(index, LibraryManager.RelativePathRole));
                 }
             }
         }
@@ -54,8 +54,8 @@ Item {
         var index = _selectionModel.currentIndex;
         if (!index.valid)
             return "";
-        var path = UiCore.libraryManager.contentModel.data(index, LibraryContentModel.RelativePathRole);
-        if (UiCore.libraryManager.contentModel.data(index, LibraryContentModel.IsDirectoryRole))
+        var path = UiCore.libraryManager.contentModel.data(index, LibraryManager.RelativePathRole);
+        if (UiCore.libraryManager.contentModel.data(index, LibraryManager.IsDirectoryRole))
             return path;
         var separator = path.lastIndexOf("/");
         return separator < 0 ? "" : path.substring(0, separator);
@@ -140,10 +140,10 @@ Item {
             var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
             for (var row = 0; row < count; ++row) {
                 var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
-                var path = model.data(index, LibraryContentModel.RelativePathRole);
+                var path = model.data(index, LibraryManager.RelativePathRole);
                 if (_selectionModel.isSelected(index))
                     selected.push(path);
-                if (model.data(index, LibraryContentModel.IsDirectoryRole))
+                if (model.data(index, LibraryManager.IsDirectoryRole))
                     collect(index);
             }
         }
@@ -243,7 +243,7 @@ Item {
                         for (var row = 0; row < count; ++row) {
                             var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
                             _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
-                            if (model.data(index, LibraryContentModel.IsDirectoryRole))
+                            if (model.data(index, LibraryManager.IsDirectoryRole))
                                 selectAllEntries(index);
                         }
                     }
@@ -303,7 +303,7 @@ Item {
                 onClicked: {
                     var index = _selectionModel.currentIndex;
                     if (index.valid) {
-                        _renameField.text = UiCore.libraryManager.contentModel.data(index, LibraryContentModel.NameRole);
+                        _renameField.text = UiCore.libraryManager.contentModel.data(index, LibraryManager.NameRole);
                         _renameDialog.open();
                     }
                 }
@@ -382,7 +382,7 @@ Item {
         onAccepted: {
             var index = _selectionModel.currentIndex;
             if (index.valid) {
-                var path = UiCore.libraryManager.contentModel.data(index, LibraryContentModel.RelativePathRole);
+                var path = UiCore.libraryManager.contentModel.data(index, LibraryManager.RelativePathRole);
                 UiCore.libraryManager.renameEntry(path, _renameField.text);
             }
         }
