@@ -2,6 +2,7 @@
 #define LIBRARYCONTENTMODEL_H
 
 #include <QAbstractItemModel>
+#include <QQmlEngine>
 #include <QString>
 
 #include <memory>
@@ -10,6 +11,8 @@
 class LibraryContentModel : public QAbstractItemModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("LibraryContentModel is owned by LibraryManager")
     Q_PROPERTY(QString workspacePath READ workspacePath WRITE setWorkspacePath NOTIFY workspacePathChanged)
 
 public:

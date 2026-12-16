@@ -230,7 +230,7 @@ ApplicationWindow {
                     Button {
                         text: "←"
                         Layout.fillWidth: true
-                        enabled: _mediaManager.mode === 1 && _mediaManager.libraryManagerView.selectedSongPaths().length > 0 && UiCore.currentPlaylist !== null && !UiCore.currentPlaylist.corrupted
+                        enabled: _mediaManager.mode === 1 && _mediaManager.libraryManagerView.selectedSongCount > 0 && UiCore.currentPlaylist !== null && !UiCore.currentPlaylist.corrupted
                         ToolTip.visible: hovered
                         ToolTip.text: qsTr("Copy selected Library songs to Playlist")
                         onClicked: _mediaManager.copyToPlaylist(UiCore.currentPlaylist.playlistPath, _playlistEditor.selectedRow >= 0 ? _playlistEditor.selectedRow + 1 : UiCore.currentPlaylist.rowCount())

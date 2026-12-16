@@ -12,6 +12,19 @@ Item {
     property string pendingPlaylistPath: ""
     property int pendingFileNum: -1
     property string pendingFileName: ""
+    property int selectionRevision: 0
+    readonly property int selectedSongCount: {
+        selectionRevision;
+        return selectedSongPaths().length;
+    }
+    readonly property int selectedEntryCount: {
+        selectionRevision;
+        return selectedTopLevelPaths().length;
+    }
+    readonly property int selectedItemCount: {
+        selectionRevision;
+        return _selectionModel.selectedIndexes().length;
+    }
 
     signal navigationRequested
 
@@ -252,6 +265,17 @@ Item {
                 function onModelReset() {
                     _selectionModel.clearSelection();
                     _root.anchorRow = -1;
+                    _root.selectionRevision += 1;
+                }
+            }
+
+            Connections {
+                target: _selectionModel
+                function onSelectionChanged() {
+                    _root.selectionRevision += 1;
+                }
+                function onCurrentChanged() {
+                    _root.selectionRevision += 1;
                 }
             }
         }
@@ -275,7 +299,7 @@ Item {
             Button {
                 text: qsTr("RENAME")
                 Layout.fillWidth: true
-                enabled: _selectionModel.selectedIndexes().length === 1
+                enabled: selectedItemCount === 1
                 onClicked: {
                     var index = _selectionModel.currentIndex;
                     if (index.valid) {
@@ -287,7 +311,7 @@ Item {
             Button {
                 text: qsTr("DELETE")
                 Layout.fillWidth: true
-                enabled: selectedTopLevelPaths().length > 0
+                enabled: selectedEntryCount > 0
                 onClicked: _deleteDialog.open()
             }
         }
@@ -334,7 +358,7 @@ Item {
                 value: SoundCore.libraryTrackPosition
                 duration: SoundCore.libraryTrackDuration
                 playbackActive: SoundCore.libraryPlaybackActive
-                controlsEnabled: selectedSongPaths().length > 0
+                controlsEnabled: selectedSongCount > 0
                 onPlayPause: _root.togglePlayback()
                 onStop: SoundCore.stop()
                 onMoved: SoundCore.setPosition(SoundPlayer.PlayLibrary, duration * position)
