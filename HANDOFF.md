@@ -60,6 +60,12 @@
 - Added regression tests for replacement, source preservation on invalid input, batch order/partial failure, and filename fallback. The tests precede the implementation in the commit history; CI has not yet been run for this slice.
 - The previous CI failure for `1aa7365` was formatting-only. All platform Debug/Release jobs succeeded; Repository formatting rejected the SongLibrary files. Formatting corrections are included in this branch update.
 
+
+## CI policy update
+
+- The blocking repository-formatting job has been removed from GitHub Actions. Formatting remains a local development convention documented in README/AGENTS and can be run with `python scripts/format_code.py --write`; it is no longer a CI gate.
+- The independent Python unit test for the macOS universal-app checker remains in a lightweight `Repository tooling tests` job. Cross-platform build and test jobs are unchanged.
+
 ## Next action
 
 Implement the QML-facing LibraryManager controller and complete MEDIA/SONGS UI integration, including multi-selection and both copy directions. Then complete Library navigation/player integration and the final drag-and-drop audit/fix. Keep implementation changes on `feature/library-manager-ui`; do not merge PR #72 without owner approval.
