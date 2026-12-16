@@ -70,10 +70,7 @@ Item {
                 checked: _root.mode === 1
                 ButtonGroup.group: _modeGroup
                 Layout.fillWidth: true
-                onClicked: {
-                    _root.mode = 1;
-                    UiCore.libraryManager.refresh();
-                }
+                onClicked: _root.mode = 1
             }
         }
 

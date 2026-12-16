@@ -225,17 +225,16 @@ Item {
                 if (event.key === Qt.Key_A && (event.modifiers & Qt.ControlModifier)) {
                     _selectionModel.clearSelection();
                     var model = UiCore.libraryManager.contentModel;
-                    function selectAllSongs(parentIndex) {
+                    function selectAllEntries(parentIndex) {
                         var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
                         for (var row = 0; row < count; ++row) {
                             var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
+                            _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
                             if (model.data(index, LibraryContentModel.IsDirectoryRole))
-                                selectAllSongs(index);
-                            else
-                                _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
+                                selectAllEntries(index);
                         }
                     }
-                    selectAllSongs(null);
+                    selectAllEntries(null);
                     event.accepted = true;
                     return;
                 }
