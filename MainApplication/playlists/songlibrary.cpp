@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
+#include <QSaveFile>
 #include <QObject>
 
 #include <algorithm>
@@ -289,7 +290,7 @@ bool SongLibrary::createDirectory(const QString &workspacePath, const QString &p
 }
 
 bool SongLibrary::renameEntry(const QString &workspacePath, const QString &relativePath, const QString &newName,
-                               QString *errorString) const
+                              QString *errorString) const
 {
     if (!isValidRelativePath(relativePath, false) || !validSingleName(newName))
     {
@@ -313,7 +314,8 @@ bool SongLibrary::renameEntry(const QString &workspacePath, const QString &relat
     if (!sourceInfo.exists() || sourceInfo.isSymLink() || (!sourceInfo.isDir() && !sourceInfo.isFile()))
     {
         if (errorString)
-            *errorString = QObject::tr("The selected Library item does not exist or is not a regular file or directory.");
+            *errorString =
+                    QObject::tr("The selected Library item does not exist or is not a regular file or directory.");
         return false;
     }
     const QString rootPath = QDir(QFileInfo(workspacePath).canonicalFilePath()).filePath(QStringLiteral("LIBRARY"));
@@ -338,7 +340,7 @@ bool SongLibrary::renameEntry(const QString &workspacePath, const QString &relat
     }
 
     const bool renamed = sourceInfo.isDir() ? QDir().rename(sourcePath, destinationPath)
-                                             : QFile::rename(sourcePath, destinationPath);
+                                            : QFile::rename(sourcePath, destinationPath);
     if (!renamed && errorString)
         *errorString = QObject::tr("Can't rename the selected Library item.");
     return renamed;
@@ -367,7 +369,8 @@ bool SongLibrary::deleteEntry(const QString &workspacePath, const QString &relat
     if (!entryInfo.exists() || entryInfo.isSymLink() || (!entryInfo.isDir() && !entryInfo.isFile()))
     {
         if (errorString)
-            *errorString = QObject::tr("The selected Library item does not exist or is not a regular file or directory.");
+            *errorString =
+                    QObject::tr("The selected Library item does not exist or is not a regular file or directory.");
         return false;
     }
     const QString rootPath = QDir(QFileInfo(workspacePath).canonicalFilePath()).filePath(QStringLiteral("LIBRARY"));
@@ -399,9 +402,9 @@ bool SongLibrary::deleteEntry(const QString &workspacePath, const QString &relat
     const auto containsUnsafeEntry = [&](const auto &self, const QString &directoryPath) -> bool
     {
         const QFileInfoList children =
-                QDir(directoryPath).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden
-                                                          | QDir::System,
-                                                  QDir::NoSort);
+                QDir(directoryPath)
+                        .entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System,
+                                       QDir::NoSort);
         for (const QFileInfo &child : children)
         {
             if (child.isSymLink() || (!child.isDir() && !child.isFile()))
@@ -414,7 +417,8 @@ bool SongLibrary::deleteEntry(const QString &workspacePath, const QString &relat
     if (containsUnsafeEntry(containsUnsafeEntry, entryPath))
     {
         if (errorString)
-            *errorString = QObject::tr("The selected Library folder contains an unsupported symbolic link or special file.");
+            *errorString =
+                    QObject::tr("The selected Library folder contains an unsupported symbolic link or special file.");
         return false;
     }
 
@@ -430,6 +434,23 @@ bool SongLibrary::deleteEntry(const QString &workspacePath, const QString &relat
 bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString &playlistPath, quint16 sourceFileNum,
                                     const QString &libraryDirectory, const QString &destinationFileName,
                                     QString *errorString) const
+{
+    return copySongToLibraryInternal(workspacePath, playlistPath, sourceFileNum, libraryDirectory,
+                                     destinationFileName, false, errorString);
+}
+
+bool SongLibrary::copySongToLibraryReplacing(const QString &workspacePath, const QString &playlistPath,
+                                             quint16 sourceFileNum, const QString &libraryDirectory,
+                                             const QString &destinationFileName, QString *errorString) const
+{
+    return copySongToLibraryInternal(workspacePath, playlistPath, sourceFileNum, libraryDirectory,
+                                     destinationFileName, true, errorString);
+}
+
+bool SongLibrary::copySongToLibraryInternal(const QString &workspacePath, const QString &playlistPath,
+                                            quint16 sourceFileNum, const QString &libraryDirectory,
+                                            const QString &destinationFileName, bool replaceExisting,
+                                            QString *errorString) const
 {
     if (!isValidRelativePath(playlistPath, false) || !isValidRelativePath(libraryDirectory, true)
         || !validSingleName(destinationFileName)
@@ -507,6 +528,31 @@ bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString 
     if (!validateRecordBytes(bytes, nullptr, errorString))
         return false;
     const QString destination = QDir(destinationDirectory).filePath(destinationFileName);
+    if (replaceExisting)
+    {
+        QFileInfo destinationInfo(destination);
+        destinationInfo.refresh();
+        if (!destinationInfo.exists() || !destinationInfo.isFile() || destinationInfo.isSymLink()
+            || !isInside(destinationDirectory, destinationInfo.canonicalFilePath()))
+        {
+            if (errorString)
+                *errorString = QObject::tr("The existing Library destination is not a regular file.");
+            return false;
+        }
+
+        // QSaveFile stages the replacement beside the destination and exposes it only on successful commit.
+        QSaveFile replacement(destination);
+        if (!replacement.open(QIODevice::WriteOnly) || replacement.write(bytes) != bytes.size()
+            || !replacement.commit())
+        {
+            if (errorString)
+                *errorString = QObject::tr("Unable to safely replace the existing Library record: %1")
+                                       .arg(replacement.errorString());
+            return false;
+        }
+        return true;
+    }
+
     if (!writeNewFile(destination, bytes, errorString))
         return false;
     if (!loadLibrarySong(destination, nullptr, errorString))
@@ -515,6 +561,15 @@ bool SongLibrary::copySongToLibrary(const QString &workspacePath, const QString 
         return false;
     }
     return true;
+}
+
+QString SongLibrary::suggestedFileName(const Song &song) const
+{
+    const QString sourcePath = song.t1Path.isEmpty() ? song.t2Path : song.t1Path;
+    QString fileName = QFileInfo(sourcePath).fileName();
+    if (fileName.endsWith(QStringLiteral(".wav"), Qt::CaseInsensitive))
+        fileName.chop(4);
+    return fileName.isEmpty() ? QStringLiteral("noname") : fileName;
 }
 
 bool SongLibrary::copySongToPlaylist(const QString &workspacePath, const QString &libraryDirectory,
@@ -580,4 +635,30 @@ bool SongLibrary::copySongToPlaylist(const QString &workspacePath, const QString
         return false;
     }
     return true;
+}
+
+SongLibrary::BatchCopyResult SongLibrary::copySongsToPlaylist(const QString &workspacePath,
+                                                                      const QString &libraryDirectory,
+                                                                      const QStringList &sourceFileNames,
+                                                                      const QString &playlistPath,
+                                                                      int destinationPosition) const
+{
+    BatchCopyResult result;
+    int nextPosition = destinationPosition;
+    for (const QString &sourceFileName : sourceFileNames)
+    {
+        QString error;
+        if (copySongToPlaylist(workspacePath, libraryDirectory, sourceFileName, playlistPath, nextPosition, &error))
+        {
+            result.copiedFiles.append(sourceFileName);
+            ++nextPosition;
+        }
+        else
+        {
+            if (error.isEmpty())
+                error = QObject::tr("The Library record could not be copied.");
+            result.errors.append(QStringLiteral("%1: %2").arg(sourceFileName, error));
+        }
+    }
+    return result;
 }
