@@ -52,6 +52,14 @@
 - A priority-0 follow-up is to investigate and fix why dropping items directly into the `SDContentManager` window/pane currently does not work. The roadmap records the investigation scope and regression expectations.
 - After Library UI is complete, perform the five follow-up tasks at the end of `docs/ROADMAP.md` (including the priority-0 SDContentManager drag'n'drop investigation).
 
+## Latest completed backend slice
+
+- Added a separate confirmed-overwrite path for Playlist → Library without weakening the default no-overwrite API. Incoming `.ego` bytes are validated before a same-directory `QSaveFile` commit; invalid source or failed preparation leaves the previous destination untouched.
+- Added ordered Library → Playlist batch copying. Each record is attempted independently, successful copies remain in place, insertion position advances only after success, and per-item failures are returned to the caller.
+- Added automatic filename derivation from track 1, falling back to track 2, stripping `.wav` case-insensitively and using `noname` when no filename exists.
+- Added regression tests for replacement, source preservation on invalid input, batch order/partial failure, and filename fallback. The tests precede the implementation in the commit history; CI has not yet been run for this slice.
+- The previous CI failure for `1aa7365` was formatting-only. All platform Debug/Release jobs succeeded; Repository formatting rejected the SongLibrary files. Formatting corrections are included in this branch update.
+
 ## Next action
 
-Continue the TDD phases in `docs/ROADMAP.md` by extending the Library model/controller operations: multi-selection, explicit overwrite, ordered copy transfers, automatic filename derivation, and partial batch outcomes. Reuse `SongLibrary` for filesystem policy and preserve the existing no-overwrite default. Then add the Library navigation context and QML manager/player integration. Keep implementation changes on `feature/library-manager-ui`; do not merge PR #72 without owner approval. Validate each coherent increment with CI and keep documentation current.
+Implement the QML-facing LibraryManager controller and complete MEDIA/SONGS UI integration, including multi-selection and both copy directions. Then complete Library navigation/player integration and the final drag-and-drop audit/fix. Keep implementation changes on `feature/library-manager-ui`; do not merge PR #72 without owner approval.
