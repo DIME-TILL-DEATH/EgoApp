@@ -297,6 +297,49 @@ private slots:
         QVERIFY(!core.sdPlaybackActive());
     }
 
+    void libraryAudioSettingsAreIndependentAndPersisted()
+    {
+        const QString organization = QCoreApplication::organizationName();
+        const QString application = QCoreApplication::applicationName();
+        QCoreApplication::setOrganizationName(QStringLiteral("EgoAppSoundCoreTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("LibraryAudioSettings"));
+        {
+            QSettings settings;
+            settings.clear();
+        }
+
+        {
+            SoundCore core(std::make_unique<FakeAudioOutput>());
+            core.setTrack1Volume(0.25f);
+            core.setTrack2Volume(0.35f);
+            core.setLibraryTrack1Volume(0.75f);
+            core.setLibraryTrack2Volume(0.85f);
+            core.setLibraryTrack1Muted(true);
+            core.setLibraryTrack2Muted(false);
+            core.setLibraryTrack1LEnabled(false);
+            core.setLibraryTrack1REnabled(true);
+            core.setLibraryTrack2LEnabled(true);
+            core.setLibraryTrack2REnabled(false);
+        }
+
+        {
+            SoundCore restored(std::make_unique<FakeAudioOutput>());
+            QCOMPARE(restored.track1Volume(), 0.25f);
+            QCOMPARE(restored.track2Volume(), 0.35f);
+            QCOMPARE(restored.libraryTrack1Volume(), 0.75f);
+            QCOMPARE(restored.libraryTrack2Volume(), 0.85f);
+            QVERIFY(restored.libraryTrack1Muted());
+            QVERIFY(!restored.libraryTrack2Muted());
+            QVERIFY(!restored.libraryTrack1LEnabled());
+            QVERIFY(restored.libraryTrack1REnabled());
+            QVERIFY(restored.libraryTrack2LEnabled());
+            QVERIFY(!restored.libraryTrack2REnabled());
+        }
+
+        QCoreApplication::setOrganizationName(organization);
+        QCoreApplication::setApplicationName(application);
+    }
+
     void libraryPlaybackHasIndependentIdentityAndTogglesOnlyForTheSameSong()
     {
         QTemporaryDir workspace;

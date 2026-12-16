@@ -2,7 +2,7 @@
 
 ## Architecture
 
-- SoundCore is the QML-facing playback facade. It validates source model/index requests, resolves workspace-rooted media paths, rejects corrupted playlists and missing/non-file tracks, and exposes playback state/metadata. Library playback now has a distinct target identity, song label, duration/position properties, pause/resume matching, and source-switch cleanup; Library model integration and independent persisted controls remain pending.
+- SoundCore is the QML-facing playback facade. It validates source model/index requests, resolves workspace-rooted media paths, rejects corrupted playlists and missing/non-file tracks, and exposes playback state/metadata. Library playback has a distinct target identity, song label, duration/position properties, pause/resume matching, source-switch cleanup, and independent persisted track-1/track-2 gain, channel-enable, and mute controls.
 - SoundPlayer coordinates decoder streams, AudioMixer, and the audio-output abstraction. Its source state now includes a distinct `PlayLibrary` identity with independent two-track gain, channel routing, and mute settings; the QML-facing SoundCore target identity, metadata, persistence, and controls are the next implementation step.
 - DecodeStream decodes one source per playback session and spools PCM to a temporary file.
 - AudioMixer mixes PCM from zero, one, or two streams without depending on a physical audio device.

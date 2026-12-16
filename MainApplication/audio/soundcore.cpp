@@ -100,6 +100,8 @@ SoundCore::SoundCore(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
     m_track1Volume = m_settings.value("track1Volume", 1.0).toFloat();
     m_track2Volume = m_settings.value("track2Volume", 1.0).toFloat();
     m_sdTrackVolume = m_settings.value("sdTrackVolume", 1.0).toFloat();
+    m_libraryTrack1Volume = m_settings.value("libraryTrack1Volume", 1.0).toFloat();
+    m_libraryTrack2Volume = m_settings.value("libraryTrack2Volume", 1.0).toFloat();
 
     m_track1LEnabled = m_settings.value("track1LEnabled", true).toBool();
     m_track1REnabled = m_settings.value("track1REnabled", true).toBool();
@@ -107,18 +109,28 @@ SoundCore::SoundCore(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
     m_track2REnabled = m_settings.value("track2REnabled", true).toBool();
     m_sdTrackLEnabled = m_settings.value("sdTrackLEnabled", true).toBool();
     m_sdTrackREnabled = m_settings.value("sdTrackREnabled", true).toBool();
+    m_libraryTrack1LEnabled = m_settings.value("libraryTrack1LEnabled", true).toBool();
+    m_libraryTrack1REnabled = m_settings.value("libraryTrack1REnabled", true).toBool();
+    m_libraryTrack2LEnabled = m_settings.value("libraryTrack2LEnabled", true).toBool();
+    m_libraryTrack2REnabled = m_settings.value("libraryTrack2REnabled", true).toBool();
 
     m_track1Muted = m_settings.value("track1Muted", false).toBool();
     m_track2Muted = m_settings.value("track2Muted", false).toBool();
     m_sdTrackMuted = m_settings.value("sdTrackMuted", false).toBool();
+    m_libraryTrack1Muted = m_settings.value("libraryTrack1Muted", false).toBool();
+    m_libraryTrack2Muted = m_settings.value("libraryTrack2Muted", false).toBool();
 
     m_soundPlayer.setTracksVolume(SoundPlayer::PlayEgo, m_track1Volume, m_track2Volume);
     m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled,
                               m_track2REnabled);
     m_soundPlayer.setTracksVolume(SoundPlayer::PlaySd, m_sdTrackVolume);
     m_soundPlayer.setTracksEn(SoundPlayer::PlaySd, m_sdTrackLEnabled, m_sdTrackREnabled);
+    m_soundPlayer.setTracksVolume(SoundPlayer::PlayLibrary, m_libraryTrack1Volume, m_libraryTrack2Volume);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayLibrary, m_libraryTrack1LEnabled, m_libraryTrack1REnabled,
+                              m_libraryTrack2LEnabled, m_libraryTrack2REnabled);
 
     m_soundPlayer.setMuted(m_track1Muted, m_track2Muted, m_sdTrackMuted);
+    m_soundPlayer.setLibraryMuted(m_libraryTrack1Muted, m_libraryTrack2Muted);
 
     connect(&m_soundPlayer, &SoundPlayer::playbackDurationChanged, this, &SoundCore::trackDurationChanged);
     connect(&m_soundPlayer, &SoundPlayer::errorOccurred, this,
@@ -532,6 +544,130 @@ void SoundCore::setSdTrackVolume(float newSdTrackVolume)
 
     m_settings.setValue("sdTrackVolume", m_sdTrackVolume);
     m_soundPlayer.setTracksVolume(SoundPlayer::PlaySd, m_sdTrackVolume);
+}
+
+float SoundCore::libraryTrack1Volume() const
+{
+    return m_libraryTrack1Volume;
+}
+
+void SoundCore::setLibraryTrack1Volume(float value)
+{
+    if (m_libraryTrack1Volume == value)
+        return;
+    m_libraryTrack1Volume = value;
+    emit libraryTrack1VolumeChanged();
+    m_settings.setValue("libraryTrack1Volume", value);
+    m_soundPlayer.setTracksVolume(SoundPlayer::PlayLibrary, m_libraryTrack1Volume, m_libraryTrack2Volume);
+}
+
+float SoundCore::libraryTrack2Volume() const
+{
+    return m_libraryTrack2Volume;
+}
+
+void SoundCore::setLibraryTrack2Volume(float value)
+{
+    if (m_libraryTrack2Volume == value)
+        return;
+    m_libraryTrack2Volume = value;
+    emit libraryTrack2VolumeChanged();
+    m_settings.setValue("libraryTrack2Volume", value);
+    m_soundPlayer.setTracksVolume(SoundPlayer::PlayLibrary, m_libraryTrack1Volume, m_libraryTrack2Volume);
+}
+
+bool SoundCore::libraryTrack1Muted() const
+{
+    return m_libraryTrack1Muted;
+}
+
+void SoundCore::setLibraryTrack1Muted(bool value)
+{
+    if (m_libraryTrack1Muted == value)
+        return;
+    m_libraryTrack1Muted = value;
+    emit libraryTracksMutedChanged();
+    m_settings.setValue("libraryTrack1Muted", value);
+    m_soundPlayer.setLibraryMuted(m_libraryTrack1Muted, m_libraryTrack2Muted);
+}
+
+bool SoundCore::libraryTrack2Muted() const
+{
+    return m_libraryTrack2Muted;
+}
+
+void SoundCore::setLibraryTrack2Muted(bool value)
+{
+    if (m_libraryTrack2Muted == value)
+        return;
+    m_libraryTrack2Muted = value;
+    emit libraryTracksMutedChanged();
+    m_settings.setValue("libraryTrack2Muted", value);
+    m_soundPlayer.setLibraryMuted(m_libraryTrack1Muted, m_libraryTrack2Muted);
+}
+
+bool SoundCore::libraryTrack1LEnabled() const
+{
+    return m_libraryTrack1LEnabled;
+}
+
+void SoundCore::setLibraryTrack1LEnabled(bool value)
+{
+    if (m_libraryTrack1LEnabled == value)
+        return;
+    m_libraryTrack1LEnabled = value;
+    emit libraryTracksEnabledChanged();
+    m_settings.setValue("libraryTrack1LEnabled", value);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayLibrary, m_libraryTrack1LEnabled, m_libraryTrack1REnabled,
+                              m_libraryTrack2LEnabled, m_libraryTrack2REnabled);
+}
+
+bool SoundCore::libraryTrack1REnabled() const
+{
+    return m_libraryTrack1REnabled;
+}
+
+void SoundCore::setLibraryTrack1REnabled(bool value)
+{
+    if (m_libraryTrack1REnabled == value)
+        return;
+    m_libraryTrack1REnabled = value;
+    emit libraryTracksEnabledChanged();
+    m_settings.setValue("libraryTrack1REnabled", value);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayLibrary, m_libraryTrack1LEnabled, m_libraryTrack1REnabled,
+                              m_libraryTrack2LEnabled, m_libraryTrack2REnabled);
+}
+
+bool SoundCore::libraryTrack2LEnabled() const
+{
+    return m_libraryTrack2LEnabled;
+}
+
+void SoundCore::setLibraryTrack2LEnabled(bool value)
+{
+    if (m_libraryTrack2LEnabled == value)
+        return;
+    m_libraryTrack2LEnabled = value;
+    emit libraryTracksEnabledChanged();
+    m_settings.setValue("libraryTrack2LEnabled", value);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayLibrary, m_libraryTrack1LEnabled, m_libraryTrack1REnabled,
+                              m_libraryTrack2LEnabled, m_libraryTrack2REnabled);
+}
+
+bool SoundCore::libraryTrack2REnabled() const
+{
+    return m_libraryTrack2REnabled;
+}
+
+void SoundCore::setLibraryTrack2REnabled(bool value)
+{
+    if (m_libraryTrack2REnabled == value)
+        return;
+    m_libraryTrack2REnabled = value;
+    emit libraryTracksEnabledChanged();
+    m_settings.setValue("libraryTrack2REnabled", value);
+    m_soundPlayer.setTracksEn(SoundPlayer::PlayLibrary, m_libraryTrack1LEnabled, m_libraryTrack1REnabled,
+                              m_libraryTrack2LEnabled, m_libraryTrack2REnabled);
 }
 
 bool SoundCore::track1LEnabled() const
