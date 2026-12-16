@@ -13,7 +13,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 |---|---:|---|---|
 | macOS | 6.7.3 | macOS 11 | Build/tests in CI; Standalone and App Store packaging paths |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 16 Qt Test targets, and Release installer compilation pass in CI |
+| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 26 Qt Test targets, and Release installer compilation pass in CI |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
 
 ## Windows
@@ -63,7 +63,7 @@ The source of truth is `.github/workflows/ci.yml`.
 - A dedicated Ubuntu 22.04 job verifies repository formatting with clang-format 18.1.8 and Qt 6.7.3 `qmlformat`; the source scope and exclusions are defined by `scripts/format_code.py`.
 - The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
 
-- The Debug test matrix runs sixteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
-- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 16 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
+- The Debug test matrix runs 26 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
+- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 26 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
 - macOS signing/package generation remains owner-local. The universal-bundle checker's unit tests run in the formatting job with mocked `file`/`lipo` commands; inspecting a real packaged `.app` remains a manual macOS step.
