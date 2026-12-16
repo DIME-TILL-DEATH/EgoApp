@@ -84,3 +84,8 @@
 ## Next action
 
 Implement the QML-facing LibraryManager controller and complete MEDIA/SONGS UI integration, including multi-selection and both copy directions. Then complete Library navigation/player integration and the final drag-and-drop audit/fix. Keep implementation changes on `feature/library-manager-ui`; do not merge PR #72 without owner approval.
+
+## Latest CI result and correction
+
+- CI runs [49814222899](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49814222899) and [49814209666](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49814209666) failed on commit `69d4f773` because `librarymanager_tests` was registered with CTest but omitted from the explicit cross-platform `cmake --build --target` list. CTest therefore reported the test as `Not Run` on Linux, macOS, and Windows x64; this was a CI target-list omission, not a test assertion failure.
+- Added `librarymanager_tests` to the explicit CI build target list. The next CI run must confirm the executable builds and the test passes on all three platforms.
