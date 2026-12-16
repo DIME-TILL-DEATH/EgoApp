@@ -137,7 +137,7 @@ bool LibraryManager::songExists(const QString &libraryDirectory, const QString &
     return m_library.songExists(m_workspacePath, libraryDirectory, fileName);
 }
 
-QVariantMap LibraryManager::playbackInfo(const QString &relativePath) const
+QVariantMap LibraryManager::playbackInfo(const QString &relativePath)
 {
     Song song;
     QString error;
