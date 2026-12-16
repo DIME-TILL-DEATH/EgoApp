@@ -1,0 +1,49 @@
+#ifndef LIBRARYMANAGER_H
+#define LIBRARYMANAGER_H
+
+#include <QObject>
+#include <QVariantMap>
+
+#include "librarycontentmodel.h"
+#include "songlibrary.h"
+
+class LibraryManager : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(LibraryContentModel *contentModel READ contentModel CONSTANT)
+    Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspacePathChanged)
+
+public:
+    explicit LibraryManager(QObject *parent = nullptr);
+
+    LibraryContentModel *contentModel() { return &m_contentModel; }
+    QString workspacePath() const;
+
+    void setWorkspacePath(const QString &workspacePath);
+
+    Q_INVOKABLE bool refresh();
+    Q_INVOKABLE bool createFolder(const QString &parentDirectory, const QString &name);
+    Q_INVOKABLE bool renameEntry(const QString &relativePath, const QString &newName);
+    Q_INVOKABLE bool deleteEntry(const QString &relativePath);
+    Q_INVOKABLE bool copyPlaylistSongToLibrary(const QString &playlistPath, quint16 sourceFileNum,
+                                               const QString &libraryDirectory, const QString &destinationFileName,
+                                               bool replaceExisting = false);
+    Q_INVOKABLE QVariantMap copySongsToPlaylist(const QStringList &sourceRelativePaths, const QString &playlistPath,
+                                                int insertionPosition);
+    Q_INVOKABLE QString suggestedFileName(const QString &playlistPath, quint16 sourceFileNum) const;
+
+signals:
+    void workspacePathChanged();
+    void errorOccurred(const QString &errorString);
+
+private:
+    LibraryContentModel m_contentModel;
+    SongLibrary m_library;
+    QString m_workspacePath;
+
+    bool refreshAfterMutation();
+    void reportError(const QString &errorString);
+};
+
+#endif // LIBRARYMANAGER_H

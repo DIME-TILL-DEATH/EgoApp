@@ -141,6 +141,7 @@ qt_add_qml_module(${EGOGIG_APP_TARGET}
         audio/soundplayer.h
         playlists/playlistmodel.h
         playlists/librarycontentmodel.h
+        playlists/librarymanager.h
         media/sdcontentmodel.h
         midi/midi_settings.h
         uicore.h
@@ -162,6 +163,7 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/songlibrary.h
         playlists/songlibrary.cpp
         playlists/librarycontentmodel.cpp
+        playlists/librarymanager.cpp
         playlists/playlistrepository.h
         playlists/playlistrepository.cpp
         playlists/directorytreewatcher.h
