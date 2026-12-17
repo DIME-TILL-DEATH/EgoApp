@@ -234,7 +234,7 @@ bool PlaylistService::createPlaylist(const QString &relativePath, QString *error
         if (errorString)
         {
             *errorString = QFileInfo::exists(targetPath)
-                    ? QCoreApplication::translate("UiCore", "Playlist already exist")
+                    ? QCoreApplication::translate("UiCore", "Playlist already exists")
                     : QCoreApplication::translate("UiCore", "Can't create playlist");
         }
         return false;
