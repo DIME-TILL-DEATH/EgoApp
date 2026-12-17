@@ -519,7 +519,7 @@ void SdContentModel::addFolder(QModelIndex parentIndex, QString name)
     const QString newFolderPath = QDir(parentPath).filePath(name);
     if (QFileInfo::exists(newFolderPath))
     {
-        emit errorOccurred(QObject::tr("Folder already exist"));
+        emit errorOccurred(QObject::tr("Folder already exists"));
         return;
     }
 
