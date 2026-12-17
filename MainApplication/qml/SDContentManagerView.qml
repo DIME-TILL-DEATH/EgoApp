@@ -152,11 +152,21 @@ Item {
                     event.accepted = true;
             }
 
-            columnWidthProvider: function(column) { return width; }
+            columnWidthProvider: function(column) {
+                switch (column) {
+                case 0: return Math.max(240, width - 360);
+                case 1: return 80;
+                case 2: return 100;
+                case 3: return 180;
+                default: return 0;
+                }
+            }
 
             delegate: ManagerTreeViewDelegate {
                 id: _delegate
-                text: UiCore.sdContentModel.displayNameAt(_treeView.index(_delegate.row, _delegate.column))
+                text: _delegate.column === 0
+                    ? UiCore.sdContentModel.displayNameAt(_treeView.index(_delegate.row, _delegate.column))
+                    : display
                 directory: UiCore.sdContentModel.isDirectoryAt(_treeView.index(_delegate.row, _delegate.column))
                 treeActiveFocus: _treeView.activeFocus
 

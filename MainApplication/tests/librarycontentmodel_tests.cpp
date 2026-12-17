@@ -99,17 +99,31 @@ private slots:
         QCOMPARE(model.directoryForIndex({}), QString());
     }
 
-    void proxyFiltersAndSortsDirectoriesFirst()
+    void proxyFiltersAndSortsDirectoriesAndNames()
     {
+        QVERIFY(m_library.createDirectory(m_workspace, {}, "beta"));
         QVERIFY(m_library.createDirectory(m_workspace, {}, "Alpha"));
         const QString root = QDir(m_workspace).filePath("LIBRARY");
-        QVERIFY(writeFile(QDir(root).filePath("Root.ego"), "/SONGS/Root.wav\\n"));
+        QVERIFY(writeFile(QDir(root).filePath("zulu.ego"), "/SONGS/Zulu.wav\\n"));
+        QVERIFY(writeFile(QDir(root).filePath("Bravo.ego"), "/SONGS/Bravo.wav\\n"));
+        QVERIFY(writeFile(QDir(root).filePath("alpha.ego"), "/SONGS/Alpha.wav\\n"));
         QVERIFY(writeFile(QDir(root).filePath("Alpha/Needle.ego"), "/SONGS/N.wav\\n"));
+
         LibraryContentModel source;
         source.setWorkspacePath(m_workspace);
         LibraryContentProxyModel proxy;
         proxy.setSourceModel(&source);
+
+        QCOMPARE(proxy.rowCount(), 5);
+        QCOMPARE(proxy.data(proxy.index(0, 0), LibraryContentModel::NameRole).toString(), QString("Alpha"));
+        QCOMPARE(proxy.data(proxy.index(1, 0), LibraryContentModel::NameRole).toString(), QString("beta"));
         QCOMPARE(proxy.data(proxy.index(0, 0), LibraryContentModel::IsDirectoryRole).toBool(), true);
+        QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::NameRole).toString(), QString("alpha.ego"));
+        QCOMPARE(proxy.data(proxy.index(3, 0), LibraryContentModel::NameRole).toString(), QString("Bravo.ego"));
+        QCOMPARE(proxy.data(proxy.index(4, 0), LibraryContentModel::NameRole).toString(), QString("zulu.ego"));
+        QCOMPARE(proxy.displayNameAt(proxy.index(2, 0)), QString("alpha.ego"));
+        QCOMPARE(proxy.displayNameAt({}), QString());
+
         proxy.setFilterString("Needle");
         QCOMPARE(proxy.rowCount(), 1);
         const QModelIndex alpha = proxy.index(0, 0);

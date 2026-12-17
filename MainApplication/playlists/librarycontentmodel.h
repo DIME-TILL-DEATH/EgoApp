@@ -63,13 +63,15 @@ private:
     static Node *nodeForIndex(const QModelIndex &index);
 };
 
-class LibraryContentProxyModel : public QSortFilterProxyModel {
+class LibraryContentProxyModel : public QSortFilterProxyModel
+{
     Q_OBJECT
     Q_PROPERTY(QString filterString READ filterString WRITE setFilterString NOTIFY filterStringChanged)
 public:
     explicit LibraryContentProxyModel(QObject *parent = nullptr);
     QString filterString() const;
     void setFilterString(const QString &value);
+    Q_INVOKABLE QString displayNameAt(const QModelIndex &index) const;
     Q_INVOKABLE QStringList selectedSongPaths(const QModelIndexList &indexes) const;
     Q_INVOKABLE QStringList selectedTopLevelPaths(const QModelIndexList &indexes) const;
     Q_INVOKABLE QString directoryForIndex(const QModelIndex &index) const;

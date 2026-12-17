@@ -77,3 +77,12 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 - Fixed the SD delegate bindings: it now gets display text and directory state from `SdContentModel` helpers that map proxy indexes to the source filesystem model. No dependency on an exposed `fileIsDir` QML role remains.
 - Added C++ tests for display-name and directory helper behavior on directory/file proxy indexes, including invalid indexes.
 - Audited all `qsTr()` strings in `PlaylistManagerView.qml`, `LibraryManagerView.qml`, and `SDContentManagerView.qml`. Added the missing `PlaylistManagerView` Russian context (the old catalog still had the stale `PlaylistEditor` context after the QML rename) and expanded the translation regression test to cover every string in all three views.
+
+
+### Library and MEDIA tree presentation follow-up
+
+- The Library proxy now provides an explicit display-name helper that maps proxy indexes to display text; the SONGS delegate no longer relies on QML exposing the source model's `display` role through the proxy.
+- The Library proxy explicitly sorts directories before files and sorts names case-insensitively within each group, with a deterministic case-sensitive tie-breaker. Regression coverage checks the complete ordering, display-name mapping, and filtering.
+- The MEDIA tree keeps the filesystem model's name, size, type, and modified-date columns. The shared delegate uses the filesystem display role for non-name columns and column-specific widths; the Library tree remains a single name column.
+- Library selection handling was split into focused `applySelection()` and `selectRange()` functions with early returns, avoiding a nested `if / else if / else` block while keeping modifier precedence explicit.
+- CI and manual GUI verification for this follow-up are pending.

@@ -53,6 +53,38 @@ Item {
         }
     }
 
+    function applySelection(index, row, modifiers) {
+        if (modifiers & Qt.ShiftModifier) {
+            selectRange(row);
+            _selectionModel.setCurrentIndex(index, ItemSelectionModel.NoUpdate);
+            return;
+        }
+
+        if (modifiers & Qt.ControlModifier) {
+            _selectionModel.select(index, ItemSelectionModel.Toggle | ItemSelectionModel.Rows);
+            _selectionModel.setCurrentIndex(index, ItemSelectionModel.NoUpdate);
+            anchorRow = row;
+            return;
+        }
+
+        _selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect);
+        anchorRow = row;
+    }
+
+    function selectRange(row) {
+        if (anchorRow < 0)
+            anchorRow = row;
+
+        _selectionModel.clearSelection();
+        var first = Math.min(anchorRow, row);
+        var last = Math.max(anchorRow, row);
+        for (var currentRow = first; currentRow <= last; ++currentRow) {
+            var rangeIndex = _treeView.index(currentRow, 0);
+            if (rangeIndex.valid)
+                _selectionModel.select(rangeIndex, ItemSelectionModel.Select | ItemSelectionModel.Rows);
+        }
+    }
+
     function togglePlayback() {
         var paths = selectedSongPaths();
         if (paths.length === 0)
@@ -180,7 +212,7 @@ Item {
 
             delegate: ManagerTreeViewDelegate {
                 id: _delegate
-                text: display
+                text: UiCore.libraryManager.proxyModel.displayNameAt(_treeView.index(_delegate.row, _delegate.column))
                 directory: isDirectory
                 treeActiveFocus: _treeView.activeFocus
 
@@ -193,27 +225,8 @@ Item {
                         var index = _treeView.index(_delegate.row, _delegate.column);
                         if (!index.valid)
                             return;
-                        var modifiers = mouse.modifiers;
-                        if (modifiers & Qt.ShiftModifier) {
-                            if (_root.anchorRow < 0)
-                                _root.anchorRow = _delegate.row;
-                            _selectionModel.clearSelection();
-                            var first = Math.min(_root.anchorRow, _delegate.row);
-                            var last = Math.max(_root.anchorRow, _delegate.row);
-                            for (var row = first; row <= last; ++row) {
-                                var rangeIndex = _treeView.index(row, 0);
-                                if (rangeIndex.valid)
-                                    _selectionModel.select(rangeIndex, ItemSelectionModel.Select | ItemSelectionModel.Rows);
-                            }
-                            _selectionModel.setCurrentIndex(index, ItemSelectionModel.NoUpdate);
-                        } else if (modifiers & Qt.ControlModifier) {
-                            _selectionModel.select(index, ItemSelectionModel.Toggle | ItemSelectionModel.Rows);
-                            _selectionModel.setCurrentIndex(index, ItemSelectionModel.NoUpdate);
-                            _root.anchorRow = _delegate.row;
-                        } else {
-                            _selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect);
-                            _root.anchorRow = _delegate.row;
-                        }
+
+                        _root.applySelection(index, _delegate.row, mouse.modifiers);
                         _treeView.forceActiveFocus();
                         _root.navigationRequested();
                     }

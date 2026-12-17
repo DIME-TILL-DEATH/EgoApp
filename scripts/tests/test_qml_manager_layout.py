@@ -72,7 +72,7 @@ class ManagerLayoutTests(unittest.TestCase):
 
     def test_library_tree_uses_display_role_and_has_layout_space(self) -> None:
         library = self.read("LibraryManagerView.qml")
-        self.assertIn("text: display", library)
+        self.assertIn("proxyModel.displayNameAt(_treeView.index(_delegate.row, _delegate.column))", library)
         self.assertIn("Layout.minimumHeight: 100", library)
         self.assertIn("_selectionModel.selectedIndexes.length", library)
         self.assertNotIn("_selectionModel.selectedIndexes()", library)
@@ -96,12 +96,20 @@ class ManagerLayoutTests(unittest.TestCase):
         for source in (library, sd):
             with self.subTest(tree="library" if source is library else "sd"):
                 self.assertIn("delegate: ManagerTreeViewDelegate", source)
-                self.assertIn("columnWidthProvider: function(column) { return width; }", source)
                 self.assertNotIn("delegate: TreeViewDelegate", source)
+        self.assertIn("columnWidthProvider: function(column) { return width; }", library)
+        self.assertIn("case 0: return Math.max(240, width - 360)", sd)
+        self.assertIn("case 3: return 180", sd)
         self.assertIn("directory: isDirectory", library)
         self.assertIn("displayNameAt(_treeView.index(_delegate.row, _delegate.column))", sd)
+        self.assertIn(": display", sd)
+        self.assertIn("case 1: return 80", sd)
+        self.assertIn("case 3: return 180", sd)
         self.assertIn("isDirectoryAt(_treeView.index(_delegate.row, _delegate.column))", sd)
         self.assertNotIn("fileIsDir", sd)
+        self.assertIn("function applySelection(index, row, modifiers)", library)
+        self.assertIn("function selectRange(row)", library)
+        self.assertNotIn("} else if (modifiers & Qt.ControlModifier)", library)
 
     def test_manager_button_labels_have_russian_translations(self) -> None:
         root = ET.parse(TRANSLATIONS).getroot()
