@@ -111,7 +111,7 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertNotIn("displayNameAt", sd)
         self.assertIn("case 1: return 80", sd)
         self.assertIn("case 3: return 180", sd)
-        self.assertIn("isDirectoryAt(_treeView.index(_delegate.row, _delegate.column))", sd)
+        self.assertIn("directory: fileIsDirectory", sd)
         self.assertNotIn("fileIsDir", sd)
         self.assertIn("function applySelection(index, row, modifiers)", library)
         self.assertIn("function selectRange(row)", library)

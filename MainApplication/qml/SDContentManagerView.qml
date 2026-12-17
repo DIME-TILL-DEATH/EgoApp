@@ -164,12 +164,14 @@ Item {
 
             delegate: ManagerTreeViewDelegate {
                 id: _delegate
-                text: switch (_delegate.column) {
-                    case 0: fileNameText;
-                    case 1: fileSizeText;
-                    case 2: fileTypeText;
-                    case 3: fileModifiedText;
-                    default: "";
+                text: {
+                    switch (_delegate.column) {
+                    case 0: return fileNameText;
+                    case 1: return fileSizeText;
+                    case 2: return fileTypeText;
+                    case 3: return fileModifiedText;
+                    default: return "";
+                    }
                 }
                 directory: fileIsDirectory
                 treeActiveFocus: _treeView.activeFocus

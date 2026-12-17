@@ -74,7 +74,7 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 
 ### SD tree delegate binding and translation audit
 
-- Fixed the SD delegate bindings: it now gets display text and directory state from `SdContentModel` helpers that map proxy indexes to the source filesystem model. No dependency on an exposed `fileIsDir` QML role remains.
+- The SD delegate initially used `SdContentModel` helpers to map proxy indexes to the filesystem source model. This interim per-cell method-call approach has since been replaced by explicit model roles (see the MEDIA model-role correction below).
 - Added C++ tests for display-name and directory helper behavior on directory/file proxy indexes, including invalid indexes.
 - Audited all `qsTr()` strings in `PlaylistManagerView.qml`, `LibraryManagerView.qml`, and `SDContentManagerView.qml`. Added the missing `PlaylistManagerView` Russian context (the old catalog still had the stale `PlaylistEditor` context after the QML rename) and expanded the translation regression test to cover every string in all three views.
 
@@ -90,7 +90,7 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 
 ### MEDIA TreeView column display-role correction
 
-- Replaced the SD delegate's implicit QML `display` role binding for non-name columns with `SdContentModel::displayTextAt()`. It maps each proxy index to the matching source-model column and reads `Qt::DisplayRole` directly from `QFileSystemModel`.
+- The interim `displayTextAt()` workaround was removed. The SD source model now publishes explicit `fileNameText`, `fileSizeText`, `fileTypeText`, `fileModifiedText`, and `fileIsDirectory` roles, forwarded by the proxy to the delegate.
 - Added regression coverage for all four MEDIA columns, comparing the helper output against the proxy's actual display-role data and checking the name column and invalid-index behavior.
 - This addresses the incorrect numeric text rendered in MEDIA after the prior column-layout change. CI and in-app visual verification are pending.
 
