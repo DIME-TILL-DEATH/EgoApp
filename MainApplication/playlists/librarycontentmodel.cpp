@@ -270,12 +270,6 @@ LibraryContentProxyModel::LibraryContentProxyModel(QObject *parent)
     setSortCaseSensitivity(Qt::CaseInsensitive);
     sort(0, Qt::AscendingOrder);
 }
-QString LibraryContentProxyModel::displayNameAt(const QModelIndex &index) const
-{
-    if (!index.isValid() || index.model() != this)
-        return {};
-    return data(index, Qt::DisplayRole).toString();
-}
 QString LibraryContentProxyModel::filterString() const { return m_filterString; }
 void LibraryContentProxyModel::setFilterString(const QString &value) { if (m_filterString == value) return; m_filterString = value; invalidateFilter(); emit filterStringChanged(); }
 bool LibraryContentProxyModel::filterAcceptsRow(int row, const QModelIndex &parent) const { const QModelIndex index = sourceModel()->index(row, 0, parent); return index.isValid() && subtreeMatches(index); }

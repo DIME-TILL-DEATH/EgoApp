@@ -4,11 +4,12 @@ import QtQuick.Controls
 TreeViewDelegate {
     id: _delegate
 
-    property bool directory: false
+    required property string display
+    required property bool isDirectory
     property bool treeActiveFocus: false
 
     implicitHeight: 28
-    font.bold: directory
+    font.bold: isDirectory
 
     background: Rectangle {
         color: _delegate.highlighted
@@ -17,11 +18,11 @@ TreeViewDelegate {
     }
 
     contentItem: Label {
-        text: _delegate.text
+        text: _delegate.display
         font: _delegate.font
         color: _delegate.highlighted
             ? _delegate.palette.highlightedText
-            : (_delegate.directory ? _delegate.palette.link : _delegate.palette.text)
+            : (_delegate.isDirectory ? _delegate.palette.link : _delegate.palette.text)
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }

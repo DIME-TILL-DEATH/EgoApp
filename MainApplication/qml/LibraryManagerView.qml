@@ -212,8 +212,6 @@ Item {
 
             delegate: ManagerTreeViewDelegate {
                 id: _delegate
-                text: UiCore.libraryManager.proxyModel.displayNameAt(_treeView.index(_delegate.row, _delegate.column))
-                directory: isDirectory
                 treeActiveFocus: _treeView.activeFocus
 
                 MouseArea {
