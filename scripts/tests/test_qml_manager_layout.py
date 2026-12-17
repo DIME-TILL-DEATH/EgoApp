@@ -151,7 +151,7 @@ class ManagerLayoutTests(unittest.TestCase):
                 "Remove song?", "Do you really want to delete song?",
             },
             "LibraryManagerView": {
-                "Some songs were not copied", "Filter:", "Filter Library", "Expand all",
+                "Some songs were not copied", "Filter Library", "Expand all",
                 "Collapse all", "Automatically assign name", "ADD FOLDER", "RENAME",
                 "DELETE", "LIBRARY player", "Enter folder name", "Rename Library item",
                 "Enter song filename", "Overwrite?",
@@ -161,7 +161,7 @@ class ManagerLayoutTests(unittest.TestCase):
                 "Some items could not be deleted", "Operation completed with errors",
             },
             "SDContentManagerView": {
-                "Filter:", "Expand all", "Collapse all", "＋ Add to SONGS",
+                "Filter Library", "Expand all", "Collapse all", "＋ Add to SONGS",
                 "Set track 1 link", "Set track 2 link", "ADD FOLDER", "ADD WAV",
                 "ADD MIDI", "DELETE", "WAV player", "Enter folder name",
                 "Names may not display correctly",

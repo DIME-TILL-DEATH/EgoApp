@@ -139,7 +139,7 @@ ApplicationWindow {
             Layout.minimumWidth: 780
             handle: Rectangle {
                 implicitWidth: 5
-                color: SplitHandle.pressed ? palette.highlight : (SplitHandle.hovered ? palette.mid : palette.dark)
+                color: SplitHandle.pressed ? palette.highlight : (SplitHandle.hovered ? palette.dark : palette.mid)
             }
 
             PlaylistManagerView {

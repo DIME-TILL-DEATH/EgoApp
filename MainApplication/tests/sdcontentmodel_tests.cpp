@@ -1508,7 +1508,7 @@ private slots:
         QCOMPARE(preservedSource.readAll(), sourceBytes);
     }
 
-    void filterTreatsSpecialCharactersAsLiteralCaseInsensitivePrefixes()
+    void filterMatchesCaseInsensitiveSubstringsAndLiteralSpecialCharacters()
     {
         QTemporaryDir workspace;
         QVERIFY(workspace.isValid());
@@ -1539,6 +1539,13 @@ private slots:
 
         model.setFilterString("Art");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, artistPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, otherPath).isValid());
+
+        // Match ordinary text case-insensitively and as a substring, matching Library behavior.
+        model.setFilterString("TRACK");
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, parenthesizedPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, plusPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, dottedPath).isValid(), 5000);
         QVERIFY(!proxyIndexForPath(model, otherPath).isValid());
 
         model.setFilterString("TRACK(");

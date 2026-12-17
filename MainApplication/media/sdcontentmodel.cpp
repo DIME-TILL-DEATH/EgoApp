@@ -6,7 +6,6 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
-#include <QRegularExpression>
 #include <utility>
 
 bool hasSymlinkComponent(const QString &rootPath, const QString &targetPath)
@@ -36,6 +35,14 @@ bool hasSymlinkComponent(const QString &rootPath, const QString &targetPath)
     return false;
 }
 
+void SdProxyModel::setFilterString(const QString &filterString)
+{
+    if (m_filterString == filterString)
+        return;
+    m_filterString = filterString;
+    invalidateFilter();
+}
+
 bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
 {
     auto *fileSystemModel = qobject_cast<QFileSystemModel *>(sourceModel());
@@ -53,30 +60,38 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
         return fileInfo.isDir() && fileInfo.fileName() == QStringLiteral("SONGS");
     }
 
-    const QFileInfo fileInfo(fileSystemModel->filePath(sourceIndex));
-    if (fileInfo.isDir())
-    {
-        if (filterRegularExpression().pattern().isEmpty())
-            return true;
-        return fileInfo.fileName().contains(filterRegularExpression(), nullptr);
-    }
+    return subtreeMatches(sourceIndex);
+}
 
+bool SdProxyModel::subtreeMatches(const QModelIndex &sourceIndex) const
+{
+    const auto *fileSystemModel = qobject_cast<const QFileSystemModel *>(sourceModel());
+    if (!fileSystemModel || !sourceIndex.isValid())
+        return false;
+
+    const QFileInfo fileInfo(fileSystemModel->filePath(sourceIndex));
     if (fileInfo.isFile())
     {
         const QString suffix = fileInfo.suffix();
         const bool isDeviceMedia = suffix.compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
                 || suffix.compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0;
-        if (!isDeviceMedia)
-            return false;
-
-        QRegularExpressionMatch match;
-        const QString fileName = fileSystemModel->data(sourceIndex, QFileSystemModel::FileNameRole).toString();
-        return fileName.contains(filterRegularExpression(), &match) && match.capturedStart() == 0;
+        return isDeviceMedia
+                && (m_filterString.isEmpty()
+                    || fileInfo.fileName().contains(m_filterString, Qt::CaseInsensitive));
     }
 
-    return true;
-}
+    if (!fileInfo.isDir())
+        return false;
 
+    if (m_filterString.isEmpty() || fileInfo.fileName().contains(m_filterString, Qt::CaseInsensitive))
+        return true;
+
+    for (int row = 0; row < fileSystemModel->rowCount(sourceIndex); ++row)
+        if (subtreeMatches(fileSystemModel->index(row, 0, sourceIndex)))
+            return true;
+
+    return false;
+}
 bool SdProxyModel::lessThan(const QModelIndex &sourceLeft, const QModelIndex &sourceRight) const
 {
     const auto *fileSystemModel = qobject_cast<const QFileSystemModel *>(sourceModel());
@@ -112,9 +127,7 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     setNameFilters({ QStringLiteral("*.wav"), QStringLiteral("*.mid") });
     setNameFilterDisables(false);
     setReadOnly(false);
-    m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);
     m_sdProxyModel.setDynamicSortFilter(true);
-    m_sdProxyModel.setRecursiveFilteringEnabled(true);
 
     connect(&m_wavImportQueue, &WavImportQueue::decodingStarted, this, &SdContentModel::decodingStarted);
     connect(&m_wavImportQueue, &WavImportQueue::decodingUpdated, this, &SdContentModel::decodingUpdated);
@@ -803,7 +816,5 @@ void SdContentModel::setFilterString(const QString &newFilterString)
     m_filterString = newFilterString;
     emit filterStringChanged();
 
-    const QRegularExpression expression(QStringLiteral("^%1").arg(QRegularExpression::escape(m_filterString)),
-                                        QRegularExpression::CaseInsensitiveOption);
-    m_sdProxyModel.setFilterRegularExpression(expression);
+    m_sdProxyModel.setFilterString(m_filterString);
 }

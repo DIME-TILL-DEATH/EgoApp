@@ -96,3 +96,12 @@ The owner has confirmed that the Library UI and model fixes now work in the appl
 - The shared delegate uses the custom roles directly; no per-cell C++ presentation helpers or QML calls are used.
 - C++ model tests assert role-name mappings and all four MEDIA column values; the repository QML regression test asserts the safe role/property contract and both views' distinct column layouts.
 - CI and manual GUI launch verification are pending; do not treat source edits as proof that QML now loads.
+
+### SD filter and SplitView handle follow-up — 2026-12-17
+
+- Reworked SD proxy filtering to use the same explicit recursive subtree matching strategy as the Library proxy instead of mixing a regular-expression filter with QSortFilterProxyModel's default filter behavior.
+- SD filtering now uses case-insensitive substring matching on WAV/MIDI filenames and directory names, and keeps ancestor folders visible when a nested file matches. The SONGS workspace-root restriction and WAV/MIDI-only file policy remain intact.
+- Added regression assertions for ordinary alphabetic text, case-insensitive matching, substring matching, special characters, and matching nested descendants.
+- Reversed the SplitView handle's default and hover palette colors; the pressed highlight is unchanged.
+- The TreeView expansion-state restoration behavior remains a proposal only. No expansion-state code was added pending owner approval.
+- The first CI tooling-test run exposed stale `Filter:` expectations in the existing QML translation regression test; the current UI uses `Filter Library` in both views. The test expectations are corrected to match the actual QML/catalog entries. GUI runtime validation has not been run for this change.

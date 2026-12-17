@@ -18,11 +18,15 @@ class SdProxyModel : public QSortFilterProxyModel
 {
     Q_OBJECT
 public:
-    SdProxyModel(QObject *parent)
+    explicit SdProxyModel(QObject *parent)
         : QSortFilterProxyModel { parent } {};
 
+    void setFilterString(const QString &filterString);
+
 private:
+    QString m_filterString;
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
+    bool subtreeMatches(const QModelIndex &sourceIndex) const;
     bool lessThan(const QModelIndex &sourceLeft, const QModelIndex &sourceRight) const override;
 };
 
