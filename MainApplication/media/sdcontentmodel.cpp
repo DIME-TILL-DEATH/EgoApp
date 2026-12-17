@@ -628,6 +628,27 @@ void SdContentModel::addMidi(const QString &dstPath, const QList<QPair<QUrl, QSt
     }
 }
 
+QString SdContentModel::displayNameAt(QModelIndex index) const
+{
+    if (!index.isValid() || index.model() != &m_sdProxyModel)
+        return {};
+
+    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
+    if (!sourceIndex.isValid())
+        return {};
+
+    return fileName(sourceIndex);
+}
+
+bool SdContentModel::isDirectoryAt(QModelIndex index) const
+{
+    if (!index.isValid() || index.model() != &m_sdProxyModel)
+        return false;
+
+    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
+    return sourceIndex.isValid() && QFileInfo(filePath(sourceIndex)).isDir();
+}
+
 QString SdContentModel::fileNameAt(QModelIndex index) const
 {
     if (!index.isValid() || index.model() != &m_sdProxyModel)

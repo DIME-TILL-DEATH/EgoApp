@@ -99,7 +99,9 @@ class ManagerLayoutTests(unittest.TestCase):
                 self.assertIn("columnWidthProvider: function(column) { return width; }", source)
                 self.assertNotIn("delegate: TreeViewDelegate", source)
         self.assertIn("directory: isDirectory", library)
-        self.assertIn("directory: fileIsDir", sd)
+        self.assertIn("displayNameAt(_treeView.index(_delegate.row, _delegate.column))", sd)
+        self.assertIn("isDirectoryAt(_treeView.index(_delegate.row, _delegate.column))", sd)
+        self.assertNotIn("fileIsDir", sd)
 
     def test_manager_button_labels_have_russian_translations(self) -> None:
         root = ET.parse(TRANSLATIONS).getroot()
@@ -111,14 +113,30 @@ class ManagerLayoutTests(unittest.TestCase):
             for context in root.findall("context")
         }
         expected = {
+            "PlaylistManagerView": {
+                "Playlist:", "No playlist selected", "Manage playlists…", "ADD SONG",
+                "DELETE SONG", "CHECK", "Play next", "Set link", "Clear", "EGO player",
+                "Damaged playlist",
+                "This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.",
+                "Remove song?", "Do you really want to delete song?",
+            },
             "LibraryManagerView": {
-                "Filter:", "Filter Library", "Expand all", "Collapse all",
-                "Automatically assign name", "ADD FOLDER", "RENAME", "DELETE",
-                "LIBRARY player",
+                "Some songs were not copied", "Filter:", "Filter Library", "Expand all",
+                "Collapse all", "Automatically assign name", "ADD FOLDER", "RENAME",
+                "DELETE", "LIBRARY player", "Enter folder name", "Rename Library item",
+                "Enter song filename", "Overwrite?",
+                "A song with this name already exists. Replace it?",
+                "Delete Library items?",
+                "Delete the selected files and folders? Folder contents will also be deleted.",
+                "Some items could not be deleted", "Operation completed with errors",
             },
             "SDContentManagerView": {
                 "Filter:", "Expand all", "Collapse all", "＋ Add to SONGS",
-                "ADD FOLDER", "ADD WAV", "ADD MIDI", "DELETE", "WAV player",
+                "Set track 1 link", "Set track 2 link", "ADD FOLDER", "ADD WAV",
+                "ADD MIDI", "DELETE", "WAV player", "Enter folder name",
+                "Names may not display correctly",
+                "These files were copied, but the device may not display their names correctly:\n%1\n\nNames containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.",
+                "Remove item?", "Delete object: %1?",
             },
         }
         for context, sources in expected.items():

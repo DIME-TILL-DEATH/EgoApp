@@ -156,7 +156,8 @@ Item {
 
             delegate: ManagerTreeViewDelegate {
                 id: _delegate
-                directory: fileIsDir
+                text: UiCore.sdContentModel.displayNameAt(_treeView.index(_delegate.row, _delegate.column))
+                directory: UiCore.sdContentModel.isDirectoryAt(_treeView.index(_delegate.row, _delegate.column))
                 treeActiveFocus: _treeView.activeFocus
 
                 TapHandler {

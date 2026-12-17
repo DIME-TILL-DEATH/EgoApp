@@ -1160,4 +1160,77 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
             <translation>Удалить объект: %1?</translation>
         </message>
     </context>
+    <context>
+        <name>PlaylistManagerView</name>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Playlist:</source>
+            <translation>Плейлист:</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>No playlist selected</source>
+            <translation>Плейлист не выбран</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Manage playlists…</source>
+            <translation>Управление плейлистами…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>ADD SONG</source>
+            <translation>ДОБАВИТЬ ПЕСНЮ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>DELETE SONG</source>
+            <translation>УДАЛИТЬ ПЕСНЮ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>CHECK</source>
+            <translation>ПРОВЕРИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Play next</source>
+            <translation>Воспроизводить следующий</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Set link</source>
+            <translation>Установить</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Clear</source>
+            <translation>Очистить</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>EGO player</source>
+            <translation>Проигрыватель EGO</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Damaged playlist</source>
+            <translation>Повреждённый плейлист</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.</source>
+            <translation>В плейлисте обнаружены повреждённые или нечитаемые файлы .ego либо ошибки нумерации. Редактирование и воспроизведение отключены до исправления файлов плейлиста.</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Remove song?</source>
+            <translation>Удалить песню?</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Do you really want to delete song?</source>
+            <translation>Вы точно хотите удалить песню?</translation>
+        </message>
+    </context>
 </TS>

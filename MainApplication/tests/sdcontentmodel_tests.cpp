@@ -291,6 +291,42 @@ private slots:
         QCOMPARE(model.nameFilters(), (QStringList { QStringLiteral("*.wav"), QStringLiteral("*.mid") }));
     }
 
+
+    void treePresentationHelpersMapProxyIndexes()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        const QString artistPath = QDir(songsPath).filePath(QStringLiteral("Artist"));
+        QVERIFY(QDir().mkpath(artistPath));
+
+        const QString trackPath = QDir(artistPath).filePath(QStringLiteral("track.wav"));
+        QFile track(trackPath);
+        QVERIFY(track.open(QIODevice::WriteOnly));
+        QCOMPARE(track.write("audio"), qint64(5));
+        track.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, artistPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, trackPath).isValid(), 5000);
+
+        const QModelIndex songsIndex = proxyIndexForPath(model, songsPath);
+        const QModelIndex artistIndex = proxyIndexForPath(model, artistPath);
+        const QModelIndex trackIndex = proxyIndexForPath(model, trackPath);
+        QCOMPARE(model.displayNameAt(songsIndex), QStringLiteral("SONGS"));
+        QCOMPARE(model.displayNameAt(artistIndex), QStringLiteral("Artist"));
+        QCOMPARE(model.displayNameAt(trackIndex), QStringLiteral("track.wav"));
+        QVERIFY(model.isDirectoryAt(songsIndex));
+        QVERIFY(model.isDirectoryAt(artistIndex));
+        QVERIFY(!model.isDirectoryAt(trackIndex));
+        QVERIFY(model.displayNameAt({}).isEmpty());
+        QVERIFY(!model.isDirectoryAt({}));
+    }
+
     void deleteObjectRefusesTargetsOutsideWorkspaceWhenSongsRootIsSymlink()
     {
 #ifdef Q_OS_WIN
