@@ -320,6 +320,17 @@ private slots:
         QCOMPARE(model.displayNameAt(songsIndex), QStringLiteral("SONGS"));
         QCOMPARE(model.displayNameAt(artistIndex), QStringLiteral("Artist"));
         QCOMPARE(model.displayNameAt(trackIndex), QStringLiteral("track.wav"));
+        for (int column = 0; column < 4; ++column)
+        {
+            const QModelIndex columnIndex = model.sdProxyModel()->index(trackIndex.row(), column, trackIndex.parent());
+            QVERIFY(columnIndex.isValid());
+            QCOMPARE(model.displayTextAt(columnIndex),
+                     model.sdProxyModel()->data(columnIndex, Qt::DisplayRole).toString());
+            QVERIFY(!model.displayTextAt(columnIndex).isEmpty());
+        }
+        QCOMPARE(model.displayTextAt(model.sdProxyModel()->index(trackIndex.row(), 0, trackIndex.parent())),
+                 QStringLiteral("track.wav"));
+        QVERIFY(model.displayTextAt({}).isEmpty());
         QVERIFY(model.isDirectoryAt(songsIndex));
         QVERIFY(model.isDirectoryAt(artistIndex));
         QVERIFY(!model.isDirectoryAt(trackIndex));

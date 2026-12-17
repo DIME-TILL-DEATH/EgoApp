@@ -86,3 +86,10 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 - The MEDIA tree keeps the filesystem model's name, size, type, and modified-date columns. The shared delegate uses the filesystem display role for non-name columns and column-specific widths; the Library tree remains a single name column.
 - Library selection handling was split into focused `applySelection()` and `selectRange()` functions with early returns, avoiding a nested `if / else if / else` block while keeping modifier precedence explicit.
 - CI and manual GUI verification for this follow-up are pending.
+
+
+### MEDIA TreeView column display-role correction
+
+- Replaced the SD delegate's implicit QML `display` role binding for non-name columns with `SdContentModel::displayTextAt()`. It maps each proxy index to the matching source-model column and reads `Qt::DisplayRole` directly from `QFileSystemModel`.
+- Added regression coverage for all four MEDIA columns, comparing the helper output against the proxy's actual display-role data and checking the name column and invalid-index behavior.
+- This addresses the incorrect numeric text rendered in MEDIA after the prior column-layout change. CI and in-app visual verification are pending.

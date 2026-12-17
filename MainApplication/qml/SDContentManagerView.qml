@@ -164,9 +164,7 @@ Item {
 
             delegate: ManagerTreeViewDelegate {
                 id: _delegate
-                text: _delegate.column === 0
-                    ? UiCore.sdContentModel.displayNameAt(_treeView.index(_delegate.row, _delegate.column))
-                    : display
+                text: UiCore.sdContentModel.displayTextAt(_treeView.index(_delegate.row, _delegate.column))
                 directory: UiCore.sdContentModel.isDirectoryAt(_treeView.index(_delegate.row, _delegate.column))
                 treeActiveFocus: _treeView.activeFocus
 

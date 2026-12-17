@@ -640,6 +640,18 @@ QString SdContentModel::displayNameAt(QModelIndex index) const
     return fileName(sourceIndex);
 }
 
+QString SdContentModel::displayTextAt(QModelIndex index) const
+{
+    if (!index.isValid() || index.model() != &m_sdProxyModel)
+        return {};
+
+    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
+    if (!sourceIndex.isValid())
+        return {};
+
+    return data(sourceIndex, Qt::DisplayRole).toString();
+}
+
 bool SdContentModel::isDirectoryAt(QModelIndex index) const
 {
     if (!index.isValid() || index.model() != &m_sdProxyModel)

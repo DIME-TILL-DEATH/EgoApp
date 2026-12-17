@@ -19,7 +19,7 @@ This is an ordinary filesystem transaction, not crash/power-loss atomicity. A fa
 
 ## Tree presentation
 
-The Library and SD Content Manager share the QML `ManagerTreeViewDelegate`. It fills the tree column width, alternates row backgrounds, and distinguishes directories with bold text and the palette link color. The Library proxy exposes display text and directory metadata through its own index-mapping helpers; the SD tree uses `SdContentModel` helpers to map proxy indexes to the filesystem source model. The Library tree has one name column; the MEDIA tree retains the filesystem model's name, size, type, and modified-date columns. Drag-and-drop and Library multi-selection remain owned by the individual views.
+The Library and SD Content Manager share the QML `ManagerTreeViewDelegate`. It fills the tree column width, alternates row backgrounds, and distinguishes directories with bold text and the palette link color. The Library proxy exposes display text and directory metadata through its own index-mapping helpers; the SD tree uses `SdContentModel` helpers to map proxy indexes to the filesystem source model and obtain each column's actual `Qt::DisplayRole` value. The Library tree has one name column; the MEDIA tree retains the filesystem model's name, size, type, and modified-date columns. Drag-and-drop and Library multi-selection remain owned by the individual views.
 
 
 
