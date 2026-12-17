@@ -28,6 +28,8 @@ class ManagerLayoutTests(unittest.TestCase):
     def test_media_mode_switch_is_a_tab_bar(self) -> None:
         media = self.read("MediaManager.qml")
         self.assertIn("TabBar {", media)
+        for inset in ("leftInset: 4", "rightInset: 4", "topInset: 4", "bottomInset: 4"):
+            self.assertIn(inset, media)
         self.assertEqual(media.count("TabButton {"), 2)
         self.assertNotIn("ButtonGroup {", media)
 
@@ -151,7 +153,7 @@ class ManagerLayoutTests(unittest.TestCase):
                 "Remove song?", "Do you really want to delete song?",
             },
             "LibraryManagerView": {
-                "Some songs were not copied", "Filter Library", "Expand all",
+                "Some songs were not copied", "Filter", "Expand all",
                 "Collapse all", "Automatically assign name", "ADD FOLDER", "RENAME",
                 "DELETE", "LIBRARY player", "Enter folder name", "Rename Library item",
                 "Enter song filename", "Overwrite?",
@@ -161,7 +163,7 @@ class ManagerLayoutTests(unittest.TestCase):
                 "Some items could not be deleted", "Operation completed with errors",
             },
             "SDContentManagerView": {
-                "Filter Library", "Expand all", "Collapse all", "＋ Add to SONGS",
+                "Filter", "Expand all", "Collapse all", "＋ Add to SONGS",
                 "Set track 1 link", "Set track 2 link", "ADD FOLDER", "ADD WAV",
                 "ADD MIDI", "DELETE", "WAV player", "Enter folder name",
                 "Names may not display correctly",

@@ -52,6 +52,10 @@ Item {
 
         TabBar {
             id: _modeTabs
+            leftInset: 4
+            rightInset: 4
+            topInset: 4
+            bottomInset: 4
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             currentIndex: _root.mode

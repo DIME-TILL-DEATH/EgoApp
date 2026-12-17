@@ -61,7 +61,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 70
                 Layout.leftMargin: AppGlobals.defaultEdgeInset
-                placeholderText: qsTr("Filter Library")
+                placeholderText: qsTr("Filter")
 
                 onTextEdited: {
                     UiCore.sdContentModel.filterString = text;
