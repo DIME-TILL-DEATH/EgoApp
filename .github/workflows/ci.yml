@@ -64,6 +64,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up compiler cache
+        if: runner.os != 'Windows'
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: ${{ runner.os }}-${{ matrix.qt-version }}-${{ matrix.qt-arch }}-${{ github.job }}
@@ -195,6 +196,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up compiler cache
+        if: runner.os != 'Windows'
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: ${{ runner.os }}-${{ matrix.qt-version }}-${{ matrix.qt-arch }}-${{ github.job }}
@@ -293,7 +295,9 @@ jobs:
             -DBUILD_TESTING=OFF \
             -DCMAKE_BUILD_TYPE=Release \
             -DEGOGIG_ENABLE_RELEASE_PACKAGING=ON \
-            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" 2>&1 | tee configure-release.log
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache 2>&1 | tee configure-release.log
 
       - name: Build full application (Release)
         shell: bash
@@ -374,12 +378,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      - name: Set up compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: ${{ runner.os }}-qt-6.12.1-arm64
-          max-size: 500M
 
       - name: Test Visual Studio resolver
         shell: pwsh
