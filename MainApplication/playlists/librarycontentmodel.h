@@ -2,10 +2,13 @@
 #define LIBRARYCONTENTMODEL_H
 
 #include <QAbstractItemModel>
+#include <QSortFilterProxyModel>
 #include <QString>
 
 #include <memory>
 #include <vector>
+
+class LibraryContentProxyModel;
 
 class LibraryContentModel : public QAbstractItemModel
 {
@@ -58,6 +61,27 @@ private:
 
     static int rowOf(const Node *node);
     static Node *nodeForIndex(const QModelIndex &index);
+};
+
+class LibraryContentProxyModel : public QSortFilterProxyModel {
+    Q_OBJECT
+    Q_PROPERTY(QString filterString READ filterString WRITE setFilterString NOTIFY filterStringChanged)
+public:
+    explicit LibraryContentProxyModel(QObject *parent = nullptr);
+    QString filterString() const;
+    void setFilterString(const QString &value);
+    Q_INVOKABLE QStringList selectedSongPaths(const QModelIndexList &indexes) const;
+    Q_INVOKABLE QStringList selectedTopLevelPaths(const QModelIndexList &indexes) const;
+    Q_INVOKABLE QString directoryForIndex(const QModelIndex &index) const;
+    Q_INVOKABLE QModelIndexList allIndexes() const;
+signals:
+    void filterStringChanged();
+protected:
+    bool filterAcceptsRow(int row, const QModelIndex &parent) const override;
+    bool lessThan(const QModelIndex &left, const QModelIndex &right) const override;
+private:
+    QString m_filterString;
+    bool subtreeMatches(const QModelIndex &index) const;
 };
 
 #endif // LIBRARYCONTENTMODEL_H

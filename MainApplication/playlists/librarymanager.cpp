@@ -9,8 +9,10 @@
 LibraryManager::LibraryManager(QObject *parent)
     : QObject(parent)
     , m_contentModel(this)
+    , m_proxyModel(this)
 {
     connect(&m_contentModel, &LibraryContentModel::errorOccurred, this, &LibraryManager::errorOccurred);
+    m_proxyModel.setSourceModel(&m_contentModel);
 }
 
 QString LibraryManager::workspacePath() const

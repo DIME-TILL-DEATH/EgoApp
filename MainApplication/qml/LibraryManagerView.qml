@@ -33,11 +33,11 @@ Item {
     }
 
     function selectedSongPaths() {
-        return UiCore.libraryManager.contentModel.selectedSongPaths(_selectionModel.selectedIndexes);
+        return UiCore.libraryManager.proxyModel.selectedSongPaths(_selectionModel.selectedIndexes);
     }
 
     function currentDirectory() {
-        return UiCore.libraryManager.contentModel.directoryForIndex(_selectionModel.currentIndex);
+        return UiCore.libraryManager.proxyModel.directoryForIndex(_selectionModel.currentIndex);
     }
 
     function moveSelection(delta) {
@@ -113,7 +113,7 @@ Item {
     }
 
     function selectedTopLevelPaths() {
-        return UiCore.libraryManager.contentModel.selectedTopLevelPaths(_selectionModel.selectedIndexes);
+        return UiCore.libraryManager.proxyModel.selectedTopLevelPaths(_selectionModel.selectedIndexes);
     }
 
     VolumeControl {
@@ -121,6 +121,7 @@ Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: 44
+        anchors.rightMargin: 44
         label: "T1"
         value: SoundCore.libraryTrack1Volume
         muted: SoundCore.libraryTrack1Muted
@@ -136,7 +137,6 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.rightMargin: 44
         width: 44
         label: "T2"
         value: SoundCore.libraryTrack2Volume
@@ -154,6 +154,15 @@ Item {
         anchors.rightMargin: 88
         spacing: 5
 
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            Label { text: qsTr("Filter:") }
+            TextField { Layout.fillWidth: true; placeholderText: qsTr("Filter Library"); onTextEdited: UiCore.libraryManager.proxyModel.filterString = text }
+            Button { text: qsTr("Expand all"); onClicked: _treeView.expandRecursively(0) }
+            Button { text: qsTr("Collapse all"); onClicked: _treeView.collapseRecursively(0) }
+        }
+
         TreeView {
             id: _treeView
             objectName: "libraryTreeView"
@@ -163,7 +172,7 @@ Item {
             Layout.preferredHeight: 200
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: UiCore.workspaceSelectionRequired ? null : UiCore.libraryManager.contentModel
+            model: UiCore.workspaceSelectionRequired ? null : UiCore.libraryManager.proxyModel
             selectionModel: ItemSelectionModel {
                 id: _selectionModel
             }
@@ -225,17 +234,9 @@ Item {
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_A && (event.modifiers & Qt.ControlModifier)) {
                     _selectionModel.clearSelection();
-                    var model = UiCore.libraryManager.contentModel;
-                    function selectAllEntries(parentIndex) {
-                        var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
-                        for (var row = 0; row < count; ++row) {
-                            var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
-                            _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
-                            if (model.data(index, LibraryManager.IsDirectoryRole))
-                                selectAllEntries(index);
-                        }
-                    }
-                    selectAllEntries(null);
+                    UiCore.libraryManager.proxyModel.allIndexes().forEach(function(index) {
+                        _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
+                    });
                     event.accepted = true;
                     return;
                 }
@@ -249,7 +250,7 @@ Item {
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
             Connections {
-                target: UiCore.libraryManager.contentModel
+                target: UiCore.libraryManager.proxyModel
                 function onModelReset() {
                     _selectionModel.clearSelection();
                     _root.anchorRow = -1;
@@ -291,7 +292,7 @@ Item {
                 onClicked: {
                     var index = _selectionModel.currentIndex;
                     if (index.valid) {
-                        _renameField.text = UiCore.libraryManager.contentModel.data(index, LibraryManager.NameRole);
+                        _renameField.text = index.data(LibraryManager.NameRole);
                         _renameDialog.open();
                     }
                 }
@@ -345,7 +346,7 @@ Item {
         onAccepted: {
             var index = _selectionModel.currentIndex;
             if (index.valid) {
-                var path = UiCore.libraryManager.contentModel.data(index, LibraryManager.RelativePathRole);
+                var path = index.data(LibraryManager.RelativePathRole);
                 UiCore.libraryManager.renameEntry(path, _renameField.text);
             }
         }

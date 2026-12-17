@@ -99,6 +99,24 @@ private slots:
         QCOMPARE(model.directoryForIndex({}), QString());
     }
 
+    void proxyFiltersAndSortsDirectoriesFirst()
+    {
+        QVERIFY(m_library.createDirectory(m_workspace, {}, "Alpha"));
+        const QString root = QDir(m_workspace).filePath("LIBRARY");
+        QVERIFY(writeFile(QDir(root).filePath("Root.ego"), "/SONGS/Root.wav\\n"));
+        QVERIFY(writeFile(QDir(root).filePath("Alpha/Needle.ego"), "/SONGS/N.wav\\n"));
+        LibraryContentModel source;
+        source.setWorkspacePath(m_workspace);
+        LibraryContentProxyModel proxy;
+        proxy.setSourceModel(&source);
+        QCOMPARE(proxy.data(proxy.index(0, 0), LibraryContentModel::IsDirectoryRole).toBool(), true);
+        proxy.setFilterString("Needle");
+        QCOMPARE(proxy.rowCount(), 1);
+        const QModelIndex alpha = proxy.index(0, 0);
+        QCOMPARE(proxy.data(alpha, LibraryContentModel::NameRole).toString(), QString("Alpha"));
+        QCOMPARE(proxy.selectedSongPaths({proxy.index(0, 0, alpha)}), QStringList({"Alpha/Needle.ego"}));
+    }
+
     void refreshRebuildsTreeAfterLibraryChanges()
     {
         QVERIFY(m_library.createDirectory(m_workspace, {}, "Before"));

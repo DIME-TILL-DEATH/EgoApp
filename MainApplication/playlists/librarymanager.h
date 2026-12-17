@@ -13,6 +13,7 @@ class LibraryManager : public QObject
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(LibraryContentModel *contentModel READ contentModel CONSTANT)
+    Q_PROPERTY(LibraryContentProxyModel *proxyModel READ proxyModel CONSTANT)
     Q_PROPERTY(QString workspacePath READ workspacePath NOTIFY workspacePathChanged)
 
 public:
@@ -27,6 +28,7 @@ public:
     explicit LibraryManager(QObject *parent = nullptr);
 
     LibraryContentModel *contentModel() { return &m_contentModel; }
+    LibraryContentProxyModel *proxyModel() { return &m_proxyModel; }
     QString workspacePath() const;
 
     void setWorkspacePath(const QString &workspacePath);
@@ -52,6 +54,7 @@ signals:
 
 private:
     LibraryContentModel m_contentModel;
+    LibraryContentProxyModel m_proxyModel;
     SongLibrary m_library;
     QString m_workspacePath;
 

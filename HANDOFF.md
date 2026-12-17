@@ -54,3 +54,9 @@
 ## Next action
 
 Validate the Library UI and model fixes on CI. Once green, audit existing drag-and-drop paths for Library ↔ Playlist, implement the practical shared transfer route if the current architecture supports it, and investigate the priority-0 failure when dropping directly into the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+
+
+### Library proxy-model refinement
+
+- Added Library proxy model with recursive filtering, directory-first sorting, proxy/source index mapping, Expand all / Collapse all controls, and T1-before-T2 volume-control order.
+- Added regression coverage for filtering and index mapping. CI and runtime visual verification pending.
