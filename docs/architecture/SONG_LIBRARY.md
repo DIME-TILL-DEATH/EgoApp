@@ -19,8 +19,8 @@ This is an ordinary filesystem transaction, not crash/power-loss atomicity. A fa
 
 ## Tree presentation
 
-The Library and SD Content Manager share the QML `ManagerTreeViewDelegate`. It fills the tree column width, alternates row backgrounds, and distinguishes directories with bold text and the palette link color. Both source models expose the same Qt Model/View roles: `display` and `isDirectory`. The shared delegate declares these as required properties; no view calls a C++ method to obtain presentation text. The Library tree has one name column; the MEDIA tree retains the filesystem model's name, size, type, and modified-date columns. Drag-and-drop and Library multi-selection remain owned by the individual views.
+The Library and SD Content Manager share the QML `ManagerTreeViewDelegate`. It fills the tree column width, alternates row backgrounds, and distinguishes directories with bold text and the palette link color. Both source models expose the same named Qt Model/View roles: `name`, `size`, `type`, `modified`, and `isDirectory`. The shared delegate declares these as required properties and chooses the text role from the current column; no view calls a C++ method to obtain presentation text. The Library tree has one name column; the MEDIA tree retains the filesystem model's name, size, type, and modified-date columns. Drag-and-drop and Library multi-selection remain owned by the individual views.
 
 
 
-The Library proxy sorts directories before files and sorts names case-insensitively within each group, with a case-sensitive tie-breaker for deterministic ordering. The standard `display` and `isDirectory` roles are forwarded by `QSortFilterProxyModel` and consumed declaratively by the shared delegate.
+The Library proxy sorts directories before files and sorts names case-insensitively within each group, with a case-sensitive tie-breaker for deterministic ordering. The named roles are forwarded by `QSortFilterProxyModel` and consumed declaratively by the shared delegate.

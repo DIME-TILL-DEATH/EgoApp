@@ -86,8 +86,10 @@ class ManagerLayoutTests(unittest.TestCase):
 
     def test_library_and_sd_trees_share_full_width_styled_delegate(self) -> None:
         delegate = self.read("ManagerTreeViewDelegate.qml")
-        self.assertIn("required property string display", delegate)
+        for role in ("name", "size", "type", "modified"):
+            self.assertIn(f"required property string {role}", delegate)
         self.assertIn("required property bool isDirectory", delegate)
+        self.assertIn("readonly property string cellText", delegate)
         self.assertIn("font.bold: isDirectory", delegate)
         self.assertIn("_delegate.palette.link", delegate)
         self.assertIn("_delegate.palette.alternateBase", delegate)
@@ -107,8 +109,8 @@ class ManagerLayoutTests(unittest.TestCase):
         sd_model = self.read("../media/sdcontentmodel.h")
         sd_source = self.read("../media/sdcontentmodel.cpp")
         self.assertIn("IsDirectoryRole", sd_model)
-        self.assertIn('roles.insert(Qt::DisplayRole, "display")', sd_source)
-        self.assertIn('roles.insert(IsDirectoryRole, "isDirectory")', sd_source)
+        for role in ("NameRole", "SizeRole", "TypeRole", "ModifiedRole", "IsDirectoryRole"):
+            self.assertIn(f"roles.insert({role}", sd_source)
         self.assertNotIn("displayTextAt", sd)
         self.assertNotIn("displayNameAt", sd)
         self.assertNotIn("fileNameText", sd)

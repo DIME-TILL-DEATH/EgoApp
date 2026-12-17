@@ -316,21 +316,27 @@ private slots:
 
         const QModelIndex trackIndex = proxyIndexForPath(model, trackPath);
         const QModelIndex sourceIndex = model.sdProxyModel()->mapToSource(trackIndex);
-        QCOMPARE(model.sdProxyModel()->roleNames().value(Qt::DisplayRole), QByteArray("display"));
-        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::IsDirectoryRole), QByteArray("isDirectory"));
+        const QList<QPair<int, int>> roles {
+            { SdContentModel::NameRole, 0 },
+            { SdContentModel::SizeRole, 1 },
+            { SdContentModel::TypeRole, 2 },
+            { SdContentModel::ModifiedRole, 3 }
+        };
+        const QHash<int, QByteArray> roleNames = model.sdProxyModel()->roleNames();
+        QCOMPARE(roleNames.value(SdContentModel::NameRole), QByteArray("name"));
+        QCOMPARE(roleNames.value(SdContentModel::SizeRole), QByteArray("size"));
+        QCOMPARE(roleNames.value(SdContentModel::TypeRole), QByteArray("type"));
+        QCOMPARE(roleNames.value(SdContentModel::ModifiedRole), QByteArray("modified"));
+        QCOMPARE(roleNames.value(SdContentModel::IsDirectoryRole), QByteArray("isDirectory"));
 
-        for (int column = 0; column < 4; ++column)
+        for (const auto &[role, column] : roles)
         {
-            const QModelIndex proxyColumnIndex =
-                    model.sdProxyModel()->index(trackIndex.row(), column, trackIndex.parent());
-            const QModelIndex sourceColumnIndex = sourceIndex.siblingAtColumn(column);
-            QVERIFY(proxyColumnIndex.isValid());
-            const QString expected = model.QFileSystemModel::data(sourceColumnIndex, Qt::DisplayRole).toString();
+            const QString expected = model.QFileSystemModel::data(sourceIndex.siblingAtColumn(column), Qt::DisplayRole).toString();
             QVERIFY(!expected.isEmpty());
-            QCOMPARE(model.sdProxyModel()->data(proxyColumnIndex, Qt::DisplayRole).toString(), expected);
+            QCOMPARE(model.sdProxyModel()->data(trackIndex, role).toString(), expected);
         }
 
-        QCOMPARE(model.sdProxyModel()->data(trackIndex, Qt::DisplayRole).toString(), QStringLiteral("track.wav"));
+        QCOMPARE(model.sdProxyModel()->data(trackIndex, SdContentModel::NameRole).toString(), QStringLiteral("track.wav"));
         QVERIFY(!model.sdProxyModel()->data(trackIndex, SdContentModel::IsDirectoryRole).toBool());
         QVERIFY(model.sdProxyModel()->data(proxyIndexForPath(model, artistPath), SdContentModel::IsDirectoryRole).toBool());
     }

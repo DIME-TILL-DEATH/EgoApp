@@ -121,8 +121,14 @@ private slots:
         QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::NameRole).toString(), QString("alpha.ego"));
         QCOMPARE(proxy.data(proxy.index(3, 0), LibraryContentModel::NameRole).toString(), QString("Bravo.ego"));
         QCOMPARE(proxy.data(proxy.index(4, 0), LibraryContentModel::NameRole).toString(), QString("zulu.ego"));
-        QCOMPARE(proxy.data(proxy.index(2, 0), Qt::DisplayRole).toString(), QString("alpha.ego"));
-        QCOMPARE(proxy.roleNames().value(Qt::DisplayRole), QByteArray("display"));
+        QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::NameRole).toString(), QString("alpha.ego"));
+        QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::SizeRole).toString(), QString());
+        QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::TypeRole).toString(), QString());
+        QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::ModifiedRole).toString(), QString());
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::NameRole), QByteArray("name"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::SizeRole), QByteArray("size"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::TypeRole), QByteArray("type"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::ModifiedRole), QByteArray("modified"));
         QCOMPARE(proxy.roleNames().value(LibraryContentModel::IsDirectoryRole), QByteArray("isDirectory"));
 
         proxy.setFilterString("Needle");

@@ -87,13 +87,13 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 - CI and manual GUI verification for this follow-up are pending.
 
 
-### MEDIA TreeView column display-role correction
+### MEDIA and Library TreeView role contract
 
-- The per-column text-role workaround (`fileNameText`, `fileSizeText`, etc.) was removed. `SdContentModel` now preserves `QFileSystemModel`'s native column-aware `Qt::DisplayRole` and explicitly publishes it as `display`, plus a shared `isDirectory` role.
-- `LibraryContentModel` already exposes the same standard `display` and `isDirectory` roles. `LibraryContentProxyModel` forwards them without a display-name helper.
-- `ManagerTreeViewDelegate.qml` declares both roles as required properties. MEDIA and SONGS views now consume the same declarative role contract; no QML presentation code calls a C++ method to obtain cell text.
-- C++ tests cover all four MEDIA columns through the proxy and the Library role contract. Static QML tests enforce required role declarations and forbid helper-based presentation.
-- `SdProxyModel` applies directory-first sorting and name ordering immediately after its source model is attached (not before source attachment). The existing ordering regression test covers folders-first and alphabetical groups. CI and manual GUI verification are pending.
+- Both source models now publish the same named roles: `name`, `size`, `type`, `modified`, and `isDirectory`. MEDIA fills the four text roles from the matching `QFileSystemModel` columns; Library provides its item name and directory state, with unused metadata roles empty.
+- `ManagerTreeViewDelegate.qml` declares all five roles as required properties and chooses the display text from the current TreeView column. MEDIA and SONGS therefore use the same declarative role contract.
+- Removed the per-cell C++ presentation helpers and QML calls to `displayNameAt()`, `displayTextAt()`, and `isDirectoryAt()`.
+- Regression tests cover all five SD roles through the proxy, all four MEDIA text values, the Library role contract, and static QML required-property declarations.
+- Directory-first sorting is applied after the SD source model is attached. CI and manual GUI verification are pending.
 
 ### SD MEDIA model roles and sorting correction
 

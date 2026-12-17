@@ -8,9 +8,10 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 
 ## Tree presentation
 
-- `SdContentModel` preserves `QFileSystemModel`'s standard, column-aware `Qt::DisplayRole` and explicitly exposes it as the QML role `display`. The current model index column therefore determines whether the delegate receives a name, size, type, or modified date.
-- `SdContentModel` adds the `isDirectory` role for shared directory styling. `SdProxyModel` forwards both roles to QML.
-- The shared TreeView delegate declares `display` and `isDirectory` as required properties. Library and MEDIA views use the same role contract; neither calls model methods to obtain presentation text.
+- `SdContentModel` exposes the named roles `name`, `size`, `type`, `modified`, and `isDirectory`. The four text roles read the corresponding `QFileSystemModel` display columns.
+- `SdProxyModel` forwards the roles to QML. The shared TreeView delegate declares each role as a required property and selects the corresponding text by its current column.
+- The Library source model implements the same role contract; size, type, and modified are empty for its single-column `LIBRARY/` tree.
+- Neither manager view calls a C++ method to obtain presentation text.
 - After attaching `SdContentModel` as its source, `SdProxyModel` applies sorting: directories first, then names case-insensitively with numeric-aware collation and a case-sensitive deterministic tie-breaker.
 - The MEDIA tree keeps all four columns (name, size, type, modified date).
 
@@ -75,7 +76,7 @@ After successful app-owned media deletion, SdContentModel emits `mediaFilesystem
 
 ## Testing
 
-Regression tests cover standard display-role forwarding for all four SD columns, the shared directory role through the proxy, and directory-first/name sorting, path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, aggregated multi-item reporting, and the ordering of WAV conversion/save phase notifications. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
+Regression tests cover all five named SD roles through the proxy, all four column values, and directory-first/name sorting, path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, aggregated multi-item reporting, and the ordering of WAV conversion/save phase notifications. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
 
 See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test targets and platform matrix.
 
