@@ -273,8 +273,9 @@ Item {
             trackLabel: SoundCore.wavPlaying
 
             Layout.fillWidth: true
-            Layout.minimumHeight: 112
-            Layout.preferredHeight: Math.max(112, parent.height / 9)
+            Layout.minimumHeight: 80
+            Layout.preferredHeight: 80
+            Layout.maximumHeight: 80
             Layout.leftMargin: AppGlobals.editorEdgeInset
 
             value: SoundCore.sdTrackPosition

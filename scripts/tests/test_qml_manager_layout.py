@@ -54,8 +54,19 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertEqual(player.count("Slider {"), 1)
         self.assertEqual(player.count("Button {"), 2)
         self.assertEqual(player.count("RowLayout {"), 1)
-        self.assertIn("implicitHeight: 88", player)
+        self.assertIn("implicitHeight: 80", player)
+        self.assertIn("anchors.margins: 4", player)
         self.assertLess(player.index("Button {"), player.index("Slider {"))
+
+    def test_player_height_is_fixed_and_consistent_across_views(self) -> None:
+        for name in ("PlaylistManagerView.qml", "SDContentManagerView.qml", "LibraryManagerView.qml"):
+            with self.subTest(view=name):
+                source = self.read(name)
+                self.assertIn("Layout.minimumHeight: 80", source)
+                self.assertIn("Layout.preferredHeight: 80", source)
+                self.assertIn("Layout.maximumHeight: 80", source)
+                self.assertNotIn("Math.max(112", source)
+                self.assertNotIn("parent.height / 9", source)
 
     def test_library_tree_uses_display_role_and_has_layout_space(self) -> None:
         library = self.read("LibraryManagerView.qml")

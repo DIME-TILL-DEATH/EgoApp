@@ -56,7 +56,7 @@ The main window keeps workspace selection in a dedicated full-width row above th
 - The primary audio path uses Qt Multimedia. SoX-based conversion remains an isolated legacy path.
 - Both `MediaImportService` and the legacy converter use `WavHeader`; WAV header serialization does not depend on SoX.
 
-`PlayerPanel` is a reusable visual component: its root remains enabled so palette and frame rendering stay consistent between player instances. The `controlsEnabled` property gates only transport buttons and the seek slider; callers must retain domain guards in playback handlers as well.
+`PlayerPanel` is a reusable visual component with a fixed 80 px height in Playlist, SD Content, and Library views. Its root remains enabled so palette and frame rendering stay consistent between player instances. The `controlsEnabled` property gates only transport buttons and the seek slider; callers must retain domain guards in playback handlers as well.
 
 ## Responsibility map
 
