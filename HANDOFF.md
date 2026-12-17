@@ -54,7 +54,7 @@
 
 ## Next action
 
-Validate the Library UI and model fixes on CI. Once green, audit existing drag-and-drop paths for Library ↔ Playlist, implement the practical shared transfer route if the current architecture supports it, and investigate the priority-0 failure when dropping directly into the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+The owner has confirmed that the Library UI and model fixes now work in the application. The latest small UI refinements (fixed transfer-column layout, filter placeholders, and onboarding tour targets/content) were committed on `feature/library-manager-ui` as `5beb007b`; the owner explicitly requested no tests or CI for this UI-only change, so it remains unverified by automated checks. Next, audit existing drag-and-drop paths for Library ↔ Playlist, implement the practical shared transfer route if the current architecture supports it, and investigate the priority-0 failure when dropping directly into the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
 
 
 ### Library proxy-model refinement
