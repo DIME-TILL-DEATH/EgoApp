@@ -8,9 +8,9 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 
 ## Tree presentation
 
-- `SdContentModel` exposes the named roles `name`, `size`, `type`, `modified`, and `isDirectory`. The four text roles read the corresponding `QFileSystemModel` display columns.
-- `SdProxyModel` forwards the roles to QML. The shared TreeView delegate declares each role as a required property and selects the corresponding text by its current column.
-- The Library source model implements the same role contract; size, type, and modified are empty for its single-column `LIBRARY/` tree.
+- `SdContentModel` exposes `managerItemName`, `managerItemSizeText`, `managerItemTypeText`, `managerItemModifiedText`, and `managerItemIsDirectory`. The four text roles read the corresponding `QFileSystemModel` columns independently.
+- `SdProxyModel` forwards those roles to QML. The shared TreeView delegate consumes them as required properties and selects the appropriate value by its current column.
+- The Library source model publishes the same collision-resistant role names, but its model has exactly one column: the entry name. Its unused metadata roles return empty strings. The MEDIA model remains four-column; it does not display the Library's single-column representation or substitute one generic `display` value for every cell.
 - Neither manager view calls a C++ method to obtain presentation text.
 - After attaching `SdContentModel` as its source, `SdProxyModel` applies sorting: directories first, then names case-insensitively with numeric-aware collation and a case-sensitive deterministic tie-breaker.
 - The MEDIA tree keeps all four columns (name, size, type, modified date).

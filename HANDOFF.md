@@ -44,7 +44,7 @@
 - The central arrows copy Library → Playlist after the selected row (or append) and Playlist → Library for the one selected playlist song. Both directions are copy-only.
 - The Library player reuses the shared two-stream engine, with independent persisted track-1/track-2 controls and explicit playback commands. Selecting a song never starts playback.
 - UI feedback follow-up: manager mode selection uses a TabBar with an explicit active-tab treatment; playlist, SD WAV, and Library volume controls are hosted inside their corresponding views so they switch with the view. Player transport buttons and seek/progress slider remain on one horizontal row. All three player panels now use a fixed 80 px height (down from a 112 px minimum / dynamic sizing), with compact internal margins and controls.
-- Library TreeView follow-up: `LibraryContentModel` exposes Qt's standard `display` role required by the delegate; QML reads `selectedIndexes` as a property. The model owns selected-song/top-level path traversal and directory resolution. TreeView has an explicit minimum/preferred layout height. Regression tests cover the role contract and model-side selection helpers.
+- Library TreeView follow-up: `LibraryContentModel` exposes a dedicated entry-name role; QML reads `selectedIndexes` as a property. The model owns selected-song/top-level path traversal and directory resolution. TreeView has an explicit minimum/preferred layout height. Regression tests cover the role contract and model-side selection helpers.
 - QML components are named `PlaylistManagerView`, `SDContentManagerView`, and `LibraryManagerView`; translations and source references are updated for the renamed QML files.
 - Added fast repository tooling regression checks for manager composition, volume-control placement, TabBar selection, and the dedicated player seek row.
 - Successful Library → Playlist copies emit `playlistModified`; UiCore reloads playlist models while preserving the active playlist path. Grouped deletes retain successful removals when individual entries fail and refresh the Library model once. Regression tests cover playback-info path validation, destination collision checks, successful-copy notification, and partial-success batch deletion.
@@ -87,18 +87,10 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 - CI and manual GUI verification for this follow-up are pending.
 
 
-### MEDIA and Library TreeView role contract
+### MEDIA and Library TreeView role-contract correction
 
-- Both source models now publish the same named roles: `name`, `size`, `type`, `modified`, and `isDirectory`. MEDIA fills the four text roles from the matching `QFileSystemModel` columns; Library provides its item name and directory state, with unused metadata roles empty.
-- `ManagerTreeViewDelegate.qml` declares all five roles as required properties and chooses the display text from the current TreeView column. MEDIA and SONGS therefore use the same declarative role contract.
-- Removed the per-cell C++ presentation helpers and QML calls to `displayNameAt()`, `displayTextAt()`, and `isDirectoryAt()`.
-- Regression tests cover all five SD roles through the proxy, all four MEDIA text values, the Library role contract, and static QML required-property declarations.
-- Directory-first sorting is applied after the SD source model is attached. CI and manual GUI verification are pending.
-
-### SD MEDIA model roles and sorting correction
-
-- Replaced per-cell QML calls into `SdContentModel` with explicit source-model roles: `fileNameText`, `fileSizeText`, `fileTypeText`, `fileModifiedText`, and `fileIsDirectory`. The text roles read the matching `QFileSystemModel` display column; the shared delegate selects the appropriate role for its current column.
-- Removed the SD tree's `displayNameAt`, `displayTextAt`, and `isDirectoryAt` presentation helpers. `fileNameAt` remains for the delete confirmation dialog.
-- Added deterministic `SdProxyModel::lessThan()`: directories first, then case-insensitive numeric-aware name ordering with a case-sensitive tie-breaker. Sorting is enabled when the proxy is constructed.
-- Added C++ regression tests for role forwarding through the proxy, all four column values, and folders-before-files/name ordering. Updated the lightweight QML layout test and MEDIA architecture documentation.
-- CI and manual GUI verification are pending; no build/test result is claimed.
+- The application failed to load because `ManagerTreeViewDelegate.qml` declared a required property named `size`, which conflicts with a FINAL property in Qt's delegate inheritance chain. The delegate now uses collision-resistant role/property names: `managerItemName`, `managerItemSizeText`, `managerItemTypeText`, `managerItemModifiedText`, and `managerItemIsDirectory`.
+- Both source models and their proxies publish/forward these explicit roles. MEDIA obtains four independent text values from the matching `QFileSystemModel` columns and remains a four-column view. Library remains a one-column view showing only its entry name; its unused metadata roles are empty.
+- The shared delegate uses the custom roles directly; no per-cell C++ presentation helpers or QML calls are used.
+- C++ model tests assert role-name mappings and all four MEDIA column values; the repository QML regression test asserts the safe role/property contract and both views' distinct column layouts.
+- CI and manual GUI launch verification are pending; do not treat source edits as proof that QML now loads.

@@ -19,7 +19,7 @@ This is an ordinary filesystem transaction, not crash/power-loss atomicity. A fa
 
 ## Tree presentation
 
-The Library and SD Content Manager share the QML `ManagerTreeViewDelegate`. It fills the tree column width, alternates row backgrounds, and distinguishes directories with bold text and the palette link color. Both source models expose the same named Qt Model/View roles: `name`, `size`, `type`, `modified`, and `isDirectory`. The shared delegate declares these as required properties and chooses the text role from the current column; no view calls a C++ method to obtain presentation text. The Library tree has one name column; the MEDIA tree retains the filesystem model's name, size, type, and modified-date columns. Drag-and-drop and Library multi-selection remain owned by the individual views.
+The Library and SD Content Manager share the QML `ManagerTreeViewDelegate`. It fills the tree column width, alternates row backgrounds, and distinguishes directories with bold text and the palette link color. Both source models expose explicit Qt Model/View roles using collision-resistant names: `managerItemName`, `managerItemSizeText`, `managerItemTypeText`, `managerItemModifiedText`, and `managerItemIsDirectory`. These names deliberately avoid overriding FINAL properties inherited by `TreeViewDelegate`. The delegate reads those model roles declaratively and chooses the text by column; no view calls a C++ method to obtain presentation text. The Library model has one column and supplies its entry name (unused metadata roles are empty); MEDIA retains four independent columns for filename, size, file type, and modified date. Drag-and-drop and Library multi-selection remain owned by the individual views.
 
 
 

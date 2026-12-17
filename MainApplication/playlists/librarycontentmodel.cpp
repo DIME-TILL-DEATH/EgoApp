@@ -78,12 +78,12 @@ QHash<int, QByteArray> LibraryContentModel::roleNames() const
 {
     return {
         { Qt::DisplayRole, "display" },
-        { NameRole, "name" },
+        { NameRole, "managerItemName" },
         { RelativePathRole, "relativePath" },
-        { SizeRole, "size" },
-        { TypeRole, "type" },
-        { ModifiedRole, "modified" },
-        { IsDirectoryRole, "isDirectory" },
+        { SizeRole, "managerItemSizeText" },
+        { TypeRole, "managerItemTypeText" },
+        { ModifiedRole, "managerItemModifiedText" },
+        { IsDirectoryRole, "managerItemIsDirectory" },
     };
 }
 

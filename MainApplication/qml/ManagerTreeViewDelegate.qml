@@ -4,24 +4,24 @@ import QtQuick.Controls
 TreeViewDelegate {
     id: _delegate
 
-    required property string name
-    required property string size
-    required property string type
-    required property string modified
-    required property bool isDirectory
+    required property string managerItemName
+    required property string managerItemSizeText
+    required property string managerItemTypeText
+    required property string managerItemModifiedText
+    required property bool managerItemIsDirectory
     property bool treeActiveFocus: false
     readonly property string cellText: {
         switch (column) {
-        case 0: return name;
-        case 1: return size;
-        case 2: return type;
-        case 3: return modified;
+        case 0: return managerItemName;
+        case 1: return managerItemSizeText;
+        case 2: return managerItemTypeText;
+        case 3: return managerItemModifiedText;
         default: return "";
         }
     }
 
     implicitHeight: 28
-    font.bold: isDirectory
+    font.bold: managerItemIsDirectory
 
     background: Rectangle {
         color: _delegate.highlighted
@@ -34,7 +34,7 @@ TreeViewDelegate {
         font: _delegate.font
         color: _delegate.highlighted
             ? _delegate.palette.highlightedText
-            : (_delegate.isDirectory ? _delegate.palette.link : _delegate.palette.text)
+            : (_delegate.managerItemIsDirectory ? _delegate.palette.link : _delegate.palette.text)
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }

@@ -323,11 +323,11 @@ private slots:
             { SdContentModel::ModifiedRole, 3 }
         };
         const QHash<int, QByteArray> roleNames = model.sdProxyModel()->roleNames();
-        QCOMPARE(roleNames.value(SdContentModel::NameRole), QByteArray("name"));
-        QCOMPARE(roleNames.value(SdContentModel::SizeRole), QByteArray("size"));
-        QCOMPARE(roleNames.value(SdContentModel::TypeRole), QByteArray("type"));
-        QCOMPARE(roleNames.value(SdContentModel::ModifiedRole), QByteArray("modified"));
-        QCOMPARE(roleNames.value(SdContentModel::IsDirectoryRole), QByteArray("isDirectory"));
+        QCOMPARE(roleNames.value(SdContentModel::NameRole), QByteArray("managerItemName"));
+        QCOMPARE(roleNames.value(SdContentModel::SizeRole), QByteArray("managerItemSizeText"));
+        QCOMPARE(roleNames.value(SdContentModel::TypeRole), QByteArray("managerItemTypeText"));
+        QCOMPARE(roleNames.value(SdContentModel::ModifiedRole), QByteArray("managerItemModifiedText"));
+        QCOMPARE(roleNames.value(SdContentModel::IsDirectoryRole), QByteArray("managerItemIsDirectory"));
 
         for (const auto &[role, column] : roles)
         {

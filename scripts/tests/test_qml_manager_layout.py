@@ -86,11 +86,14 @@ class ManagerLayoutTests(unittest.TestCase):
 
     def test_library_and_sd_trees_share_full_width_styled_delegate(self) -> None:
         delegate = self.read("ManagerTreeViewDelegate.qml")
-        for role in ("name", "size", "type", "modified"):
+        for role in ("managerItemName", "managerItemSizeText", "managerItemTypeText", "managerItemModifiedText"):
             self.assertIn(f"required property string {role}", delegate)
-        self.assertIn("required property bool isDirectory", delegate)
+        self.assertIn("required property bool managerItemIsDirectory", delegate)
         self.assertIn("readonly property string cellText", delegate)
-        self.assertIn("font.bold: isDirectory", delegate)
+        self.assertIn("font.bold: managerItemIsDirectory", delegate)
+        for reserved_name in ("name", "size", "type", "modified", "isDirectory"):
+            self.assertNotIn(f"required property string {reserved_name}", delegate)
+            self.assertNotIn(f"required property bool {reserved_name}", delegate)
         self.assertIn("_delegate.palette.link", delegate)
         self.assertIn("_delegate.palette.alternateBase", delegate)
         self.assertIn("_delegate.row % 2", delegate)
@@ -109,11 +112,21 @@ class ManagerLayoutTests(unittest.TestCase):
         sd_model = self.read("../media/sdcontentmodel.h")
         sd_source = self.read("../media/sdcontentmodel.cpp")
         self.assertIn("IsDirectoryRole", sd_model)
-        for role in ("NameRole", "SizeRole", "TypeRole", "ModifiedRole", "IsDirectoryRole"):
-            self.assertIn(f"roles.insert({role}", sd_source)
+        expected_roles = {
+            "NameRole": "managerItemName",
+            "SizeRole": "managerItemSizeText",
+            "TypeRole": "managerItemTypeText",
+            "ModifiedRole": "managerItemModifiedText",
+            "IsDirectoryRole": "managerItemIsDirectory",
+        }
+        for role, name in expected_roles.items():
+            self.assertIn(f'roles.insert({role}, "{name}")', sd_source)
         self.assertNotIn("displayTextAt", sd)
         self.assertNotIn("displayNameAt", sd)
         self.assertNotIn("fileNameText", sd)
+        library_model = self.read("../playlists/librarycontentmodel.cpp")
+        for role_name in expected_roles.values():
+            self.assertIn(f'"{role_name}"', library_model)
         self.assertIn("case 1: return 80", sd)
         self.assertIn("case 3: return 180", sd)
         self.assertIn("function applySelection(index, row, modifiers)", library)

@@ -677,11 +677,11 @@ QVariant SdContentModel::data(const QModelIndex &modelIndex, int role) const
 QHash<int, QByteArray> SdContentModel::roleNames() const
 {
     QHash<int, QByteArray> roles = QFileSystemModel::roleNames();
-    roles.insert(NameRole, "name");
-    roles.insert(SizeRole, "size");
-    roles.insert(TypeRole, "type");
-    roles.insert(ModifiedRole, "modified");
-    roles.insert(IsDirectoryRole, "isDirectory");
+    roles.insert(NameRole, "managerItemName");
+    roles.insert(SizeRole, "managerItemSizeText");
+    roles.insert(TypeRole, "managerItemTypeText");
+    roles.insert(ModifiedRole, "managerItemModifiedText");
+    roles.insert(IsDirectoryRole, "managerItemIsDirectory");
     return roles;
 }
 

@@ -48,6 +48,11 @@ private slots:
 
         QCOMPARE(model.rowCount(), 2);
         QCOMPARE(model.roleNames().value(Qt::DisplayRole), QByteArray("display"));
+        QCOMPARE(model.roleNames().value(LibraryContentModel::NameRole), QByteArray("managerItemName"));
+        QCOMPARE(model.roleNames().value(LibraryContentModel::SizeRole), QByteArray("managerItemSizeText"));
+        QCOMPARE(model.roleNames().value(LibraryContentModel::TypeRole), QByteArray("managerItemTypeText"));
+        QCOMPARE(model.roleNames().value(LibraryContentModel::ModifiedRole), QByteArray("managerItemModifiedText"));
+        QCOMPARE(model.roleNames().value(LibraryContentModel::IsDirectoryRole), QByteArray("managerItemIsDirectory"));
         const QModelIndex alpha = model.index(0, 0);
         QVERIFY(alpha.isValid());
         QCOMPARE(model.data(alpha, LibraryContentModel::NameRole).toString(), QString("Alpha"));
