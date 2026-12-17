@@ -148,3 +148,11 @@ The owner has confirmed that the Library UI and model fixes work in the applicat
 - Added a narrow SdContentModel proxy-index-to-path accessor with a C++ regression test; QML layout tests cover restoration wiring and use of the shared edge inset on the TabBar.
 - Corrected the Library filter translation context entry from the stale "Filter Library" source to "Filter" in the Russian catalog and added the matching source entry to the English catalog.
 - Automated tests, formatting, CI, and GUI validation have not yet been run for this change.
+
+
+### Language expansion — 2026-12-17
+
+- Added Italian and German to language-code resolution, locale auto-selection, menu selection, and onboarding resource registration.
+- Added Italian and German tour/changelog resources and expanded onboarding tests.
+- Proofread the Russian/English tour and rewrote the Russian/English 1.2.0 changelog.
+- Added Italian/German Qt catalogs. Current catalogs contain translated menu/common UI strings; untranslated diagnostic strings remain unfinished and fall back to English. Complete catalog translation and CI validation are still required before this work is ready.
