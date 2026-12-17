@@ -49,7 +49,7 @@ private slots:
                 ? QStringLiteral("Библиотека файлов SD-карты")
                 : language == QStringLiteral("it") ? QStringLiteral("Contenuto della scheda SD")
                 : language == QStringLiteral("de") ? QStringLiteral("Inhalt der SD-Karte")
-                                                    : QStringLiteral("SD-card content");
+                                                    : QStringLiteral("SD-card file library");
         QCOMPARE(steps.at(2).toMap().value(QStringLiteral("title")).toString(), sdContentTitle);
         QCOMPARE(steps.first().toMap().value(QStringLiteral("title")).toString(), firstTitle);
         QVERIFY(steps.first().toMap().value(QStringLiteral("description")).toString().contains(introMarker));
@@ -67,14 +67,16 @@ private slots:
         const QString english = content.changelogHtml();
         QVERIFY(english.contains(QStringLiteral("Version 1.2.0")));
         QVERIFY(english.contains(QStringLiteral("WHAT'S NEW")));
-        QVERIFY(english.contains(QStringLiteral("subdirectories")));
+        QVERIFY(english.contains(QStringLiteral("nested folders")));
+        QVERIFY(english.contains(QStringLiteral("prepared songs in the library")));
         QVERIFY(english.contains(QStringLiteral("The macOS version is now available in the App Store.")));
         QVERIFY(english.contains(QStringLiteral("Space now pauses and resumes")));
         content.setLanguageCode(QStringLiteral("ru"));
         const QString russian = content.changelogHtml();
         QVERIFY(russian.contains(QStringLiteral("Версия 1.2.0")));
         QVERIFY(russian.contains(QStringLiteral("ЧТО НОВОГО")));
-        QVERIFY(russian.contains(QStringLiteral("вложенных папках")));
+        QVERIFY(russian.contains(QStringLiteral("во вложенных папках")));
+        QVERIFY(russian.contains(QStringLiteral("сохранять в библиотеке")));
         QVERIFY(russian.contains(QStringLiteral("App Store")));
         QVERIFY(russian.contains(QStringLiteral("Пробел теперь ставит трек на паузу")));
         QVERIFY(english != russian);
@@ -82,9 +84,11 @@ private slots:
         content.setLanguageCode(QStringLiteral("it"));
         QVERIFY(content.changelogHtml().contains(QStringLiteral("Versione 1.2.0")));
         QVERIFY(content.changelogHtml().contains(QStringLiteral("sottocartelle")));
+        QVERIFY(content.changelogHtml().contains(QStringLiteral("brani preparati nella libreria")));
         content.setLanguageCode(QStringLiteral("de"));
         QVERIFY(content.changelogHtml().contains(QStringLiteral("Version 1.2.0")));
         QVERIFY(content.changelogHtml().contains(QStringLiteral("Unterordner")));
+        QVERIFY(content.changelogHtml().contains(QStringLiteral("in einer Bibliothek gespeichert")));
     }
 
     void unsupportedLanguageFallsBackToEnglish()
