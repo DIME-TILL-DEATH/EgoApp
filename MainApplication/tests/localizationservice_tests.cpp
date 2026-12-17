@@ -67,7 +67,7 @@ private slots:
         QVERIFY(service.setLanguage(QStringLiteral("ru")).success);
         const auto activeTranslator = factory.states.at(0);
 
-        const auto unsupported = service.setLanguage(QStringLiteral("de"));
+        const auto unsupported = service.setLanguage(QStringLiteral("es"));
         QVERIFY(!unsupported.success);
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
         QVERIFY(activeTranslator->installed);
@@ -101,12 +101,34 @@ private slots:
     {
         FakeSettingsStore settings;
         FakeLocalizationFactory factory;
-        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("de_DE"); });
+        LocalizationService service(settings, factory.factory(), [] { return QStringLiteral("es_ES"); });
 
         const auto result = service.setLanguage(QStringLiteral("autoselect"));
         QVERIFY(result.success);
         QCOMPARE(result.languageCode, QStringLiteral("en"));
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
+    }
+
+    void localizationAutoselectSupportsItalianAndGermanLocales_data()
+    {
+        QTest::addColumn<QString>("locale");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("Italian") << QStringLiteral("it_IT") << QStringLiteral("it");
+        QTest::newRow("German") << QStringLiteral("de_DE") << QStringLiteral("de");
+    }
+
+    void localizationAutoselectSupportsItalianAndGermanLocales()
+    {
+        QFETCH(QString, locale);
+        QFETCH(QString, expected);
+        FakeSettingsStore settings;
+        FakeLocalizationFactory factory;
+        LocalizationService service(settings, factory.factory(), [locale] { return locale; });
+        const auto result = service.setLanguage(QStringLiteral("autoselect"));
+        QVERIFY(result.success);
+        QCOMPARE(result.languageCode, expected);
+        QCOMPARE(service.activeLanguageCode(), expected);
+        QCOMPARE(factory.states.first()->languageCode, expected);
     }
 
     void localizationInstallFailureKeepsPreviousTranslatorInstalled()
