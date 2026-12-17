@@ -135,67 +135,52 @@ ApplicationWindow {
             id: _editorLayout
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.minimumWidth: 780
+            spacing: 0
 
-
-
-            SplitView {
-                id: _workspaceEditorsSplitView
-                objectName: "workspaceEditorsSplitView"
-                orientation: Qt.Horizontal
-                Layout.fillWidth: true
+            PlaylistManagerView {
+                id: _playlistManagerView
+                objectName: "playlistManagerView"
+                enabled: !UiCore.workspaceSelectionRequired
+                Layout.minimumWidth: 360
+                Layout.preferredWidth: _mainWindow.width * 0.42
                 Layout.fillHeight: true
-                Layout.minimumWidth: 780
-                Layout.preferredWidth: _mainWindow.width - 30
-                clip: true
+            }
 
-                handle: Rectangle {
-                    implicitWidth: 6
-                    color: palette.mid
-                    radius: 3
+            ColumnLayout {
+                id: _libraryTransferControls
+                Layout.minimumWidth: 44
+                Layout.preferredWidth: 44
+                Layout.maximumWidth: 44
+                Layout.fillHeight: true
+                spacing: 8
+
+                Button {
+                    text: "←"
+                    Layout.fillWidth: true
+                    enabled: _mediaManager.mode === 1 && _mediaManager.libraryManagerView.selectedSongCount > 0 && UiCore.currentPlaylist !== null && !UiCore.currentPlaylist.corrupted
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Copy selected Library songs to Playlist")
+                    onClicked: _mediaManager.copyToPlaylist(UiCore.currentPlaylist.playlistPath, _playlistManagerView.selectedRow >= 0 ? _playlistManagerView.selectedRow + 1 : UiCore.currentPlaylist.rowCount())
                 }
-
-                PlaylistManagerView {
-                    id: _playlistManagerView
-                    objectName: "playlistManagerView"
-                    enabled: !UiCore.workspaceSelectionRequired
-                    SplitView.minimumWidth: 360
-                    SplitView.preferredWidth: _mainWindow.width * 0.42
-                }
-
-                ColumnLayout {
-                    id: _libraryTransferControls
-                    SplitView.minimumWidth: 44
-                    SplitView.preferredWidth: 44
-                    SplitView.maximumWidth: 52
-                    spacing: 8
-
-                    Button {
-                        text: "←"
-                        Layout.fillWidth: true
-                        enabled: _mediaManager.mode === 1 && _mediaManager.libraryManagerView.selectedSongCount > 0 && UiCore.currentPlaylist !== null && !UiCore.currentPlaylist.corrupted
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Copy selected Library songs to Playlist")
-                        onClicked: _mediaManager.copyToPlaylist(UiCore.currentPlaylist.playlistPath, _playlistManagerView.selectedRow >= 0 ? _playlistManagerView.selectedRow + 1 : UiCore.currentPlaylist.rowCount())
-                    }
-                    Button {
-                        text: "→"
-                        Layout.fillWidth: true
-                        enabled: _mediaManager.mode === 1 && _playlistManagerView.hasSelectedSong && !_playlistManagerView.currentPlaylistCorrupted
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Copy selected Playlist song to Library")
-                        onClicked: _mediaManager.copyFromPlaylist(UiCore.currentPlaylist.playlistPath, _playlistManagerView.selectedFileNum)
-                    }
-                }
-
-                MediaManager {
-                    id: _mediaManager
-                    objectName: "mediaManager"
-                    enabled: !UiCore.workspaceSelectionRequired
-                    SplitView.minimumWidth: 370
-                    SplitView.fillWidth: true
+                Button {
+                    text: "→"
+                    Layout.fillWidth: true
+                    enabled: _mediaManager.mode === 1 && _playlistManagerView.hasSelectedSong && !_playlistManagerView.currentPlaylistCorrupted
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Copy selected Playlist song to Library")
+                    onClicked: _mediaManager.copyFromPlaylist(UiCore.currentPlaylist.playlistPath, _playlistManagerView.selectedFileNum)
                 }
             }
 
+            MediaManager {
+                id: _mediaManager
+                objectName: "mediaManager"
+                enabled: !UiCore.workspaceSelectionRequired
+                Layout.minimumWidth: 370
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+            }
         }
     }
 
@@ -212,9 +197,10 @@ ApplicationWindow {
         workspaceTarget: _workspaceButton
         playlistTarget: _playlistManagerView
         sdContentTarget: _mediaManager
-        playbackTarget: _playlistManagerView
-        playbackTargets: [_playlistManagerView]
-        previewTarget: _mediaManager
+        modeTabsTarget: _mediaManager.modeTabsTarget
+        playbackTarget: _playlistManagerView.track1VolumeTarget
+        playbackTargets: [_playlistManagerView.track1VolumeTarget, _playlistManagerView.track2VolumeTarget]
+        previewTarget: _mediaManager.previewVolumeTarget
         onTourCompleted: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
             showPendingChangelog();

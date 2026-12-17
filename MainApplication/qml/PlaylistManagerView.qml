@@ -13,6 +13,8 @@ Rectangle {
     readonly property int selectedRow: _listView.currentIndex
     readonly property int selectedFileNum: hasSelectedSong ? UiCore.currentPlaylist.data(UiCore.currentPlaylist.index(_listView.currentIndex, 0), PlaylistModel.FileNumRole) : -1
     property alias navigationFocusItem: _listView
+    property alias track1VolumeTarget: _track1VolumeControl
+    property alias track2VolumeTarget: _track2VolumeControl
     property var navigationController: null
     signal navigationRequested
     function focusNavigationList() {
@@ -37,6 +39,7 @@ Rectangle {
     }
 
     VolumeControl {
+        id: _track1VolumeControl
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -53,6 +56,7 @@ Rectangle {
     }
 
     VolumeControl {
+        id: _track2VolumeControl
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom

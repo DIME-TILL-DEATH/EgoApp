@@ -12,6 +12,10 @@
         "description": "Browse the files and folders on the SD card. Add WAV, MP3, or MIDI files, or drag in a folder to import its supported files and subfolders."
     },
     {
+        "title": "MEDIA and SONGS",
+        "description": "Switch between MEDIA and SONGS using these tabs. Use MEDIA to add audio and MIDI files and prepare new songs; use SONGS to browse and add already prepared EgoGig songs from your Library."
+    },
+    {
         "title": "Playlist playback volume",
         "description": "These two controls set the playback level for tracks in the songs you have assembled in your playlists."
     },

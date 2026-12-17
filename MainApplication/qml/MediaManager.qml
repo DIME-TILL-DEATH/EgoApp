@@ -8,6 +8,8 @@ Item {
     property int mode: 0
     property var navigationController: null
     property alias libraryManagerView: _libraryManagerView
+    property alias modeTabsTarget: _modeTabs
+    readonly property var previewVolumeTarget: _sdManager.wavVolumeTarget
     readonly property var navigationFocusItem: mode === 0 ? _sdManager.navigationFocusItem : _libraryManagerView.navigationFocusItem
     signal navigationRequested
 

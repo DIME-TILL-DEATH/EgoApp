@@ -8,6 +8,7 @@ import QtQuick.Dialogs as QmlDialogs
 Item {
     id: _root
     property alias navigationFocusItem: _treeView
+    property alias wavVolumeTarget: _wavVolumeControl
     property var navigationController: null
     signal navigationRequested
     function focusNavigationList() {
@@ -29,6 +30,7 @@ Item {
             SoundCore.PlayPause(SoundPlayer.PlaySd, _itemSelectionModel.currentIndex);
     }
     VolumeControl {
+        id: _wavVolumeControl
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -55,18 +57,11 @@ Item {
 
             spacing: 5
 
-            Label {
-                text: qsTr("Filter:")
-                Layout.leftMargin: AppGlobals.editorEdgeInset
-
-                Layout.preferredHeight: parent.height
-
-                verticalAlignment: Label.AlignVCenter
-            }
-
             TextField {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 70
+                Layout.leftMargin: AppGlobals.editorEdgeInset
+                placeholderText: qsTr("Filter MEDIA")
 
                 onTextEdited: {
                     UiCore.sdContentModel.filterString = text;

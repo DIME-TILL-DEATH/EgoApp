@@ -982,11 +982,6 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         </message>
         <message>
             <location filename="../LibraryManagerView.qml"/>
-            <source>Filter:</source>
-            <translation>Фильтр:</translation>
-        </message>
-        <message>
-            <location filename="../LibraryManagerView.qml"/>
             <source>Filter Library</source>
             <translation>Фильтр библиотеки</translation>
         </message>
@@ -1075,8 +1070,8 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         <name>SDContentManagerView</name>
         <message>
             <location filename="../SDContentManagerView.qml"/>
-            <source>Filter:</source>
-            <translation>Фильтр:</translation>
+            <source>Filter MEDIA</source>
+            <translation>Фильтр MEDIA</translation>
         </message>
         <message>
             <location filename="../SDContentManagerView.qml"/>

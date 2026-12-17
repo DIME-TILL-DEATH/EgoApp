@@ -189,7 +189,6 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: 30
-            Label { text: qsTr("Filter:") }
             TextField { Layout.fillWidth: true; placeholderText: qsTr("Filter Library"); onTextEdited: UiCore.libraryManager.proxyModel.filterString = text }
             Button { text: qsTr("Expand all"); onClicked: _treeView.expandRecursively(0) }
             Button { text: qsTr("Collapse all"); onClicked: _treeView.collapseRecursively(0) }
