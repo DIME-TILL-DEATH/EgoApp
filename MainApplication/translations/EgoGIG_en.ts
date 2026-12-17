@@ -80,7 +80,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>What’s new in EgoGig</source>
+        <source>What’s new in EgoGIG</source>
         <translation>What’s new in EgoGig</translation>
     </message>
     <message>
@@ -88,7 +88,7 @@
         <translation>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</translation>
     </message>
     <message>
-        <source>What’s new in EgoGig %1</source>
+        <source>What’s new in EgoGIG %1</source>
         <translation>What’s new in EgoGig %1</translation>
     </message>
     <message>
@@ -140,12 +140,12 @@
     </message>
     <message>
         <location filename="../MainMenu.qml" line="73"/>
-        <source>AMT web site</source>
+        <source>AMT website</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="84"/>
-        <source>EgoGig web page</source>
+        <source>EgoGIG website</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -324,7 +324,7 @@
     <name>QObject</name>
     <message>
         <location filename="../sdcontentmodel.cpp" line="144"/>
-        <source>Folder already exist</source>
+        <source>Folder already exists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -339,7 +339,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="67"/>
-        <source>Playlist already exist</source>
+        <source>Playlist already exists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -352,7 +352,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="247"/>
-        <source> track 1 not settled</source>
+        <source> track 1 is not set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -362,7 +362,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="255"/>
-        <source> track1 contains non latin symbols.</source>
+        <source> track 1 contains non-Latin characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -372,7 +372,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
-        <source> track2 contains non latin symbols.</source>
+        <source> track 2 contains non-Latin characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -590,7 +590,7 @@
     <message><source> has no linked tracks</source><translation> has no linked tracks</translation></message>
     <message><source> has an invalid workspace path: </source><translation> has an invalid workspace path: </translation></message>
     <message><source> not found: </source><translation> not found: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> contains non latin symbols.</translation></message>
+    <message><source> contains non-Latin characters.</source><translation> contains non latin symbols.</translation></message>
     <message><source>track 1</source><translation>track 1</translation></message>
     <message><source>track 2</source><translation>track 2</translation></message>
 </context>

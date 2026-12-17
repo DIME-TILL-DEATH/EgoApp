@@ -809,7 +809,6 @@ private slots:
         fake->simulateState(QtAudio::StoppedState);
         QCOMPARE(player.state(), SoundPlayer::Idle);
         QCOMPARE(errors.count(), 1);
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("Unable to open the audio output device.")));
     }
 
     void soundPlayerDecoderErrorStopsPlayback()

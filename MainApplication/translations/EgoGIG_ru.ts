@@ -13,7 +13,7 @@
         <source>Ok</source>
         <translation>ОК</translation>
     </message>
-    <message><source>Playlist check / loading results</source><translation>Результаты проверки / загрузки плейлиста</translation></message>
+    <message><source>Playlist check and loading results</source><translation>Результаты проверки и загрузки плейлиста</translation></message>
 </context>
 <context>
     <name>Main</name>
@@ -81,7 +81,7 @@
         <translation>Ошибка!</translation>
     </message>
     <message>
-        <source>What’s new in EgoGig</source>
+        <source>What’s new in EgoGIG</source>
         <translation>Что нового в EgoGig</translation>
     </message>
     <message>
@@ -89,7 +89,7 @@
         <translation>В этой версии появился встроенный обзор приложения и подготовлен механизм заметок к выпускам. В дальнейшем здесь будут отображаться изменения после обновления приложения.</translation>
     </message>
     <message>
-        <source>What’s new in EgoGig %1</source>
+        <source>What’s new in EgoGIG %1</source>
         <translation>Что нового в EgoGig %1</translation>
     </message>
     <message>
@@ -141,13 +141,13 @@
     </message>
     <message>
         <location filename="../MainMenu.qml" line="73"/>
-        <source>AMT web site</source>
-        <translation>Вэб-сайт AMT</translation>
+        <source>AMT website</source>
+        <translation>Сайт AMT</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="84"/>
-        <source>EgoGig web page</source>
-        <translation>Вэб страница EgoGIG</translation>
+        <source>EgoGIG website</source>
+        <translation>Сайт EgoGIG</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="99"/>
@@ -202,7 +202,7 @@
         <source>Desktop application\nVersion: %1\n© %2</source>
         <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
     </message>
-    <message><source>System default</source><translation>Системный по умолчанию</translation></message>
+    <message><source>System default</source><translation>Язык системы</translation></message>
     <message>
         <source>Start application tour</source>
         <translation>Начать обзор приложения</translation>
@@ -302,22 +302,22 @@
     <name>QObject</name>
     <message>
         <location filename="../sdcontentmodel.cpp" line="144"/>
-        <source>Folder already exist</source>
+        <source>Folder already exists</source>
         <translation>Папка уже существует</translation>
     </message>
     <message>
         <location filename="../soundcore.cpp" line="82"/>
         <source>Track1 not found!</source>
-        <translation>Трек1 не найден!</translation>
+        <translation>Трек 1 не найден!</translation>
     </message>
     <message>
         <location filename="../soundcore.cpp" line="83"/>
         <source>Track2 not found!</source>
-        <translation>Трек2 не найден!</translation>
+        <translation>Трек 2 не найден!</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="67"/>
-        <source>Playlist already exist</source>
+        <source>Playlist already exists</source>
         <translation>Плейлист уже существует</translation>
     </message>
     <message>
@@ -330,8 +330,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="247"/>
-        <source> track 1 not settled</source>
-        <translation> трек 1 не установлен</translation>
+        <source> track 1 is not set</source>
+        <translation> трек 1 не задан</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="249"/>
@@ -340,8 +340,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="255"/>
-        <source> track1 contains non latin symbols.</source>
-        <translation> трек1 содержит не латинские символы.</translation>
+        <source> track 1 contains non-Latin characters.</source>
+        <translation> трек 1 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="262"/>
@@ -350,8 +350,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
-        <source> track2 contains non latin symbols.</source>
-        <translation> трек2 содержит не латинские символы.</translation>
+        <source> track 2 contains non-Latin characters.</source>
+        <translation> трек 2 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="272"/>
@@ -634,7 +634,7 @@
     <message><source> has no linked tracks</source><translation> не содержит назначенных дорожек</translation></message>
     <message><source> has an invalid workspace path: </source><translation> содержит некорректный путь в рабочей папке: </translation></message>
     <message><source> not found: </source><translation> не найден: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> содержит символы не из латиницы.</translation></message>
+    <message><source> contains non-Latin characters.</source><translation> содержит символы не из латиницы.</translation></message>
     <message><source>track 1</source><translation>трек 1</translation></message>
     <message><source>track 2</source><translation>трек 2</translation></message>
 </context>

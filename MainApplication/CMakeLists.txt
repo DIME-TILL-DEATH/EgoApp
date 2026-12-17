@@ -96,6 +96,8 @@ qt_add_lrelease(
     TS_FILES
         "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_en.ts"
         "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_ru.ts"
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_it.ts"
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_de.ts"
     QM_FILES_OUTPUT_VARIABLE EGOGIG_TRANSLATION_QM_FILES
 )
 
@@ -112,6 +114,8 @@ qt_add_lupdate(
     TS_FILES
         "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_en.ts"
         "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_ru.ts"
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_it.ts"
+        "${CMAKE_CURRENT_SOURCE_DIR}/translations/EgoGIG_de.ts"
     SOURCES ${EGOGIG_TRANSLATION_SOURCES}
     LUPDATE_TARGET egogig_mainapp_lupdate
     OPTIONS -no-obsolete -extensions c,c++,cc,cpp,cxx,h,h++,hh,hpp,hxx,qml

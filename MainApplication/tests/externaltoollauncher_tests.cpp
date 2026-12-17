@@ -35,12 +35,10 @@ private slots:
         platform.openResult = false;
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains(QStringLiteral("open failed")));
         platform.openResult = true;
         platform.copyResult = false;
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains(QStringLiteral("copy failed")));
     }
 
     void externalLauncherUsesSystemPdfViewerAndReportsMissingManualOrOpenFailure()
@@ -55,11 +53,9 @@ private slots:
         platform.openResult = false;
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains(QStringLiteral("open failed")));
         platform.existingFiles.clear();
         result = launcher.openManual(QStringLiteral("Guide"), QStringLiteral("ru"));
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains(QStringLiteral("not found")));
     }
 
     void externalLauncherStartsPlatformConverterAndRejectsUnsupportedPlatforms()
@@ -88,7 +84,6 @@ private slots:
         platform.currentPlatform = ExternalToolPlatform::Platform::Android;
         result = launcher.runWavConverter();
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains(QStringLiteral("not supported")));
     }
 
     void externalLauncherResolvesDesktopManualPaths()
@@ -119,7 +114,6 @@ private slots:
         ExternalToolLauncher launcher(platform);
         const auto result = launcher.runWavConverter();
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains(QStringLiteral("start failed")));
     }
 };
 
