@@ -78,7 +78,7 @@ private slots:
         QVERIFY(russian.contains(QStringLiteral("во вложенных папках")));
         QVERIFY(russian.contains(QStringLiteral("сохранять в библиотеке")));
         QVERIFY(russian.contains(QStringLiteral("App Store")));
-        QVERIFY(russian.contains(QStringLiteral("Пробел теперь ставит трек на паузу")));
+        QVERIFY(russian.contains(QStringLiteral("Пробел теперь приостанавливает и возобновляет воспроизведение")));
         QVERIFY(english != russian);
 
         content.setLanguageCode(QStringLiteral("it"));
