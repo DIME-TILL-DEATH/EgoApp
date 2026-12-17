@@ -54,6 +54,13 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
     }
 
     const QFileInfo fileInfo(fileSystemModel->filePath(sourceIndex));
+    if (fileInfo.isDir())
+    {
+        if (filterRegularExpression().pattern().isEmpty())
+            return true;
+        return fileInfo.fileName().contains(filterRegularExpression(), nullptr);
+    }
+
     if (fileInfo.isFile())
     {
         const QString suffix = fileInfo.suffix();
@@ -107,6 +114,7 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     setReadOnly(false);
     m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);
     m_sdProxyModel.setDynamicSortFilter(true);
+    m_sdProxyModel.setRecursiveFilteringEnabled(true);
 
     connect(&m_wavImportQueue, &WavImportQueue::decodingStarted, this, &SdContentModel::decodingStarted);
     connect(&m_wavImportQueue, &WavImportQueue::decodingUpdated, this, &SdContentModel::decodingUpdated);

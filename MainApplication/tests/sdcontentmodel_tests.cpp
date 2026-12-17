@@ -1518,7 +1518,10 @@ private slots:
         const QString plusPath = QDir(songsPath).filePath("track+2.wav");
         const QString dottedPath = QDir(songsPath).filePath("track.3.wav");
         const QString otherPath = QDir(songsPath).filePath("other.wav");
-        for (const QString &path : { parenthesizedPath, plusPath, dottedPath, otherPath })
+        const QString artistPath = QDir(songsPath).filePath("Artist");
+        QVERIFY(QDir().mkpath(artistPath));
+        const QString nestedTrackPath = QDir(artistPath).filePath("nested-track.wav");
+        for (const QString &path : { parenthesizedPath, plusPath, dottedPath, otherPath, nestedTrackPath })
         {
             QFile file(path);
             QVERIFY(file.open(QIODevice::WriteOnly));
@@ -1529,6 +1532,15 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
         for (const QString &path : { parenthesizedPath, plusPath, dottedPath, otherPath })
             QTRY_VERIFY_WITH_TIMEOUT(model.index(path).isValid(), 5000);
+        model.setFilterString("nested");
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, nestedTrackPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, artistPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, otherPath).isValid());
+
+        model.setFilterString("Art");
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, artistPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, otherPath).isValid());
+
         model.setFilterString("TRACK(");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, parenthesizedPath).isValid(), 5000);
         QVERIFY(!proxyIndexForPath(model, plusPath).isValid());
