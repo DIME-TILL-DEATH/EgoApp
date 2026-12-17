@@ -22,6 +22,14 @@ private slots:
                                  << QStringLiteral("знакомство с приложением")
                                  << QStringLiteral("Громкость композиций плейлиста")
                                  << QStringLiteral("Громкость предпрослушивания библиотеки");
+        QTest::newRow("Italian") << QStringLiteral("it") << QStringLiteral("Cartella di lavoro")
+                                 << QStringLiteral("Benvenuto")
+                                 << QStringLiteral("Livelli di riproduzione")
+                                 << QStringLiteral("Livelli di riproduzione");
+        QTest::newRow("German") << QStringLiteral("de") << QStringLiteral("Arbeitsordner")
+                                 << QStringLiteral("Willkommen")
+                                 << QStringLiteral("Wiedergabelautstärke")
+                                 << QStringLiteral("Wiedergabelautstärke");
     }
 
     void providesLocalizedTourSteps()
@@ -63,16 +71,23 @@ private slots:
         const QString russian = content.changelogHtml();
         QVERIFY(russian.contains(QStringLiteral("Версия 1.2.0")));
         QVERIFY(russian.contains(QStringLiteral("ЧТО НОВОГО")));
-        QVERIFY(russian.contains(QStringLiteral("поддиректориях")));
+        QVERIFY(russian.contains(QStringLiteral("вложенных папках")));
         QVERIFY(russian.contains(QStringLiteral("App Store")));
         QVERIFY(russian.contains(QStringLiteral("Пробел теперь ставит трек на паузу")));
         QVERIFY(english != russian);
+
+        content.setLanguageCode(QStringLiteral("it"));
+        QVERIFY(content.changelogHtml().contains(QStringLiteral("Versione 1.2.0")));
+        QVERIFY(content.changelogHtml().contains(QStringLiteral("sottocartelle")));
+        content.setLanguageCode(QStringLiteral("de"));
+        QVERIFY(content.changelogHtml().contains(QStringLiteral("Version 1.2.0")));
+        QVERIFY(content.changelogHtml().contains(QStringLiteral("Unterordner")));
     }
 
     void unsupportedLanguageFallsBackToEnglish()
     {
         OnboardingContent content;
-        content.setLanguageCode(QStringLiteral("de"));
+        content.setLanguageCode(QStringLiteral("es"));
         QCOMPARE(content.languageCode(), QStringLiteral("en"));
         QCOMPARE(content.tourSteps().size(), 6);
         QVERIFY(content.changelogHtml().contains(QStringLiteral("Version 1.2.0")));
