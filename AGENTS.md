@@ -90,6 +90,11 @@ Baseline observed during the 2026-11-29 review (EgoGIG `main`, commit `0de5fa0ed
 ## Workflow
 Before continuing planned work, read the root `HANDOFF.md` and verify its status against the current branch. Keep it updated with each coherent implementation group. Trace data flow before editing; keep changes local; add tests; test Debug/Release for resource-lifetime changes; update docs. Report changes, checks, and limitations.
 
+## Testing philosophy
+- Tests must protect backend/domain behavior and integration between collaborating objects: persistence, filesystem safety, model/view contracts, state transitions, ownership/lifetimes, and end-to-end data flow.
+- Do not assert exact user-facing wording, translations, changelog copy, labels, or other presentation text. Such content changes frequently and copy checks create brittle, low-value failures. Keep tests focused on observable behavior and structured results rather than message wording.
+- For failure paths, assert the failure state and important side effects (for example source/destination preservation), not the exact diagnostic sentence.
+
 ## Checklist
 - [ ] Source data survives failures.
 - [ ] Filesystem errors and media removal are handled.

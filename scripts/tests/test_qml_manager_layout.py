@@ -3,13 +3,10 @@ from __future__ import annotations
 
 import pathlib
 import unittest
-import xml.etree.ElementTree as ET
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 QML = ROOT / "MainApplication" / "qml"
-TRANSLATIONS = ROOT / "MainApplication" / "translations" / "EgoGIG_ru.ts"
-SOURCE_TRANSLATIONS = ROOT / "MainApplication" / "translations" / "EgoGIG_en.ts"
 
 
 class ManagerLayoutTests(unittest.TestCase):
@@ -46,7 +43,6 @@ class ManagerLayoutTests(unittest.TestCase):
     def test_sd_volume_control_is_inside_sd_view(self) -> None:
         sd = self.read("SDContentManagerView.qml")
         self.assertEqual(sd.count("VolumeControl {"), 1)
-        self.assertIn('label: "WAV"', sd)
         self.assertIn("anchors.rightMargin: 48", sd)
 
     def test_library_volume_controls_do_not_compete_with_player_row(self) -> None:
@@ -138,59 +134,6 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertIn("function selectRange(row)", library)
         self.assertNotIn("} else if (modifiers & Qt.ControlModifier)", library)
 
-    def test_manager_button_labels_have_russian_translations(self) -> None:
-        root = ET.parse(TRANSLATIONS).getroot()
-        contexts = {
-            context.findtext("name"): {
-                message.findtext("source"): message.findtext("translation")
-                for message in context.findall("message")
-            }
-            for context in root.findall("context")
-        }
-        expected = {
-            "PlaylistManagerView": {
-                "Playlist:", "No playlist selected", "Manage playlists…", "ADD SONG",
-                "DELETE SONG", "CHECK", "Play next", "Set link", "Clear", "EGO player",
-                "Damaged playlist",
-                "This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.",
-                "Remove song?", "Do you really want to delete song?",
-            },
-            "LibraryManagerView": {
-                "Some songs were not copied", "Filter", "Expand all",
-                "Collapse all", "Automatically assign name", "ADD FOLDER", "RENAME",
-                "DELETE", "LIBRARY player", "Enter folder name", "Rename Library item",
-                "Enter song filename", "Overwrite?",
-                "A song with this name already exists. Replace it?",
-                "Delete Library items?",
-                "Delete the selected files and folders? Folder contents will also be deleted.",
-                "Some items could not be deleted", "Operation completed with errors",
-            },
-            "SDContentManagerView": {
-                "Filter", "Expand all", "Collapse all", "＋ Add to SONGS",
-                "Set track 1 link", "Set track 2 link", "ADD FOLDER", "ADD WAV",
-                "ADD MIDI", "DELETE", "WAV player", "Enter folder name",
-                "Some names may not display correctly",
-                "These files were copied successfully, but the device may not display some names correctly:\n%1\n\nCyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.",
-                "Remove item?", "Delete object: %1?",
-            },
-        }
-        self.assertEqual(contexts["LibraryManagerView"]["Filter"], "Фильтр")
-        source_root = ET.parse(SOURCE_TRANSLATIONS).getroot()
-        source_contexts = {
-            context.findtext("name"): {
-                message.findtext("source"): message.findtext("translation")
-                for message in context.findall("message")
-            }
-            for context in source_root.findall("context")
-        }
-        self.assertEqual(source_contexts["LibraryManagerView"]["Filter"], "Filter")
-        for context, sources in expected.items():
-            with self.subTest(context=context):
-                self.assertTrue(sources.issubset(contexts.get(context, {}).keys()))
-                for source in sources:
-                    self.assertTrue(contexts[context][source].strip(), f"Empty translation: {context}/{source}")
-
-
     def test_sd_tree_restores_expansion_by_folder_path_after_filtering(self) -> None:
         sd = self.read("SDContentManagerView.qml")
         for token in (
@@ -233,7 +176,6 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertIn("directoryForIndex(index)", library)
         self.assertIn("libraryDropPosition", playlist)
         self.assertIn("libraryDropIndicator", playlist)
-        self.assertNotIn('" songs"', library)
 
 
 if __name__ == "__main__":

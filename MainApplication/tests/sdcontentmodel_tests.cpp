@@ -1075,7 +1075,6 @@ private slots:
         QVERIFY(!outputState->committed);
         QCOMPARE(outputState->commitCalls, 0);
         QVERIFY(!errors.isEmpty());
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("injected MIDI source read failure")));
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath("track.mid")));
 
         QFile preservedSource(sourcePath);
@@ -1302,10 +1301,6 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QVERIFY(!errors.isEmpty());
         QVERIFY(warnings.isEmpty());
-        QVERIFY(errors.first().first().toString().contains(
-                QStringLiteral("Some copied filenames may not display correctly")));
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("SONGS/Трек.mid")));
-
         QFile importedMidi(QDir(songsPath).filePath("Трек.mid"));
         QVERIFY(importedMidi.open(QIODevice::ReadOnly));
         QCOMPARE(importedMidi.readAll(), QByteArray("valid midi"));
@@ -1629,7 +1624,6 @@ private slots:
         model.addContent(proxyIndexForPath(model, songsPath), { QUrl::fromLocalFile(sourcePath) });
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
         QCOMPARE(errors.count(), 1);
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("File already exists: track.wav")));
         QFile preservedDestination(destinationPath);
         QVERIFY(preservedDestination.open(QIODevice::ReadOnly));
         QCOMPARE(preservedDestination.readAll(), QByteArray("old destination"));
@@ -1684,13 +1678,6 @@ private slots:
 
         QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 15000);
         QCOMPARE(errors.count(), 1);
-        const QString summary = errors.first().first().toString();
-        QVERIFY(summary.contains(QStringLiteral("1 skipped")));
-        QVERIFY(summary.contains(QStringLiteral("2 failed")));
-        QVERIFY(summary.contains(QStringLiteral("collision.wav")));
-        QVERIFY(summary.contains(QStringLiteral("first.wav")));
-        QVERIFY(summary.contains(QStringLiteral("second.wav")));
-
         QFile preservedCollision(collisionPath);
         QVERIFY(preservedCollision.open(QIODevice::ReadOnly));
         QCOMPARE(preservedCollision.readAll(), QByteArray("keep existing"));
@@ -1769,7 +1756,6 @@ private slots:
         QVERIFY(!QFileInfo::exists(QDir(songsPath).filePath(QStringLiteral("bad🎵.mid"))));
         QCOMPARE(warnings.count(), 0);
         QCOMPARE(errors.count(), 1);
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("Invalid EgoGIG filename: bad🎵.mid")));
 
         QFile preservedSource(sourcePath);
         QVERIFY(preservedSource.open(QIODevice::ReadOnly));
@@ -1800,7 +1786,6 @@ private slots:
         QVERIFY(!QFileInfo::exists(QDir(workspace.path()).filePath(QStringLiteral("SONGS/Artist🎵/track.mid"))));
         QCOMPARE(warnings.count(), 0);
         QCOMPARE(errors.count(), 1);
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("Invalid EgoGIG filename: Artist🎵")));
         QVERIFY(QFileInfo::exists(sourcePath));
     }
 
@@ -1869,7 +1854,6 @@ private slots:
         QVERIFY(!QFileInfo::exists(QDir(invalidDirectory).filePath(QStringLiteral("track.mid"))));
         QCOMPARE(warnings.count(), 0);
         QCOMPARE(errors.count(), 1);
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("Invalid EgoGIG filename: Artist🎵")));
         QVERIFY(QFileInfo::exists(sourcePath));
     }
 };
