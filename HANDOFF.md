@@ -167,3 +167,9 @@ The owner has confirmed that the Library UI and model fixes work in the applicat
 - The CI matrix now builds/runs 25 Qt Test targets. The existing model, service, and application integration suites remain enabled; this change removes only copy assertions and brittle message wording checks.
 - Linux-only ccache, four parallel compile jobs, and the corrected non-empty CMake argument array remain in place. macOS uses the native compiler without ccache; Windows Visual Studio builds do not use CMake's compiler-launcher cache.
 - PR #73 remains Draft and targets `feature/library-manager-ui`; PR #72 remains untouched. CI for this latest test-scope change is pending. No runtime GUI validation is claimed.
+
+### Release build trigger correction — 2026-12-17
+
+- Added `master` to the CI workflow's push branch filter. The existing `release-build` job condition already enables Release packaging for pushes to `master` and pull requests targeting `dev` or `master`; previously the push-to-master condition could never be reached because the workflow did not trigger on that branch.
+- Feature-branch pushes remain outside the push filter, and pull requests targeting feature branches still skip the Release matrix by design. PRs targeting `dev` or `master` continue to run it.
+- This is a workflow configuration/documentation change; no application tests or GUI validation were needed. A future push to `master` or PR targeting `dev`/ `master` will exercise the Release matrix.
