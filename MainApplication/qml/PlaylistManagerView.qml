@@ -16,7 +16,30 @@ Rectangle {
     property alias track1VolumeTarget: _track1VolumeControl
     property alias track2VolumeTarget: _track2VolumeControl
     property var navigationController: null
+    property bool libraryDropActive: false
+    property int libraryDropPosition: -1
+    property real libraryDropIndicatorY: 0
+    signal librarySongsDropped(var songPaths, int insertionPosition)
     signal navigationRequested
+    function updateLibraryDropPosition(drag) {
+        if (!drag.source || drag.source.isLibraryDrag !== true || UiCore.currentPlaylist === null)
+            return;
+        var contentY = drag.y + _listView.contentY;
+        var row = _listView.indexAt(drag.x, contentY);
+        if (row < 0) {
+            _root.libraryDropPosition = UiCore.currentPlaylist.rowCount();
+            _root.libraryDropIndicatorY = _listView.height - 2;
+        } else {
+            var item = _listView.itemAtIndex(row);
+            var after = item !== null && contentY > item.y + item.height / 2;
+            _root.libraryDropPosition = row + (after ? 1 : 0);
+            _root.libraryDropIndicatorY = item !== null
+                ? item.y - _listView.contentY + (after ? item.height : 0)
+                : 0;
+        }
+        _root.libraryDropActive = true;
+    }
+
     function focusNavigationList() {
         _listView.forceActiveFocus(Qt.TabFocusReason);
     }
@@ -202,9 +225,13 @@ Rectangle {
 
                             property Item dragParent: _delegateRoot
                             property int visualIndex: _delegateRoot.visualIndex
+                            property bool isPlaylistDrag: true
+                            property string sourcePlaylistPath: UiCore.currentPlaylist ? UiCore.currentPlaylist.playlistPath : ""
+                            property int sourceFileNum: fileNum
 
                             Drag.active: _mouseAreaDrag.drag.active
                             Drag.source: _thing
+                            Drag.keys: ["ego-playlist-song"]
                             Drag.hotSpot.x: width / 2
                             Drag.hotSpot.y: height / 2
 
@@ -317,6 +344,40 @@ Rectangle {
                                 }
                             }
                         }
+                    }
+                }
+
+                DropArea {
+                    id: _libraryPlaylistDropArea
+                    parent: _listView
+                    anchors.fill: _listView
+                    z: 100
+                    keys: ["ego-library-song"]
+
+                    onEntered: function(drag) { _root.updateLibraryDropPosition(drag); }
+                    onPositionChanged: function(drag) { _root.updateLibraryDropPosition(drag); }
+                    onExited: {
+                        _root.libraryDropActive = false;
+                        _root.libraryDropPosition = -1;
+                    }
+                    onDropped: function(drag) {
+                        if (!drag.source || drag.source.isLibraryDrag !== true)
+                            return;
+                        if (UiCore.currentPlaylist !== null && drag.source.songPaths.length > 0)
+                            _root.librarySongsDropped(drag.source.songPaths, _root.libraryDropPosition);
+                        _root.libraryDropActive = false;
+                        _root.libraryDropPosition = -1;
+                    }
+
+                    Rectangle {
+                        id: _libraryDropIndicator
+                        x: 0
+                        y: _root.libraryDropIndicatorY
+                        width: parent.width
+                        height: 2
+                        color: palette.highlight
+                        visible: _root.libraryDropActive
+                        z: 2
                     }
                 }
 

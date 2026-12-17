@@ -42,7 +42,7 @@
 - `LibraryContentModel` provides the hierarchical `LIBRARY/` tree; `LibraryManager` exposes folder CRUD, safe copy/overwrite, batch transfer, automatic filename suggestions, and playback path resolution.
 - The persistent `MediaManager` host switches between MEDIA and SONGS without Loader; both views stay instantiated and preserve their state. The SD-only component is `SDContentManagerView.qml`; the playlist component is `PlaylistManagerView.qml`.
 - `LibraryManagerView.qml` implements extended selection (click, Ctrl-click, Shift-range, Ctrl+A), folder creation, single-item rename, grouped delete, automatic/manual naming, explicit Yes/No overwrite, ordered partial-success transfers, and error-only batch reports. Playlist selection remains single-select.
-- The central arrows copy Library → Playlist after the selected row (or append) and Playlist → Library for the one selected playlist song. Both directions are copy-only.
+- The central arrows copy Library → Playlist after the selected row (or append) and Playlist → Library for the one selected playlist song. Both directions are copy-only. Cross-view drag-and-drop now uses separate drag keys and the existing transfer APIs; Library → Playlist shows an insertion stripe and inserts at the hovered row, while Playlist → Library targets the folder under the pointer and reuses the existing naming/overwrite flow. The in-playlist reorder path is preserved.
 - The Library player reuses the shared two-stream engine, with independent persisted track-1/track-2 controls and explicit playback commands. Selecting a song never starts playback.
 - UI follow-up (2026-12-17): restored the resizable SplitView between PlaylistManagerView and MediaManager. The fixed 44 px Library ↔ Playlist transfer controls now live inside LibraryManagerView, with an 8 px gap before its tree/content. Both manager trees use the concise `Filter` placeholder. The onboarding TabBar explanation is positioned directly below the MEDIA/SONGS tabs; the separate right-side preview-volume slide was removed, and the remaining volume slide explains that each editor has its own playback level. `editorEdgeInset` was renamed to `defaultEdgeInset` at all current QML use sites. Owner requested no new PR and no tests/CI for these small UI-only changes.
 - SD filter follow-up (2026-12-17): enabled recursive filtering in SdProxyModel and made directory names participate in the same case-insensitive literal-prefix match as file names. Matching descendants keep their ancestor directories visible; the fixed SONGS workspace root remains visible. Extended the existing SD filter regression test for nested matches and directory-name matches. Updated the SD filter placeholder translation and added a mandatory QML-only translation rule to AGENTS.md. Automated checks were not run for this change.
@@ -56,7 +56,7 @@
 
 ## Next action
 
-The owner has confirmed that the Library UI and model fixes work in the application, including path-based SD folder-expansion restoration. The display-compatibility warning now explains the firmware requirement without referring to a planned or unavailable release; the onboarding tour update has also been confirmed complete by the owner. Automated checks and GUI validation for this wording/documentation update have not been run. Next, continue the documented drag-and-drop investigation for Library ↔ Playlist and the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+The owner has confirmed that the Library UI and model fixes work in the application, including path-based SD folder-expansion restoration. The display-compatibility warning now explains the firmware requirement without referring to a planned or unavailable release; the onboarding tour update has also been confirmed complete by the owner. Automated checks and GUI validation for this wording/documentation update have not been run. Next, continue the documented investigation of drops directly into the SD content-manager pane; Library ↔ Playlist drag-and-drop is implemented but awaits CI and GUI validation. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
 
 
 ### Library proxy-model refinement
@@ -114,6 +114,14 @@ The owner has confirmed that the Library UI and model fixes work in the applicat
 - Changed the Library and SD filter placeholders from "Filter Library" to "Filter"; the Russian translations were updated in the matching QML contexts and the source catalog.
 - Updated the manager layout regression test to assert the TabBar insets and the current filter source strings.
 - Automated checks and GUI visual validation have not yet been run for this refinement.
+
+
+### Library ↔ Playlist drag-and-drop — 2026-12-17
+
+- Added cross-view drag metadata and distinct keys without replacing the existing PlaylistManagerView reorder gesture.
+- Library → Playlist sends the selected Library song paths through the existing ordered batch-copy API, with an insertion stripe at the hovered row or append position.
+- Playlist → Library sends the dragged playlist record to the Library folder under the pointer, reusing automatic/manual naming and overwrite confirmation.
+- The arrow buttons remain available. Automated CI and GUI validation have not yet been run.
 
 
 ### SD filename display-compatibility wording — 2026-12-17

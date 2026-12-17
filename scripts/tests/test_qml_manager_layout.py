@@ -207,5 +207,34 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertIn("UiCore.sdContentModel.filterString.length > 0", sd)
 
 
+    def test_playlist_library_drag_and_drop_is_additive(self) -> None:
+        playlist = self.read("PlaylistManagerView.qml")
+        library = self.read("LibraryManagerView.qml")
+
+        # Keep the existing in-playlist drag proxy and reorder operations intact.
+        self.assertIn("var from = drag.source.visualIndex;\n                                var to = _thing.visualIndex;\n                                _visualModel.items.move(from, to);", playlist)
+        self.assertIn("if (!UiCore.currentPlaylist.moveSong(from, to))\n                                _visualModel.items.move(to, from);", playlist)
+        self.assertIn("Drag.keys: [\"ego-playlist-song\"]", playlist)
+        self.assertIn("property bool isPlaylistDrag: true", playlist)
+        self.assertIn("property int sourceFileNum: fileNum", playlist)
+        self.assertIn("property string sourcePlaylistPath:", playlist)
+
+        # Library drags carry the current selected song set and use a separate key.
+        self.assertIn("Drag.keys: [\"ego-library-song\"]", library)
+        self.assertIn("property bool isLibraryDrag: true", library)
+        self.assertIn("property var songPaths:", library)
+        self.assertIn("_root.librarySongsDropped(drag.source.songPaths, _root.libraryDropPosition)", playlist)
+        self.assertIn("onLibrarySongsDropped(songPaths, insertionPosition)", self.read("Main.qml"))
+        self.assertIn("libraryManager.copySongsToPlaylist(paths, playlistPath, insertionPosition)", library)
+
+        # Playlist drops use the existing safe copy/overwrite flow and destination folder.
+        self.assertIn("copyFromPlaylist(drag.source.sourcePlaylistPath, drag.source.sourceFileNum, directory)", library)
+        self.assertIn("pendingLibraryDirectory", library)
+        self.assertIn("directoryForIndex(index)", library)
+        self.assertIn("libraryDropPosition", playlist)
+        self.assertIn("libraryDropIndicator", playlist)
+        self.assertNotIn('" songs"', library)
+
+
 if __name__ == "__main__":
     unittest.main()

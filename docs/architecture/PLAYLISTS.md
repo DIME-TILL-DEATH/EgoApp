@@ -14,7 +14,7 @@
 - Emit `dataChanged()` with the exact roles affected by a song update.
 - Validate row/count boundaries without overflow.
 - Every mutation entry point rejects a corrupted playlist before preparing changes; persistence retains a final defensive guard.
-- `setLink()` and `setPlayNext()` return success and reject indexes belonging to another model. A failed source-model move restores the QML drag proxy's visual order.
+- `setLink()` and `setPlayNext()` return success and reject indexes belonging to another model. A failed source-model move restores the QML drag proxy's visual order. Cross-view Library drops use a separate drag key and are handled before the unchanged in-playlist reorder path; the playlist reorder payload and visual-model move semantics remain unchanged.
 
 ## Nested playlist directories
 

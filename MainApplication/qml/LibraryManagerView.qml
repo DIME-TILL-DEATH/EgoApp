@@ -16,6 +16,8 @@ Item {
     property string pendingPlaylistPath: ""
     property int pendingFileNum: -1
     property string pendingFileName: ""
+    property string pendingLibraryDirectory: ""
+    property bool libraryDragActive: false
     property int selectionRevision: 0
     readonly property int selectedSongCount: {
         selectionRevision;
@@ -103,8 +105,8 @@ Item {
         SoundCore.playPauseLibrary(info.track1Path, info.track2Path, info.songName, relativePath);
     }
 
-    function copyToPlaylist(playlistPath, insertionPosition) {
-        var paths = selectedSongPaths();
+    function copyToPlaylist(playlistPath, insertionPosition, draggedSongPaths) {
+        var paths = draggedSongPaths && draggedSongPaths.length > 0 ? draggedSongPaths : selectedSongPaths();
         if (paths.length === 0 || !playlistPath)
             return;
         var result = UiCore.libraryManager.copySongsToPlaylist(paths, playlistPath, insertionPosition);
@@ -116,11 +118,12 @@ Item {
         }
     }
 
-    function copyFromPlaylist(playlistPath, fileNum) {
+    function copyFromPlaylist(playlistPath, fileNum, libraryDirectory) {
         if (!playlistPath || fileNum < 0)
             return;
         pendingPlaylistPath = playlistPath;
         pendingFileNum = fileNum;
+        pendingLibraryDirectory = libraryDirectory === undefined ? currentDirectory() : libraryDirectory;
         pendingFileName = _automaticName.checked ? UiCore.libraryManager.suggestedFileName(playlistPath, fileNum) : "";
         if (_automaticName.checked)
             preparePlaylistCopy();
@@ -135,7 +138,7 @@ Item {
         if (!name.toLowerCase().endsWith(".ego"))
             name += ".ego";
         pendingFileName = name;
-        if (UiCore.libraryManager.songExists(currentDirectory(), name))
+        if (UiCore.libraryManager.songExists(pendingLibraryDirectory, name))
             _overwriteDialog.open();
         else
             performPlaylistCopy(false);
@@ -143,7 +146,7 @@ Item {
 
     function performPlaylistCopy(replaceExisting) {
         if (!UiCore.libraryManager.copyPlaylistSongToLibrary(pendingPlaylistPath, pendingFileNum,
-                                                               currentDirectory(), pendingFileName, replaceExisting))
+                                                               pendingLibraryDirectory, pendingFileName, replaceExisting))
             return;
         _treeView.forceActiveFocus();
     }
@@ -243,15 +246,89 @@ Item {
                 id: _selectionModel
             }
 
+            DropArea {
+                anchors.fill: parent
+                keys: ["ego-playlist-song"]
+                z: -1
+                onDropped: function(drag) {
+                    if (drag.source && drag.source.isPlaylistDrag === true)
+                        _root.copyFromPlaylist(drag.source.sourcePlaylistPath, drag.source.sourceFileNum, _root.currentDirectory());
+                }
+            }
+
             delegate: ManagerTreeViewDelegate {
                 id: _delegate
                 treeActiveFocus: _treeView.activeFocus
 
+                DropArea {
+                    anchors.fill: parent
+                    keys: ["ego-playlist-song"]
+                    z: 4
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "transparent"
+                        border.width: parent.containsDrag ? 2 : 0
+                        border.color: palette.highlight
+                    }
+
+                    onDropped: function(drag) {
+                        if (!drag.source || drag.source.isPlaylistDrag !== true)
+                            return;
+                        var index = _treeView.index(_delegate.row, _delegate.column);
+                        var directory = UiCore.libraryManager.proxyModel.directoryForIndex(index);
+                        _root.copyFromPlaylist(drag.source.sourcePlaylistPath, drag.source.sourceFileNum, directory);
+                    }
+                }
+
                 MouseArea {
+                    id: _libraryDragArea
                     x: _delegate.depth * 20 + 24
                     width: Math.max(0, parent.width - x)
                     height: parent.height
                     acceptedButtons: Qt.LeftButton
+                    drag.target: _delegate.managerItemIsDirectory ? null : _libraryDragProxy
+                    drag.threshold: 8
+
+                    onPressed: mouse => {
+                        var point = mapToItem(_root, mouse.x, mouse.y);
+                        _libraryDragProxy.x = point.x - 110;
+                        _libraryDragProxy.y = point.y - _libraryDragProxy.height / 2;
+                        _libraryDragProxy.visible = false;
+                        _libraryDragProxy.songPaths = [];
+                        _libraryDragProxy.dragInitialized = false;
+                        _libraryDragProxy.dragModifiers = mouse.modifiers;
+                    }
+
+                    onPositionChanged: mouse => {
+                        if (!drag.active || _libraryDragProxy.dragInitialized)
+                            return;
+                        var index = _treeView.index(_delegate.row, _delegate.column);
+                        if (!index.valid)
+                            return;
+                        if (!_selectionModel.isSelected(index)
+                            || (_libraryDragProxy.dragModifiers & Qt.ShiftModifier))
+                            _root.applySelection(index, _delegate.row, _libraryDragProxy.dragModifiers);
+                        _libraryDragProxy.songPaths = _root.selectedSongPaths();
+                        _libraryDragProxy.dragInitialized = true;
+                        _root.libraryDragActive = _libraryDragProxy.songPaths.length > 0;
+                        _libraryDragProxy.visible = _root.libraryDragActive;
+                    }
+
+                    onReleased: {
+                        if (_libraryDragProxy.dragInitialized)
+                            _libraryDragProxy.Drag.drop();
+                        _root.libraryDragActive = false;
+                        _libraryDragProxy.visible = false;
+                        _libraryDragProxy.dragInitialized = false;
+                    }
+
+                    onCanceled: {
+                        _root.libraryDragActive = false;
+                        _libraryDragProxy.visible = false;
+                        _libraryDragProxy.dragInitialized = false;
+                    }
+
                     onClicked: mouse => {
                         var index = _treeView.index(_delegate.row, _delegate.column);
                         if (!index.valid)
@@ -365,6 +442,47 @@ Item {
                 onMoved: SoundCore.setPosition(SoundPlayer.PlayLibrary, duration * position)
             }
         }
+        }
+    }
+
+    SystemPalette { id: _dragPalette }
+
+    Item {
+        id: _libraryDragProxy
+        x: 0
+        y: 0
+        z: 100
+        width: 220
+        height: 30
+        visible: false
+        property bool isLibraryDrag: true
+        property var songPaths: []
+        property bool dragInitialized: false
+        property int dragModifiers: Qt.NoModifier
+
+        Drag.active: _root.libraryDragActive && songPaths.length > 0
+        Drag.source: _libraryDragProxy
+        Drag.keys: ["ego-library-song"]
+        Drag.hotSpot.x: 12
+        Drag.hotSpot.y: height / 2
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 4
+            color: _dragPalette.highlight
+            opacity: 0.94
+            border.color: _dragPalette.highlightedText
+            Label {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                verticalAlignment: Text.AlignVCenter
+                color: _dragPalette.highlightedText
+                elide: Text.ElideRight
+                text: _libraryDragProxy.songPaths.length > 1
+                    ? _libraryDragProxy.songPaths[0].split("/").pop() + " +" + (_libraryDragProxy.songPaths.length - 1)
+                    : (_libraryDragProxy.songPaths.length === 1
+                        ? _libraryDragProxy.songPaths[0].split("/").pop() : "")
+            }
         }
     }
 

@@ -150,6 +150,15 @@ ApplicationWindow {
                 SplitView.preferredWidth: _mainWindow.width * 0.42
             }
 
+            Connections {
+                target: _playlistManagerView
+                function onLibrarySongsDropped(songPaths, insertionPosition) {
+                    if (UiCore.currentPlaylist !== null)
+                        _mediaManager.libraryManagerView.copyToPlaylist(
+                            UiCore.currentPlaylist.playlistPath, insertionPosition, songPaths);
+                }
+            }
+
             MediaManager {
                 id: _mediaManager
                 objectName: "mediaManager"
