@@ -1530,7 +1530,7 @@ private slots:
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
-        for (const QString &path : { parenthesizedPath, plusPath, dottedPath, otherPath })
+        for (const QString &path : { parenthesizedPath, plusPath, dottedPath, otherPath, nestedTrackPath })
             QTRY_VERIFY_WITH_TIMEOUT(model.index(path).isValid(), 5000);
         model.setFilterString("nested");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, nestedTrackPath).isValid(), 5000);
