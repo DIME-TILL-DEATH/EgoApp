@@ -66,7 +66,8 @@ The source of truth is `.github/workflows/ci.yml`.
 
 - The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
 
-- The Debug test matrix runs 26 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
-- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 26 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
+- The Debug test matrix runs 26 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022. C and C++ compilation uses a persistent `ccache` cache, and build jobs request four parallel compile tasks.
+- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 26 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. Its C/C++ compilation also uses the persistent compiler cache and four parallel build tasks.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
+- The CI workflow runs on pushes to `dev` and on pull-request events; pushes to topic branches do not start a second, duplicate workflow run. Compiler outputs are cached between runs. The translation-regeneration regression test rebuilds only `egogig_mainapp_lrelease`, not the complete application.
 - macOS signing/package generation remains owner-local. The universal-bundle checker's unit tests are part of the repository tooling test suite with mocked `file`/`lipo` commands; inspecting a real packaged `.app` remains a manual macOS step.
