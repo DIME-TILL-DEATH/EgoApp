@@ -130,11 +130,11 @@ private slots:
         QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::SizeRole).toString(), QString());
         QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::TypeRole).toString(), QString());
         QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::ModifiedRole).toString(), QString());
-        QCOMPARE(proxy.roleNames().value(LibraryContentModel::NameRole), QByteArray("name"));
-        QCOMPARE(proxy.roleNames().value(LibraryContentModel::SizeRole), QByteArray("size"));
-        QCOMPARE(proxy.roleNames().value(LibraryContentModel::TypeRole), QByteArray("type"));
-        QCOMPARE(proxy.roleNames().value(LibraryContentModel::ModifiedRole), QByteArray("modified"));
-        QCOMPARE(proxy.roleNames().value(LibraryContentModel::IsDirectoryRole), QByteArray("isDirectory"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::NameRole), QByteArray("managerItemName"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::SizeRole), QByteArray("managerItemSizeText"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::TypeRole), QByteArray("managerItemTypeText"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::ModifiedRole), QByteArray("managerItemModifiedText"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::IsDirectoryRole), QByteArray("managerItemIsDirectory"));
 
         proxy.setFilterString("Needle");
         QCOMPARE(proxy.rowCount(), 1);
