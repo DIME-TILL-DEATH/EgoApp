@@ -93,7 +93,7 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 - `LibraryContentModel` already exposes the same standard `display` and `isDirectory` roles. `LibraryContentProxyModel` forwards them without a display-name helper.
 - `ManagerTreeViewDelegate.qml` declares both roles as required properties. MEDIA and SONGS views now consume the same declarative role contract; no QML presentation code calls a C++ method to obtain cell text.
 - C++ tests cover all four MEDIA columns through the proxy and the Library role contract. Static QML tests enforce required role declarations and forbid helper-based presentation.
-- `SdProxyModel` retains directory-first sorting and name ordering. CI and manual GUI verification are pending.
+- `SdProxyModel` applies directory-first sorting and name ordering immediately after its source model is attached (not before source attachment). The existing ordering regression test covers folders-first and alphabetical groups. CI and manual GUI verification are pending.
 
 ### SD MEDIA model roles and sorting correction
 

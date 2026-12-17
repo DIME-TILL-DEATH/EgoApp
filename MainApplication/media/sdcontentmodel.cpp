@@ -107,7 +107,6 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     setReadOnly(false);
     m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);
     m_sdProxyModel.setDynamicSortFilter(true);
-    m_sdProxyModel.sort(0, Qt::AscendingOrder);
 
     connect(&m_wavImportQueue, &WavImportQueue::decodingStarted, this, &SdContentModel::decodingStarted);
     connect(&m_wavImportQueue, &WavImportQueue::decodingUpdated, this, &SdContentModel::decodingUpdated);
@@ -137,6 +136,7 @@ void SdContentModel::setWorkspace(const QDir &workspaceDir)
     setRootPath(m_workspacePath);
     if (m_sdProxyModel.sourceModel() != this)
         m_sdProxyModel.setSourceModel(this);
+    m_sdProxyModel.sort(0, Qt::AscendingOrder);
     m_sdProxyModel.invalidate();
 
     if (!m_selectedPath.isEmpty())

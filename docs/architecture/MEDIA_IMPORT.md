@@ -11,7 +11,7 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 - `SdContentModel` preserves `QFileSystemModel`'s standard, column-aware `Qt::DisplayRole` and explicitly exposes it as the QML role `display`. The current model index column therefore determines whether the delegate receives a name, size, type, or modified date.
 - `SdContentModel` adds the `isDirectory` role for shared directory styling. `SdProxyModel` forwards both roles to QML.
 - The shared TreeView delegate declares `display` and `isDirectory` as required properties. Library and MEDIA views use the same role contract; neither calls model methods to obtain presentation text.
-- `SdProxyModel` sorts directories before files, then sorts names case-insensitively with numeric-aware collation and a case-sensitive deterministic tie-breaker.
+- After attaching `SdContentModel` as its source, `SdProxyModel` applies sorting: directories first, then names case-insensitively with numeric-aware collation and a case-sensitive deterministic tie-breaker.
 - The MEDIA tree keeps all four columns (name, size, type, modified date).
 
 ## Path and index safety
