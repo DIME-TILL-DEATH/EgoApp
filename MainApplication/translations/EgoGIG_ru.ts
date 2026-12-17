@@ -330,8 +330,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="247"/>
-        <source> track 1 not settled</source>
-        <translation> трек 1 не установлен</translation>
+        <source> track 1 is not set</source>
+        <translation> трек 1 не задан</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="249"/>
@@ -340,8 +340,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="255"/>
-        <source> track1 contains non latin symbols.</source>
-        <translation> трек1 содержит не латинские символы.</translation>
+        <source> track 1 contains non-Latin characters.</source>
+        <translation> трек 1 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="262"/>
@@ -350,8 +350,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
-        <source> track2 contains non latin symbols.</source>
-        <translation> трек2 содержит не латинские символы.</translation>
+        <source> track 2 contains non-Latin characters.</source>
+        <translation> трек 2 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="272"/>
@@ -634,7 +634,7 @@
     <message><source> has no linked tracks</source><translation> не содержит назначенных дорожек</translation></message>
     <message><source> has an invalid workspace path: </source><translation> содержит некорректный путь в рабочей папке: </translation></message>
     <message><source> not found: </source><translation> не найден: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> содержит символы не из латиницы.</translation></message>
+    <message><source> contains non-Latin characters.</source><translation> содержит символы не из латиницы.</translation></message>
     <message><source>track 1</source><translation>трек 1</translation></message>
     <message><source>track 2</source><translation>трек 2</translation></message>
 </context>
