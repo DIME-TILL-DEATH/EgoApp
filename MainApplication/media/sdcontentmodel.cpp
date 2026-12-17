@@ -657,17 +657,30 @@ QVariant SdContentModel::data(const QModelIndex &modelIndex, int role) const
     if (!modelIndex.isValid())
         return {};
 
-    if (role == IsDirectoryRole)
+    switch (role)
+    {
+    case NameRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(0), Qt::DisplayRole);
+    case SizeRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(1), Qt::DisplayRole);
+    case TypeRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(2), Qt::DisplayRole);
+    case ModifiedRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(3), Qt::DisplayRole);
+    case IsDirectoryRole:
         return QFileInfo(filePath(modelIndex.siblingAtColumn(0))).isDir();
-
-    // Preserve QFileSystemModel's column-aware DisplayRole contract.
-    return QFileSystemModel::data(modelIndex, role);
+    default:
+        return QFileSystemModel::data(modelIndex, role);
+    }
 }
 
 QHash<int, QByteArray> SdContentModel::roleNames() const
 {
     QHash<int, QByteArray> roles = QFileSystemModel::roleNames();
-    roles.insert(Qt::DisplayRole, "display");
+    roles.insert(NameRole, "name");
+    roles.insert(SizeRole, "size");
+    roles.insert(TypeRole, "type");
+    roles.insert(ModifiedRole, "modified");
     roles.insert(IsDirectoryRole, "isDirectory");
     return roles;
 }

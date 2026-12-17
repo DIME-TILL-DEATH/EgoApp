@@ -63,6 +63,10 @@ QVariant LibraryContentModel::data(const QModelIndex &modelIndex, int role) cons
         return node->name;
     case RelativePathRole:
         return node->relativePath;
+    case SizeRole:
+    case TypeRole:
+    case ModifiedRole:
+        return QString();
     case IsDirectoryRole:
         return node->isDirectory;
     default:
@@ -76,6 +80,9 @@ QHash<int, QByteArray> LibraryContentModel::roleNames() const
         { Qt::DisplayRole, "display" },
         { NameRole, "name" },
         { RelativePathRole, "relativePath" },
+        { SizeRole, "size" },
+        { TypeRole, "type" },
+        { ModifiedRole, "modified" },
         { IsDirectoryRole, "isDirectory" },
     };
 }

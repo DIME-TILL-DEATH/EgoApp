@@ -20,6 +20,9 @@ public:
     {
         NameRole = Qt::UserRole + 1,
         RelativePathRole,
+        SizeRole,
+        TypeRole,
+        ModifiedRole,
         IsDirectoryRole
     };
     Q_ENUM(Roles)

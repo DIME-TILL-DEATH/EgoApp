@@ -46,7 +46,11 @@ class SdContentModel : public QFileSystemModel
 public:
     enum DataRole
     {
-        IsDirectoryRole = Qt::UserRole + 1
+        NameRole = Qt::UserRole + 1,
+        SizeRole,
+        TypeRole,
+        ModifiedRole,
+        IsDirectoryRole
     };
     Q_ENUM(DataRole)
 
