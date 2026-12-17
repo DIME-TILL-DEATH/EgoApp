@@ -152,8 +152,12 @@ Item {
                     event.accepted = true;
             }
 
-            delegate: TreeViewDelegate {
+            columnWidthProvider: function(column) { return width; }
+
+            delegate: ManagerTreeViewDelegate {
                 id: _delegate
+                directory: fileIsDir
+                treeActiveFocus: _treeView.activeFocus
 
                 TapHandler {
                     onTapped: {
@@ -161,15 +165,6 @@ Item {
                         _root.navigationRequested();
                     }
                 }
-                Rectangle {
-                    anchors.fill: parent
-                    color: "transparent"
-                    border.width: visible ? 1 : 0
-                    border.color: palette.highlightedText
-                    visible: _treeView.activeFocus && _delegate.current
-                    z: 2
-                }
-
                 DropArea {
                     id: _dropArea
                     anchors.fill: parent

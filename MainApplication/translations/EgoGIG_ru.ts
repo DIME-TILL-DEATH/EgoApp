@@ -973,4 +973,191 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         <translation>Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (планируется, пока недоступна). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
     </message>
 </context>
+    <context>
+        <name>LibraryManagerView</name>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Some songs were not copied</source>
+            <translation>Некоторые песни не удалось скопировать</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Filter:</source>
+            <translation>Фильтр:</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Filter Library</source>
+            <translation>Фильтр библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Expand all</source>
+            <translation>Развернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Collapse all</source>
+            <translation>Свернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Automatically assign name</source>
+            <translation>Назначать имя автоматически</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>ADD FOLDER</source>
+            <translation>ДОБАВИТЬ ПАПКУ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>RENAME</source>
+            <translation>ПЕРЕИМЕНОВАТЬ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>DELETE</source>
+            <translation>УДАЛИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>LIBRARY player</source>
+            <translation>Проигрыватель библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Enter folder name</source>
+            <translation>Введите имя папки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Rename Library item</source>
+            <translation>Переименовать элемент библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Enter song filename</source>
+            <translation>Введите имя файла песни</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Overwrite?</source>
+            <translation>Перезаписать?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>A song with this name already exists. Replace it?</source>
+            <translation>Песня с таким именем уже существует. Заменить её?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Delete Library items?</source>
+            <translation>Удалить элементы библиотеки?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Delete the selected files and folders? Folder contents will also be deleted.</source>
+            <translation>Удалить выбранные файлы и папки? Содержимое папок также будет удалено.</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Some items could not be deleted</source>
+            <translation>Не удалось удалить некоторые элементы</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Operation completed with errors</source>
+            <translation>Операция завершена с ошибками</translation>
+        </message>
+    </context>
+    <context>
+        <name>SDContentManagerView</name>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Filter:</source>
+            <translation>Фильтр:</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Expand all</source>
+            <translation>Развернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Collapse all</source>
+            <translation>Свернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>＋ Add to SONGS</source>
+            <translation>＋ Добавить в SONGS</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Set track 1 link</source>
+            <translation>Назначить связь дорожки 1</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Set track 2 link</source>
+            <translation>Назначить связь дорожки 2</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD FOLDER</source>
+            <translation>ДОБАВИТЬ ПАПКУ</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD WAV</source>
+            <translation>ДОБАВИТЬ WAV</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD MIDI</source>
+            <translation>ДОБАВИТЬ MIDI</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>DELETE</source>
+            <translation>УДАЛИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>WAV player</source>
+            <translation>Проигрыватель WAV</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Enter folder name</source>
+            <translation>Введите имя папки</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Names may not display correctly</source>
+            <translation>Имена могут отображаться некорректно</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>These files were copied, but the device may not display their names correctly:
+%1
+
+Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
+            <translation>Эти файлы скопированы, но устройство может отображать их имена некорректно:
+%1
+
+Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (пока не выпущена). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Remove item?</source>
+            <translation>Удалить элемент?</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Delete object: %1?</source>
+            <translation>Удалить объект: %1?</translation>
+        </message>
+    </context>
 </TS>

@@ -171,25 +171,18 @@ Item {
             Layout.minimumHeight: 100
             Layout.preferredHeight: 200
             clip: true
+            columnWidthProvider: function(column) { return width; }
             boundsBehavior: Flickable.StopAtBounds
             model: UiCore.workspaceSelectionRequired ? null : UiCore.libraryManager.proxyModel
             selectionModel: ItemSelectionModel {
                 id: _selectionModel
             }
 
-            delegate: TreeViewDelegate {
+            delegate: ManagerTreeViewDelegate {
                 id: _delegate
-                implicitHeight: 24
                 text: display
-
-                Rectangle {
-                    anchors.fill: parent
-                    color: "transparent"
-                    border.width: visible ? 1 : 0
-                    border.color: palette.highlightedText
-                    visible: _treeView.activeFocus && _delegate.current
-                    z: 2
-                }
+                directory: isDirectory
+                treeActiveFocus: _treeView.activeFocus
 
                 MouseArea {
                     x: _delegate.depth * 20 + 24

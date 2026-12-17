@@ -15,3 +15,8 @@ The workspace-level `LIBRARY/` directory stores reusable copies of existing gene
 - `LibraryContentModel` exposes the directory / `.ego` hierarchy to Qt Model/View consumers. The QML-facing `LibraryManager` facade is owned by `UiCore`, exposes that model, delegates folder/rename/delete and transfer operations to `SongLibrary`, returns ordered partial-success results for multi-record Library → Playlist copies and grouped deletes, and refreshes the model once after successful batch deletions. Successful Library → Playlist batches emit `playlistModified`; `UiCore` reloads playlist models while preserving the active playlist path. The persistent MEDIA/SONGS host and Library delegates/actions are implemented in PR #72. `LibraryContentModel` exposes the standard Qt `display` role for `TreeViewDelegate` and provides model-side helpers for selected song paths, top-level deletion paths, and the current destination directory; QML does not recursively traverse the model to reconstruct filesystem paths.
 
 This is an ordinary filesystem transaction, not crash/power-loss atomicity. A failed operation never intentionally deletes its source.
+
+
+## Tree presentation
+
+The Library and SD Content Manager share the QML `ManagerTreeViewDelegate`. It fills the tree column width, alternates row backgrounds, and distinguishes directories with bold text and the palette link color. Each tree supplies its own directory role (`isDirectory` for Library and `fileIsDir` for the SD filesystem model); drag-and-drop and Library multi-selection remain owned by the individual views.

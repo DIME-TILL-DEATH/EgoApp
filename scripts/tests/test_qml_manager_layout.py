@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import pathlib
 import unittest
+import xml.etree.ElementTree as ET
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 QML = ROOT / "MainApplication" / "qml"
+TRANSLATIONS = ROOT / "MainApplication" / "translations" / "EgoGIG_ru.ts"
 
 
 class ManagerLayoutTests(unittest.TestCase):
@@ -81,6 +83,49 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertIn("collapseRecursively(0)", library)
         self.assertIn("proxyModel.selectedSongPaths", library)
         self.assertIn("proxyModel.selectedTopLevelPaths", library)
+
+    def test_library_and_sd_trees_share_full_width_styled_delegate(self) -> None:
+        delegate = self.read("ManagerTreeViewDelegate.qml")
+        self.assertIn("font.bold: directory", delegate)
+        self.assertIn("_delegate.palette.link", delegate)
+        self.assertIn("_delegate.palette.alternateBase", delegate)
+        self.assertIn("_delegate.row % 2", delegate)
+
+        library = self.read("LibraryManagerView.qml")
+        sd = self.read("SDContentManagerView.qml")
+        for source in (library, sd):
+            with self.subTest(tree="library" if source is library else "sd"):
+                self.assertIn("delegate: ManagerTreeViewDelegate", source)
+                self.assertIn("columnWidthProvider: function(column) { return width; }", source)
+                self.assertNotIn("delegate: TreeViewDelegate", source)
+        self.assertIn("directory: isDirectory", library)
+        self.assertIn("directory: fileIsDir", sd)
+
+    def test_manager_button_labels_have_russian_translations(self) -> None:
+        root = ET.parse(TRANSLATIONS).getroot()
+        contexts = {
+            context.findtext("name"): {
+                message.findtext("source"): message.findtext("translation")
+                for message in context.findall("message")
+            }
+            for context in root.findall("context")
+        }
+        expected = {
+            "LibraryManagerView": {
+                "Filter:", "Filter Library", "Expand all", "Collapse all",
+                "Automatically assign name", "ADD FOLDER", "RENAME", "DELETE",
+                "LIBRARY player",
+            },
+            "SDContentManagerView": {
+                "Filter:", "Expand all", "Collapse all", "＋ Add to SONGS",
+                "ADD FOLDER", "ADD WAV", "ADD MIDI", "DELETE", "WAV player",
+            },
+        }
+        for context, sources in expected.items():
+            with self.subTest(context=context):
+                self.assertTrue(sources.issubset(contexts.get(context, {}).keys()))
+                for source in sources:
+                    self.assertTrue(contexts[context][source].strip(), f"Empty translation: {context}/{source}")
 
 
 if __name__ == "__main__":
