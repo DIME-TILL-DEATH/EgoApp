@@ -325,7 +325,7 @@ private slots:
                     model.sdProxyModel()->index(trackIndex.row(), column, trackIndex.parent());
             const QModelIndex sourceColumnIndex = sourceIndex.siblingAtColumn(column);
             QVERIFY(proxyColumnIndex.isValid());
-            const QString expected = QFileSystemModel::data(sourceColumnIndex, Qt::DisplayRole).toString();
+            const QString expected = model.QFileSystemModel::data(sourceColumnIndex, Qt::DisplayRole).toString();
             QVERIFY(!expected.isEmpty());
             QCOMPARE(model.sdProxyModel()->data(proxyColumnIndex, Qt::DisplayRole).toString(), expected);
         }
