@@ -982,8 +982,8 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         </message>
         <message>
             <location filename="../LibraryManagerView.qml"/>
-            <source>Filter Library</source>
-            <translation>Фильтр библиотеки</translation>
+            <source>Filter</source>
+            <translation>Фильтр</translation>
         </message>
         <message>
             <location filename="../LibraryManagerView.qml"/>

@@ -5,6 +5,7 @@
 **Updated:** 2026-12-17  
 **Integration branch:** `dev`  
 **Active topic branch:** `feature/library-manager-ui`  
+**Latest branch commit:** `9261d15ae7e5b6d45f54297396cf4211ae405f48`  
 **Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
 
 ## Completed immediately before this work
@@ -55,7 +56,7 @@
 
 ## Next action
 
-The owner has confirmed that the Library UI and model fixes now work in the application. The latest small UI refinements (fixed transfer-column layout, filter placeholders, and onboarding tour targets/content) were committed on `feature/library-manager-ui` as `5beb007b`; the owner explicitly requested no tests or CI for this UI-only change, so it remains unverified by automated checks. Next, audit existing drag-and-drop paths for Library ↔ Playlist, implement the practical shared transfer route if the current architecture supports it, and investigate the priority-0 failure when dropping directly into the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+The owner has confirmed that the Library UI and model fixes work in the application. The latest refinements are committed on `feature/library-manager-ui`; the current TabBar inset, filter translation, and SD folder-expansion restoration changes are awaiting automated and GUI validation. The owner should review the filtering behavior and confirm whether the path-based expansion restoration feels appropriately lightweight. After that review, continue the documented drag-and-drop investigation for Library ↔ Playlist and the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
 
 
 ### Library proxy-model refinement
@@ -103,13 +104,23 @@ The owner has confirmed that the Library UI and model fixes now work in the appl
 - SD filtering now uses case-insensitive substring matching on WAV/MIDI filenames and directory names, and keeps ancestor folders visible when a nested file matches. The SONGS workspace-root restriction and WAV/MIDI-only file policy remain intact.
 - Added regression assertions for ordinary alphabetic text, case-insensitive matching, substring matching, special characters, and matching nested descendants.
 - Reversed the SplitView handle's default and hover palette colors; the pressed highlight is unchanged.
-- The TreeView expansion-state restoration behavior remains a proposal only. No expansion-state code was added pending owner approval.
+- At this checkpoint, TreeView expansion-state restoration had only been proposed; the implementation is recorded in the later follow-up below.
 - The first CI tooling-test run exposed stale `Filter:` expectations in the existing QML translation regression test; the current UI uses `Filter Library` in both views. The test expectations are corrected to match the actual QML/catalog entries. GUI runtime validation has not been run for this change.
 
 
 ### TabBar inset and filter placeholder refinement — 2026-12-17
 
-- Added 4 px insets on all four sides of the MEDIA/SONGS TabBar.
-- Changed the Library and SD filter placeholders from "Filter Library" to "Filter"; updated the Russian translations in the matching QML contexts and the source catalog.
+- Added horizontal TabBar margins using `AppGlobals.defaultEdgeInset`; no vertical inset is applied.
+- Changed the Library and SD filter placeholders from "Filter Library" to "Filter"; the Russian translations were updated in the matching QML contexts and the source catalog.
 - Updated the manager layout regression test to assert the TabBar insets and the current filter source strings.
 - Automated checks and GUI visual validation have not yet been run for this refinement.
+
+
+### SD folder expansion-state implementation — 2026-12-17
+
+- SD tree expansion is tracked by absolute filesystem folder paths, not transient TreeView row numbers.
+- While filtering, matching ancestors are expanded temporarily and expansion/collapse notifications do not overwrite the user's saved state. Clearing the filter collapses the transient tree and restores saved folders from shallowest to deepest.
+- Expand all / Collapse all update the saved expansion set when no filter is active. During filtering they affect only the temporary filtered presentation. Changing the workspace clears stale paths.
+- Added a narrow SdContentModel proxy-index-to-path accessor with a C++ regression test; QML layout tests cover restoration wiring and use of the shared edge inset on the TabBar.
+- Corrected the Library filter translation context entry from the stale "Filter Library" source to "Filter" in the Russian catalog and added the matching source entry to the English catalog.
+- Automated tests, formatting, CI, and GUI validation have not yet been run for this change.

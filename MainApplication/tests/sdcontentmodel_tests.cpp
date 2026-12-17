@@ -341,6 +341,23 @@ private slots:
         QVERIFY(model.sdProxyModel()->data(proxyIndexForPath(model, artistPath), SdContentModel::IsDirectoryRole).toBool());
     }
 
+    void pathForIndexReturnsStableFilesystemPathForProxyIndexes()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString folderPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS/Artist"));
+        QVERIFY(QDir().mkpath(folderPath));
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, folderPath).isValid(), 5000);
+
+        const QModelIndex proxyIndex = proxyIndexForPath(model, folderPath);
+        QCOMPARE(model.pathForIndex(proxyIndex), QDir::cleanPath(folderPath));
+        QVERIFY(model.pathForIndex({}).isEmpty());
+        QVERIFY(model.pathForIndex(model.index(folderPath)).isEmpty());
+    }
+
     void treeSortsDirectoriesBeforeFilesAndSortsNamesWithinGroups()
     {
         QTemporaryDir workspace;

@@ -52,10 +52,8 @@ Item {
 
         TabBar {
             id: _modeTabs
-            leftInset: 4
-            rightInset: 4
-            topInset: 4
-            bottomInset: 4
+            Layout.leftMargin: AppGlobals.defaultEdgeInset
+            Layout.rightMargin: AppGlobals.defaultEdgeInset
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             currentIndex: _root.mode

@@ -11,6 +11,9 @@ Item {
     property alias wavVolumeTarget: _wavVolumeControl
     property var navigationController: null
     signal navigationRequested
+    property var expandedFolderPaths: []
+    property bool applyingExpansionState: false
+
     function focusNavigationList() {
         _treeView.forceActiveFocus(Qt.TabFocusReason);
     }
@@ -28,6 +31,98 @@ Item {
     function togglePlayback() {
         if (_itemSelectionModel.currentIndex.valid)
             SoundCore.PlayPause(SoundPlayer.PlaySd, _itemSelectionModel.currentIndex);
+    }
+
+    function folderPathAtRow(row) {
+        var index = _treeView.index(row, 0);
+        if (!index.valid || !index.data(SdContentModel.IsDirectoryRole))
+            return "";
+        return UiCore.sdContentModel.pathForIndex(index);
+    }
+
+    function recordExpandedFolder(row) {
+        if (applyingExpansionState || UiCore.sdContentModel.filterString.length > 0)
+            return;
+        var path = folderPathAtRow(row);
+        if (!path || expandedFolderPaths.indexOf(path) >= 0)
+            return;
+        var paths = expandedFolderPaths.slice();
+        paths.push(path);
+        expandedFolderPaths = paths;
+    }
+
+    function recordCollapsedFolder(row) {
+        if (applyingExpansionState || UiCore.sdContentModel.filterString.length > 0)
+            return;
+        var path = folderPathAtRow(row);
+        if (!path)
+            return;
+        var paths = expandedFolderPaths.slice();
+        var position = paths.indexOf(path);
+        if (position < 0)
+            return;
+        paths.splice(position, 1);
+        expandedFolderPaths = paths;
+    }
+
+    function expandAllFolders() {
+        applyingExpansionState = true;
+        _treeView.expandRecursively(0);
+        var paths = [];
+        if (UiCore.sdContentModel.filterString.length === 0) {
+            for (var row = 0; row < _treeView.rows; ++row) {
+                var path = folderPathAtRow(row);
+                if (path)
+                    paths.push(path);
+            }
+        }
+        applyingExpansionState = false;
+        if (UiCore.sdContentModel.filterString.length === 0)
+            expandedFolderPaths = paths;
+    }
+
+    function collapseAllFolders() {
+        applyingExpansionState = true;
+        _treeView.collapseRecursively(0);
+        applyingExpansionState = false;
+        if (UiCore.sdContentModel.filterString.length === 0)
+            expandedFolderPaths = [];
+    }
+
+    function expandFilteredTree() {
+        _treeView.expandRecursively(0);
+    }
+
+    function restoreExpandedFolders() {
+        applyingExpansionState = true;
+        _treeView.collapseRecursively(0);
+        var paths = expandedFolderPaths.slice();
+        paths.sort(function(left, right) {
+            return left.split("/").length - right.split("/").length;
+        });
+        for (var i = 0; i < paths.length; ++i) {
+            var targetPath = paths[i];
+            for (var row = 0; row < _treeView.rows; ++row) {
+                if (folderPathAtRow(row) === targetPath) {
+                    _treeView.expand(row);
+                    break;
+                }
+            }
+        }
+        var restored = [];
+        for (var i = 0; i < paths.length; ++i) {
+            var found = false;
+            for (var row = 0; row < _treeView.rows; ++row) {
+                if (folderPathAtRow(row) === paths[i]) {
+                    found = true;
+                    break;
+                }
+            }
+            if (found)
+                restored.push(paths[i]);
+        }
+        expandedFolderPaths = restored;
+        applyingExpansionState = false;
     }
     VolumeControl {
         id: _wavVolumeControl
@@ -74,9 +169,7 @@ Item {
                 Layout.minimumWidth: 120
                 Layout.preferredWidth: 120
 
-                onClicked: {
-                    _treeView.expandRecursively(0);
-                }
+                onClicked: _root.expandAllFolders()
             }
 
             Button {
@@ -85,9 +178,7 @@ Item {
                 Layout.minimumWidth: 120
                 Layout.preferredWidth: 120
 
-                onClicked: {
-                    _treeView.collapseRecursively(0);
-                }
+                onClicked: _root.collapseAllFolders()
             }
         }
 
@@ -128,6 +219,9 @@ Item {
                 if (model && rootIndex.valid)
                     expandToIndex(rootIndex);
             }
+
+            onExpanded: row => _root.recordExpandedFolder(row)
+            onCollapsed: row => _root.recordCollapsedFolder(row)
 
             selectionModel: ItemSelectionModel {
                 id: _itemSelectionModel
@@ -204,8 +298,19 @@ Item {
                 target: UiCore.sdContentModel
 
                 function onRootIndexChanged() {
-                    if (_treeView.model && UiCore.sdContentModel.rootIndex.valid)
-                        _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
+                    _root.expandedFolderPaths = [];
+                    if (!_treeView.model || !UiCore.sdContentModel.rootIndex.valid)
+                        return;
+                    _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
+                    if (UiCore.sdContentModel.filterString.length > 0)
+                        _root.expandFilteredTree();
+                }
+
+                function onFilterStringChanged() {
+                    if (UiCore.sdContentModel.filterString.length > 0)
+                        _root.expandFilteredTree();
+                    else
+                        _root.restoreExpandedFolders();
                 }
             }
 

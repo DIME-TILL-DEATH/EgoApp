@@ -706,6 +706,18 @@ QHash<int, QByteArray> SdContentModel::roleNames() const
     return roles;
 }
 
+QString SdContentModel::pathForIndex(QModelIndex index) const
+{
+    if (!index.isValid() || index.model() != &m_sdProxyModel)
+        return {};
+
+    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
+    if (!sourceIndex.isValid())
+        return {};
+
+    return QDir::cleanPath(QFileSystemModel::filePath(sourceIndex));
+}
+
 QString SdContentModel::fileNameAt(QModelIndex index) const
 {
     if (!index.isValid() || index.model() != &m_sdProxyModel)
@@ -814,7 +826,7 @@ void SdContentModel::setFilterString(const QString &newFilterString)
     if (m_filterString == newFilterString)
         return;
     m_filterString = newFilterString;
-    emit filterStringChanged();
-
     m_sdProxyModel.setFilterString(m_filterString);
+
+    emit filterStringChanged();
 }

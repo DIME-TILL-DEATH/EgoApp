@@ -838,4 +838,12 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         <translation>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</translation>
     </message>
 </context>
+    <context>
+        <name>LibraryManagerView</name>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Filter</source>
+            <translation>Filter</translation>
+        </message>
+    </context>
 </TS>

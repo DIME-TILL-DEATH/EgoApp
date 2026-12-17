@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 QML = ROOT / "MainApplication" / "qml"
 TRANSLATIONS = ROOT / "MainApplication" / "translations" / "EgoGIG_ru.ts"
+SOURCE_TRANSLATIONS = ROOT / "MainApplication" / "translations" / "EgoGIG_en.ts"
 
 
 class ManagerLayoutTests(unittest.TestCase):
@@ -28,8 +29,10 @@ class ManagerLayoutTests(unittest.TestCase):
     def test_media_mode_switch_is_a_tab_bar(self) -> None:
         media = self.read("MediaManager.qml")
         self.assertIn("TabBar {", media)
-        for inset in ("leftInset: 4", "rightInset: 4", "topInset: 4", "bottomInset: 4"):
-            self.assertIn(inset, media)
+        self.assertIn("Layout.leftMargin: AppGlobals.defaultEdgeInset", media)
+        self.assertIn("Layout.rightMargin: AppGlobals.defaultEdgeInset", media)
+        self.assertNotIn("leftInset:", media)
+        self.assertNotIn("topInset:", media)
         self.assertEqual(media.count("TabButton {"), 2)
         self.assertNotIn("ButtonGroup {", media)
 
@@ -171,11 +174,37 @@ class ManagerLayoutTests(unittest.TestCase):
                 "Remove item?", "Delete object: %1?",
             },
         }
+        self.assertEqual(contexts["LibraryManagerView"]["Filter"], "Фильтр")
+        source_root = ET.parse(SOURCE_TRANSLATIONS).getroot()
+        source_contexts = {
+            context.findtext("name"): {
+                message.findtext("source"): message.findtext("translation")
+                for message in context.findall("message")
+            }
+            for context in source_root.findall("context")
+        }
+        self.assertEqual(source_contexts["LibraryManagerView"]["Filter"], "Filter")
         for context, sources in expected.items():
             with self.subTest(context=context):
                 self.assertTrue(sources.issubset(contexts.get(context, {}).keys()))
                 for source in sources:
                     self.assertTrue(contexts[context][source].strip(), f"Empty translation: {context}/{source}")
+
+
+    def test_sd_tree_restores_expansion_by_folder_path_after_filtering(self) -> None:
+        sd = self.read("SDContentManagerView.qml")
+        for token in (
+            "expandedFolderPaths",
+            "pathForIndex(index)",
+            "onExpanded:",
+            "onCollapsed:",
+            "expandFilteredTree()",
+            "restoreExpandedFolders()",
+            "function expandAllFolders()",
+            "function collapseAllFolders()",
+        ):
+            self.assertIn(token, sd)
+        self.assertIn("UiCore.sdContentModel.filterString.length > 0", sd)
 
 
 if __name__ == "__main__":
