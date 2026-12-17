@@ -352,7 +352,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="247"/>
-        <source> track 1 not settled</source>
+        <source> track 1 is not set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -362,7 +362,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="255"/>
-        <source> track1 contains non latin symbols.</source>
+        <source> track 1 contains non-Latin characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -372,7 +372,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
-        <source> track2 contains non latin symbols.</source>
+        <source> track 2 contains non-Latin characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -590,7 +590,7 @@
     <message><source> has no linked tracks</source><translation> has no linked tracks</translation></message>
     <message><source> has an invalid workspace path: </source><translation> has an invalid workspace path: </translation></message>
     <message><source> not found: </source><translation> not found: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> contains non latin symbols.</translation></message>
+    <message><source> contains non-Latin characters.</source><translation> contains non latin symbols.</translation></message>
     <message><source>track 1</source><translation>track 1</translation></message>
     <message><source>track 2</source><translation>track 2</translation></message>
 </context>
