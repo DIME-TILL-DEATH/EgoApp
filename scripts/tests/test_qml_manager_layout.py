@@ -16,7 +16,9 @@ class ManagerLayoutTests(unittest.TestCase):
     def test_main_uses_renamed_views_without_global_volume_controls(self) -> None:
         main = self.read("Main.qml")
         self.assertIn("PlaylistManagerView {", main)
-        self.assertIn("SDContentManagerView {", main)
+        self.assertIn("MediaManager {", main)
+        media = self.read("MediaManager.qml")
+        self.assertIn("SDContentManagerView {", media)
         self.assertNotIn("PlaylistEditor {", main)
         self.assertNotIn("SdContentManager {", main)
         self.assertNotIn("VolumeControl {", main)

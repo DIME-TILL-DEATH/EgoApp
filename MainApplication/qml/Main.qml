@@ -136,9 +136,7 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            
 
-            
 
             SplitView {
                 id: _workspaceEditorsSplitView
@@ -198,7 +196,6 @@ ApplicationWindow {
                 }
             }
 
-            
         }
     }
 

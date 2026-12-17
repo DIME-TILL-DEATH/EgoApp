@@ -356,9 +356,7 @@ Item {
             Layout.preferredHeight: Math.max(112, parent.height / 9)
             spacing: 3
 
-    
 
-    
 
             PlayerPanel {
                 Layout.fillWidth: true
