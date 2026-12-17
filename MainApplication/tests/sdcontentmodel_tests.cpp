@@ -385,7 +385,7 @@ private slots:
         for (int row = 0; row < model.sdProxyModel()->rowCount(songsIndex); ++row)
         {
             const QModelIndex child = model.sdProxyModel()->index(row, 0, songsIndex);
-            actualNames.append(model.fileName(model.sdProxyModel()->mapToSource(child)));
+            actualNames.append(model.sdProxyModel()->data(child, SdContentModel::NameRole).toString());
         }
         QCOMPARE(actualNames, (QStringList { QStringLiteral("Alpha"), QStringLiteral("Zulu"),
                                              QStringLiteral("a-track.wav"), QStringLiteral("z-track.wav") }));
