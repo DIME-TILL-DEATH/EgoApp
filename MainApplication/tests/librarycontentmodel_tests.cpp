@@ -121,8 +121,9 @@ private slots:
         QCOMPARE(proxy.data(proxy.index(2, 0), LibraryContentModel::NameRole).toString(), QString("alpha.ego"));
         QCOMPARE(proxy.data(proxy.index(3, 0), LibraryContentModel::NameRole).toString(), QString("Bravo.ego"));
         QCOMPARE(proxy.data(proxy.index(4, 0), LibraryContentModel::NameRole).toString(), QString("zulu.ego"));
-        QCOMPARE(proxy.displayNameAt(proxy.index(2, 0)), QString("alpha.ego"));
-        QCOMPARE(proxy.displayNameAt({}), QString());
+        QCOMPARE(proxy.data(proxy.index(2, 0), Qt::DisplayRole).toString(), QString("alpha.ego"));
+        QCOMPARE(proxy.roleNames().value(Qt::DisplayRole), QByteArray("display"));
+        QCOMPARE(proxy.roleNames().value(LibraryContentModel::IsDirectoryRole), QByteArray("isDirectory"));
 
         proxy.setFilterString("Needle");
         QCOMPARE(proxy.rowCount(), 1);

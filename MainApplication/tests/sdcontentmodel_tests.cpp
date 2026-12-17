@@ -316,28 +316,23 @@ private slots:
 
         const QModelIndex trackIndex = proxyIndexForPath(model, trackPath);
         const QModelIndex sourceIndex = model.sdProxyModel()->mapToSource(trackIndex);
-        const QList<QPair<int, int>> columns {
-            { SdContentModel::FileNameTextRole, 0 },
-            { SdContentModel::FileSizeTextRole, 1 },
-            { SdContentModel::FileTypeTextRole, 2 },
-            { SdContentModel::FileModifiedTextRole, 3 }
-        };
-        for (const auto &[role, column] : columns)
+        QCOMPARE(model.sdProxyModel()->roleNames().value(Qt::DisplayRole), QByteArray("display"));
+        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::IsDirectoryRole), QByteArray("isDirectory"));
+
+        for (int column = 0; column < 4; ++column)
         {
-            const QString expected = model.QFileSystemModel::data(sourceIndex.siblingAtColumn(column), Qt::DisplayRole).toString();
+            const QModelIndex proxyColumnIndex =
+                    model.sdProxyModel()->index(trackIndex.row(), column, trackIndex.parent());
+            const QModelIndex sourceColumnIndex = sourceIndex.siblingAtColumn(column);
+            QVERIFY(proxyColumnIndex.isValid());
+            const QString expected = QFileSystemModel::data(sourceColumnIndex, Qt::DisplayRole).toString();
             QVERIFY(!expected.isEmpty());
-            QCOMPARE(model.sdProxyModel()->data(trackIndex, role).toString(), expected);
+            QCOMPARE(model.sdProxyModel()->data(proxyColumnIndex, Qt::DisplayRole).toString(), expected);
         }
 
-        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileNameTextRole), QByteArray("fileNameText"));
-        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileSizeTextRole), QByteArray("fileSizeText"));
-        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileTypeTextRole), QByteArray("fileTypeText"));
-        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileModifiedTextRole), QByteArray("fileModifiedText"));
-        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileIsDirectoryRole), QByteArray("fileIsDirectory"));
-        QCOMPARE(model.sdProxyModel()->data(trackIndex, SdContentModel::FileNameTextRole).toString(),
-                 QStringLiteral("track.wav"));
-        QVERIFY(!model.sdProxyModel()->data(trackIndex, SdContentModel::FileIsDirectoryRole).toBool());
-        QVERIFY(model.sdProxyModel()->data(proxyIndexForPath(model, artistPath), SdContentModel::FileIsDirectoryRole).toBool());
+        QCOMPARE(model.sdProxyModel()->data(trackIndex, Qt::DisplayRole).toString(), QStringLiteral("track.wav"));
+        QVERIFY(!model.sdProxyModel()->data(trackIndex, SdContentModel::IsDirectoryRole).toBool());
+        QVERIFY(model.sdProxyModel()->data(proxyIndexForPath(model, artistPath), SdContentModel::IsDirectoryRole).toBool());
     }
 
     void treeSortsDirectoriesBeforeFilesAndSortsNamesWithinGroups()

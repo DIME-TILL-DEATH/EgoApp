@@ -74,26 +74,26 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 
 ### SD tree delegate binding and translation audit
 
-- The SD delegate initially used `SdContentModel` helpers to map proxy indexes to the filesystem source model. This interim per-cell method-call approach has since been replaced by explicit model roles (see the MEDIA model-role correction below).
-- Added C++ tests for display-name and directory helper behavior on directory/file proxy indexes, including invalid indexes.
+- The SD delegate initially used `SdContentModel` helpers to map proxy indexes to the filesystem source model. This interim per-cell method-call approach was removed in the shared model-role correction below.
 - Audited all `qsTr()` strings in `PlaylistManagerView.qml`, `LibraryManagerView.qml`, and `SDContentManagerView.qml`. Added the missing `PlaylistManagerView` Russian context (the old catalog still had the stale `PlaylistEditor` context after the QML rename) and expanded the translation regression test to cover every string in all three views.
 
 
 ### Library and MEDIA tree presentation follow-up
 
-- The Library proxy now provides an explicit display-name helper that maps proxy indexes to display text; the SONGS delegate no longer relies on QML exposing the source model's `display` role through the proxy.
+- The earlier Library display-name helper was an interim workaround and has been removed. The source model's standard `display` and `isDirectory` roles are now forwarded by the proxy to the delegate.
 - The Library proxy explicitly sorts directories before files and sorts names case-insensitively within each group, with a deterministic case-sensitive tie-breaker. Regression coverage checks the complete ordering, display-name mapping, and filtering.
-- The MEDIA tree keeps the filesystem model's name, size, type, and modified-date columns. The shared delegate uses the filesystem display role for non-name columns and column-specific widths; the Library tree remains a single name column.
+- The MEDIA tree keeps the filesystem model's name, size, type, and modified-date columns. The shared delegate receives the current column's standard display role and the directory role; the Library tree remains a single name column.
 - Library selection handling was split into focused `applySelection()` and `selectRange()` functions with early returns, avoiding a nested `if / else if / else` block while keeping modifier precedence explicit.
 - CI and manual GUI verification for this follow-up are pending.
 
 
 ### MEDIA TreeView column display-role correction
 
-- The interim `displayTextAt()` workaround was removed. The SD source model now publishes explicit `fileNameText`, `fileSizeText`, `fileTypeText`, `fileModifiedText`, and `fileIsDirectory` roles, forwarded by the proxy to the delegate.
-- Added regression coverage for all four MEDIA columns, comparing the helper output against the proxy's actual display-role data and checking the name column and invalid-index behavior.
-- This addresses the incorrect numeric text rendered in MEDIA after the prior column-layout change. CI and in-app visual verification are pending.
-
+- The per-column text-role workaround (`fileNameText`, `fileSizeText`, etc.) was removed. `SdContentModel` now preserves `QFileSystemModel`'s native column-aware `Qt::DisplayRole` and explicitly publishes it as `display`, plus a shared `isDirectory` role.
+- `LibraryContentModel` already exposes the same standard `display` and `isDirectory` roles. `LibraryContentProxyModel` forwards them without a display-name helper.
+- `ManagerTreeViewDelegate.qml` declares both roles as required properties. MEDIA and SONGS views now consume the same declarative role contract; no QML presentation code calls a C++ method to obtain cell text.
+- C++ tests cover all four MEDIA columns through the proxy and the Library role contract. Static QML tests enforce required role declarations and forbid helper-based presentation.
+- `SdProxyModel` retains directory-first sorting and name ordering. CI and manual GUI verification are pending.
 
 ### SD MEDIA model roles and sorting correction
 
