@@ -9,6 +9,10 @@ EgoApp is AMT's desktop application for **AMT EgoGig4** users. It helps create a
 - Preview audio.
 - Navigate playlist and audio-file lists with a shared keyboard context; selection is separate from explicit playback commands.
 
+## Languages
+
+The main application UI supports English, Russian, Italian, and German. Choose a language from Interface → Language or use the system default.
+
 ## Build requirements
 
 - CMake 3.25 or newer is required for all project configurations, including builds using Qt 6.7.
