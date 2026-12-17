@@ -49,12 +49,22 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertIn("SoundCore.libraryTrack1Volume", library)
         self.assertIn("SoundCore.libraryTrack2Volume", library)
 
-    def test_player_seek_slider_has_its_own_row(self) -> None:
+    def test_player_transport_and_seek_controls_share_one_row(self) -> None:
         player = self.read("PlayerPanel.qml")
         self.assertEqual(player.count("Slider {"), 1)
-        self.assertEqual(player.count("RowLayout {"), 2)
-        self.assertIn("implicitHeight: 112", player)
-        self.assertGreater(player.index("Slider {"), player.rindex("RowLayout {"))
+        self.assertEqual(player.count("Button {"), 2)
+        self.assertEqual(player.count("RowLayout {"), 1)
+        self.assertIn("implicitHeight: 88", player)
+        self.assertLess(player.index("Button {"), player.index("Slider {"))
+
+    def test_library_tree_uses_display_role_and_has_layout_space(self) -> None:
+        library = self.read("LibraryManagerView.qml")
+        self.assertIn("text: display", library)
+        self.assertIn("Layout.minimumHeight: 100", library)
+        self.assertIn("_selectionModel.selectedIndexes.length", library)
+        self.assertNotIn("_selectionModel.selectedIndexes()", library)
+        self.assertIn("contentModel.selectedSongPaths", library)
+        self.assertIn("contentModel.selectedTopLevelPaths", library)
 
 
 if __name__ == "__main__":

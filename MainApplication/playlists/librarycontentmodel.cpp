@@ -3,6 +3,7 @@
 #include "songlibrary.h"
 
 #include <QHash>
+#include <QSet>
 
 #include <algorithm>
 
@@ -72,6 +73,7 @@ QVariant LibraryContentModel::data(const QModelIndex &modelIndex, int role) cons
 QHash<int, QByteArray> LibraryContentModel::roleNames() const
 {
     return {
+        { Qt::DisplayRole, "display" },
         { NameRole, "name" },
         { RelativePathRole, "relativePath" },
         { IsDirectoryRole, "isDirectory" },
@@ -179,6 +181,68 @@ bool LibraryContentModel::refresh(QString *errorString)
         child->parent = &m_root;
     endResetModel();
     return true;
+}
+
+
+QStringList LibraryContentModel::selectedSongPaths(const QModelIndexList &selectedIndexes) const
+{
+    QSet<const Node *> selectedNodes;
+    for (const QModelIndex &selectedIndex : selectedIndexes)
+    {
+        if (selectedIndex.isValid() && selectedIndex.model() == this)
+            selectedNodes.insert(nodeForIndex(selectedIndex));
+    }
+
+    QStringList result;
+    const auto collect = [&](const auto &self, const Node *parentNode) -> void
+    {
+        for (const auto &child : parentNode->children)
+        {
+            if (child->isDirectory)
+                self(self, child.get());
+            else if (selectedNodes.contains(child.get()))
+                result.append(child->relativePath);
+        }
+    };
+    collect(collect, &m_root);
+    return result;
+}
+
+QStringList LibraryContentModel::selectedTopLevelPaths(const QModelIndexList &selectedIndexes) const
+{
+    QSet<const Node *> selectedNodes;
+    for (const QModelIndex &selectedIndex : selectedIndexes)
+    {
+        if (selectedIndex.isValid() && selectedIndex.model() == this)
+            selectedNodes.insert(nodeForIndex(selectedIndex));
+    }
+
+    QStringList result;
+    const auto collect = [&](const auto &self, const Node *parentNode, bool ancestorSelected) -> void
+    {
+        for (const auto &child : parentNode->children)
+        {
+            const bool selected = selectedNodes.contains(child.get());
+            if (selected && !ancestorSelected)
+                result.append(child->relativePath);
+            if (child->isDirectory)
+                self(self, child.get(), ancestorSelected || selected);
+        }
+    };
+    collect(collect, &m_root, false);
+    return result;
+}
+
+QString LibraryContentModel::directoryForIndex(const QModelIndex &modelIndex) const
+{
+    if (!modelIndex.isValid() || modelIndex.model() != this)
+        return {};
+    const Node *node = nodeForIndex(modelIndex);
+    if (!node)
+        return {};
+    if (node->isDirectory)
+        return node->relativePath;
+    return node->parent && node->parent != &m_root ? node->parent->relativePath : QString();
 }
 
 int LibraryContentModel::rowOf(const Node *node)

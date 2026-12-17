@@ -35,6 +35,10 @@ public:
     void setWorkspacePath(const QString &workspacePath);
     bool refresh(QString *errorString = nullptr);
 
+    Q_INVOKABLE QStringList selectedSongPaths(const QModelIndexList &selectedIndexes) const;
+    Q_INVOKABLE QStringList selectedTopLevelPaths(const QModelIndexList &selectedIndexes) const;
+    Q_INVOKABLE QString directoryForIndex(const QModelIndex &index) const;
+
 signals:
     void workspacePathChanged();
     void errorOccurred(QString errorString);

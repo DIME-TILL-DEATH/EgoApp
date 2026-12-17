@@ -23,7 +23,7 @@ Item {
     }
     readonly property int selectedItemCount: {
         selectionRevision;
-        return _selectionModel.selectedIndexes().length;
+        return _selectionModel.selectedIndexes.length;
     }
 
     signal navigationRequested
@@ -33,32 +33,11 @@ Item {
     }
 
     function selectedSongPaths() {
-        var result = [];
-        var model = UiCore.libraryManager.contentModel;
-        function collect(parentIndex) {
-            var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
-            for (var row = 0; row < count; ++row) {
-                var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
-                if (model.data(index, LibraryManager.IsDirectoryRole)) {
-                    collect(index);
-                } else if (_selectionModel.isSelected(index)) {
-                    result.push(model.data(index, LibraryManager.RelativePathRole));
-                }
-            }
-        }
-        collect(null);
-        return result;
+        return UiCore.libraryManager.contentModel.selectedSongPaths(_selectionModel.selectedIndexes);
     }
 
     function currentDirectory() {
-        var index = _selectionModel.currentIndex;
-        if (!index.valid)
-            return "";
-        var path = UiCore.libraryManager.contentModel.data(index, LibraryManager.RelativePathRole);
-        if (UiCore.libraryManager.contentModel.data(index, LibraryManager.IsDirectoryRole))
-            return path;
-        var separator = path.lastIndexOf("/");
-        return separator < 0 ? "" : path.substring(0, separator);
+        return UiCore.libraryManager.contentModel.directoryForIndex(_selectionModel.currentIndex);
     }
 
     function moveSelection(delta) {
@@ -134,34 +113,7 @@ Item {
     }
 
     function selectedTopLevelPaths() {
-        var selected = [];
-        var model = UiCore.libraryManager.contentModel;
-        function collect(parentIndex) {
-            var count = parentIndex ? model.rowCount(parentIndex) : model.rowCount();
-            for (var row = 0; row < count; ++row) {
-                var index = parentIndex ? model.index(row, 0, parentIndex) : model.index(row, 0);
-                var path = model.data(index, LibraryManager.RelativePathRole);
-                if (_selectionModel.isSelected(index))
-                    selected.push(path);
-                if (model.data(index, LibraryManager.IsDirectoryRole))
-                    collect(index);
-            }
-        }
-        collect(null);
-
-        var result = [];
-        for (var i = 0; i < selected.length; ++i) {
-            var nested = false;
-            for (var j = 0; j < selected.length; ++j) {
-                if (i !== j && selected[i].indexOf(selected[j] + "/") === 0) {
-                    nested = true;
-                    break;
-                }
-            }
-            if (!nested)
-                result.push(selected[i]);
-        }
-        return result;
+        return UiCore.libraryManager.contentModel.selectedTopLevelPaths(_selectionModel.selectedIndexes);
     }
 
     VolumeControl {
@@ -207,6 +159,8 @@ Item {
             objectName: "libraryTreeView"
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.minimumHeight: 100
+            Layout.preferredHeight: 200
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: UiCore.workspaceSelectionRequired ? null : UiCore.libraryManager.contentModel
@@ -217,7 +171,7 @@ Item {
             delegate: TreeViewDelegate {
                 id: _delegate
                 implicitHeight: 24
-                text: name
+                text: display
 
                 Rectangle {
                     anchors.fill: parent

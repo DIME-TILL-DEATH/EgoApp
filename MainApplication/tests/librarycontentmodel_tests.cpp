@@ -47,6 +47,7 @@ private slots:
         model.setWorkspacePath(m_workspace);
 
         QCOMPARE(model.rowCount(), 2);
+        QCOMPARE(model.roleNames().value(Qt::DisplayRole), QByteArray("display"));
         const QModelIndex alpha = model.index(0, 0);
         QVERIFY(alpha.isValid());
         QCOMPARE(model.data(alpha, LibraryContentModel::NameRole).toString(), QString("Alpha"));
@@ -70,6 +71,32 @@ private slots:
         QCOMPARE(model.parent(firstSong), alpha);
         QCOMPARE(model.parent(nested), alpha);
         QCOMPARE(model.parent(model.index(0, 0, nested)), nested);
+    }
+
+    void selectionHelpersReturnPathsAndParentDirectories()
+    {
+        QVERIFY(m_library.createDirectory(m_workspace, {}, "Alpha"));
+        QVERIFY(m_library.createDirectory(m_workspace, "Alpha", "Nested"));
+        const QString root = QDir(m_workspace).filePath("LIBRARY");
+        QVERIFY(writeFile(QDir(root).filePath("Root.ego"), "/SONGS/Root.wav\\n"));
+        QVERIFY(writeFile(QDir(root).filePath("Alpha/First.ego"), "/SONGS/First.wav\\n"));
+        QVERIFY(writeFile(QDir(root).filePath("Alpha/Nested/Second.ego"), "/SONGS/Second.wav\\n"));
+
+        LibraryContentModel model;
+        model.setWorkspacePath(m_workspace);
+        const QModelIndex alpha = model.index(0, 0);
+        const QModelIndex firstSong = model.index(0, 0, alpha);
+        const QModelIndex nested = model.index(1, 0, alpha);
+        const QModelIndex secondSong = model.index(0, 0, nested);
+        const QModelIndex rootSong = model.index(1, 0);
+
+        QCOMPARE(model.selectedSongPaths({alpha, firstSong, nested, secondSong, rootSong}),
+                 QStringList({"Alpha/First.ego", "Alpha/Nested/Second.ego", "Root.ego"}));
+        QCOMPARE(model.selectedTopLevelPaths({alpha, firstSong, nested, secondSong, rootSong}),
+                 QStringList({"Alpha", "Root.ego"}));
+        QCOMPARE(model.directoryForIndex(secondSong), QString("Alpha/Nested"));
+        QCOMPARE(model.directoryForIndex(alpha), QString("Alpha"));
+        QCOMPARE(model.directoryForIndex({}), QString());
     }
 
     void refreshRebuildsTreeAfterLibraryChanges()
