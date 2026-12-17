@@ -93,3 +93,12 @@ Validate the Library UI and model fixes on CI. Once green, audit existing drag-a
 - Replaced the SD delegate's implicit QML `display` role binding for non-name columns with `SdContentModel::displayTextAt()`. It maps each proxy index to the matching source-model column and reads `Qt::DisplayRole` directly from `QFileSystemModel`.
 - Added regression coverage for all four MEDIA columns, comparing the helper output against the proxy's actual display-role data and checking the name column and invalid-index behavior.
 - This addresses the incorrect numeric text rendered in MEDIA after the prior column-layout change. CI and in-app visual verification are pending.
+
+
+### SD MEDIA model roles and sorting correction
+
+- Replaced per-cell QML calls into `SdContentModel` with explicit source-model roles: `fileNameText`, `fileSizeText`, `fileTypeText`, `fileModifiedText`, and `fileIsDirectory`. The text roles read the matching `QFileSystemModel` display column; the shared delegate selects the appropriate role for its current column.
+- Removed the SD tree's `displayNameAt`, `displayTextAt`, and `isDirectoryAt` presentation helpers. `fileNameAt` remains for the delete confirmation dialog.
+- Added deterministic `SdProxyModel::lessThan()`: directories first, then case-insensitive numeric-aware name ordering with a case-sensitive tie-breaker. Sorting is enabled when the proxy is constructed.
+- Added C++ regression tests for role forwarding through the proxy, all four column values, and folders-before-files/name ordering. Updated the lightweight QML layout test and MEDIA architecture documentation.
+- CI and manual GUI verification are pending; no build/test result is claimed.

@@ -2,11 +2,11 @@
 
 ## Responsibility boundary
 
-SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, workspace-rooted path validation, destination resolution, folder operations, and QML-facing import notifications. WavImportQueue owns the QAudioDecoder, sequential WAV batch lifecycle, writer lifecycle, cancellation, stale-callback protection, and structured per-file outcomes. MediaImportService owns shared SONGS directory preparation, streaming MIDI copies, WAV header generation, and safe WAV/MIDI output transactions. Keep filesystem safety and import transaction logic in C++, not QML.
+SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, explicit Qt Model/View roles for the MEDIA name, size, type, modified date, and directory state, workspace-rooted path validation, destination resolution, folder operations, and QML-facing import notifications. SdProxyModel owns recursive filtering and deterministic directory-first/name sorting. WavImportQueue owns the QAudioDecoder, sequential WAV batch lifecycle, writer lifecycle, cancellation, stale-callback protection, and structured per-file outcomes. MediaImportService owns shared SONGS directory preparation, streaming MIDI copies, WAV header generation, and safe WAV/MIDI output transactions. Keep filesystem safety and import transaction logic in C++, not QML.
 
 `m_workspacePath` is authoritative for safety checks. Do not trust `QFileSystemModel::rootPath()` or a stale model index as proof that a path belongs to the active workspace.
 
-## Path and index safety
+## Tree presentation\n\n- `SdContentModel` publishes `fileNameText`, `fileSizeText`, `fileTypeText`, `fileModifiedText`, and `fileIsDirectory` roles. The four text roles are sourced from the corresponding `QFileSystemModel` display columns; the delegate selects the role for its current column. It must not call back into the model for per-cell display text.\n- `SdProxyModel` sorts directories before files, then sorts names case-insensitively with numeric-aware collation and a case-sensitive deterministic tie-breaker.\n- The MEDIA tree keeps all four columns (name, size, type, modified date); directory emphasis is driven by the explicit directory role.\n\n## Path and index safety
 
 - Validate that an index belongs to the current model before resolving or using it.
 - Re-resolve the index path and verify containment beneath the active workspace.
@@ -67,7 +67,7 @@ After successful app-owned media deletion, SdContentModel emits `mediaFilesystem
 
 ## Testing
 
-Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, aggregated multi-item reporting, and the ordering of WAV conversion/save phase notifications. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
+Regression tests cover all five SD tree roles through the proxy and directory-first/name sorting, path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, aggregated multi-item reporting, and the ordering of WAV conversion/save phase notifications. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
 
 See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test targets and platform matrix.
 

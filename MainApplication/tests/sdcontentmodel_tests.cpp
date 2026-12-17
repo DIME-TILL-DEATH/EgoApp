@@ -292,7 +292,7 @@ private slots:
     }
 
 
-    void treePresentationHelpersMapProxyIndexes()
+    void treePresentationRolesMapThroughProxyAndExposeAllColumns()
     {
         QTemporaryDir workspace;
         QVERIFY(workspace.isValid());
@@ -314,28 +314,63 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, artistPath).isValid(), 5000);
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, trackPath).isValid(), 5000);
 
-        const QModelIndex songsIndex = proxyIndexForPath(model, songsPath);
-        const QModelIndex artistIndex = proxyIndexForPath(model, artistPath);
         const QModelIndex trackIndex = proxyIndexForPath(model, trackPath);
-        QCOMPARE(model.displayNameAt(songsIndex), QStringLiteral("SONGS"));
-        QCOMPARE(model.displayNameAt(artistIndex), QStringLiteral("Artist"));
-        QCOMPARE(model.displayNameAt(trackIndex), QStringLiteral("track.wav"));
-        for (int column = 0; column < 4; ++column)
+        const QModelIndex sourceIndex = model.sdProxyModel()->mapToSource(trackIndex);
+        const QList<QPair<int, int>> columns {
+            { SdContentModel::FileNameTextRole, 0 },
+            { SdContentModel::FileSizeTextRole, 1 },
+            { SdContentModel::FileTypeTextRole, 2 },
+            { SdContentModel::FileModifiedTextRole, 3 }
+        };
+        for (const auto &[role, column] : columns)
         {
-            const QModelIndex columnIndex = model.sdProxyModel()->index(trackIndex.row(), column, trackIndex.parent());
-            QVERIFY(columnIndex.isValid());
-            QCOMPARE(model.displayTextAt(columnIndex),
-                     model.sdProxyModel()->data(columnIndex, Qt::DisplayRole).toString());
-            QVERIFY(!model.displayTextAt(columnIndex).isEmpty());
+            const QString expected = model.QFileSystemModel::data(sourceIndex.siblingAtColumn(column), Qt::DisplayRole).toString();
+            QVERIFY(!expected.isEmpty());
+            QCOMPARE(model.sdProxyModel()->data(trackIndex, role).toString(), expected);
         }
-        QCOMPARE(model.displayTextAt(model.sdProxyModel()->index(trackIndex.row(), 0, trackIndex.parent())),
+
+        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileNameTextRole), QByteArray("fileNameText"));
+        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileSizeTextRole), QByteArray("fileSizeText"));
+        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileTypeTextRole), QByteArray("fileTypeText"));
+        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileModifiedTextRole), QByteArray("fileModifiedText"));
+        QCOMPARE(model.sdProxyModel()->roleNames().value(SdContentModel::FileIsDirectoryRole), QByteArray("fileIsDirectory"));
+        QCOMPARE(model.sdProxyModel()->data(trackIndex, SdContentModel::FileNameTextRole).toString(),
                  QStringLiteral("track.wav"));
-        QVERIFY(model.displayTextAt({}).isEmpty());
-        QVERIFY(model.isDirectoryAt(songsIndex));
-        QVERIFY(model.isDirectoryAt(artistIndex));
-        QVERIFY(!model.isDirectoryAt(trackIndex));
-        QVERIFY(model.displayNameAt({}).isEmpty());
-        QVERIFY(!model.isDirectoryAt({}));
+        QVERIFY(!model.sdProxyModel()->data(trackIndex, SdContentModel::FileIsDirectoryRole).toBool());
+        QVERIFY(model.sdProxyModel()->data(proxyIndexForPath(model, artistPath), SdContentModel::FileIsDirectoryRole).toBool());
+    }
+
+    void treeSortsDirectoriesBeforeFilesAndSortsNamesWithinGroups()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(QDir(songsPath).filePath(QStringLiteral("Zulu"))));
+        QVERIFY(QDir().mkpath(QDir(songsPath).filePath(QStringLiteral("Alpha"))));
+        for (const QString &name : { QStringLiteral("z-track.wav"), QStringLiteral("a-track.wav") })
+        {
+            QFile file(QDir(songsPath).filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("audio"), qint64(5));
+        }
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("Alpha"))).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("Zulu"))).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("a-track.wav"))).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("z-track.wav"))).isValid(), 5000);
+
+        const QModelIndex songsIndex = proxyIndexForPath(model, songsPath);
+        QStringList actualNames;
+        for (int row = 0; row < model.sdProxyModel()->rowCount(songsIndex); ++row)
+        {
+            const QModelIndex child = model.sdProxyModel()->index(row, 0, songsIndex);
+            actualNames.append(model.fileName(model.sdProxyModel()->mapToSource(child)));
+        }
+        QCOMPARE(actualNames, (QStringList { QStringLiteral("Alpha"), QStringLiteral("Zulu"),
+                                             QStringLiteral("a-track.wav"), QStringLiteral("z-track.wav") }));
     }
 
     void deleteObjectRefusesTargetsOutsideWorkspaceWhenSongsRootIsSymlink()

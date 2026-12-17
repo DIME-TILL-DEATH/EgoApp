@@ -2,6 +2,7 @@
 #include "mediacompatibility.h"
 
 #include <QCoreApplication>
+#include <QCollator>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -69,6 +70,27 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
     return true;
 }
 
+bool SdProxyModel::lessThan(const QModelIndex &sourceLeft, const QModelIndex &sourceRight) const
+{
+    const auto *fileSystemModel = qobject_cast<const QFileSystemModel *>(sourceModel());
+    if (!fileSystemModel)
+        return QSortFilterProxyModel::lessThan(sourceLeft, sourceRight);
+
+    const QFileInfo leftInfo(fileSystemModel->filePath(sourceLeft.siblingAtColumn(0)));
+    const QFileInfo rightInfo(fileSystemModel->filePath(sourceRight.siblingAtColumn(0)));
+    if (leftInfo.isDir() != rightInfo.isDir())
+        return leftInfo.isDir();
+
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    collator.setNumericMode(true);
+    const int comparison = collator.compare(leftInfo.fileName(), rightInfo.fileName());
+    if (comparison != 0)
+        return comparison < 0;
+
+    return QString::compare(leftInfo.fileName(), rightInfo.fileName(), Qt::CaseSensitive) < 0;
+}
+
 SdContentModel::SdContentModel(QObject *parent)
     : SdContentModel(SdContentModelDependencies {}, parent)
 {
@@ -84,6 +106,8 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     setNameFilterDisables(false);
     setReadOnly(false);
     m_sdProxyModel.setFilterCaseSensitivity(Qt::CaseInsensitive);
+    m_sdProxyModel.setDynamicSortFilter(true);
+    m_sdProxyModel.sort(0, Qt::AscendingOrder);
 
     connect(&m_wavImportQueue, &WavImportQueue::decodingStarted, this, &SdContentModel::decodingStarted);
     connect(&m_wavImportQueue, &WavImportQueue::decodingUpdated, this, &SdContentModel::decodingUpdated);
@@ -628,37 +652,37 @@ void SdContentModel::addMidi(const QString &dstPath, const QList<QPair<QUrl, QSt
     }
 }
 
-QString SdContentModel::displayNameAt(QModelIndex index) const
+QVariant SdContentModel::data(const QModelIndex &modelIndex, int role) const
 {
-    if (!index.isValid() || index.model() != &m_sdProxyModel)
+    if (!modelIndex.isValid())
         return {};
 
-    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
-    if (!sourceIndex.isValid())
-        return {};
-
-    return fileName(sourceIndex);
+    switch (role)
+    {
+    case FileNameTextRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(0), Qt::DisplayRole);
+    case FileSizeTextRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(1), Qt::DisplayRole);
+    case FileTypeTextRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(2), Qt::DisplayRole);
+    case FileModifiedTextRole:
+        return QFileSystemModel::data(modelIndex.siblingAtColumn(3), Qt::DisplayRole);
+    case FileIsDirectoryRole:
+        return QFileInfo(filePath(modelIndex.siblingAtColumn(0))).isDir();
+    default:
+        return QFileSystemModel::data(modelIndex, role);
+    }
 }
 
-QString SdContentModel::displayTextAt(QModelIndex index) const
+QHash<int, QByteArray> SdContentModel::roleNames() const
 {
-    if (!index.isValid() || index.model() != &m_sdProxyModel)
-        return {};
-
-    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
-    if (!sourceIndex.isValid())
-        return {};
-
-    return data(sourceIndex, Qt::DisplayRole).toString();
-}
-
-bool SdContentModel::isDirectoryAt(QModelIndex index) const
-{
-    if (!index.isValid() || index.model() != &m_sdProxyModel)
-        return false;
-
-    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
-    return sourceIndex.isValid() && QFileInfo(filePath(sourceIndex)).isDir();
+    QHash<int, QByteArray> roles = QFileSystemModel::roleNames();
+    roles.insert(FileNameTextRole, "fileNameText");
+    roles.insert(FileSizeTextRole, "fileSizeText");
+    roles.insert(FileTypeTextRole, "fileTypeText");
+    roles.insert(FileModifiedTextRole, "fileModifiedText");
+    roles.insert(FileIsDirectoryRole, "fileIsDirectory");
+    return roles;
 }
 
 QString SdContentModel::fileNameAt(QModelIndex index) const

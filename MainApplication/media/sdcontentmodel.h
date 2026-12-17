@@ -5,6 +5,7 @@
 #include "wavimportqueue.h"
 
 #include <QFileSystemModel>
+#include <QHash>
 #include <QPair>
 #include <QUrl>
 #include <QSortFilterProxyModel>
@@ -22,6 +23,7 @@ public:
 
 private:
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
+    bool lessThan(const QModelIndex &sourceLeft, const QModelIndex &sourceRight) const override;
 };
 
 struct SdContentModelDependencies
@@ -42,6 +44,16 @@ class SdContentModel : public QFileSystemModel
     Q_PROPERTY(QString filterString READ filterString WRITE setFilterString NOTIFY filterStringChanged FINAL)
 
 public:
+    enum DataRole
+    {
+        FileNameTextRole = Qt::UserRole + 1,
+        FileSizeTextRole,
+        FileTypeTextRole,
+        FileModifiedTextRole,
+        FileIsDirectoryRole
+    };
+    Q_ENUM(DataRole)
+
     explicit SdContentModel(QObject *parent = nullptr);
     explicit SdContentModel(SdContentModelDependencies dependencies, QObject *parent = nullptr);
 
@@ -49,14 +61,13 @@ public:
     QModelIndex rootIndex() const;
     void setWorkspace(const QDir &workspaceDir);
     QString workspacePath() const { return m_workspacePath; }
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QHash<int, QByteArray> roleNames() const override;
 
     Q_INVOKABLE void currentSelectionChanged(QModelIndex currentIndex);
     Q_INVOKABLE void addContent(QModelIndex parentIndex, QList<QUrl> filesPathList);
     Q_INVOKABLE void addFolder(QModelIndex parentIndex, QString name);
     Q_INVOKABLE void deleteObject(QModelIndex index);
-    Q_INVOKABLE QString displayNameAt(QModelIndex index) const;
-    Q_INVOKABLE QString displayTextAt(QModelIndex index) const;
-    Q_INVOKABLE bool isDirectoryAt(QModelIndex index) const;
     Q_INVOKABLE QString fileNameAt(QModelIndex index) const;
 
     bool canSetTrack() const;
