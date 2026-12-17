@@ -16,19 +16,19 @@ private slots:
         QTest::addColumn<QString>("previewVolumeTitle");
         QTest::newRow("English") << QStringLiteral("en") << QStringLiteral("Workspace")
                                  << QStringLiteral("short tour introduces")
-                                 << QStringLiteral("Playlist playback volume")
-                                 << QStringLiteral("Library preview volume");
+                                 << QStringLiteral("MEDIA and SONGS")
+                                 << QStringLiteral("Editor playback volume");
         QTest::newRow("Russian") << QStringLiteral("ru") << QStringLiteral("Рабочая папка")
                                  << QStringLiteral("знакомство с приложением")
-                                 << QStringLiteral("Громкость композиций плейлиста")
-                                 << QStringLiteral("Громкость предпрослушивания библиотеки");
+                                 << QStringLiteral("Режимы MEDIA и SONGS")
+                                 << QStringLiteral("Громкость редакторов");
         QTest::newRow("Italian") << QStringLiteral("it") << QStringLiteral("Cartella di lavoro")
                                  << QStringLiteral("Benvenuto")
-                                 << QStringLiteral("Livelli di riproduzione")
+                                 << QStringLiteral("MEDIA e SONGS")
                                  << QStringLiteral("Livelli di riproduzione");
         QTest::newRow("German") << QStringLiteral("de") << QStringLiteral("Arbeitsordner")
                                  << QStringLiteral("Willkommen")
-                                 << QStringLiteral("Wiedergabelautstärke")
+                                 << QStringLiteral("MEDIA und SONGS")
                                  << QStringLiteral("Wiedergabelautstärke");
     }
 
@@ -45,9 +45,12 @@ private slots:
         QCOMPARE(steps.size(), 6);
         QCOMPARE(steps.at(3).toMap().value(QStringLiteral("title")).toString(), playlistVolumeTitle);
         QCOMPARE(steps.at(4).toMap().value(QStringLiteral("title")).toString(), previewVolumeTitle);
-        QCOMPARE(steps.at(2).toMap().value(QStringLiteral("title")).toString(),
-                 language == QStringLiteral("ru") ? QStringLiteral("Библиотека файлов SD-карты")
-                                                  : QStringLiteral("SD-card file library"));
+        const QString sdContentTitle = language == QStringLiteral("ru")
+                ? QStringLiteral("Библиотека файлов SD-карты")
+                : language == QStringLiteral("it") ? QStringLiteral("Contenuto della scheda SD")
+                : language == QStringLiteral("de") ? QStringLiteral("Inhalt der SD-Karte")
+                                                    : QStringLiteral("SD-card content");
+        QCOMPARE(steps.at(2).toMap().value(QStringLiteral("title")).toString(), sdContentTitle);
         QCOMPARE(steps.first().toMap().value(QStringLiteral("title")).toString(), firstTitle);
         QVERIFY(steps.first().toMap().value(QStringLiteral("description")).toString().contains(introMarker));
         for (const QVariant &step : steps)
