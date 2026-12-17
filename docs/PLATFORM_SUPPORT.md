@@ -2,6 +2,10 @@
 
 CI compilation is not proof of runtime support. Supported OS baselines remain owner-defined.
 
+## Application languages
+
+The main application offers English, Russian, Italian, and German catalogs. The language can be selected in Interface → Language; System default follows the operating-system locale for these languages and falls back to English otherwise. The selected preference is persisted across launches. The application tour and in-app changelog are localized in all four languages.
+
 ## Build tools
 
 - The project-wide minimum is CMake 3.25. This applies to every supported Qt configuration, including Qt 6.7. A newer CMake is backward-compatible with the project's declared CMake 3.25 baseline.
