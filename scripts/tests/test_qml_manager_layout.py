@@ -74,8 +74,13 @@ class ManagerLayoutTests(unittest.TestCase):
         self.assertIn("Layout.minimumHeight: 100", library)
         self.assertIn("_selectionModel.selectedIndexes.length", library)
         self.assertNotIn("_selectionModel.selectedIndexes()", library)
-        self.assertIn("contentModel.selectedSongPaths", library)
-        self.assertIn("contentModel.selectedTopLevelPaths", library)
+        self.assertIn("UiCore.libraryManager.proxyModel", library)
+        self.assertIn("proxyModel.filterString", library)
+        self.assertIn("proxyModel.allIndexes()", library)
+        self.assertIn("expandRecursively(0)", library)
+        self.assertIn("collapseRecursively(0)", library)
+        self.assertIn("proxyModel.selectedSongPaths", library)
+        self.assertIn("proxyModel.selectedTopLevelPaths", library)
 
 
 if __name__ == "__main__":
