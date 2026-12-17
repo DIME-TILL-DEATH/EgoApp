@@ -60,8 +60,8 @@ Item {
             TextField {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 70
-                Layout.leftMargin: AppGlobals.editorEdgeInset
-                placeholderText: qsTr("Filter MEDIA")
+                Layout.leftMargin: AppGlobals.defaultEdgeInset
+                placeholderText: qsTr("Filter Library")
 
                 onTextEdited: {
                     UiCore.sdContentModel.filterString = text;
@@ -231,7 +231,7 @@ Item {
 
             Button {
                 text: qsTr("ADD FOLDER")
-                Layout.leftMargin: AppGlobals.editorEdgeInset
+                Layout.leftMargin: AppGlobals.defaultEdgeInset
 
                 Layout.fillWidth: true
 
@@ -273,7 +273,7 @@ Item {
             Layout.minimumHeight: 80
             Layout.preferredHeight: 80
             Layout.maximumHeight: 80
-            Layout.leftMargin: AppGlobals.editorEdgeInset
+            Layout.leftMargin: AppGlobals.defaultEdgeInset
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration

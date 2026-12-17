@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property int editorEdgeInset: 8
+    readonly property int defaultEdgeInset: 8
     property string addSongShortcut
     property string deleteSongShortcut
     property string setLink1Shortcut

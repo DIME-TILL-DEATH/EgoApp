@@ -19,7 +19,6 @@ Item {
     property Item modeTabsTarget
     property Item playbackTarget
     property var playbackTargets: []
-    property Item previewTarget
     property bool active: false
     property int step: 0
     readonly property int stepCount: content ? content.tourSteps.length : 0
@@ -58,8 +57,6 @@ Item {
             return modeTabsTarget;
         case 4:
             return playbackTarget;
-        case 5:
-            return previewTarget;
         default:
             return null;
         }
@@ -113,21 +110,6 @@ Item {
     }
     Connections {
         target: root.step === 4 && root.playbackTargets.length > 1 ? root.playbackTargets[1] : null
-        function onXChanged() {
-            root.geometryRevision += 1;
-        }
-        function onYChanged() {
-            root.geometryRevision += 1;
-        }
-        function onWidthChanged() {
-            root.geometryRevision += 1;
-        }
-        function onHeightChanged() {
-            root.geometryRevision += 1;
-        }
-    }
-    Connections {
-        target: root.step === 5 ? root.previewTarget : null
         function onXChanged() {
             root.geometryRevision += 1;
         }
@@ -198,7 +180,7 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.step === 0 && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
+        y: (root.step === 0 || root.step === 3) && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window

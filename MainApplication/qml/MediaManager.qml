@@ -6,6 +6,10 @@ Item {
     id: _root
 
     property int mode: 0
+    property int playlistSelectedRow: -1
+    property bool playlistHasSelectedSong: false
+    property int playlistSelectedFileNum: -1
+    property bool playlistCorrupted: false
     property var navigationController: null
     property alias libraryManagerView: _libraryManagerView
     property alias modeTabsTarget: _modeTabs
@@ -101,6 +105,10 @@ Item {
 
             LibraryManagerView {
                 id: _libraryManagerView
+                playlistSelectedRow: _root.playlistSelectedRow
+                playlistHasSelectedSong: _root.playlistHasSelectedSong
+                playlistSelectedFileNum: _root.playlistSelectedFileNum
+                playlistCorrupted: _root.playlistCorrupted
                 navigationController: _root.navigationController
                 onNavigationRequested: _root.navigationRequested()
             }

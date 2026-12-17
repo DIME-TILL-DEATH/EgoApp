@@ -7,6 +7,10 @@ Item {
     id: _root
 
     property var navigationController: null
+    property int playlistSelectedRow: -1
+    property bool playlistHasSelectedSong: false
+    property int playlistSelectedFileNum: -1
+    property bool playlistCorrupted: false
     property alias navigationFocusItem: _treeView
     property int anchorRow: -1
     property string pendingPlaylistPath: ""
@@ -181,10 +185,40 @@ Item {
         onRightMuteChanged: value => SoundCore.libraryTrack2REnabled = value
     }
 
-    ColumnLayout {
+    RowLayout {
         anchors.fill: parent
         anchors.rightMargin: 88
-        spacing: 5
+        spacing: AppGlobals.defaultEdgeInset
+
+        ColumnLayout {
+            Layout.minimumWidth: 44
+            Layout.preferredWidth: 44
+            Layout.maximumWidth: 44
+            Layout.fillHeight: true
+            spacing: 8
+
+            Button {
+                text: "←"
+                Layout.fillWidth: true
+                enabled: selectedSongCount > 0 && UiCore.currentPlaylist !== null && !UiCore.currentPlaylist.corrupted
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Copy selected Library songs to Playlist")
+                onClicked: copyToPlaylist(UiCore.currentPlaylist.playlistPath, _root.playlistSelectedRow >= 0 ? _root.playlistSelectedRow + 1 : UiCore.currentPlaylist.rowCount())
+            }
+            Button {
+                text: "→"
+                Layout.fillWidth: true
+                enabled: _root.playlistHasSelectedSong && !_root.playlistCorrupted
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Copy selected Playlist song to Library")
+                onClicked: copyFromPlaylist(UiCore.currentPlaylist.playlistPath, _root.playlistSelectedFileNum)
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 5
 
         RowLayout {
             Layout.fillWidth: true
@@ -330,6 +364,7 @@ Item {
                 onStop: SoundCore.stop()
                 onMoved: SoundCore.setPosition(SoundPlayer.PlayLibrary, duration * position)
             }
+        }
         }
     }
 
