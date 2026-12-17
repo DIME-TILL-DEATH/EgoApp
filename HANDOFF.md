@@ -2,7 +2,7 @@
 
 > Current engineering checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-16  
+**Updated:** 2026-12-17  
 **Integration branch:** `dev`  
 **Active topic branch:** `feature/library-manager-ui`  
 **Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
@@ -39,14 +39,17 @@
 - PR #72 is open as Draft from `feature/library-manager-ui` to `dev`: https://github.com/DIME-TILL-DEATH/EgoApp/pull/72. Do not merge without explicit owner approval.
 - The reusable `.ego` backend and its safe filesystem operations are implemented. The Library audio source, SoundCore target identity, metadata/progress routing, pause/resume, and independent persisted track-1/track-2 gain/channel/mute settings are implemented on this branch.
 - `LibraryContentModel` provides the hierarchical `LIBRARY/` tree; `LibraryManager` exposes folder CRUD, safe copy/overwrite, batch transfer, automatic filename suggestions, and playback path resolution.
-- The persistent `MediaManager` host switches between MEDIA and SONGS without Loader; both views stay instantiated and preserve their state. The old SD-only component is now `SdContentManager.qml`.
+- The persistent `MediaManager` host switches between MEDIA and SONGS without Loader; both views stay instantiated and preserve their state. The SD-only component is `SDContentManagerView.qml`; the playlist component is `PlaylistManagerView.qml`.
 - `LibraryManagerView.qml` implements extended selection (click, Ctrl-click, Shift-range, Ctrl+A), folder creation, single-item rename, grouped delete, automatic/manual naming, explicit Yes/No overwrite, ordered partial-success transfers, and error-only batch reports. Playlist selection remains single-select.
 - The central arrows copy Library → Playlist after the selected row (or append) and Playlist → Library for the one selected playlist song. Both directions are copy-only.
 - The Library player reuses the shared two-stream engine, with independent persisted track-1/track-2 controls and explicit playback commands. Selecting a song never starts playback.
+- UI feedback follow-up: transport buttons and the seek/progress slider now occupy separate rows; manager mode selection uses a TabBar with an explicit active-tab treatment; playlist, SD WAV, and Library volume controls are hosted inside their corresponding views so they switch with the view. Library's two volume controls replace the SD volume-control position instead of sharing the player row.
+- QML components are named `PlaylistManagerView`, `SDContentManagerView`, and `LibraryManagerView`; translations and source references are updated for the renamed QML files.
+- Added fast repository tooling regression checks for manager composition, volume-control placement, TabBar selection, and the dedicated player seek row.
 - Successful Library → Playlist copies emit `playlistModified`; UiCore reloads playlist models while preserving the active playlist path. Grouped deletes retain successful removals when individual entries fail and refresh the Library model once. Regression tests cover playback-info path validation, destination collision checks, successful-copy notification, and partial-success batch deletion.
 - CI runs [49834733499](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834733499) and [49834751300](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834751300) failed on commit `6592531b`. All platform failures had the same linker root cause: `LibraryManager::deleteEntries(QStringList)` was declared and used by QML/tests but its C++ definition was missing. The batch-delete test exposed this API/implementation gap; no test assertion ran in those jobs. The implementation and playlist notification emission are now restored in the current fix; CI must validate the new commit.
 - CI no longer runs the repository formatting job; build/test matrix and lightweight repository tooling tests remain. The CI workflow runs `egogig_mainapp_lupdate` before compiling test targets.
 
 ## Next action
 
-Validate the missing LibraryManager batch-delete implementation and playlist-modified signal on CI. Once green, audit existing drag-and-drop paths for Library ↔ Playlist, implement the practical shared transfer route if the current architecture supports it, and investigate the priority-0 failure when dropping directly into the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+Validate the current Library UI layout and component rename changes on CI. Once green, audit existing drag-and-drop paths for Library ↔ Playlist, implement the practical shared transfer route if the current architecture supports it, and investigate the priority-0 failure when dropping directly into the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.

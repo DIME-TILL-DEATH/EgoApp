@@ -164,8 +164,42 @@ Item {
         return result;
     }
 
+    VolumeControl {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 44
+        label: "T1"
+        value: SoundCore.libraryTrack1Volume
+        muted: SoundCore.libraryTrack1Muted
+        leftEnabled: SoundCore.libraryTrack1LEnabled
+        rightEnabled: SoundCore.libraryTrack1REnabled
+        onSliderValueChanged: value => SoundCore.libraryTrack1Volume = value
+        onTrackMuteChanged: SoundCore.libraryTrack1Muted = !SoundCore.libraryTrack1Muted
+        onLeftMuteChanged: value => SoundCore.libraryTrack1LEnabled = value
+        onRightMuteChanged: value => SoundCore.libraryTrack1REnabled = value
+    }
+
+    VolumeControl {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: 44
+        width: 44
+        label: "T2"
+        value: SoundCore.libraryTrack2Volume
+        muted: SoundCore.libraryTrack2Muted
+        leftEnabled: SoundCore.libraryTrack2LEnabled
+        rightEnabled: SoundCore.libraryTrack2REnabled
+        onSliderValueChanged: value => SoundCore.libraryTrack2Volume = value
+        onTrackMuteChanged: SoundCore.libraryTrack2Muted = !SoundCore.libraryTrack2Muted
+        onLeftMuteChanged: value => SoundCore.libraryTrack2LEnabled = value
+        onRightMuteChanged: value => SoundCore.libraryTrack2REnabled = value
+    }
+
     ColumnLayout {
         anchors.fill: parent
+        anchors.rightMargin: 88
         spacing: 5
 
         TreeView {
@@ -318,37 +352,13 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.minimumHeight: 92
-            Layout.preferredHeight: Math.max(92, parent.height / 9)
+            Layout.minimumHeight: 112
+            Layout.preferredHeight: Math.max(112, parent.height / 9)
             spacing: 3
 
-            VolumeControl {
-                Layout.preferredWidth: 44
-                Layout.fillHeight: true
-                label: "T1"
-                value: SoundCore.libraryTrack1Volume
-                muted: SoundCore.libraryTrack1Muted
-                leftEnabled: SoundCore.libraryTrack1LEnabled
-                rightEnabled: SoundCore.libraryTrack1REnabled
-                onSliderValueChanged: value => SoundCore.libraryTrack1Volume = value
-                onTrackMuteChanged: SoundCore.libraryTrack1Muted = !SoundCore.libraryTrack1Muted
-                onLeftMuteChanged: value => SoundCore.libraryTrack1LEnabled = value
-                onRightMuteChanged: value => SoundCore.libraryTrack1REnabled = value
-            }
+    
 
-            VolumeControl {
-                Layout.preferredWidth: 44
-                Layout.fillHeight: true
-                label: "T2"
-                value: SoundCore.libraryTrack2Volume
-                muted: SoundCore.libraryTrack2Muted
-                leftEnabled: SoundCore.libraryTrack2LEnabled
-                rightEnabled: SoundCore.libraryTrack2REnabled
-                onSliderValueChanged: value => SoundCore.libraryTrack2Volume = value
-                onTrackMuteChanged: SoundCore.libraryTrack2Muted = !SoundCore.libraryTrack2Muted
-                onLeftMuteChanged: value => SoundCore.libraryTrack2LEnabled = value
-                onRightMuteChanged: value => SoundCore.libraryTrack2REnabled = value
-            }
+    
 
             PlayerPanel {
                 Layout.fillWidth: true

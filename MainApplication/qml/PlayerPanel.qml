@@ -4,19 +4,15 @@ import QtQuick.Layouts
 
 Rectangle {
     id: _root
-
     border.width: playbackActive ? 3 : 1
     border.color: palette.highlight
     radius: 4
-
     color: "transparent"
-
-    implicitHeight: 88
+    implicitHeight: 112
     implicitWidth: 240
 
     property alias label: _label.text
     property alias trackLabel: _trackLabel.text
-
     property alias duration: _slider.to
     property alias value: _slider.value
     property alias position: _slider.position
@@ -24,86 +20,72 @@ Rectangle {
     property bool playbackActive: false
     property bool playbackPaused: SoundCore.playbackPaused
 
-    // property alias timeLabel: _timeLabel.text
-
     signal moved
-
     signal playPause
     signal stop
 
-    Column {
+    ColumnLayout {
         anchors.fill: parent
         anchors.margins: 7
+        spacing: 2
 
-        Column {
-            x: 5
-            width: parent.width - 10
+        ColumnLayout {
+            Layout.fillWidth: true
             spacing: 0
-
             Label {
                 id: _label
-                width: parent.width
+                Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: "Label Player"
             }
-
             Label {
                 id: _trackLabel
-                width: parent.width
+                Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: ""
             }
         }
 
         RowLayout {
-            id: _layout
-
-            width: parent.width - x * 2
-            height: Math.max(40, parent.height - _label.height - _trackLabel.height - 2)
-
-            x: 5
-            Layout.minimumHeight: 40
-
+            Layout.fillWidth: true
+            Layout.preferredHeight: 32
+            spacing: 4
             Button {
                 enabled: _root.controlsEnabled
-                Layout.minimumWidth: 36
-                Layout.minimumHeight: 36
-                Layout.preferredHeight: Math.max(36, parent.height * 0.7)
-                Layout.preferredWidth: Math.max(36, height)
-
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 30
+                padding: 3
                 icon.source: _root.playbackActive && !_root.playbackPaused ? "qrc:/icons/pause.svg" : "qrc:/icons/play.svg"
-
                 onClicked: _root.playPause()
             }
-
             Button {
                 enabled: _root.controlsEnabled
-                Layout.minimumWidth: 36
-                Layout.minimumHeight: 36
-                Layout.preferredHeight: Math.max(36, parent.height * 0.7)
-                Layout.preferredWidth: Math.max(36, height)
-
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 30
+                padding: 3
                 icon.source: "qrc:/icons/stop.svg"
-
                 onClicked: _root.stop()
             }
+            Item {
+                Layout.fillWidth: true
+            }
+        }
 
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 20
+            spacing: 6
             Slider {
                 id: _slider
                 enabled: _root.controlsEnabled
-
                 Layout.fillWidth: true
-
-                onMoved: {
-                    _root.moved();
-                }
+                Layout.preferredHeight: 20
+                onMoved: _root.moved()
             }
-
             Label {
                 id: _timeLabel
-
-                Layout.preferredWidth: parent.width / 8
-
+                Layout.preferredWidth: 42
+                horizontalAlignment: Text.AlignRight
                 text: Math.trunc(_slider.value / 1000 / 60).toString().padStart(2, '0') + ":" + Math.trunc(_slider.value / 1000 % 60).toString().padStart(2, '0')
             }
         }

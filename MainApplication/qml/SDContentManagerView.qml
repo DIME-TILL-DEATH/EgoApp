@@ -28,8 +28,25 @@ Item {
         if (_itemSelectionModel.currentIndex.valid)
             SoundCore.PlayPause(SoundPlayer.PlaySd, _itemSelectionModel.currentIndex);
     }
+    VolumeControl {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 48
+        label: "WAV"
+        value: SoundCore.sdTrackVolume
+        muted: SoundCore.sdTrackMuted
+        leftEnabled: SoundCore.sdTrackLEnabled
+        rightEnabled: SoundCore.sdTrackREnabled
+        onSliderValueChanged: value => SoundCore.sdTrackVolume = value
+        onTrackMuteChanged: SoundCore.sdTrackMuted = !SoundCore.sdTrackMuted
+        onLeftMuteChanged: value => SoundCore.sdTrackLEnabled = value
+        onRightMuteChanged: value => SoundCore.sdTrackREnabled = value
+    }
+
     ColumnLayout {
         anchors.fill: parent
+        anchors.rightMargin: 48
 
         RowLayout {
             Layout.fillWidth: true
@@ -256,8 +273,8 @@ Item {
             trackLabel: SoundCore.wavPlaying
 
             Layout.fillWidth: true
-            Layout.minimumHeight: 88
-            Layout.preferredHeight: Math.max(88, parent.height / 9)
+            Layout.minimumHeight: 112
+            Layout.preferredHeight: Math.max(112, parent.height / 9)
             Layout.leftMargin: AppGlobals.editorEdgeInset
 
             value: SoundCore.sdTrackPosition

@@ -44,7 +44,7 @@ Build the reusable-song-library UI on top of the merged backend (PR #70). Keep t
 
 ### Final polish and follow-up tasks (after Library UI is complete)
 
-0. Investigate why drag'n'drop does not work when dropping items directly into the `SDContentManager` window/pane. Trace the existing drag source, accepted MIME/payload types, drop handlers, and target geometry; identify the root cause, add a regression test where the architecture permits, and fix it without breaking existing SD-tree drag'n'drop behavior.
+0. Investigate why drag'n'drop does not work when dropping items directly into the `SDContentManagerView` window/pane. Trace the existing drag source, accepted MIME/payload types, drop handlers, and target geometry; identify the root cause, add a regression test where the architecture permits, and fix it without breaking existing SD-tree drag'n'drop behavior.
 1. Update the application introduction/tour with a step explaining LibraryManager and saving finished songs for future reuse.
 2. Correct the wording of the dialog shown when fonts are unavailable on the target device.
 3. Review all user-facing text for spelling, grammar, and punctuation in every supported language.

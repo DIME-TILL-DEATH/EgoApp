@@ -136,65 +136,9 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            VolumeControl {
-                id: _track1VolumeControl
-                objectName: "track1VolumeControl"
-                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
-                Layout.fillHeight: true
+            
 
-                value: SoundCore.track1Volume
-                muted: SoundCore.track1Muted
-                leftEnabled: SoundCore.track1LEnabled
-                rightEnabled: SoundCore.track1REnabled
-
-                label: "T1"
-
-                onSliderValueChanged: newValue => {
-                    SoundCore.track1Volume = newValue;
-                }
-
-                onTrackMuteChanged: {
-                    SoundCore.track1Muted = !SoundCore.track1Muted;
-                }
-
-                onLeftMuteChanged: newValue => {
-                    SoundCore.track1LEnabled = newValue;
-                }
-
-                onRightMuteChanged: newValue => {
-                    SoundCore.track1REnabled = newValue;
-                }
-            }
-
-            VolumeControl {
-                id: _track2VolumeControl
-                objectName: "track2VolumeControl"
-                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
-                Layout.fillHeight: true
-
-                value: SoundCore.track2Volume
-                muted: SoundCore.track2Muted
-                leftEnabled: SoundCore.track2LEnabled
-                rightEnabled: SoundCore.track2REnabled
-
-                label: "T2"
-
-                onSliderValueChanged: newValue => {
-                    SoundCore.track2Volume = newValue;
-                }
-
-                onTrackMuteChanged: {
-                    SoundCore.track2Muted = !SoundCore.track2Muted;
-                }
-
-                onLeftMuteChanged: newValue => {
-                    SoundCore.track2LEnabled = newValue;
-                }
-
-                onRightMuteChanged: newValue => {
-                    SoundCore.track2REnabled = newValue;
-                }
-            }
+            
 
             SplitView {
                 id: _workspaceEditorsSplitView
@@ -203,7 +147,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumWidth: 780
-                Layout.preferredWidth: _mainWindow.width - 3 * 48 - 30
+                Layout.preferredWidth: _mainWindow.width - 30
                 clip: true
 
                 handle: Rectangle {
@@ -212,9 +156,9 @@ ApplicationWindow {
                     radius: 3
                 }
 
-                PlaylistEditor {
-                    id: _playlistEditor
-                    objectName: "playlistEditor"
+                PlaylistManagerView {
+                    id: _playlistManagerView
+                    objectName: "playlistManagerView"
                     enabled: !UiCore.workspaceSelectionRequired
                     SplitView.minimumWidth: 360
                     SplitView.preferredWidth: _mainWindow.width * 0.42
@@ -233,15 +177,15 @@ ApplicationWindow {
                         enabled: _mediaManager.mode === 1 && _mediaManager.libraryManagerView.selectedSongCount > 0 && UiCore.currentPlaylist !== null && !UiCore.currentPlaylist.corrupted
                         ToolTip.visible: hovered
                         ToolTip.text: qsTr("Copy selected Library songs to Playlist")
-                        onClicked: _mediaManager.copyToPlaylist(UiCore.currentPlaylist.playlistPath, _playlistEditor.selectedRow >= 0 ? _playlistEditor.selectedRow + 1 : UiCore.currentPlaylist.rowCount())
+                        onClicked: _mediaManager.copyToPlaylist(UiCore.currentPlaylist.playlistPath, _playlistManagerView.selectedRow >= 0 ? _playlistManagerView.selectedRow + 1 : UiCore.currentPlaylist.rowCount())
                     }
                     Button {
                         text: "→"
                         Layout.fillWidth: true
-                        enabled: _mediaManager.mode === 1 && _playlistEditor.hasSelectedSong && !_playlistEditor.currentPlaylistCorrupted
+                        enabled: _mediaManager.mode === 1 && _playlistManagerView.hasSelectedSong && !_playlistManagerView.currentPlaylistCorrupted
                         ToolTip.visible: hovered
                         ToolTip.text: qsTr("Copy selected Playlist song to Library")
-                        onClicked: _mediaManager.copyFromPlaylist(UiCore.currentPlaylist.playlistPath, _playlistEditor.selectedFileNum)
+                        onClicked: _mediaManager.copyFromPlaylist(UiCore.currentPlaylist.playlistPath, _playlistManagerView.selectedFileNum)
                     }
                 }
 
@@ -254,35 +198,7 @@ ApplicationWindow {
                 }
             }
 
-            VolumeControl {
-                id: _sdTrackVolumeControl
-                objectName: "sdTrackVolumeControl"
-                Layout.preferredWidth: Math.max(48, _mainWindow.width / 24)
-                Layout.fillHeight: true
-
-                value: SoundCore.sdTrackVolume
-                muted: SoundCore.sdTrackMuted
-                leftEnabled: SoundCore.sdTrackLEnabled
-                rightEnabled: SoundCore.sdTrackREnabled
-
-                label: "WAV"
-
-                onSliderValueChanged: newValue => {
-                    SoundCore.sdTrackVolume = newValue;
-                }
-
-                onTrackMuteChanged: {
-                    SoundCore.sdTrackMuted = !SoundCore.sdTrackMuted;
-                }
-
-                onLeftMuteChanged: newValue => {
-                    SoundCore.sdTrackLEnabled = newValue;
-                }
-
-                onRightMuteChanged: newValue => {
-                    SoundCore.sdTrackREnabled = newValue;
-                }
-            }
+            
         }
     }
 
@@ -297,11 +213,11 @@ ApplicationWindow {
         settings: _onboardingSettings
         content: _onboardingContent
         workspaceTarget: _workspaceButton
-        playlistTarget: _playlistEditor
+        playlistTarget: _playlistManagerView
         sdContentTarget: _mediaManager
-        playbackTarget: _track1VolumeControl
-        playbackTargets: [_track1VolumeControl, _track2VolumeControl]
-        previewTarget: _sdTrackVolumeControl
+        playbackTarget: _playlistManagerView
+        playbackTargets: [_playlistManagerView]
+        previewTarget: _mediaManager
         onTourCompleted: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, true);
             showPendingChangelog();
@@ -320,11 +236,11 @@ ApplicationWindow {
 
     EditorNavigationController {
         id: _navigationController
-        playlistTarget: _playlistEditor
+        playlistTarget: _playlistManagerView
         audioTreeTarget: _mediaManager
     }
     Binding {
-        target: _playlistEditor
+        target: _playlistManagerView
         property: "navigationController"
         value: _navigationController
     }
@@ -334,7 +250,7 @@ ApplicationWindow {
         value: _navigationController
     }
     Connections {
-        target: _playlistEditor
+        target: _playlistManagerView
         function onNavigationRequested() {
             _navigationController.activatePlaylist();
         }

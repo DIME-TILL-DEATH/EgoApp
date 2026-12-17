@@ -219,73 +219,73 @@
 <context>
     <name>PlaylistEditor</name>
     <message>
-        <location filename="../PlaylistEditor.qml" line="22"/>
+        <location filename="../PlaylistManagerView.qml" line="22"/>
         <source>Playlist:</source>
         <translation>Плейлист:</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="214"/>
+        <location filename="../PlaylistManagerView.qml" line="214"/>
         <source>ADD SONG</source>
         <translation>ДОБАВИТЬ ПЕСНЮ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="242"/>
+        <location filename="../PlaylistManagerView.qml" line="242"/>
         <source>DELETE SONG</source>
         <translation>УДАЛИТЬ ПЕСНЮ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="267"/>
+        <location filename="../PlaylistManagerView.qml" line="267"/>
         <source>CHECK</source>
         <translation>ПРОВЕРИТЬ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="278"/>
+        <location filename="../PlaylistManagerView.qml" line="278"/>
         <source>Play next</source>
         <translation>Воспроизводить следующий</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="342"/>
-        <location filename="../PlaylistEditor.qml" line="401"/>
+        <location filename="../PlaylistManagerView.qml" line="342"/>
+        <location filename="../PlaylistManagerView.qml" line="401"/>
         <source>Set link</source>
         <translation>Установить</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="426"/>
+        <location filename="../PlaylistManagerView.qml" line="426"/>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="435"/>
+        <location filename="../PlaylistManagerView.qml" line="435"/>
         <source>EGO player</source>
         <translation>Проигрыватель EGO</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml"/>
+        <location filename="../PlaylistManagerView.qml"/>
         <source>EGO player, now playing: %1</source>
         <translation>Проигрыватель EGO, сейчас играет: %1</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="476"/>
+        <location filename="../PlaylistManagerView.qml" line="476"/>
         <source>Enter playlist name</source>
         <translation>Введите название плейлиста</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="504"/>
+        <location filename="../PlaylistManagerView.qml" line="504"/>
         <source>Remove playlist?</source>
         <translation>Удалить плейлист?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="506"/>
+        <location filename="../PlaylistManagerView.qml" line="506"/>
         <source>Do you really want to delete playlist?</source>
         <translation>Вы точно хотите удалить плейлист?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="519"/>
+        <location filename="../PlaylistManagerView.qml" line="519"/>
         <source>Remove song?</source>
         <translation>Удалить песню?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="521"/>
+        <location filename="../PlaylistManagerView.qml" line="521"/>
         <source>Do you really want to delete song?</source>
         <translation>Вы точно хотите удалить песню?</translation>
     </message>

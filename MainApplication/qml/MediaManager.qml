@@ -44,33 +44,44 @@ Item {
         anchors.fill: parent
         spacing: 5
 
-        RowLayout {
+        TabBar {
+            id: _modeTabs
             Layout.fillWidth: true
-            Layout.preferredHeight: 32
-            spacing: 4
-
-            ButtonGroup {
-                id: _modeGroup
+            Layout.preferredHeight: 34
+            currentIndex: _root.mode
+            onCurrentIndexChanged: {
+                if (_root.mode !== currentIndex)
+                    _root.mode = currentIndex;
             }
 
-            Button {
-                id: _mediaButton
+            TabButton {
                 text: qsTr("MEDIA")
-                checkable: true
-                checked: _root.mode === 0
-                ButtonGroup.group: _modeGroup
-                Layout.fillWidth: true
-                onClicked: _root.mode = 0
+                background: Rectangle {
+                    color: parent.checked ? palette.highlight : palette.button
+                    border.color: parent.checked ? palette.highlight : palette.mid
+                    radius: 4
+                }
+                contentItem: Label {
+                    text: parent.text
+                    color: parent.checked ? palette.highlightedText : palette.buttonText
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
             }
 
-            Button {
-                id: _songsButton
+            TabButton {
                 text: qsTr("SONGS")
-                checkable: true
-                checked: _root.mode === 1
-                ButtonGroup.group: _modeGroup
-                Layout.fillWidth: true
-                onClicked: _root.mode = 1
+                background: Rectangle {
+                    color: parent.checked ? palette.highlight : palette.button
+                    border.color: parent.checked ? palette.highlight : palette.mid
+                    radius: 4
+                }
+                contentItem: Label {
+                    text: parent.text
+                    color: parent.checked ? palette.highlightedText : palette.buttonText
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
             }
         }
 
@@ -80,7 +91,7 @@ Item {
             Layout.fillHeight: true
             currentIndex: _root.mode
 
-            SdContentManager {
+            SDContentManagerView {
                 id: _sdManager
                 navigationController: _root.navigationController
                 onNavigationRequested: _root.navigationRequested()

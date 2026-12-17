@@ -36,8 +36,42 @@ Rectangle {
             _cbPlayNext.checked = playlist.data(songIndex, PlaylistModel.PlayNextRole);
     }
 
+    VolumeControl {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 44
+        label: "T1"
+        value: SoundCore.track1Volume
+        muted: SoundCore.track1Muted
+        leftEnabled: SoundCore.track1LEnabled
+        rightEnabled: SoundCore.track1REnabled
+        onSliderValueChanged: value => SoundCore.track1Volume = value
+        onTrackMuteChanged: SoundCore.track1Muted = !SoundCore.track1Muted
+        onLeftMuteChanged: value => SoundCore.track1LEnabled = value
+        onRightMuteChanged: value => SoundCore.track1REnabled = value
+    }
+
+    VolumeControl {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 44
+        width: 44
+        label: "T2"
+        value: SoundCore.track2Volume
+        muted: SoundCore.track2Muted
+        leftEnabled: SoundCore.track2LEnabled
+        rightEnabled: SoundCore.track2REnabled
+        onSliderValueChanged: value => SoundCore.track2Volume = value
+        onTrackMuteChanged: SoundCore.track2Muted = !SoundCore.track2Muted
+        onLeftMuteChanged: value => SoundCore.track2LEnabled = value
+        onRightMuteChanged: value => SoundCore.track2REnabled = value
+    }
+
     ColumnLayout {
         anchors.fill: parent
+        anchors.leftMargin: 88
 
         RowLayout {
             Layout.fillWidth: true
@@ -535,8 +569,8 @@ Rectangle {
             trackLabel: SoundCore.egoSongPlaying
 
             Layout.fillWidth: true
-            Layout.minimumHeight: 88
-            Layout.preferredHeight: Math.max(88, parent.height / 9)
+            Layout.minimumHeight: 112
+            Layout.preferredHeight: Math.max(112, parent.height / 9)
             Layout.rightMargin: AppGlobals.editorEdgeInset
 
             value: SoundCore.egoTrackPosition

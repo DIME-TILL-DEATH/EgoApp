@@ -1,0 +1,59 @@
+"""Regression checks for the manager QML composition and layout contracts."""
+from __future__ import annotations
+
+import pathlib
+import unittest
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+QML = ROOT / "MainApplication" / "qml"
+
+
+class ManagerLayoutTests(unittest.TestCase):
+    def read(self, name: str) -> str:
+        return (QML / name).read_text(encoding="utf-8")
+
+    def test_main_uses_renamed_views_without_global_volume_controls(self) -> None:
+        main = self.read("Main.qml")
+        self.assertIn("PlaylistManagerView {", main)
+        self.assertIn("SDContentManagerView {", main)
+        self.assertNotIn("PlaylistEditor {", main)
+        self.assertNotIn("SdContentManager {", main)
+        self.assertNotIn("VolumeControl {", main)
+
+    def test_media_mode_switch_is_a_tab_bar(self) -> None:
+        media = self.read("MediaManager.qml")
+        self.assertIn("TabBar {", media)
+        self.assertEqual(media.count("TabButton {"), 2)
+        self.assertNotIn("ButtonGroup {", media)
+
+    def test_playlist_volume_controls_are_inside_playlist_view(self) -> None:
+        playlist = self.read("PlaylistManagerView.qml")
+        self.assertEqual(playlist.count("VolumeControl {"), 2)
+        self.assertIn("anchors.leftMargin: 88", playlist)
+        self.assertIn("SoundCore.track1Volume", playlist)
+        self.assertIn("SoundCore.track2Volume", playlist)
+
+    def test_sd_volume_control_is_inside_sd_view(self) -> None:
+        sd = self.read("SDContentManagerView.qml")
+        self.assertEqual(sd.count("VolumeControl {"), 1)
+        self.assertIn('label: "WAV"', sd)
+        self.assertIn("anchors.rightMargin: 48", sd)
+
+    def test_library_volume_controls_do_not_compete_with_player_row(self) -> None:
+        library = self.read("LibraryManagerView.qml")
+        self.assertEqual(library.count("VolumeControl {"), 2)
+        self.assertIn("anchors.rightMargin: 88", library)
+        self.assertIn("SoundCore.libraryTrack1Volume", library)
+        self.assertIn("SoundCore.libraryTrack2Volume", library)
+
+    def test_player_seek_slider_has_its_own_row(self) -> None:
+        player = self.read("PlayerPanel.qml")
+        self.assertEqual(player.count("Slider {"), 1)
+        self.assertEqual(player.count("RowLayout {"), 2)
+        self.assertIn("implicitHeight: 112", player)
+        self.assertGreater(player.index("Slider {"), player.rindex("RowLayout {"))
+
+
+if __name__ == "__main__":
+    unittest.main()
