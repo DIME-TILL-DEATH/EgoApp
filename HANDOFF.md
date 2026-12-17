@@ -5,7 +5,7 @@
 **Updated:** 2026-12-17  
 **Integration branch:** `dev`  
 **Active topic branch:** `feature/library-manager-ui`  
-**Latest branch commit:** `9261d15ae7e5b6d45f54297396cf4211ae405f48`  
+**Latest branch commit:** see current `feature/library-manager-ui` branch HEAD.  
 **Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
 
 ## Completed immediately before this work
@@ -56,7 +56,7 @@
 
 ## Next action
 
-The owner has confirmed that the Library UI and model fixes work in the application. The latest refinements are committed on `feature/library-manager-ui`; the current TabBar inset, filter translation, and SD folder-expansion restoration changes are awaiting automated and GUI validation. The owner should review the filtering behavior and confirm whether the path-based expansion restoration feels appropriately lightweight. After that review, continue the documented drag-and-drop investigation for Library ↔ Playlist and the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+The owner has confirmed that the Library UI and model fixes work in the application, including path-based SD folder-expansion restoration. The display-compatibility warning now explains the firmware requirement without referring to a planned or unavailable release; the onboarding tour update has also been confirmed complete by the owner. Automated checks and GUI validation for this wording/documentation update have not been run. Next, continue the documented drag-and-drop investigation for Library ↔ Playlist and the SD content manager pane. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
 
 
 ### Library proxy-model refinement
@@ -114,6 +114,22 @@ The owner has confirmed that the Library UI and model fixes work in the applicat
 - Changed the Library and SD filter placeholders from "Filter Library" to "Filter"; the Russian translations were updated in the matching QML contexts and the source catalog.
 - Updated the manager layout regression test to assert the TabBar insets and the current filter source strings.
 - Automated checks and GUI visual validation have not yet been run for this refinement.
+
+
+### SD filename display-compatibility wording — 2026-12-17
+
+- Updated the post-import warning to state that files were copied successfully and that Cyrillic is supported by firmware versions newer than 1.05.00.
+- Updated Russian and English translation entries, the QML translation regression expectation, and `docs/architecture/MEDIA_IMPORT.md`.
+- Removed the completed application-tour update and the now-resolved display-warning wording task from the open Roadmap items.
+- Automated checks and GUI validation have not been run for this change.
+
+
+### SD filename display-compatibility wording — 2026-12-17
+
+- Updated the post-import warning to state that files were copied successfully and that Cyrillic is supported by firmware versions newer than 1.05.00.
+- Updated Russian and English translation entries, the QML translation regression expectation, and `docs/architecture/MEDIA_IMPORT.md`.
+- Removed the completed application-tour update from the open Roadmap items.
+- Automated checks and GUI validation have not been run for this change.
 
 
 ### SD folder expansion-state implementation — 2026-12-17

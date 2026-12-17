@@ -815,16 +815,16 @@
 </context>
 <context>
     <name>SdContentEditor</name>
-    <message><source>Names may not display correctly</source><translation>Names may not display correctly</translation></message>
+    <message><source>Some names may not display correctly</source><translation>Some names may not display correctly</translation></message>
     <message>
-        <source>These files were copied, but the device may not display their names correctly:
+        <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>These files were copied, but the device may not display their names correctly:
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</translation>
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</translation>
     </message>
 </context>
 <context>
@@ -834,8 +834,8 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         <translation>Some copied filenames may not display correctly on the device:</translation>
     </message>
     <message>
-        <source>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</translation>
+        <source>Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</translation>
     </message>
 </context>
     <context>
@@ -846,4 +846,22 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
             <translation>Filter</translation>
         </message>
     </context>
+
+<context>
+    <name>SDContentManagerView</name>
+    <message>
+        <source>Some names may not display correctly</source>
+        <translation>Some names may not display correctly</translation>
+    </message>
+    <message>
+        <source>These files were copied successfully, but the device may not display some names correctly:
+%1
+
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>These files were copied successfully, but the device may not display some names correctly:
+%1
+
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</translation>
+    </message>
+</context>
 </TS>

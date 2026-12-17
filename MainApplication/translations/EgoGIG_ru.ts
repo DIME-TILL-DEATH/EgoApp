@@ -950,16 +950,16 @@
 </context>
 <context>
     <name>SdContentEditor</name>
-    <message><source>Names may not display correctly</source><translation>Имена могут отображаться некорректно</translation></message>
+    <message><source>Some names may not display correctly</source><translation>Некоторые имена могут отображаться некорректно</translation></message>
     <message>
-        <source>These files were copied, but the device may not display their names correctly:
+        <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>Эти файлы скопированы, но устройство может некорректно отображать их имена:
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Файлы успешно скопированы, однако устройство может отображать некоторые имена некорректно:
 %1
 
-Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (планируется, пока недоступна). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
     </message>
 </context>
 <context>
@@ -969,8 +969,8 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         <translation>Некоторые скопированные имена файлов могут отображаться на устройстве некорректно:</translation>
     </message>
     <message>
-        <source>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (планируется, пока недоступна). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+        <source>Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
     </message>
 </context>
     <context>
@@ -1135,19 +1135,19 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         </message>
         <message>
             <location filename="../SDContentManagerView.qml"/>
-            <source>Names may not display correctly</source>
-            <translation>Имена могут отображаться некорректно</translation>
+            <source>Some names may not display correctly</source>
+            <translation>Некоторые имена могут отображаться некорректно</translation>
         </message>
         <message>
             <location filename="../SDContentManagerView.qml"/>
-            <source>These files were copied, but the device may not display their names correctly:
+            <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-            <translation>Эти файлы скопированы, но устройство может отображать их имена некорректно:
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+            <translation>Файлы успешно скопированы, однако устройство может отображать некоторые имена некорректно:
 %1
 
-Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (пока не выпущена). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
         </message>
         <message>
             <location filename="../SDContentManagerView.qml"/>

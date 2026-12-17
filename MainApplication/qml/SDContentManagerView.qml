@@ -460,7 +460,7 @@ Item {
     QmlDialogs.MessageDialog {
         id: _displayCompatibilityWarningDialog
 
-        title: qsTr("Names may not display correctly")
+        title: qsTr("Some names may not display correctly")
         buttons: QmlDialogs.MessageDialog.Ok
     }
 
@@ -468,7 +468,7 @@ Item {
         target: UiCore.sdContentModel
 
         function onDisplayCompatibilityWarnings(filePaths) {
-            _displayCompatibilityWarningDialog.text = qsTr("These files were copied, but the device may not display their names correctly:\n%1\n\nNames containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.").arg(filePaths.join("\n"));
+            _displayCompatibilityWarningDialog.text = qsTr("These files were copied successfully, but the device may not display some names correctly:\n%1\n\nCyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.").arg(filePaths.join("\n"));
             _displayCompatibilityWarningDialog.open();
         }
     }

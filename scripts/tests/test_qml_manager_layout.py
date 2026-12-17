@@ -169,8 +169,8 @@ class ManagerLayoutTests(unittest.TestCase):
                 "Filter", "Expand all", "Collapse all", "＋ Add to SONGS",
                 "Set track 1 link", "Set track 2 link", "ADD FOLDER", "ADD WAV",
                 "ADD MIDI", "DELETE", "WAV player", "Enter folder name",
-                "Names may not display correctly",
-                "These files were copied, but the device may not display their names correctly:\n%1\n\nNames containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.",
+                "Some names may not display correctly",
+                "These files were copied successfully, but the device may not display some names correctly:\n%1\n\nCyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.",
                 "Remove item?", "Delete object: %1?",
             },
         }
