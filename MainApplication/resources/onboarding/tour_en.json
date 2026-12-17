@@ -1,11 +1,11 @@
 [
     {
         "title": "Workspace",
-        "description": "Welcome to EgoGig! This short tour introduces the main areas of the application and shows you where to find the key tools. Let's start by selecting an EgoGIG SD card, or a working folder where the data will be generated and then copied to the SD card."
+        "description": "Welcome to EgoGIG! This short tour introduces the main areas of the application and shows you where to find the key tools. Start by selecting your EgoGIG SD card or a workspace folder where you can prepare content before copying it to the card."
     },
     {
         "title": "Playlists",
-        "description": "Create and manage playlists here. Add songs from your workspace and arrange the set list."
+        "description": "Create and manage playlists here. Add songs from your workspace and arrange the setlist."
     },
     {
         "title": "SD-card file library",
@@ -13,7 +13,7 @@
     },
     {
         "title": "MEDIA and SONGS",
-        "description": "Switch between MEDIA and SONGS using these tabs. Use MEDIA to add audio and MIDI files and prepare new songs; use SONGS to browse and add already prepared EgoGig songs from your Library."
+        "description": "Switch between MEDIA and SONGS using these tabs. Use MEDIA to add audio and MIDI files and prepare new songs; use SONGS to browse and add songs you have already prepared and saved in your Library."
     },
     {
         "title": "Editor playback volume",
@@ -21,6 +21,6 @@
     },
     {
         "title": "Help and documentation",
-        "description": "Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual."
+        "description": "Open Help at any time to replay this tour, visit the AMT and EgoGIG websites, or open the device manual."
     }
 ]
