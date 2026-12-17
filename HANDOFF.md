@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-17  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/library-manager-ui`  
-**Latest branch commit:** see current `feature/library-manager-ui` branch HEAD.  
+**Active topic branch:** `feature/localization-it-de` (PR #73, Draft, targeting `feature/library-manager-ui`)  
+**Latest branch commit:** see current `feature/localization-it-de` branch HEAD.  
 **Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
 
 ## Completed immediately before this work
@@ -156,3 +156,13 @@ The owner has confirmed that the Library UI and model fixes work in the applicat
 - Added Italian and German tour/changelog resources and expanded onboarding tests.
 - Proofread the Russian/English tour and rewrote the Russian/English 1.2.0 changelog.
 - Added Italian/German Qt catalogs. Current catalogs contain translated menu/common UI strings; untranslated diagnostic strings remain unfinished and fall back to English. Complete catalog translation and CI validation are still required before this work is ready.
+
+
+### CI test fixes and iteration-time optimization — 2026-12-17
+
+- PR #73's failed CI logs identified two actual CTest assertion failures across platforms. The Library proxy test expected obsolete generic role names; it now asserts the production `managerItem*` role contract. The SD sorting test read names through `QFileSystemModel::fileName()` on source indexes and received platform-dependent placeholder values; it now reads the explicit `SdContentModel::NameRole` through the proxy.
+- No onboarding-content test failure was present in the inspected failing logs; the earlier diagnosis that included it was incorrect.
+- `translation_catalog_incremental_build` now rebuilds only `egogig_mainapp_lrelease` after touching the English TS file. It no longer rebuilds/links the entire application during CTest, and it no longer marks the test RUN_SERIAL.
+- CI uses persistent ccache for C/C++ compilation, four parallel compile jobs, and limits the `push` trigger to `dev`. Pull-request runs remain enabled, so topic-branch pushes trigger only the PR workflow rather than a duplicate push workflow.
+- Updated `docs/PLATFORM_SUPPORT.md` with the revised CI behavior. CI for these changes has not yet completed; no runtime GUI validation is claimed.
+- PR #73 remains Draft and targets `feature/library-manager-ui`; PR #72 remains untouched.
