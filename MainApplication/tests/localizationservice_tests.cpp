@@ -23,10 +23,13 @@ private slots:
         QCOMPARE(service.activeLanguageCode(), QStringLiteral("en"));
         QCOMPARE(settings.values.value(QStringLiteral("application_language")).toString(), QStringLiteral("en"));
 
-        const auto russian = service.setLanguage(QStringLiteral("ru"));
-        QVERIFY2(russian.success, qPrintable(russian.error));
-        QCOMPARE(russian.languageCode, QStringLiteral("ru"));
-        QCOMPARE(service.activeLanguageCode(), QStringLiteral("ru"));
+        for (const QString &language : { QStringLiteral("ru"), QStringLiteral("it"), QStringLiteral("de") })
+        {
+            const auto localized = service.setLanguage(language);
+            QVERIFY2(localized.success, qPrintable(localized.error));
+            QCOMPARE(localized.languageCode, language);
+            QCOMPARE(service.activeLanguageCode(), language);
+        }
     }
 
     void localizationLoadsAndReplacesCatalogAndSkipsRepeatedSelection()
