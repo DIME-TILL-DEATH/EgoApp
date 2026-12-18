@@ -33,16 +33,6 @@ Item {
             SoundCore.PlayPause(SoundPlayer.PlaySd, _itemSelectionModel.currentIndex);
     }
 
-    function dropTargetIndexAt(position) {
-        const contentPosition = _treeView.contentItem.mapFromItem(_treeView, position);
-        const cell = _treeView.cellAtPosition(contentPosition, false);
-        if (cell.x < 0 || cell.y < 0)
-            return null;
-
-        const index = _treeView.index(cell.y, cell.x);
-        return index.valid ? index : null;
-    }
-
     function folderPathAtRow(row) {
         var index = _treeView.index(row, 0);
         if (!index.valid || !index.data(SdContentModel.IsDirectoryRole))
@@ -196,28 +186,15 @@ Item {
             id: _treeView
 
             DropArea {
-                id: _treeDropArea
+                id: _backgroundDropArea
                 anchors.fill: parent
-                z: 1
-                property var hoveredIndex: null
-
-                function updateHoveredIndex(drag) {
-                    hoveredIndex = _root.dropTargetIndexAt(Qt.point(drag.x, drag.y));
-                }
-
-                onEntered: drag => updateHoveredIndex(drag)
-                onPositionChanged: drag => updateHoveredIndex(drag)
-                onExited: hoveredIndex = null
-                onDropped: drop => {
-                    const targetIndex = _root.dropTargetIndexAt(Qt.point(drop.x, drop.y));
-                    UiCore.sdContentModel.addContent(targetIndex || {}, drop.urls);
-                    hoveredIndex = null;
-                }
+                z: -1
+                onDropped: drop => UiCore.sdContentModel.addContent({}, drop.urls)
 
                 Label {
-                    visible: _treeDropArea.containsDrag && !_treeDropArea.hoveredIndex
-                    x: _treeDropArea.drag.x + 14
-                    y: _treeDropArea.drag.y + 14
+                    visible: _backgroundDropArea.containsDrag
+                    x: _backgroundDropArea.drag.x + 14
+                    y: _backgroundDropArea.drag.y + 14
                     z: 10
                     text: qsTr("＋ Add to SONGS")
                     color: palette.highlightedText
@@ -284,6 +261,16 @@ Item {
                         _root.navigationRequested();
                     }
                 }
+                DropArea {
+                    id: _dropArea
+                    anchors.fill: parent
+
+                    onDropped: drop => {
+                        var currentIndex = _treeView.index(_delegate.row, _delegate.column);
+                        UiCore.sdContentModel.addContent(currentIndex, drop.urls);
+                    }
+                }
+
                 MouseArea {
                     anchors.fill: parent
 
@@ -298,6 +285,13 @@ Item {
                     }
                 }
 
+                Rectangle {
+                    visible: _dropArea.containsDrag
+
+                    anchors.fill: parent
+
+                    color: palette.highlight
+                }
             }
 
             Connections {

@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-18  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/sd-tree-drop-target` (based on `dev`)  
-**Latest branch commit:** implementation commit for the SD TreeView drop-target correction (CI pending).  
+**Active topic branch:** `feature/sd-tree-drop-target` (based on `dev`; PR #74 closed after the attempted drop-target overlay failed runtime validation)  
+**Latest branch commit:** rollback of the unverified overlay approach; SD TreeView blank-area drop remains unresolved.  
 **Latest integration:** `dev` at `5e286a3272f475cb581c726c7372a149aab7f3ec` (Library manager and localization integration).
 
 ## Completed immediately before this work
@@ -54,9 +54,16 @@
 - CI runs [49834733499](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834733499) and [49834751300](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834751300) failed on commit `6592531b`. All platform failures had the same linker root cause: `LibraryManager::deleteEntries(QStringList)` was declared and used by QML/tests but its C++ definition was missing. The batch-delete test exposed this API/implementation gap; no test assertion ran in those jobs. The implementation and playlist notification emission are now restored in the current fix; CI must validate the new commit.
 - CI no longer runs the repository formatting job; build/test matrix and lightweight repository tooling tests remain. The CI workflow runs `egogig_mainapp_lupdate` before compiling test targets.
 
+## SD TreeView drag-and-drop follow-up
+
+- The first overlay attempt (PR #74) did not fix blank-area drops and regressed folder hover highlighting. The owner confirmed both issues at runtime.
+- Reverted the QML overlay and restored the original per-delegate DropArea behavior. PR #74 is closed; do not merge it.
+- The blank-area receiver remains unresolved. Investigate the actual TreeView/Flickable contentItem geometry and drag-event coordinates before proposing another overlay. Preserve row hover/highlight behavior and verify on the running app.
+- Added a separate Roadmap item for the SD delete-confirmation dialog showing object size instead of its name.
+
 ## Next action
 
-The SD TreeView drop-target correction is implemented on `feature/sd-tree-drop-target`. The current approach uses one frontmost receiver over the viewport and resolves the target cell through the TreeView content item; existing backend coverage protects indexed-row and empty-index SONGS-root import destinations. CI and runtime GUI verification are pending. Review the PR checks, then ask the owner to verify drops on folders, files, and blank space in the SD pane. Do not merge without explicit owner approval.
+Continue investigation of blank-area SD TreeView drops and the delete-confirmation name/size mismatch. Use a focused fix with runtime verification; do not merge without explicit owner approval.
 
 
 ### Library proxy-model refinement
