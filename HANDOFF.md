@@ -2,11 +2,11 @@
 
 > Current engineering checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-17  
+**Updated:** 2026-12-18  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/localization-it-de` (PR #73, Draft, targeting `feature/library-manager-ui`)  
-**Latest branch commit:** see current `feature/localization-it-de` branch HEAD.  
-**Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
+**Active topic branch:** `feature/sd-tree-drop-target` (based on `dev`)  
+**Latest branch commit:** implementation commit for the SD TreeView drop-target correction (CI pending).  
+**Latest integration:** `dev` at `5e286a3272f475cb581c726c7372a149aab7f3ec` (Library manager and localization integration).
 
 ## Completed immediately before this work
 
@@ -56,7 +56,7 @@
 
 ## Next action
 
-The owner has confirmed that the Library UI and model fixes work in the application, including path-based SD folder-expansion restoration. The display-compatibility warning now explains the firmware requirement without referring to a planned or unavailable release; the onboarding tour update has also been confirmed complete by the owner. Automated checks and GUI validation for this wording/documentation update have not been run. Next, continue the documented investigation of drops directly into the SD content-manager pane; Library ↔ Playlist drag-and-drop is implemented but awaits CI and GUI validation. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+The SD TreeView drop-target correction is implemented on `feature/sd-tree-drop-target`. The current approach uses one frontmost receiver over the viewport and resolves the target cell through the TreeView content item; existing backend coverage protects indexed-row and empty-index SONGS-root import destinations. CI and runtime GUI verification are pending. Review the PR checks, then ask the owner to verify drops on folders, files, and blank space in the SD pane. Do not merge without explicit owner approval.
 
 
 ### Library proxy-model refinement
