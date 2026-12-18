@@ -723,25 +723,6 @@ QString SdContentModel::pathForIndex(QModelIndex index) const
     return QDir::cleanPath(QFileSystemModel::filePath(sourceIndex));
 }
 
-QString SdContentModel::fileNameAt(QModelIndex index) const
-{
-    if (!index.isValid() || index.model() != &m_sdProxyModel)
-        return {};
-
-    const QModelIndex sourceIndex = m_sdProxyModel.mapToSource(index);
-    if (!sourceIndex.isValid())
-        return {};
-
-    const QString path = filePath(sourceIndex);
-    const QFileInfo itemInfo(path);
-    if (path.isEmpty() || !itemInfo.exists() || !isSafeSongsDirectory(itemInfo.absolutePath()))
-    {
-        return {};
-    }
-
-    return fileName(sourceIndex);
-}
-
 void SdContentModel::deleteObject(QModelIndex index)
 {
     if (!index.isValid())

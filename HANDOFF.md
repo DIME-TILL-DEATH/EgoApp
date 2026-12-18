@@ -4,9 +4,9 @@
 
 **Updated:** 2026-12-18  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/sd-tree-drop-target` (based on `dev`; PR #74 reopened for a sibling-layer DropArea experiment)  
-**Latest branch commit:** sibling DropArea / TreeView layering experiment; blank-area drop and folder-hover behavior still require runtime validation.  
-**Latest integration:** `dev` at `5e286a3272f475cb581c726c7372a149aab7f3ec` (Library manager and localization integration).
+**Active topic branch:** `feature/sd-manager-polish` (based on `dev`; SD manager polish fixes)  
+**Latest branch commit:** SD manager dialog fixes and documentation refresh; see current branch HEAD.  
+**Latest integration:** `dev` at `4f9e54700f4fedf916bdcd3f1d91522563abd3c8` (SD TreeView background drag-and-drop).
 
 ## Completed immediately before this work
 
@@ -54,16 +54,21 @@
 - CI runs [49834733499](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834733499) and [49834751300](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834751300) failed on commit `6592531b`. All platform failures had the same linker root cause: `LibraryManager::deleteEntries(QStringList)` was declared and used by QML/tests but its C++ definition was missing. The batch-delete test exposed this API/implementation gap; no test assertion ran in those jobs. The implementation and playlist notification emission are now restored in the current fix; CI must validate the new commit.
 - CI no longer runs the repository formatting job; build/test matrix and lightweight repository tooling tests remain. The CI workflow runs `egogig_mainapp_lupdate` before compiling test targets.
 
-## SD TreeView drag-and-drop follow-up
+## SD TreeView drag-and-drop — PR #74
 
-- The first overlay attempt (PR #74) did not fix blank-area drops and regressed folder hover highlighting. The owner confirmed both issues at runtime.
-- Reverted the QML overlay and restored the original per-delegate DropArea behavior. PR #74 is closed; do not merge it.
-- The blank-area receiver remains unresolved. Investigate the actual TreeView/Flickable contentItem geometry and drag-event coordinates before proposing another overlay. Preserve row hover/highlight behavior and verify on the running app.
-- Added a separate Roadmap item for the SD delete-confirmation dialog showing object size instead of its name.
+- Squash-merged to `dev` as `4f9e54700f4fedf916bdcd3f1d91522563abd3c8` after owner runtime confirmation.
+- A viewport-sized background `DropArea` sits behind the TreeView as a sibling layer. Existing delegate DropAreas remain above it, preserving row targets and folder hover highlighting. No coordinate mapping or manual hit-testing is used.
+- Background drops call `SdContentModel::addContentToSongs()` and import into the SONGS root. The backend regression test verifies this destination behavior.
+
+## Current work
+
+- Removed the presentation-specific `fileNameAt()` invokable. The delete-confirmation dialog now reads `NameRole` from the selected proxy-model index, and the regression test verifies that the role returns the entry name from both name and size columns.
+- Added a blank line before and after the copied-file list in the display-compatibility warning.
+- Updated `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, and `docs/architecture/MEDIA_IMPORT.md` to reflect the completed drag-and-drop implementation and dialog behavior.
 
 ## Next action
 
-Continue investigation of blank-area SD TreeView drops and the delete-confirmation name/size mismatch. Use a focused fix with runtime verification; do not merge without explicit owner approval.
+Validate the SD manager polish fix with CI. Wait for owner approval before merging PR #75.
 
 
 ### Library proxy-model refinement

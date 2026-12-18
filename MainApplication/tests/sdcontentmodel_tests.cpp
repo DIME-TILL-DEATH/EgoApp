@@ -762,16 +762,30 @@ private slots:
         QVERIFY2(!errors.isEmpty(), "A foreign model index must be rejected explicitly");
     }
 
-    void fileNameAtRejectsForeignModelIndex()
+    void nameRoleReturnsTheEntryNameForEveryColumn()
     {
         QTemporaryDir workspace;
         QVERIFY(workspace.isValid());
 
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString filePath = QDir(songsPath).filePath(QStringLiteral("track.wav"));
+        QFile file(filePath);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write("audio"), qint64(5));
+        file.close();
+
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
-        QStandardItemModel foreignModel(1, 1);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, filePath).isValid(), 5000);
 
-        QCOMPARE(model.fileNameAt(foreignModel.index(0, 0)), QString());
+        const QModelIndex nameColumnIndex = proxyIndexForPath(model, filePath);
+        const QModelIndex sizeColumnIndex = nameColumnIndex.siblingAtColumn(1);
+        QVERIFY(nameColumnIndex.isValid());
+        QVERIFY(sizeColumnIndex.isValid());
+        QCOMPARE(nameColumnIndex.data(SdContentModel::NameRole).toString(), QStringLiteral("track.wav"));
+        QCOMPARE(sizeColumnIndex.data(SdContentModel::NameRole).toString(), QStringLiteral("track.wav"));
     }
 
     void staleSameModelIndexIsRejectedAfterWorkspaceSwitch()
@@ -808,9 +822,8 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, currentFilePath).isValid(), 5000);
 
         // QFileSystemModel may keep a persistent index valid across root-path
-        // changes. The model must reject it by checking its path against the
-        // active workspace, not by assuming every old index is invalidated.
-        QCOMPARE(model.fileNameAt(staleIndex), QString());
+        // changes. Selection and deletion handlers must still validate it
+        // against the active workspace, not assume it was invalidated.
 
         model.currentSelectionChanged(staleIndex);
         QVERIFY(!model.canSetTrack());
