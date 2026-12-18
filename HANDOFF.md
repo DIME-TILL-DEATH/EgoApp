@@ -4,8 +4,8 @@
 
 **Updated:** 2026-12-18  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/sd-tree-drop-target` (based on `dev`; PR #74 closed after the attempted drop-target overlay failed runtime validation)  
-**Latest branch commit:** rollback of the unverified overlay approach; SD TreeView blank-area drop remains unresolved.  
+**Active topic branch:** `feature/sd-tree-drop-target` (based on `dev`; PR #74 reopened for a sibling-layer DropArea experiment)  
+**Latest branch commit:** sibling DropArea / TreeView layering experiment; blank-area drop and folder-hover behavior still require runtime validation.  
 **Latest integration:** `dev` at `5e286a3272f475cb581c726c7372a149aab7f3ec` (Library manager and localization integration).
 
 ## Completed immediately before this work
@@ -180,3 +180,12 @@ Continue investigation of blank-area SD TreeView drops and the delete-confirmati
 - Added `master` to the CI workflow's push branch filter. The existing `release-build` job condition already enables Release packaging for pushes to `master` and pull requests targeting `dev` or `master`; previously the push-to-master condition could never be reached because the workflow did not trigger on that branch.
 - Feature-branch pushes remain outside the push filter, and pull requests targeting feature branches still skip the Release matrix by design. PRs targeting `dev` or `master` continue to run it.
 - This is a workflow configuration/documentation change; no application tests or GUI validation were needed. A future push to `master` or PR targeting `dev`/ `master` will exercise the Release matrix.
+
+
+## SD TreeView sibling-layer drop-target experiment — 2026-12-18
+
+- Replaced the previous child-of-TreeView background DropArea with a dedicated viewport-sized wrapper Item inside the manager layout.
+- The wrapper owns the general DropArea as its first child; the TreeView is a later sibling with a higher z value. Delegate DropAreas remain unchanged inside the TreeView, so the intended stacking is: delegate targets over the general target, with no coordinate conversion or manual row hit-testing.
+- The general target now fills the wrapper viewport rather than the Flickable contentItem. The existing per-delegate drop handlers and folder-hover highlight are preserved verbatim.
+- This is an experiment, not a confirmed fix. Runtime validation must check blank viewport drops, folder/file row drops, and hover highlighting. Do not merge until the owner confirms the behavior.
+- No coordinate mapping, cellAtPosition(), or new test of presentation text was introduced.

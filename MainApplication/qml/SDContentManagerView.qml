@@ -182,13 +182,17 @@ Item {
             }
         }
 
-        TreeView {
-            id: _treeView
+        Item {
+            id: _treeViewDropContainer
+
+            Layout.preferredWidth: parent.width
+            Layout.fillHeight: true
+            Layout.verticalStretchFactor: 3
 
             DropArea {
                 id: _backgroundDropArea
                 anchors.fill: parent
-                z: -1
+
                 onDropped: drop => UiCore.sdContentModel.addContent({}, drop.urls)
 
                 Label {
@@ -205,9 +209,11 @@ Item {
                     }
                 }
             }
-            Layout.preferredWidth: parent.width
-            Layout.fillHeight: true
-            Layout.verticalStretchFactor: 3
+
+            TreeView {
+                id: _treeView
+                anchors.fill: parent
+                z: 1
 
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -326,6 +332,7 @@ Item {
                 MenuItem {
                     text: qsTr("Set track 2 link")
                 }
+            }
             }
         }
 
