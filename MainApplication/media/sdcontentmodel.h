@@ -70,6 +70,7 @@ public:
 
     Q_INVOKABLE void currentSelectionChanged(QModelIndex currentIndex);
     Q_INVOKABLE void addContent(QModelIndex parentIndex, QList<QUrl> filesPathList);
+    Q_INVOKABLE void addContentToSongs(QList<QUrl> filesPathList);
     Q_INVOKABLE void addFolder(QModelIndex parentIndex, QString name);
     Q_INVOKABLE void deleteObject(QModelIndex index);
     Q_INVOKABLE QString fileNameAt(QModelIndex index) const;

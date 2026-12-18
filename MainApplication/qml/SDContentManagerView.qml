@@ -193,7 +193,7 @@ Item {
                 id: _backgroundDropArea
                 anchors.fill: parent
 
-                onDropped: drop => UiCore.sdContentModel.addContent({}, drop.urls)
+                onDropped: drop => UiCore.sdContentModel.addContentToSongs(drop.urls)
 
                 Label {
                     visible: _backgroundDropArea.containsDrag

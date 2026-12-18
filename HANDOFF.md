@@ -189,3 +189,12 @@ Continue investigation of blank-area SD TreeView drops and the delete-confirmati
 - The general target now fills the wrapper viewport rather than the Flickable contentItem. The existing per-delegate drop handlers and folder-hover highlight are preserved verbatim.
 - This is an experiment, not a confirmed fix. Runtime validation must check blank viewport drops, folder/file row drops, and hover highlighting. Do not merge until the owner confirms the behavior.
 - No coordinate mapping, cellAtPosition(), or new test of presentation text was introduced.
+
+
+## SD TreeView background-drop argument fix — 2026-12-18
+
+- The sibling-layer DropArea arrangement is working in runtime validation; both the blank background and delegate targets receive drops.
+- The background handler previously passed a JavaScript object literal ({}) to the C++ invokable expecting QModelIndex, which Qt cannot convert.
+- Added the explicit QML invokable addContentToSongs(files), which forwards an invalid QModelIndex internally to the existing addContent implementation. This preserves the established SONGS default-destination behavior without exposing QModelIndex construction to QML.
+- Added a backend regression test verifying that addContentToSongs imports into SONGS rather than the workspace root.
+- Runtime verification of the background drop after this argument fix is still required.
