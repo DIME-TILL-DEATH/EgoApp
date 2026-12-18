@@ -8,8 +8,12 @@ import QtQuick.Dialogs as QmlDialogs
 Item {
     id: _root
     property alias navigationFocusItem: _treeView
+    property alias wavVolumeTarget: _wavVolumeControl
     property var navigationController: null
     signal navigationRequested
+    property var expandedFolderPaths: []
+    property bool applyingExpansionState: false
+
     function focusNavigationList() {
         _treeView.forceActiveFocus(Qt.TabFocusReason);
     }
@@ -28,8 +32,118 @@ Item {
         if (_itemSelectionModel.currentIndex.valid)
             SoundCore.PlayPause(SoundPlayer.PlaySd, _itemSelectionModel.currentIndex);
     }
+
+    function folderPathAtRow(row) {
+        var index = _treeView.index(row, 0);
+        if (!index.valid || !index.data(SdContentModel.IsDirectoryRole))
+            return "";
+        return UiCore.sdContentModel.pathForIndex(index);
+    }
+
+    function recordExpandedFolder(row) {
+        if (applyingExpansionState || UiCore.sdContentModel.filterString.length > 0)
+            return;
+        var path = folderPathAtRow(row);
+        if (!path || expandedFolderPaths.indexOf(path) >= 0)
+            return;
+        var paths = expandedFolderPaths.slice();
+        paths.push(path);
+        expandedFolderPaths = paths;
+    }
+
+    function recordCollapsedFolder(row) {
+        if (applyingExpansionState || UiCore.sdContentModel.filterString.length > 0)
+            return;
+        var path = folderPathAtRow(row);
+        if (!path)
+            return;
+        var paths = expandedFolderPaths.slice();
+        var position = paths.indexOf(path);
+        if (position < 0)
+            return;
+        paths.splice(position, 1);
+        expandedFolderPaths = paths;
+    }
+
+    function expandAllFolders() {
+        applyingExpansionState = true;
+        _treeView.expandRecursively(0);
+        var paths = [];
+        if (UiCore.sdContentModel.filterString.length === 0) {
+            for (var row = 0; row < _treeView.rows; ++row) {
+                var path = folderPathAtRow(row);
+                if (path)
+                    paths.push(path);
+            }
+        }
+        applyingExpansionState = false;
+        if (UiCore.sdContentModel.filterString.length === 0)
+            expandedFolderPaths = paths;
+    }
+
+    function collapseAllFolders() {
+        applyingExpansionState = true;
+        _treeView.collapseRecursively(0);
+        applyingExpansionState = false;
+        if (UiCore.sdContentModel.filterString.length === 0)
+            expandedFolderPaths = [];
+    }
+
+    function expandFilteredTree() {
+        _treeView.expandRecursively(0);
+    }
+
+    function restoreExpandedFolders() {
+        applyingExpansionState = true;
+        _treeView.collapseRecursively(0);
+        var paths = expandedFolderPaths.slice();
+        paths.sort(function(left, right) {
+            return left.split("/").length - right.split("/").length;
+        });
+        for (var i = 0; i < paths.length; ++i) {
+            var targetPath = paths[i];
+            for (var row = 0; row < _treeView.rows; ++row) {
+                if (folderPathAtRow(row) === targetPath) {
+                    _treeView.expand(row);
+                    break;
+                }
+            }
+        }
+        var restored = [];
+        for (var i = 0; i < paths.length; ++i) {
+            var found = false;
+            for (var row = 0; row < _treeView.rows; ++row) {
+                if (folderPathAtRow(row) === paths[i]) {
+                    found = true;
+                    break;
+                }
+            }
+            if (found)
+                restored.push(paths[i]);
+        }
+        expandedFolderPaths = restored;
+        applyingExpansionState = false;
+    }
+    VolumeControl {
+        id: _wavVolumeControl
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 48
+        label: "WAV"
+        value: SoundCore.sdTrackVolume
+        muted: SoundCore.sdTrackMuted
+        leftEnabled: SoundCore.sdTrackLEnabled
+        rightEnabled: SoundCore.sdTrackREnabled
+        onSliderValueChanged: value => SoundCore.sdTrackVolume = value
+        onTrackMuteChanged: SoundCore.sdTrackMuted = !SoundCore.sdTrackMuted
+        onLeftMuteChanged: value => SoundCore.sdTrackLEnabled = value
+        onRightMuteChanged: value => SoundCore.sdTrackREnabled = value
+    }
+
     ColumnLayout {
         anchors.fill: parent
+        anchors.rightMargin: 48
 
         RowLayout {
             Layout.fillWidth: true
@@ -38,18 +152,11 @@ Item {
 
             spacing: 5
 
-            Label {
-                text: qsTr("Filter:")
-                Layout.leftMargin: AppGlobals.editorEdgeInset
-
-                Layout.preferredHeight: parent.height
-
-                verticalAlignment: Label.AlignVCenter
-            }
-
             TextField {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 70
+                Layout.leftMargin: AppGlobals.defaultEdgeInset
+                placeholderText: qsTr("Filter")
 
                 onTextEdited: {
                     UiCore.sdContentModel.filterString = text;
@@ -62,9 +169,7 @@ Item {
                 Layout.minimumWidth: 120
                 Layout.preferredWidth: 120
 
-                onClicked: {
-                    _treeView.expandRecursively(0);
-                }
+                onClicked: _root.expandAllFolders()
             }
 
             Button {
@@ -73,9 +178,7 @@ Item {
                 Layout.minimumWidth: 120
                 Layout.preferredWidth: 120
 
-                onClicked: {
-                    _treeView.collapseRecursively(0);
-                }
+                onClicked: _root.collapseAllFolders()
             }
         }
 
@@ -117,6 +220,9 @@ Item {
                     expandToIndex(rootIndex);
             }
 
+            onExpanded: row => _root.recordExpandedFolder(row)
+            onCollapsed: row => _root.recordCollapsedFolder(row)
+
             selectionModel: ItemSelectionModel {
                 id: _itemSelectionModel
 
@@ -135,8 +241,19 @@ Item {
                     event.accepted = true;
             }
 
-            delegate: TreeViewDelegate {
+            columnWidthProvider: function(column) {
+                switch (column) {
+                case 0: return Math.max(240, width - 360);
+                case 1: return 80;
+                case 2: return 100;
+                case 3: return 180;
+                default: return 0;
+                }
+            }
+
+            delegate: ManagerTreeViewDelegate {
                 id: _delegate
+                treeActiveFocus: _treeView.activeFocus
 
                 TapHandler {
                     onTapped: {
@@ -144,15 +261,6 @@ Item {
                         _root.navigationRequested();
                     }
                 }
-                Rectangle {
-                    anchors.fill: parent
-                    color: "transparent"
-                    border.width: visible ? 1 : 0
-                    border.color: palette.highlightedText
-                    visible: _treeView.activeFocus && _delegate.current
-                    z: 2
-                }
-
                 DropArea {
                     id: _dropArea
                     anchors.fill: parent
@@ -190,8 +298,19 @@ Item {
                 target: UiCore.sdContentModel
 
                 function onRootIndexChanged() {
-                    if (_treeView.model && UiCore.sdContentModel.rootIndex.valid)
-                        _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
+                    _root.expandedFolderPaths = [];
+                    if (!_treeView.model || !UiCore.sdContentModel.rootIndex.valid)
+                        return;
+                    _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
+                    if (UiCore.sdContentModel.filterString.length > 0)
+                        _root.expandFilteredTree();
+                }
+
+                function onFilterStringChanged() {
+                    if (UiCore.sdContentModel.filterString.length > 0)
+                        _root.expandFilteredTree();
+                    else
+                        _root.restoreExpandedFolders();
                 }
             }
 
@@ -217,7 +336,7 @@ Item {
 
             Button {
                 text: qsTr("ADD FOLDER")
-                Layout.leftMargin: AppGlobals.editorEdgeInset
+                Layout.leftMargin: AppGlobals.defaultEdgeInset
 
                 Layout.fillWidth: true
 
@@ -256,9 +375,10 @@ Item {
             trackLabel: SoundCore.wavPlaying
 
             Layout.fillWidth: true
-            Layout.minimumHeight: 88
-            Layout.preferredHeight: Math.max(88, parent.height / 9)
-            Layout.leftMargin: AppGlobals.editorEdgeInset
+            Layout.minimumHeight: 80
+            Layout.preferredHeight: 80
+            Layout.maximumHeight: 80
+            Layout.leftMargin: AppGlobals.defaultEdgeInset
 
             value: SoundCore.sdTrackPosition
             duration: SoundCore.sdTrackDuration
@@ -340,7 +460,7 @@ Item {
     QmlDialogs.MessageDialog {
         id: _displayCompatibilityWarningDialog
 
-        title: qsTr("Names may not display correctly")
+        title: qsTr("Some names may not display correctly")
         buttons: QmlDialogs.MessageDialog.Ok
     }
 
@@ -348,7 +468,7 @@ Item {
         target: UiCore.sdContentModel
 
         function onDisplayCompatibilityWarnings(filePaths) {
-            _displayCompatibilityWarningDialog.text = qsTr("These files were copied, but the device may not display their names correctly:\n%1\n\nNames containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.").arg(filePaths.join("\n"));
+            _displayCompatibilityWarningDialog.text = qsTr("These files were copied successfully, but the device may not display some names correctly:\n%1\n\nCyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.").arg(filePaths.join("\n"));
             _displayCompatibilityWarningDialog.open();
         }
     }

@@ -11,7 +11,7 @@ Rectangle {
 
     color: "transparent"
 
-    implicitHeight: 88
+    implicitHeight: 80
     implicitWidth: 240
 
     property alias label: _label.text
@@ -33,7 +33,7 @@ Rectangle {
 
     Column {
         anchors.fill: parent
-        anchors.margins: 7
+        anchors.margins: 4
 
         Column {
             x: 5
@@ -45,6 +45,7 @@ Rectangle {
                 width: parent.width
                 elide: Text.ElideRight
                 text: "Label Player"
+                font.pixelSize: 12
             }
 
             Label {
@@ -52,6 +53,7 @@ Rectangle {
                 width: parent.width
                 elide: Text.ElideRight
                 text: ""
+                font.pixelSize: 12
             }
         }
 
@@ -59,17 +61,17 @@ Rectangle {
             id: _layout
 
             width: parent.width - x * 2
-            height: Math.max(40, parent.height - _label.height - _trackLabel.height - 2)
+            height: Math.max(30, parent.height - _label.height - _trackLabel.height - 2)
 
             x: 5
-            Layout.minimumHeight: 40
+            Layout.minimumHeight: 30
 
             Button {
                 enabled: _root.controlsEnabled
-                Layout.minimumWidth: 36
-                Layout.minimumHeight: 36
-                Layout.preferredHeight: Math.max(36, parent.height * 0.7)
-                Layout.preferredWidth: Math.max(36, height)
+                Layout.minimumWidth: 28
+                Layout.minimumHeight: 28
+                Layout.preferredHeight: Math.max(28, parent.height * 0.7)
+                Layout.preferredWidth: Math.max(28, height)
 
                 icon.source: _root.playbackActive && !_root.playbackPaused ? "qrc:/icons/pause.svg" : "qrc:/icons/play.svg"
 

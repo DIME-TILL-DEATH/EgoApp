@@ -6,7 +6,7 @@ Window {
 
     property alias textResult: _listResults.model
 
-    title: qsTr("Playlist check / loading results")
+    title: qsTr("Playlist check and loading results")
 
     Column {
         anchors.fill: parent

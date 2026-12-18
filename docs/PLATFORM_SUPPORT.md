@@ -2,6 +2,10 @@
 
 CI compilation is not proof of runtime support. Supported OS baselines remain owner-defined.
 
+## Application languages
+
+The main application offers English, Russian, Italian, and German language options. The language can be selected in Interface → Language; System default follows the operating-system locale for these languages and falls back to English otherwise. The selected preference is persisted across launches. The application tour and in-app changelog are localized in all four languages. Italian and German catalogs currently translate common UI labels; unfinished diagnostic messages fall back to English and still require translation before release.
+
 ## Build tools
 
 - The project-wide minimum is CMake 3.25. This applies to every supported Qt configuration, including Qt 6.7. A newer CMake is backward-compatible with the project's declared CMake 3.25 baseline.
@@ -13,7 +17,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 |---|---:|---|---|
 | macOS | 6.7.3 | macOS 11 | Build/tests in CI; Standalone and App Store packaging paths |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 16 Qt Test targets, and Release installer compilation pass in CI |
+| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 25 Qt Test targets, and Release installer compilation pass in CI |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
 
 ## Windows
@@ -60,10 +64,10 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 
 The source of truth is `.github/workflows/ci.yml`.
 
-- A dedicated Ubuntu 22.04 job verifies repository formatting with clang-format 18.1.8 and Qt 6.7.3 `qmlformat`; the source scope and exclusions are defined by `scripts/format_code.py`.
 - The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
 
-- The Debug test matrix runs sixteen Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022.
-- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 16 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer.
+- The Debug test matrix runs 25 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022. Linux C/C++ compilation uses a persistent `ccache` cache; macOS uses the native compiler without ccache because the Homebrew-based cache setup failed on its dependency installation. Build jobs request four parallel compile tasks. Windows currently uses the Visual Studio generator, for which CMake's compiler-launcher cache integration is not enabled.
+- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 25 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. It uses four parallel build tasks; the Visual Studio generator currently does not use the CMake compiler-launcher cache.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
-- macOS signing/package generation remains owner-local. The universal-bundle checker's unit tests run in the formatting job with mocked `file`/`lipo` commands; inspecting a real packaged `.app` remains a manual macOS step.
+- The CI workflow runs on pushes to `dev` and on pull-request events; pushes to topic branches do not start a second, duplicate workflow run. Compiler outputs are cached between Ubuntu runs; macOS caching is disabled. The translation-regeneration regression test rebuilds only `egogig_mainapp_lrelease`, not the complete application.
+- macOS signing/package generation remains owner-local. The universal-bundle checker's unit tests are part of the repository tooling test suite with mocked `file`/`lipo` commands; inspecting a real packaged `.app` remains a manual macOS step.

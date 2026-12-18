@@ -5,7 +5,7 @@ Dialog {
     id: root
     property string htmlContent: ""
 
-    title: qsTr("What’s new in EgoGig %1").arg(Qt.application.version)
+    title: qsTr("What’s new in EgoGIG %1").arg(Qt.application.version)
     modal: true
     anchors.centerIn: Overlay.overlay
     width: Math.min(parent ? parent.width - 40 : 560, 560)

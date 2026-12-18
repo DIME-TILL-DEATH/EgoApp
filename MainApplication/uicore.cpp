@@ -39,6 +39,19 @@ void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
                                            { Qt::UserRole + 3, "playlistName" },
                                            { Qt::UserRole + 4, "playlistHasIssues" } });
     connect(&m_sdContentModel, &SdContentModel::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_libraryManager, &LibraryManager::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_libraryManager, &LibraryManager::playlistModified, this,
+            [this](const QString &modifiedPlaylistPath)
+            {
+                const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
+                m_playlistService.reload();
+                rebuildPlaylistTree();
+                int activeIndex = activePath.isEmpty() ? -1 : m_playlistService.indexOfPath(activePath);
+                if (activeIndex < 0)
+                    activeIndex = m_playlistService.indexOfPath(modifiedPlaylistPath);
+                setCurrentPlaylistIndex(activeIndex);
+                emit workspaceChanged();
+            });
     connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccurred);
     connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
     connect(&m_playlistService, &PlaylistService::playlistsChanged, this,
@@ -88,6 +101,7 @@ void UiCore::initialize()
     }
     setLanguage(m_localizationService->preferredLanguageCode());
     m_midiSettingsController.setWorkspacePath(workspacePath());
+    m_libraryManager.setWorkspacePath(workspacePath());
     if (!workspaceSelectionRequired())
         m_midiSettingsController.load();
     if (!result.error.isEmpty())
@@ -118,6 +132,7 @@ void UiCore::handleWorkspaceActivated(const QStringList &issues)
 {
     m_midiSettingsController.setWorkspacePath(workspacePath());
     m_midiSettingsController.load();
+    m_libraryManager.setWorkspacePath(workspacePath());
     setCurrentPlaylistIndex(0);
     if (!issues.isEmpty())
         emit playlistLoadIssuesFound(issues);

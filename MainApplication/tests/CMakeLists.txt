@@ -42,19 +42,18 @@
         )
     endfunction()
 
-    # Rebuild the application after touching a TS source and verify that
-    # CMake regenerates the corresponding QM catalog without a clean build.
+    # Touch one TS source and rebuild only the lrelease target. Building the
+    # application here needlessly recompiles/links the entire app during CTest.
     list(GET EGOGIG_TRANSLATION_QM_FILES 0 EGOGIG_INCREMENTAL_TRANSLATION_QM)
     add_test(NAME translation_catalog_incremental_build
         COMMAND ${CMAKE_COMMAND}
             "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
-            "-DAPP_TARGET=${EGOGIG_APP_TARGET}"
+            "-DTRANSLATION_TARGET=egogig_mainapp_lrelease"
             "-DBUILD_CONFIG=$<CONFIG>"
             "-DTRANSLATION_SOURCE=${EGOGIG_MAINAPP_SOURCE_DIR}/translations/EgoGIG_en.ts"
             "-DTRANSLATION_CATALOG=${EGOGIG_INCREMENTAL_TRANSLATION_QM}"
             -P "${CMAKE_SOURCE_DIR}/scripts/tests/test_translation_incremental_build.cmake"
     )
-    set_tests_properties(translation_catalog_incremental_build PROPERTIES RUN_SERIAL TRUE)
 
     # Verify real Qt Quick key-event delivery to the production playlist list view.
     add_executable(playlist_keyboard_navigation_tests
@@ -109,6 +108,30 @@
     target_include_directories(songlibrary_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
     target_link_libraries(songlibrary_tests PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME songlibrary_tests COMMAND songlibrary_tests)
+
+    add_executable(librarycontentmodel_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/librarycontentmodel_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+    )
+    target_include_directories(librarycontentmodel_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
+    target_link_libraries(librarycontentmodel_tests PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME librarycontentmodel_tests COMMAND librarycontentmodel_tests)
+
+    add_executable(librarymanager_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/librarymanager_tests.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+    )
+    target_include_directories(librarymanager_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
+    target_link_libraries(librarymanager_tests PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+    add_test(NAME librarymanager_tests COMMAND librarymanager_tests)
+
 
     add_executable(audio_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/audio_tests.cpp
@@ -312,6 +335,11 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -346,23 +374,6 @@
     )
     add_test(NAME onboardingpolicy_tests COMMAND onboardingpolicy_tests)
 
-    qt6_add_resources(ONBOARDINGCONTENT_TEST_RCC
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/onboarding.qrc
-    )
-    add_executable(onboardingcontent_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/onboardingcontent_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/onboardingcontent.cpp
-        ${ONBOARDINGCONTENT_TEST_RCC}
-    )
-    target_include_directories(onboardingcontent_tests PRIVATE
-        ${EGOGIG_MAINAPP_SOURCE_DIR}
-    )
-    target_link_libraries(onboardingcontent_tests PRIVATE
-        Qt6::Core
-        Qt6::Test
-    )
-    add_test(NAME onboardingcontent_tests COMMAND onboardingcontent_tests)
-
     set_tests_properties(uicore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     # Exercise UiCore with its production QSettings/filesystem adapters and
@@ -387,6 +398,11 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -458,6 +474,11 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )

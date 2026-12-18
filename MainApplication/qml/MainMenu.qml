@@ -75,6 +75,20 @@ Platform.MenuBar {
                 checked: UiCore.appLanguagePreference === "ru"
                 onTriggered: UiCore.setLanguage("ru")
             }
+
+            Platform.MenuItem {
+                text: "Italiano"
+                checkable: true
+                checked: UiCore.appLanguagePreference === "it"
+                onTriggered: UiCore.setLanguage("it")
+            }
+
+            Platform.MenuItem {
+                text: "Deutsch"
+                checkable: true
+                checked: UiCore.appLanguagePreference === "de"
+                onTriggered: UiCore.setLanguage("de")
+            }
         }
     }
 
@@ -104,7 +118,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
 
         Platform.MenuItem {
-            text: qsTr("AMT web site")
+            text: qsTr("AMT website")
 
             onTriggered: {
                 if (Qt.locale().name.split("_")[0] === "ru")
@@ -115,7 +129,7 @@ Platform.MenuBar {
         }
 
         Platform.MenuItem {
-            text: qsTr("EgoGig web page")
+            text: qsTr("EgoGIG website")
 
             onTriggered: {
                 if (Qt.locale().name.split("_")[0] === "ru")

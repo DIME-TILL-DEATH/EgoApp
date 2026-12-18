@@ -25,7 +25,8 @@ EgoApp is a Qt desktop application for AMT EgoGig4. It manages workspaces, playl
 - Use explicit ownership and lifetime semantics; treat asynchronous cancellation/failure as distinct from success.
 - Qt Multimedia is the primary audio path. SoX is legacy; do not edit third-party SoX internals.
 - `WavHeader` is a small SoX-independent shared library; keep WAV header serialization independent from the legacy converter.
-- Add a failing regression test before behavior changes; keep tests out of ordinary builds unless `BUILD_TESTING=ON`.
+- Add focused regression tests for backend invariants and integration between collaborating objects; keep tests out of ordinary builds unless `BUILD_TESTING=ON`.
+- Do not test exact UI copy or translations. Assert outcomes, state transitions, model contracts, and data preservation rather than presentation wording.
 
 ## External source of truth
 

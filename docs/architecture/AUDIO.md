@@ -2,8 +2,8 @@
 
 ## Architecture
 
-- SoundCore is the QML-facing playback facade. It validates source model/index requests, resolves workspace-rooted media paths, rejects corrupted playlists and missing/non-file tracks, and exposes playback state/metadata.
-- SoundPlayer coordinates decoder streams, AudioMixer, and the audio-output abstraction.
+- SoundCore is the QML-facing playback facade. It validates source model/index requests, resolves workspace-rooted media paths, rejects corrupted playlists and missing/non-file tracks, and exposes playback state/metadata. Library playback has a distinct target identity, song label, duration/position properties, pause/resume matching, source-switch cleanup, and independent persisted track-1/track-2 gain, channel-enable, and mute controls.
+- SoundPlayer coordinates decoder streams, AudioMixer, and the audio-output abstraction. Its source state includes a distinct `PlayLibrary` identity with independent two-track gain, channel routing, and mute settings. SoundCore exposes Library target identity, song label, duration/position, pause/resume matching, source-switch cleanup, and persisted controls; the SONGS manager presents the Library player and independent track controls.
 - DecodeStream decodes one source per playback session and spools PCM to a temporary file.
 - AudioMixer mixes PCM from zero, one, or two streams without depending on a physical audio device.
 - The production output adapter wraps QAudioSink and observes QMediaDevices::audioOutputsChanged; tests inject a fake AudioOutput.
@@ -32,10 +32,10 @@ Qt Test covers mixer behavior, DecodeStream lifecycle/seek behavior, SoundPlayer
 
 ## Selection-aware playback
 
-- SoundCore owns playback target identity. A playlist target is identified by its playlist model, persistent song index, and linked workspace paths; an SD audio target is identified by its source model and resolved absolute file path.
+- SoundCore owns playback target identity. A playlist target is identified by its playlist model, persistent song index, and linked workspace paths; an SD audio target is identified by its source model and resolved absolute file path; a Library target is identified by the Library-relative `.ego` path and its resolved track paths.
 - PlayPause toggles pause/resume only when the requested identity matches the active target. A different song or WAV file starts a new playback session.
-- Selection in either editor changes only the current target; it never starts or toggles playback. Playback starts or pauses only after an explicit user command through Space or a PlayerPanel control.
-- Folders and non-WAV files do not start SD playback. Tab switches playlist/audio-tree context; Up/Down and Space are routed only while focus belongs to one of these navigation views.
+- Selection in any editor changes only the current target; it never starts or toggles playback. Playback starts or pauses only after an explicit user command through Space or a PlayerPanel control. When multiple Library songs are selected, the first song in visible/model order is played.
+- Folders and non-WAV files do not start SD playback. Tab switches playlist/audio-tree context; Up/Down and Space are routed only while focus belongs to one of these navigation views. The audio-tree context delegates to whichever persistent MEDIA/SONGS manager is active.
 - The focused navigation delegate has a distinct outline in addition to the persistent selected-row highlight, so keyboard focus is distinguishable from selection.
 
 ## Error presentation

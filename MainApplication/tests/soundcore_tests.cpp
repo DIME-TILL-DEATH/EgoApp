@@ -297,6 +297,91 @@ private slots:
         QVERIFY(!core.sdPlaybackActive());
     }
 
+    void libraryAudioSettingsAreIndependentAndPersisted()
+    {
+        const QString organization = QCoreApplication::organizationName();
+        const QString application = QCoreApplication::applicationName();
+        QCoreApplication::setOrganizationName(QStringLiteral("EgoAppSoundCoreTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("LibraryAudioSettings"));
+        {
+            QSettings settings;
+            settings.clear();
+        }
+
+        {
+            SoundCore core(std::make_unique<FakeAudioOutput>());
+            core.setTrack1Volume(0.25f);
+            core.setTrack2Volume(0.35f);
+            core.setLibraryTrack1Volume(0.75f);
+            core.setLibraryTrack2Volume(0.85f);
+            core.setLibraryTrack1Muted(true);
+            core.setLibraryTrack2Muted(false);
+            core.setLibraryTrack1LEnabled(false);
+            core.setLibraryTrack1REnabled(true);
+            core.setLibraryTrack2LEnabled(true);
+            core.setLibraryTrack2REnabled(false);
+        }
+
+        {
+            SoundCore restored(std::make_unique<FakeAudioOutput>());
+            QCOMPARE(restored.track1Volume(), 0.25f);
+            QCOMPARE(restored.track2Volume(), 0.35f);
+            QCOMPARE(restored.libraryTrack1Volume(), 0.75f);
+            QCOMPARE(restored.libraryTrack2Volume(), 0.85f);
+            QVERIFY(restored.libraryTrack1Muted());
+            QVERIFY(!restored.libraryTrack2Muted());
+            QVERIFY(!restored.libraryTrack1LEnabled());
+            QVERIFY(restored.libraryTrack1REnabled());
+            QVERIFY(restored.libraryTrack2LEnabled());
+            QVERIFY(!restored.libraryTrack2REnabled());
+        }
+
+        QCoreApplication::setOrganizationName(organization);
+        QCoreApplication::setApplicationName(application);
+    }
+
+    void libraryPlaybackHasIndependentIdentityAndTogglesOnlyForTheSameSong()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString track1 = workspace.filePath("library-track-1.wav");
+        const QString track2 = workspace.filePath("library-track-2.wav");
+        QVERIFY(writeWave(track1));
+        QVERIFY(writeWave(track2));
+
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundCore core(std::move(output));
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Folder/Saved song.ego"));
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() > 0, 5000);
+        QVERIFY(core.libraryPlaybackActive());
+        QVERIFY(!core.egoPlaybackActive());
+        QVERIFY(!core.sdPlaybackActive());
+        QCOMPARE(core.librarySongPlaying(), QStringLiteral("Saved song"));
+        QTRY_VERIFY_WITH_TIMEOUT(core.libraryTrackDuration() > 0, 5000);
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Folder/Saved song.ego"));
+        QVERIFY(core.playbackPaused());
+        QVERIFY(core.libraryPlaybackActive());
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Folder/Saved song.ego"));
+        QVERIFY(!core.playbackPaused());
+
+        core.playPauseLibrary(track1, track2, QStringLiteral("Another song"),
+                              QStringLiteral("Folder/Another song.ego"));
+        QTRY_VERIFY_WITH_TIMEOUT(fake->startCount() >= 2, 5000);
+        QVERIFY(core.libraryPlaybackActive());
+        QCOMPARE(core.librarySongPlaying(), QStringLiteral("Another song"));
+        QCOMPARE(core.libraryTrackPosition(), qint64(0));
+
+        core.stop();
+        QVERIFY(!core.libraryPlaybackActive());
+        QVERIFY(core.librarySongPlaying().isEmpty());
+        QCOMPARE(core.libraryTrackDuration(), qint64(0));
+        QCOMPARE(core.libraryTrackPosition(), qint64(0));
+    }
+
     void playlistPlaybackUpdatesQmlProgressProperties()
     {
         QTemporaryDir workspace;

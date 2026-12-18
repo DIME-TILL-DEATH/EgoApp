@@ -81,7 +81,7 @@ SoundPlayer::~SoundPlayer()
 
 bool SoundPlayer::play(State mode, const QString &track1Path, const QString &track2Path)
 {
-    if (mode != PlaySd && mode != PlayEgo)
+    if (mode != PlaySd && mode != PlayEgo && mode != PlayLibrary)
         return false;
 
     stop();
@@ -216,6 +216,11 @@ void SoundPlayer::setTracksVolume(State mode, float track1Volume, float track2Vo
     {
         sdVolume = track1Volume;
     }
+    else if (mode == PlayLibrary)
+    {
+        libraryT1Volume = track1Volume;
+        libraryT2Volume = track2Volume;
+    }
 
     updateMixerSettings();
 }
@@ -235,6 +240,13 @@ void SoundPlayer::setTracksEn(State mode, bool track1LeftEnabled, bool track1Rig
         sdLeftEnabled = track1LeftEnabled;
         sdRightEnabled = track1RightEnabled;
     }
+    else if (mode == PlayLibrary)
+    {
+        libraryT1LeftEnabled = track1LeftEnabled;
+        libraryT1RightEnabled = track1RightEnabled;
+        libraryT2LeftEnabled = track2LeftEnabled;
+        libraryT2RightEnabled = track2RightEnabled;
+    }
 
     updateMixerSettings();
 }
@@ -244,6 +256,13 @@ void SoundPlayer::setMuted(bool track1Mute, bool track2Mute, bool sdMute)
     egoT1Muted = track1Mute;
     egoT2Muted = track2Mute;
     sdMuted = sdMute;
+    updateMixerSettings();
+}
+
+void SoundPlayer::setLibraryMuted(bool track1Mute, bool track2Mute)
+{
+    libraryT1Muted = track1Mute;
+    libraryT2Muted = track2Mute;
     updateMixerSettings();
 }
 
@@ -388,8 +407,19 @@ void SoundPlayer::finishPlayback()
 
 void SoundPlayer::updateMixerSettings()
 {
-    const bool egoMode = m_state == PlayEgo;
-    m_mixer.setTrack1Settings(egoMode ? egoT1Volume : sdVolume, egoMode ? egoT1LeftEnabled : sdLeftEnabled,
-                              egoMode ? egoT1RightEnabled : sdRightEnabled, egoMode ? egoT1Muted : sdMuted);
-    m_mixer.setTrack2Settings(egoT2Volume, egoT2LeftEnabled, egoT2RightEnabled, egoT2Muted);
+    if (m_state == PlayEgo)
+    {
+        m_mixer.setTrack1Settings(egoT1Volume, egoT1LeftEnabled, egoT1RightEnabled, egoT1Muted);
+        m_mixer.setTrack2Settings(egoT2Volume, egoT2LeftEnabled, egoT2RightEnabled, egoT2Muted);
+    }
+    else if (m_state == PlayLibrary)
+    {
+        m_mixer.setTrack1Settings(libraryT1Volume, libraryT1LeftEnabled, libraryT1RightEnabled, libraryT1Muted);
+        m_mixer.setTrack2Settings(libraryT2Volume, libraryT2LeftEnabled, libraryT2RightEnabled, libraryT2Muted);
+    }
+    else
+    {
+        m_mixer.setTrack1Settings(sdVolume, sdLeftEnabled, sdRightEnabled, sdMuted);
+        m_mixer.setTrack2Settings(egoT2Volume, egoT2LeftEnabled, egoT2RightEnabled, egoT2Muted);
+    }
 }

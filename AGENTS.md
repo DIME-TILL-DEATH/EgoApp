@@ -51,6 +51,12 @@ Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, 
 - Keep claims evidence-based. Distinguish implemented behavior, automated CI coverage, manual validation, supported targets, and proposals. Never describe a planned check or unverified OS/distribution as supported or tested.
 - When a change makes a statement obsolete, remove or rewrite it rather than appending a contradictory note. Keep duplicate agent instruction files aligned with this file.
 - Documentation-only changes do not need a dedicated branch or pull request: commit them directly to the branch currently used for the active work. When documentation accompanies code/configuration changes, include it in the same logical change and pull request. Create a documentation-only PR only when the user explicitly requests one.
+## QML UI translations (mandatory)
+- Whenever adding or changing a user-visible string in a QML file (for example `qsTr()`, `placeholderText`, button text, tooltips, dialogs, or onboarding copy), update the corresponding translation catalog entries in the same change.
+- Keep every supported locale catalog in sync; at minimum add/update the Russian translation in `MainApplication/translations/EgoGIG_ru.ts` and preserve the source string in the English/source catalog as required by the project's Qt Linguist setup.
+- Verify the translation context matches the current QML component name. Do not rely on a stale context left by a QML rename.
+- This rule applies specifically to QML-authored UI strings; it does not impose translation requirements on C++, tests, logs, or internal diagnostics.
+
 ## Formatting
 - Format C/C++ sources and headers with the root `.clang-format` using clang-format 18.1.8.
 - Format QML with `.qmlformat.ini` using Qt 6.7.3 `qmlformat`.
@@ -83,6 +89,11 @@ Baseline observed during the 2026-11-29 review (EgoGIG `main`, commit `0de5fa0ed
 
 ## Workflow
 Before continuing planned work, read the root `HANDOFF.md` and verify its status against the current branch. Keep it updated with each coherent implementation group. Trace data flow before editing; keep changes local; add tests; test Debug/Release for resource-lifetime changes; update docs. Report changes, checks, and limitations.
+
+## Testing philosophy
+- Tests must protect backend/domain behavior and integration between collaborating objects: persistence, filesystem safety, model/view contracts, state transitions, ownership/lifetimes, and end-to-end data flow.
+- Do not assert exact user-facing wording, translations, changelog copy, labels, or other presentation text. Such content changes frequently and copy checks create brittle, low-value failures. Keep tests focused on observable behavior and structured results rather than message wording.
+- For failure paths, assert the failure state and important side effects (for example source/destination preservation), not the exact diagnostic sentence.
 
 ## Checklist
 - [ ] Source data survives failures.

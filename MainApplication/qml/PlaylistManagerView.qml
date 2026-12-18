@@ -10,9 +10,36 @@ Rectangle {
 
     property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted
     property bool hasSelectedSong: UiCore.currentPlaylist !== null && _listView.currentIndex >= 0 && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
+    readonly property int selectedRow: _listView.currentIndex
+    readonly property int selectedFileNum: hasSelectedSong ? UiCore.currentPlaylist.data(UiCore.currentPlaylist.index(_listView.currentIndex, 0), PlaylistModel.FileNumRole) : -1
     property alias navigationFocusItem: _listView
+    property alias track1VolumeTarget: _track1VolumeControl
+    property alias track2VolumeTarget: _track2VolumeControl
     property var navigationController: null
+    property bool libraryDropActive: false
+    property int libraryDropPosition: -1
+    property real libraryDropIndicatorY: 0
+    signal librarySongsDropped(var songPaths, int insertionPosition)
     signal navigationRequested
+    function updateLibraryDropPosition(drag) {
+        if (!drag.source || drag.source.isLibraryDrag !== true || UiCore.currentPlaylist === null)
+            return;
+        var contentY = drag.y + _listView.contentY;
+        var row = _listView.indexAt(drag.x, contentY);
+        if (row < 0) {
+            _root.libraryDropPosition = UiCore.currentPlaylist.rowCount();
+            _root.libraryDropIndicatorY = _listView.height - 2;
+        } else {
+            var item = _listView.itemAtIndex(row);
+            var after = item !== null && contentY > item.y + item.height / 2;
+            _root.libraryDropPosition = row + (after ? 1 : 0);
+            _root.libraryDropIndicatorY = item !== null
+                ? item.y - _listView.contentY + (after ? item.height : 0)
+                : 0;
+        }
+        _root.libraryDropActive = true;
+    }
+
     function focusNavigationList() {
         _listView.forceActiveFocus(Qt.TabFocusReason);
     }
@@ -34,8 +61,44 @@ Rectangle {
             _cbPlayNext.checked = playlist.data(songIndex, PlaylistModel.PlayNextRole);
     }
 
+    VolumeControl {
+        id: _track1VolumeControl
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 44
+        label: "T1"
+        value: SoundCore.track1Volume
+        muted: SoundCore.track1Muted
+        leftEnabled: SoundCore.track1LEnabled
+        rightEnabled: SoundCore.track1REnabled
+        onSliderValueChanged: value => SoundCore.track1Volume = value
+        onTrackMuteChanged: SoundCore.track1Muted = !SoundCore.track1Muted
+        onLeftMuteChanged: value => SoundCore.track1LEnabled = value
+        onRightMuteChanged: value => SoundCore.track1REnabled = value
+    }
+
+    VolumeControl {
+        id: _track2VolumeControl
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 44
+        width: 44
+        label: "T2"
+        value: SoundCore.track2Volume
+        muted: SoundCore.track2Muted
+        leftEnabled: SoundCore.track2LEnabled
+        rightEnabled: SoundCore.track2REnabled
+        onSliderValueChanged: value => SoundCore.track2Volume = value
+        onTrackMuteChanged: SoundCore.track2Muted = !SoundCore.track2Muted
+        onLeftMuteChanged: value => SoundCore.track2LEnabled = value
+        onRightMuteChanged: value => SoundCore.track2REnabled = value
+    }
+
     ColumnLayout {
         anchors.fill: parent
+        anchors.leftMargin: 88
 
         RowLayout {
             Layout.fillWidth: true
@@ -73,7 +136,7 @@ Rectangle {
                 Layout.minimumWidth: 240
                 Layout.preferredWidth: Math.max(implicitWidth, 240)
                 Layout.maximumWidth: 270
-                Layout.rightMargin: AppGlobals.editorEdgeInset
+                Layout.rightMargin: AppGlobals.defaultEdgeInset
                 onClicked: _playlistManager.open()
             }
         }
@@ -162,9 +225,13 @@ Rectangle {
 
                             property Item dragParent: _delegateRoot
                             property int visualIndex: _delegateRoot.visualIndex
+                            property bool isPlaylistDrag: true
+                            property string sourcePlaylistPath: UiCore.currentPlaylist ? UiCore.currentPlaylist.playlistPath : ""
+                            property int sourceFileNum: fileNum
 
                             Drag.active: _mouseAreaDrag.drag.active
                             Drag.source: _thing
+                            Drag.keys: ["ego-playlist-song"]
                             Drag.hotSpot.x: width / 2
                             Drag.hotSpot.y: height / 2
 
@@ -280,6 +347,40 @@ Rectangle {
                     }
                 }
 
+                DropArea {
+                    id: _libraryPlaylistDropArea
+                    parent: _listView
+                    anchors.fill: _listView
+                    z: 100
+                    keys: ["ego-library-song"]
+
+                    onEntered: function(drag) { _root.updateLibraryDropPosition(drag); }
+                    onPositionChanged: function(drag) { _root.updateLibraryDropPosition(drag); }
+                    onExited: {
+                        _root.libraryDropActive = false;
+                        _root.libraryDropPosition = -1;
+                    }
+                    onDropped: function(drag) {
+                        if (!drag.source || drag.source.isLibraryDrag !== true)
+                            return;
+                        if (UiCore.currentPlaylist !== null && drag.source.songPaths.length > 0)
+                            _root.librarySongsDropped(drag.source.songPaths, _root.libraryDropPosition);
+                        _root.libraryDropActive = false;
+                        _root.libraryDropPosition = -1;
+                    }
+
+                    Rectangle {
+                        id: _libraryDropIndicator
+                        x: 0
+                        y: _root.libraryDropIndicatorY
+                        width: parent.width
+                        height: 2
+                        color: palette.highlight
+                        visible: _root.libraryDropActive
+                        z: 2
+                    }
+                }
+
                 highlightMoveDuration: 100
                 highlight: Rectangle {
                     color: palette.highlight
@@ -363,7 +464,7 @@ Rectangle {
                 Layout.fillWidth: true
 
                 text: qsTr("CHECK")
-                Layout.rightMargin: AppGlobals.editorEdgeInset
+                Layout.rightMargin: AppGlobals.defaultEdgeInset
 
                 enabled: UiCore.currentPlaylist !== null
 
@@ -433,7 +534,7 @@ Rectangle {
                 id: _btnSetLinkT1
 
                 text: qsTr("Set link")
-                Layout.rightMargin: AppGlobals.editorEdgeInset
+                Layout.rightMargin: AppGlobals.defaultEdgeInset
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -497,7 +598,7 @@ Rectangle {
                 id: _btnSetLinkT2
 
                 text: qsTr("Set link")
-                Layout.rightMargin: AppGlobals.editorEdgeInset
+                Layout.rightMargin: AppGlobals.defaultEdgeInset
 
                 enabled: !_root.currentPlaylistCorrupted && _root.hasSelectedSong && UiCore.sdContentModel.canSetTrack
                 opacity: _root.currentPlaylistCorrupted ? 0.45 : 1
@@ -533,9 +634,10 @@ Rectangle {
             trackLabel: SoundCore.egoSongPlaying
 
             Layout.fillWidth: true
-            Layout.minimumHeight: 88
-            Layout.preferredHeight: Math.max(88, parent.height / 9)
-            Layout.rightMargin: AppGlobals.editorEdgeInset
+            Layout.minimumHeight: 80
+            Layout.preferredHeight: 80
+            Layout.maximumHeight: 80
+            Layout.rightMargin: AppGlobals.defaultEdgeInset
 
             value: SoundCore.egoTrackPosition
             duration: SoundCore.egoTrackDuration

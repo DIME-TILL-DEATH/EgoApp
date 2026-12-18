@@ -80,7 +80,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>What’s new in EgoGig</source>
+        <source>What’s new in EgoGIG</source>
         <translation>What’s new in EgoGig</translation>
     </message>
     <message>
@@ -88,7 +88,7 @@
         <translation>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</translation>
     </message>
     <message>
-        <source>What’s new in EgoGig %1</source>
+        <source>What’s new in EgoGIG %1</source>
         <translation>What’s new in EgoGig %1</translation>
     </message>
     <message>
@@ -140,12 +140,12 @@
     </message>
     <message>
         <location filename="../MainMenu.qml" line="73"/>
-        <source>AMT web site</source>
+        <source>AMT website</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="84"/>
-        <source>EgoGig web page</source>
+        <source>EgoGIG website</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -241,73 +241,73 @@
 <context>
     <name>PlaylistEditor</name>
     <message>
-        <location filename="../PlaylistEditor.qml" line="22"/>
+        <location filename="../PlaylistManagerView.qml" line="22"/>
         <source>Playlist:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="214"/>
+        <location filename="../PlaylistManagerView.qml" line="214"/>
         <source>ADD SONG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="242"/>
+        <location filename="../PlaylistManagerView.qml" line="242"/>
         <source>DELETE SONG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="267"/>
+        <location filename="../PlaylistManagerView.qml" line="267"/>
         <source>CHECK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="278"/>
+        <location filename="../PlaylistManagerView.qml" line="278"/>
         <source>Play next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="342"/>
-        <location filename="../PlaylistEditor.qml" line="401"/>
+        <location filename="../PlaylistManagerView.qml" line="342"/>
+        <location filename="../PlaylistManagerView.qml" line="401"/>
         <source>Set link</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="426"/>
+        <location filename="../PlaylistManagerView.qml" line="426"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="435"/>
+        <location filename="../PlaylistManagerView.qml" line="435"/>
         <source>EGO player</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml"/>
+        <location filename="../PlaylistManagerView.qml"/>
         <source>EGO player, now playing: %1</source>
         <translation type="unfinished">EGO player, now playing: %1</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="476"/>
+        <location filename="../PlaylistManagerView.qml" line="476"/>
         <source>Enter playlist name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="504"/>
+        <location filename="../PlaylistManagerView.qml" line="504"/>
         <source>Remove playlist?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="506"/>
+        <location filename="../PlaylistManagerView.qml" line="506"/>
         <source>Do you really want to delete playlist?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="519"/>
+        <location filename="../PlaylistManagerView.qml" line="519"/>
         <source>Remove song?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="521"/>
+        <location filename="../PlaylistManagerView.qml" line="521"/>
         <source>Do you really want to delete song?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -324,7 +324,7 @@
     <name>QObject</name>
     <message>
         <location filename="../sdcontentmodel.cpp" line="144"/>
-        <source>Folder already exist</source>
+        <source>Folder already exists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -339,7 +339,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="67"/>
-        <source>Playlist already exist</source>
+        <source>Playlist already exists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -352,7 +352,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="247"/>
-        <source> track 1 not settled</source>
+        <source> track 1 is not set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -362,7 +362,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="255"/>
-        <source> track1 contains non latin symbols.</source>
+        <source> track 1 contains non-Latin characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -372,7 +372,7 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
-        <source> track2 contains non latin symbols.</source>
+        <source> track 2 contains non-Latin characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -590,7 +590,7 @@
     <message><source> has no linked tracks</source><translation> has no linked tracks</translation></message>
     <message><source> has an invalid workspace path: </source><translation> has an invalid workspace path: </translation></message>
     <message><source> not found: </source><translation> not found: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> contains non latin symbols.</translation></message>
+    <message><source> contains non-Latin characters.</source><translation> contains non latin symbols.</translation></message>
     <message><source>track 1</source><translation>track 1</translation></message>
     <message><source>track 2</source><translation>track 2</translation></message>
 </context>
@@ -815,16 +815,16 @@
 </context>
 <context>
     <name>SdContentEditor</name>
-    <message><source>Names may not display correctly</source><translation>Names may not display correctly</translation></message>
+    <message><source>Some names may not display correctly</source><translation>Some names may not display correctly</translation></message>
     <message>
-        <source>These files were copied, but the device may not display their names correctly:
+        <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>These files were copied, but the device may not display their names correctly:
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</translation>
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</translation>
     </message>
 </context>
 <context>
@@ -834,8 +834,34 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         <translation>Some copied filenames may not display correctly on the device:</translation>
     </message>
     <message>
-        <source>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</translation>
+        <source>Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</translation>
+    </message>
+</context>
+    <context>
+        <name>LibraryManagerView</name>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Filter</source>
+            <translation>Filter</translation>
+        </message>
+    </context>
+
+<context>
+    <name>SDContentManagerView</name>
+    <message>
+        <source>Some names may not display correctly</source>
+        <translation>Some names may not display correctly</translation>
+    </message>
+    <message>
+        <source>These files were copied successfully, but the device may not display some names correctly:
+%1
+
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>These files were copied successfully, but the device may not display some names correctly:
+%1
+
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</translation>
     </message>
 </context>
 </TS>

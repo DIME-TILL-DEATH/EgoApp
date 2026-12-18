@@ -13,7 +13,7 @@
         <source>Ok</source>
         <translation>ОК</translation>
     </message>
-    <message><source>Playlist check / loading results</source><translation>Результаты проверки / загрузки плейлиста</translation></message>
+    <message><source>Playlist check and loading results</source><translation>Результаты проверки и загрузки плейлиста</translation></message>
 </context>
 <context>
     <name>Main</name>
@@ -81,7 +81,7 @@
         <translation>Ошибка!</translation>
     </message>
     <message>
-        <source>What’s new in EgoGig</source>
+        <source>What’s new in EgoGIG</source>
         <translation>Что нового в EgoGig</translation>
     </message>
     <message>
@@ -89,7 +89,7 @@
         <translation>В этой версии появился встроенный обзор приложения и подготовлен механизм заметок к выпускам. В дальнейшем здесь будут отображаться изменения после обновления приложения.</translation>
     </message>
     <message>
-        <source>What’s new in EgoGig %1</source>
+        <source>What’s new in EgoGIG %1</source>
         <translation>Что нового в EgoGig %1</translation>
     </message>
     <message>
@@ -141,13 +141,13 @@
     </message>
     <message>
         <location filename="../MainMenu.qml" line="73"/>
-        <source>AMT web site</source>
-        <translation>Вэб-сайт AMT</translation>
+        <source>AMT website</source>
+        <translation>Сайт AMT</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="84"/>
-        <source>EgoGig web page</source>
-        <translation>Вэб страница EgoGIG</translation>
+        <source>EgoGIG website</source>
+        <translation>Сайт EgoGIG</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="99"/>
@@ -202,7 +202,7 @@
         <source>Desktop application\nVersion: %1\n© %2</source>
         <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
     </message>
-    <message><source>System default</source><translation>Системный по умолчанию</translation></message>
+    <message><source>System default</source><translation>Язык системы</translation></message>
     <message>
         <source>Start application tour</source>
         <translation>Начать обзор приложения</translation>
@@ -219,73 +219,73 @@
 <context>
     <name>PlaylistEditor</name>
     <message>
-        <location filename="../PlaylistEditor.qml" line="22"/>
+        <location filename="../PlaylistManagerView.qml" line="22"/>
         <source>Playlist:</source>
         <translation>Плейлист:</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="214"/>
+        <location filename="../PlaylistManagerView.qml" line="214"/>
         <source>ADD SONG</source>
         <translation>ДОБАВИТЬ ПЕСНЮ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="242"/>
+        <location filename="../PlaylistManagerView.qml" line="242"/>
         <source>DELETE SONG</source>
         <translation>УДАЛИТЬ ПЕСНЮ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="267"/>
+        <location filename="../PlaylistManagerView.qml" line="267"/>
         <source>CHECK</source>
         <translation>ПРОВЕРИТЬ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="278"/>
+        <location filename="../PlaylistManagerView.qml" line="278"/>
         <source>Play next</source>
         <translation>Воспроизводить следующий</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="342"/>
-        <location filename="../PlaylistEditor.qml" line="401"/>
+        <location filename="../PlaylistManagerView.qml" line="342"/>
+        <location filename="../PlaylistManagerView.qml" line="401"/>
         <source>Set link</source>
         <translation>Установить</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="426"/>
+        <location filename="../PlaylistManagerView.qml" line="426"/>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="435"/>
+        <location filename="../PlaylistManagerView.qml" line="435"/>
         <source>EGO player</source>
         <translation>Проигрыватель EGO</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml"/>
+        <location filename="../PlaylistManagerView.qml"/>
         <source>EGO player, now playing: %1</source>
         <translation>Проигрыватель EGO, сейчас играет: %1</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="476"/>
+        <location filename="../PlaylistManagerView.qml" line="476"/>
         <source>Enter playlist name</source>
         <translation>Введите название плейлиста</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="504"/>
+        <location filename="../PlaylistManagerView.qml" line="504"/>
         <source>Remove playlist?</source>
         <translation>Удалить плейлист?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="506"/>
+        <location filename="../PlaylistManagerView.qml" line="506"/>
         <source>Do you really want to delete playlist?</source>
         <translation>Вы точно хотите удалить плейлист?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="519"/>
+        <location filename="../PlaylistManagerView.qml" line="519"/>
         <source>Remove song?</source>
         <translation>Удалить песню?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="521"/>
+        <location filename="../PlaylistManagerView.qml" line="521"/>
         <source>Do you really want to delete song?</source>
         <translation>Вы точно хотите удалить песню?</translation>
     </message>
@@ -302,22 +302,22 @@
     <name>QObject</name>
     <message>
         <location filename="../sdcontentmodel.cpp" line="144"/>
-        <source>Folder already exist</source>
+        <source>Folder already exists</source>
         <translation>Папка уже существует</translation>
     </message>
     <message>
         <location filename="../soundcore.cpp" line="82"/>
         <source>Track1 not found!</source>
-        <translation>Трек1 не найден!</translation>
+        <translation>Трек 1 не найден!</translation>
     </message>
     <message>
         <location filename="../soundcore.cpp" line="83"/>
         <source>Track2 not found!</source>
-        <translation>Трек2 не найден!</translation>
+        <translation>Трек 2 не найден!</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="67"/>
-        <source>Playlist already exist</source>
+        <source>Playlist already exists</source>
         <translation>Плейлист уже существует</translation>
     </message>
     <message>
@@ -330,8 +330,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="247"/>
-        <source> track 1 not settled</source>
-        <translation> трек 1 не установлен</translation>
+        <source> track 1 is not set</source>
+        <translation> трек 1 не задан</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="249"/>
@@ -340,8 +340,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="255"/>
-        <source> track1 contains non latin symbols.</source>
-        <translation> трек1 содержит не латинские символы.</translation>
+        <source> track 1 contains non-Latin characters.</source>
+        <translation> трек 1 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="262"/>
@@ -350,8 +350,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
-        <source> track2 contains non latin symbols.</source>
-        <translation> трек2 содержит не латинские символы.</translation>
+        <source> track 2 contains non-Latin characters.</source>
+        <translation> трек 2 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="272"/>
@@ -634,7 +634,7 @@
     <message><source> has no linked tracks</source><translation> не содержит назначенных дорожек</translation></message>
     <message><source> has an invalid workspace path: </source><translation> содержит некорректный путь в рабочей папке: </translation></message>
     <message><source> not found: </source><translation> не найден: </translation></message>
-    <message><source> contains non latin symbols.</source><translation> содержит символы не из латиницы.</translation></message>
+    <message><source> contains non-Latin characters.</source><translation> содержит символы не из латиницы.</translation></message>
     <message><source>track 1</source><translation>трек 1</translation></message>
     <message><source>track 2</source><translation>трек 2</translation></message>
 </context>
@@ -950,16 +950,16 @@
 </context>
 <context>
     <name>SdContentEditor</name>
-    <message><source>Names may not display correctly</source><translation>Имена могут отображаться некорректно</translation></message>
+    <message><source>Some names may not display correctly</source><translation>Некоторые имена могут отображаться некорректно</translation></message>
     <message>
-        <source>These files were copied, but the device may not display their names correctly:
+        <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>Эти файлы скопированы, но устройство может некорректно отображать их имена:
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Файлы успешно скопированы, однако устройство может отображать некоторые имена некорректно:
 %1
 
-Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (планируется, пока недоступна). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
     </message>
 </context>
 <context>
@@ -969,8 +969,268 @@ Names containing Cyrillic will display only on firmware newer than 1.05.xx (plan
         <translation>Некоторые скопированные имена файлов могут отображаться на устройстве некорректно:</translation>
     </message>
     <message>
-        <source>Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not yet available). Other unsupported characters may also display incorrectly.</source>
-        <translation>Имена с кириллицей будут отображаться только на прошивках новее 1.05.xx (планируется, пока недоступна). Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+        <source>Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
     </message>
 </context>
+    <context>
+        <name>LibraryManagerView</name>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Some songs were not copied</source>
+            <translation>Некоторые песни не удалось скопировать</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Filter</source>
+            <translation>Фильтр</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Expand all</source>
+            <translation>Развернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Collapse all</source>
+            <translation>Свернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Automatically assign name</source>
+            <translation>Назначать имя автоматически</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>ADD FOLDER</source>
+            <translation>ДОБАВИТЬ ПАПКУ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>RENAME</source>
+            <translation>ПЕРЕИМЕНОВАТЬ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>DELETE</source>
+            <translation>УДАЛИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>LIBRARY player</source>
+            <translation>Проигрыватель библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Enter folder name</source>
+            <translation>Введите имя папки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Rename Library item</source>
+            <translation>Переименовать элемент библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Enter song filename</source>
+            <translation>Введите имя файла песни</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Overwrite?</source>
+            <translation>Перезаписать?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>A song with this name already exists. Replace it?</source>
+            <translation>Песня с таким именем уже существует. Заменить её?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Delete Library items?</source>
+            <translation>Удалить элементы библиотеки?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Delete the selected files and folders? Folder contents will also be deleted.</source>
+            <translation>Удалить выбранные файлы и папки? Содержимое папок также будет удалено.</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Some items could not be deleted</source>
+            <translation>Не удалось удалить некоторые элементы</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Operation completed with errors</source>
+            <translation>Операция завершена с ошибками</translation>
+        </message>
+    </context>
+    <context>
+        <name>SDContentManagerView</name>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Filter</source>
+            <translation>Фильтр</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Filter MEDIA</source>
+            <translation>Фильтр MEDIA</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Expand all</source>
+            <translation>Развернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Collapse all</source>
+            <translation>Свернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>＋ Add to SONGS</source>
+            <translation>＋ Добавить в SONGS</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Set track 1 link</source>
+            <translation>Назначить связь дорожки 1</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Set track 2 link</source>
+            <translation>Назначить связь дорожки 2</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD FOLDER</source>
+            <translation>ДОБАВИТЬ ПАПКУ</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD WAV</source>
+            <translation>ДОБАВИТЬ WAV</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD MIDI</source>
+            <translation>ДОБАВИТЬ MIDI</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>DELETE</source>
+            <translation>УДАЛИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>WAV player</source>
+            <translation>Проигрыватель WAV</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Enter folder name</source>
+            <translation>Введите имя папки</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Some names may not display correctly</source>
+            <translation>Некоторые имена могут отображаться некорректно</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>These files were copied successfully, but the device may not display some names correctly:
+%1
+
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+            <translation>Файлы успешно скопированы, однако устройство может отображать некоторые имена некорректно:
+%1
+
+Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Remove item?</source>
+            <translation>Удалить элемент?</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Delete object: %1?</source>
+            <translation>Удалить объект: %1?</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlaylistManagerView</name>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Playlist:</source>
+            <translation>Плейлист:</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>No playlist selected</source>
+            <translation>Плейлист не выбран</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Manage playlists…</source>
+            <translation>Управление плейлистами…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>ADD SONG</source>
+            <translation>ДОБАВИТЬ ПЕСНЮ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>DELETE SONG</source>
+            <translation>УДАЛИТЬ ПЕСНЮ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>CHECK</source>
+            <translation>ПРОВЕРИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Play next</source>
+            <translation>Воспроизводить следующий</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Set link</source>
+            <translation>Установить</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Clear</source>
+            <translation>Очистить</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>EGO player</source>
+            <translation>Проигрыватель EGO</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Damaged playlist</source>
+            <translation>Повреждённый плейлист</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.</source>
+            <translation>В плейлисте обнаружены повреждённые или нечитаемые файлы .ego либо ошибки нумерации. Редактирование и воспроизведение отключены до исправления файлов плейлиста.</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Remove song?</source>
+            <translation>Удалить песню?</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Do you really want to delete song?</source>
+            <translation>Вы точно хотите удалить песню?</translation>
+        </message>
+    </context>
 </TS>

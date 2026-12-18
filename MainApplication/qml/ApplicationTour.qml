@@ -16,9 +16,9 @@ Item {
     property Item workspaceTarget
     property Item playlistTarget
     property Item sdContentTarget
+    property Item modeTabsTarget
     property Item playbackTarget
     property var playbackTargets: []
-    property Item previewTarget
     property bool active: false
     property int step: 0
     readonly property int stepCount: content ? content.tourSteps.length : 0
@@ -54,15 +54,15 @@ Item {
         case 2:
             return sdContentTarget;
         case 3:
-            return playbackTarget;
+            return modeTabsTarget;
         case 4:
-            return previewTarget;
+            return playbackTarget;
         default:
             return null;
         }
     }
     function targetGeometry() {
-        const targets = step === 3 && playbackTargets.length > 0 ? playbackTargets : [currentTarget()];
+        const targets = step === 4 && playbackTargets.length > 0 ? playbackTargets : [currentTarget()];
         let left = root.width;
         let top = root.height;
         let right = 0;
@@ -109,22 +109,7 @@ Item {
         }
     }
     Connections {
-        target: root.step === 3 && root.playbackTargets.length > 1 ? root.playbackTargets[1] : null
-        function onXChanged() {
-            root.geometryRevision += 1;
-        }
-        function onYChanged() {
-            root.geometryRevision += 1;
-        }
-        function onWidthChanged() {
-            root.geometryRevision += 1;
-        }
-        function onHeightChanged() {
-            root.geometryRevision += 1;
-        }
-    }
-    Connections {
-        target: root.step === 4 ? root.previewTarget : null
+        target: root.step === 4 && root.playbackTargets.length > 1 ? root.playbackTargets[1] : null
         function onXChanged() {
             root.geometryRevision += 1;
         }
@@ -195,7 +180,7 @@ Item {
         id: tourCard
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.step === 0 && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
+        y: (root.step === 0 || root.step === 3) && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
         width: Math.min(parent.width - 32, 520)
         radius: 10
         color: systemPalette.window

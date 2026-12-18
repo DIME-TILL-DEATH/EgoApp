@@ -2,9 +2,18 @@
 
 ## Responsibility boundary
 
-SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, workspace-rooted path validation, destination resolution, folder operations, and QML-facing import notifications. WavImportQueue owns the QAudioDecoder, sequential WAV batch lifecycle, writer lifecycle, cancellation, stale-callback protection, and structured per-file outcomes. MediaImportService owns shared SONGS directory preparation, streaming MIDI copies, WAV header generation, and safe WAV/MIDI output transactions. Keep filesystem safety and import transaction logic in C++, not QML.
+SdContentModel is the QML-facing workspace media model. It owns browsing/filter/selection state, explicit Qt Model/View roles for the MEDIA name, size, type, modified date, and directory state, workspace-rooted path validation, destination resolution, folder operations, and QML-facing import notifications. SdProxyModel owns recursive filtering and deterministic directory-first/name sorting. WavImportQueue owns the QAudioDecoder, sequential WAV batch lifecycle, writer lifecycle, cancellation, stale-callback protection, and structured per-file outcomes. MediaImportService owns shared SONGS directory preparation, streaming MIDI copies, WAV header generation, and safe WAV/MIDI output transactions. Keep filesystem safety and import transaction logic in C++, not QML.
 
 `m_workspacePath` is authoritative for safety checks. Do not trust `QFileSystemModel::rootPath()` or a stale model index as proof that a path belongs to the active workspace.
+
+## Tree presentation
+
+- `SdContentModel` exposes `managerItemName`, `managerItemSizeText`, `managerItemTypeText`, `managerItemModifiedText`, and `managerItemIsDirectory`. The four text roles read the corresponding `QFileSystemModel` columns independently.
+- `SdProxyModel` forwards those roles to QML. The shared TreeView delegate consumes them as required properties and selects the appropriate value by its current column.
+- The Library source model publishes the same collision-resistant role names, but its model has exactly one column: the entry name. Its unused metadata roles return empty strings. The MEDIA model remains four-column; it does not display the Library's single-column representation or substitute one generic `display` value for every cell.
+- Neither manager view calls a C++ method to obtain presentation text.
+- After attaching `SdContentModel` as its source, `SdProxyModel` applies sorting: directories first, then names case-insensitively with numeric-aware collation and a case-sensitive deterministic tie-breaker.
+- The MEDIA tree keeps all four columns (name, size, type, modified date).
 
 ## Path and index safety
 
@@ -34,7 +43,7 @@ Every imported destination path is checked component by component before creatin
 - The filesystem check follows the companion EgoGIG firmware's FatFs configuration at `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`: long filenames are enabled (`FF_USE_LFN=3`, `FF_MAX_LFN=255`), the OEM code page is CP866 (`FF_CODE_PAGE=866`), and the FatFs API uses ANSI/OEM strings (`FF_LFN_UNICODE=0`). The branch reports firmware version 1.04.08; no firmware tags are currently published.
 - A component is rejected when it exceeds 255 UTF-16 code units, cannot be represented in CP866, is empty or `.`/`..`, ends in a dot or space, contains control characters, or contains a FAT-forbidden character (`"`, `*`, `/`, `:`, `<`, `>`, `?`, `\`, or `|`). Rejected items are not copied; the source remains untouched. Invalid directory components prevent creation of the corresponding destination subtree.
 - Display compatibility is a separate check and reuses the same character whitelist previously used by playlist diagnostics. Filesystem-valid names outside that display whitelist are still copied. After successful copies, one warning lists their workspace-relative paths.
-- Cyrillic letters are representable in CP866 and therefore pass the filesystem check, but the current display whitelist excludes them. The warning states that names containing Cyrillic will display only with firmware newer than 1.05.xx, which is planned but not yet available. Other non-displayable names receive the same warning without being blocked solely for display reasons.
+- Cyrillic letters are representable in CP866 and therefore pass the filesystem check, but the current display whitelist excludes them. Names containing Cyrillic are supported only by firmware versions newer than 1.05.00. Other non-displayable names receive the same warning without being blocked solely for display reasons.
 
 The filesystem check is deliberately stricter than FatFs' storage format where host filesystems impose additional trailing-dot/space restrictions. It does not claim that every CP866 character is supported by the LCD font.
 
@@ -67,7 +76,7 @@ After successful app-owned media deletion, SdContentModel emits `mediaFilesystem
 
 ## Testing
 
-Regression tests cover path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, aggregated multi-item reporting, and the ordering of WAV conversion/save phase notifications. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
+Regression tests cover all five named SD roles through the proxy, all four column values, and directory-first/name sorting, path traversal, foreign/stale model indexes, workspace-root containment, import destination semantics, name collisions, deletion notifications, injected partial-write/commit failures, sequential WAV outcomes, workspace cancellation, aggregated multi-item reporting, and the ordering of WAV conversion/save phase notifications. Test collaborators are injected through `SdContentModelDependencies`; no friend-only or test-only mutation hooks are exposed. Symlink-specific cases run where the platform permits directory-symlink creation; Windows may skip them when privileges/policy prevent creation.
 
 See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test targets and platform matrix.
 
