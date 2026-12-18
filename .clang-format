@@ -41,6 +41,9 @@ AlwaysBreakTemplateDeclarations: Yes
 # Разрешать короткие функции (геттеры/сеттеры) в одну строку.
 AllowShortFunctionsOnASingleLine: Inline
 
+# Добавлять пустую строку между определениями методов и функций.
+SeparateDefinitionBlocks: Always
+
 # Не сортировать include-директивы автоматически (Qt использует свои категории).
 SortIncludes: false
 
