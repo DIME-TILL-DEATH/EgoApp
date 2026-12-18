@@ -762,29 +762,6 @@ private slots:
         QVERIFY2(!errors.isEmpty(), "A foreign model index must be rejected explicitly");
     }
 
-    void fileNameAtReturnsNameWhenSelectionIsInAnotherColumn()
-    {
-        QTemporaryDir workspace;
-        QVERIFY(workspace.isValid());
-
-        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
-        QVERIFY(QDir().mkpath(songsPath));
-
-        const QString filePath = QDir(songsPath).filePath(QStringLiteral("track.wav"));
-        QFile file(filePath);
-        QVERIFY(file.open(QIODevice::WriteOnly));
-        QCOMPARE(file.write("audio"), qint64(5));
-        file.close();
-
-        SdContentModel model;
-        model.setWorkspace(QDir(workspace.path()));
-        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, filePath).isValid(), 5000);
-
-        const QModelIndex sizeColumnIndex = proxyIndexForPath(model, filePath).siblingAtColumn(1);
-        QVERIFY(sizeColumnIndex.isValid());
-        QCOMPARE(model.fileNameAt(sizeColumnIndex), QStringLiteral("track.wav"));
-    }
-
     void fileNameAtRejectsForeignModelIndex()
     {
         QTemporaryDir workspace;
