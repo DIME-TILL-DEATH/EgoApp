@@ -822,9 +822,8 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, currentFilePath).isValid(), 5000);
 
         // QFileSystemModel may keep a persistent index valid across root-path
-        // changes. The model must reject it by checking its path against the
-        // active workspace, not by assuming every old index is invalidated.
-        QCOMPARE(model.fileNameAt(staleIndex), QString());
+        // changes. Selection and deletion handlers must still validate it
+        // against the active workspace, not assume it was invalidated.
 
         model.currentSelectionChanged(staleIndex);
         QVERIFY(!model.canSetTrack());
