@@ -739,7 +739,7 @@ QString SdContentModel::fileNameAt(QModelIndex index) const
         return {};
     }
 
-    return fileName(sourceIndex);
+    return itemInfo.fileName();
 }
 
 void SdContentModel::deleteObject(QModelIndex index)
