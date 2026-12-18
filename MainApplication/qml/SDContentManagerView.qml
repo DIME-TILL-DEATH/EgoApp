@@ -215,124 +215,124 @@ Item {
                 anchors.fill: parent
                 z: 1
 
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            rootIndex: UiCore.sdContentModel.rootIndex
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                rootIndex: UiCore.sdContentModel.rootIndex
 
-            model: UiCore.workspaceSelectionRequired ? null : UiCore.sdContentModel.sdProxyModel
+                model: UiCore.workspaceSelectionRequired ? null : UiCore.sdContentModel.sdProxyModel
 
-            onModelChanged: {
-                if (model && rootIndex.valid)
-                    expandToIndex(rootIndex);
-            }
-
-            onExpanded: row => _root.recordExpandedFolder(row)
-            onCollapsed: row => _root.recordCollapsedFolder(row)
-
-            selectionModel: ItemSelectionModel {
-                id: _itemSelectionModel
-
-                onCurrentChanged: {
-                    UiCore.sdContentModel.currentSelectionChanged(currentIndex);
+                onModelChanged: {
+                    if (model && rootIndex.valid)
+                        expandToIndex(rootIndex);
                 }
-            }
-            onActiveFocusChanged: if (activeFocus)
-                _root.navigationRequested()
-            Keys.priority: Keys.BeforeItem
-            Keys.onPressed: function (event) {
-                if (!_root.navigationController)
-                    return;
-                _root.navigationController.activateAudioTree();
-                if (_root.navigationController.handleKey(event.key))
-                    event.accepted = true;
-            }
 
-            columnWidthProvider: function(column) {
-                switch (column) {
-                case 0: return Math.max(240, width - 360);
-                case 1: return 80;
-                case 2: return 100;
-                case 3: return 180;
-                default: return 0;
-                }
-            }
+                onExpanded: row => _root.recordExpandedFolder(row)
+                onCollapsed: row => _root.recordCollapsedFolder(row)
 
-            delegate: ManagerTreeViewDelegate {
-                id: _delegate
-                treeActiveFocus: _treeView.activeFocus
+                selectionModel: ItemSelectionModel {
+                    id: _itemSelectionModel
 
-                TapHandler {
-                    onTapped: {
-                        _treeView.forceActiveFocus();
-                        _root.navigationRequested();
+                    onCurrentChanged: {
+                        UiCore.sdContentModel.currentSelectionChanged(currentIndex);
                     }
                 }
-                DropArea {
-                    id: _dropArea
-                    anchors.fill: parent
+                onActiveFocusChanged: if (activeFocus)
+                    _root.navigationRequested()
+                Keys.priority: Keys.BeforeItem
+                Keys.onPressed: function (event) {
+                    if (!_root.navigationController)
+                        return;
+                    _root.navigationController.activateAudioTree();
+                    if (_root.navigationController.handleKey(event.key))
+                        event.accepted = true;
+                }
 
-                    onDropped: drop => {
-                        var currentIndex = _treeView.index(_delegate.row, _delegate.column);
-                        UiCore.sdContentModel.addContent(currentIndex, drop.urls);
+                columnWidthProvider: function(column) {
+                    switch (column) {
+                    case 0: return Math.max(240, width - 360);
+                    case 1: return 80;
+                    case 2: return 100;
+                    case 3: return 180;
+                    default: return 0;
                     }
                 }
 
-                MouseArea {
-                    anchors.fill: parent
+                delegate: ManagerTreeViewDelegate {
+                    id: _delegate
+                    treeActiveFocus: _treeView.activeFocus
 
-                    acceptedButtons: Qt.RightButton
-
-                    onClicked: mouse => {
-                        if (mouse.button === Qt.RightButton) {
-                            _contextMenu.x = mouse.x;
-                            _contextMenu.y = mouse.y;
-                            // _contextMenu.open()
+                    TapHandler {
+                        onTapped: {
+                            _treeView.forceActiveFocus();
+                            _root.navigationRequested();
                         }
                     }
+                    DropArea {
+                        id: _dropArea
+                        anchors.fill: parent
+
+                        onDropped: drop => {
+                            var currentIndex = _treeView.index(_delegate.row, _delegate.column);
+                            UiCore.sdContentModel.addContent(currentIndex, drop.urls);
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+
+                        acceptedButtons: Qt.RightButton
+
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                _contextMenu.x = mouse.x;
+                                _contextMenu.y = mouse.y;
+                                // _contextMenu.open()
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: _dropArea.containsDrag
+
+                        anchors.fill: parent
+
+                        color: palette.highlight
+                    }
                 }
 
-                Rectangle {
-                    visible: _dropArea.containsDrag
+                Connections {
+                    target: UiCore.sdContentModel
 
-                    anchors.fill: parent
+                    function onRootIndexChanged() {
+                        _root.expandedFolderPaths = [];
+                        if (!_treeView.model || !UiCore.sdContentModel.rootIndex.valid)
+                            return;
+                        _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
+                        if (UiCore.sdContentModel.filterString.length > 0)
+                            _root.expandFilteredTree();
+                    }
 
-                    color: palette.highlight
-                }
-            }
-
-            Connections {
-                target: UiCore.sdContentModel
-
-                function onRootIndexChanged() {
-                    _root.expandedFolderPaths = [];
-                    if (!_treeView.model || !UiCore.sdContentModel.rootIndex.valid)
-                        return;
-                    _treeView.expandToIndex(UiCore.sdContentModel.rootIndex);
-                    if (UiCore.sdContentModel.filterString.length > 0)
-                        _root.expandFilteredTree();
-                }
-
-                function onFilterStringChanged() {
-                    if (UiCore.sdContentModel.filterString.length > 0)
-                        _root.expandFilteredTree();
-                    else
-                        _root.restoreExpandedFolders();
-                }
-            }
-
-            Menu {
-                id: _contextMenu
-
-                MenuItem {
-                    text: qsTr("Set track 1 link")
-
-                    onTriggered: {}
+                    function onFilterStringChanged() {
+                        if (UiCore.sdContentModel.filterString.length > 0)
+                            _root.expandFilteredTree();
+                        else
+                            _root.restoreExpandedFolders();
+                    }
                 }
 
-                MenuItem {
-                    text: qsTr("Set track 2 link")
+                Menu {
+                    id: _contextMenu
+
+                    MenuItem {
+                        text: qsTr("Set track 1 link")
+
+                        onTriggered: {}
+                    }
+
+                    MenuItem {
+                        text: qsTr("Set track 2 link")
+                    }
                 }
-            }
             }
         }
 
