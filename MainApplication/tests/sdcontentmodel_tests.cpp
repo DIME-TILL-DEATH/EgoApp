@@ -562,6 +562,31 @@ private slots:
         QVERIFY(QFileInfo::exists(QDir(songsPath).filePath("track.mid")));
     }
 
+    void addContentToSongsUsesSongsAsDefaultDestination()
+    {
+        QTemporaryDir workspace;
+        QTemporaryDir sourceDirectory;
+        QVERIFY(workspace.isValid());
+        QVERIFY(sourceDirectory.isValid());
+
+        const QString songsPath = QDir(workspace.path()).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsPath));
+
+        const QString sourcePath = QDir(sourceDirectory.path()).filePath(QStringLiteral("dropped.mid"));
+        QFile source(sourcePath);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write("midi"), qint64(4));
+        source.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        model.addContentToSongs({ QUrl::fromLocalFile(sourcePath) });
+
+        const QString importedPath = QDir(songsPath).filePath(QStringLiteral("dropped.mid"));
+        QVERIFY(QFileInfo::exists(importedPath));
+        QVERIFY(!QFileInfo::exists(QDir(workspace.path()).filePath(QStringLiteral("dropped.mid"))));
+    }
+
     void addContentRecursivelyImportsSupportedFilesFromDroppedFolders()
     {
         QTemporaryDir workspace;

@@ -209,6 +209,11 @@ void SdContentModel::currentSelectionChanged(QModelIndex currentIndex)
     }
 }
 
+void SdContentModel::addContentToSongs(QList<QUrl> filesPathList)
+{
+    addContent(QModelIndex {}, std::move(filesPathList));
+}
+
 void SdContentModel::addContent(QModelIndex parentIndex, QList<QUrl> filesPathList)
 {
     if (m_wavImportQueue.isBusy())

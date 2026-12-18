@@ -2,11 +2,11 @@
 
 > Current engineering checkpoint. Permanent engineering rules live in `AGENTS.md`; approved remaining work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-17  
+**Updated:** 2026-12-18  
 **Integration branch:** `dev`  
-**Active topic branch:** `feature/localization-it-de` (PR #73, Draft, targeting `feature/library-manager-ui`)  
-**Latest branch commit:** see current `feature/localization-it-de` branch HEAD.  
-**Latest integration:** PR #70 squash-merged as `c5c10edd71f1aa1cd599ebbbdae9c36b35a1b76e`.
+**Active topic branch:** `feature/sd-tree-drop-target` (based on `dev`; PR #74 reopened for a sibling-layer DropArea experiment)  
+**Latest branch commit:** sibling DropArea / TreeView layering experiment; blank-area drop and folder-hover behavior still require runtime validation.  
+**Latest integration:** `dev` at `5e286a3272f475cb581c726c7372a149aab7f3ec` (Library manager and localization integration).
 
 ## Completed immediately before this work
 
@@ -54,9 +54,16 @@
 - CI runs [49834733499](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834733499) and [49834751300](https://github.com/DIME-TILL-DEATH/EgoApp/actions/runs/49834751300) failed on commit `6592531b`. All platform failures had the same linker root cause: `LibraryManager::deleteEntries(QStringList)` was declared and used by QML/tests but its C++ definition was missing. The batch-delete test exposed this API/implementation gap; no test assertion ran in those jobs. The implementation and playlist notification emission are now restored in the current fix; CI must validate the new commit.
 - CI no longer runs the repository formatting job; build/test matrix and lightweight repository tooling tests remain. The CI workflow runs `egogig_mainapp_lupdate` before compiling test targets.
 
+## SD TreeView drag-and-drop follow-up
+
+- The first overlay attempt (PR #74) did not fix blank-area drops and regressed folder hover highlighting. The owner confirmed both issues at runtime.
+- Reverted the QML overlay and restored the original per-delegate DropArea behavior. PR #74 is closed; do not merge it.
+- The blank-area receiver remains unresolved. Investigate the actual TreeView/Flickable contentItem geometry and drag-event coordinates before proposing another overlay. Preserve row hover/highlight behavior and verify on the running app.
+- Added a separate Roadmap item for the SD delete-confirmation dialog showing object size instead of its name.
+
 ## Next action
 
-The owner has confirmed that the Library UI and model fixes work in the application, including path-based SD folder-expansion restoration. The display-compatibility warning now explains the firmware requirement without referring to a planned or unavailable release; the onboarding tour update has also been confirmed complete by the owner. Automated checks and GUI validation for this wording/documentation update have not been run. Next, continue the documented investigation of drops directly into the SD content-manager pane; Library ↔ Playlist drag-and-drop is implemented but awaits CI and GUI validation. Keep all work on `feature/library-manager-ui`; do not merge PR #72 without explicit owner approval.
+Continue investigation of blank-area SD TreeView drops and the delete-confirmation name/size mismatch. Use a focused fix with runtime verification; do not merge without explicit owner approval.
 
 
 ### Library proxy-model refinement
@@ -173,3 +180,21 @@ The owner has confirmed that the Library UI and model fixes work in the applicat
 - Added `master` to the CI workflow's push branch filter. The existing `release-build` job condition already enables Release packaging for pushes to `master` and pull requests targeting `dev` or `master`; previously the push-to-master condition could never be reached because the workflow did not trigger on that branch.
 - Feature-branch pushes remain outside the push filter, and pull requests targeting feature branches still skip the Release matrix by design. PRs targeting `dev` or `master` continue to run it.
 - This is a workflow configuration/documentation change; no application tests or GUI validation were needed. A future push to `master` or PR targeting `dev`/ `master` will exercise the Release matrix.
+
+
+## SD TreeView sibling-layer drop-target experiment — 2026-12-18
+
+- Replaced the previous child-of-TreeView background DropArea with a dedicated viewport-sized wrapper Item inside the manager layout.
+- The wrapper owns the general DropArea as its first child; the TreeView is a later sibling with a higher z value. Delegate DropAreas remain unchanged inside the TreeView, so the intended stacking is: delegate targets over the general target, with no coordinate conversion or manual row hit-testing.
+- The general target now fills the wrapper viewport rather than the Flickable contentItem. The existing per-delegate drop handlers and folder-hover highlight are preserved verbatim.
+- This is an experiment, not a confirmed fix. Runtime validation must check blank viewport drops, folder/file row drops, and hover highlighting. Do not merge until the owner confirms the behavior.
+- No coordinate mapping, cellAtPosition(), or new test of presentation text was introduced.
+
+
+## SD TreeView background-drop argument fix — 2026-12-18
+
+- The sibling-layer DropArea arrangement is working in runtime validation; both the blank background and delegate targets receive drops.
+- The background handler previously passed a JavaScript object literal ({}) to the C++ invokable expecting QModelIndex, which Qt cannot convert.
+- Added the explicit QML invokable addContentToSongs(files), which forwards an invalid QModelIndex internally to the existing addContent implementation. This preserves the established SONGS default-destination behavior without exposing QModelIndex construction to QML.
+- Added a backend regression test verifying that addContentToSongs imports into SONGS rather than the workspace root.
+- Runtime verification of the background drop after this argument fix is still required.
