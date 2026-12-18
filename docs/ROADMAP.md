@@ -46,3 +46,19 @@ Build the reusable-song-library UI on top of the merged backend (PR #70). Keep t
 
 0. Review all user-facing text for spelling, grammar, and punctuation in every supported language.
 1. Perform a repository-wide final source-formatting pass. Update `.clang-format` and relevant QML/style rules to require a blank line between method implementations and between peer QML objects. In header files, group methods and members by logical responsibility while keeping them within their existing `public`, `protected`, or `private` sections (do not repeatedly alternate access sections). Within method implementations, keep logically connected operations together without blank lines; add blank lines between distinct groups of steps. Run formatters and CI after the rule change.
+
+### MVC boundary review and cleanup (after user testing)
+
+After the application has been tested by users and their feedback has been reviewed, return to the model/view/controller boundaries and address the issues identified during the read-only MVC audit. This work is deliberately deferred until after user testing so that the architecture changes can be informed by observed usage rather than speculative restructuring.
+
+Audit findings to revisit:
+
+- **SdContentModel:** separate filesystem/model responsibilities from import, create/delete orchestration, and view-selection state. In particular, reconsider `selectedPath`, `canSetTrack`, and `currentSelectionChanged()`; selection-derived UI state should not be stored in the source model. Keep the model responsible for filesystem entries and their roles, and place operations in the existing application services/managers where appropriate.
+- **LibraryContentProxyModel:** remove responsibilities unrelated to filtering/sorting. Revisit `selectedSongPaths()`, `selectedTopLevelPaths()`, `directoryForIndex()`, and `allIndexes()`; selection aggregation and Ctrl+A belong in the view/controller layer, while item attributes such as paths should be exposed through model roles where appropriate.
+- **LibraryContentModel:** verify the boundary between tree presentation and `SongLibrary` filesystem/domain operations. Keep model enumeration responsibilities narrow and avoid introducing extra layers without a concrete need.
+- **SD path access:** check whether `SDContentManagerView.qml` can obtain paths through an existing `QFileSystemModel` role or a dedicated model role instead of the `pathForIndex()` helper. Preserve the current QML-owned folder expansion state; expansion/collapse is view state and should not be moved into the source model.
+- **PlaylistModel:** consider whether filesystem existence checks performed while evaluating roles should be cached and refreshed through model notifications. Treat this as a performance/design follow-up, not a reason for a broad rewrite.
+
+Use the existing architecture as the guide: models expose data and stable roles; proxy models filter and sort; views/controllers own selection, expansion, and navigation state; application services/managers coordinate filesystem and domain commands. Do not remove `Q_INVOKABLE` mechanically—retain appropriate QML-facing commands on a controller/service facade.
+
+Follow TDD for any behavior changes. Add tests for backend invariants, state transitions, model/view contracts, and interactions between collaborating objects; do not add tests that assert exact UI wording or translations. Update the relevant architecture and subsystem documentation as the boundaries are changed.
