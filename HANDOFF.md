@@ -5,7 +5,7 @@
 **Updated:** 2026-12-18  
 **Integration branch:** `dev`  
 **Active topic branch:** `feature/sd-manager-polish` (based on `dev`; SD manager polish fixes)  
-**Latest branch commit:** `9f74410f1adeb9a4304505af0a5638f807acbe8c` (delete-confirmation name and warning spacing fixes).  
+**Latest branch commit:** SD manager dialog fixes and documentation refresh; see current branch HEAD.  
 **Latest integration:** `dev` at `4f9e54700f4fedf916bdcd3f1d91522563abd3c8` (SD TreeView background drag-and-drop).
 
 ## Completed immediately before this work
@@ -62,13 +62,13 @@
 
 ## Current work
 
-- Fix the SD delete-confirmation name lookup so it always uses the filesystem basename, regardless of the selected TreeView column; add regression coverage for a size-column selection.
-- Improve readability of the display-compatibility warning by adding a blank line before and after the copied-file list.
-- Keep `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, and `docs/architecture/MEDIA_IMPORT.md` aligned with the implemented behavior.
+- Fixed the SD delete-confirmation name lookup to use the filesystem basename regardless of the selected TreeView column; added a regression test for a size-column selection.
+- Added a blank line before and after the copied-file list in the display-compatibility warning.
+- Updated `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, and `docs/architecture/MEDIA_IMPORT.md` to reflect the completed drag-and-drop implementation and dialog behavior.
 
 ## Next action
 
-Complete the SD manager polish fix, validate it with CI, and wait for owner approval before merging the PR.
+Validate the SD manager polish fix with CI. Wait for owner approval before merging PR #75.
 
 
 ### Library proxy-model refinement
