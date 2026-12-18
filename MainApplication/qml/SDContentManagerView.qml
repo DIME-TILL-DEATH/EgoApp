@@ -485,7 +485,7 @@ Item {
 
         title: qsTr("Remove item?")
 
-        text: qsTr("Delete object: %1?").arg(UiCore.sdContentModel.fileNameAt(_itemSelectionModel.currentIndex))
+        text: qsTr("Delete object: %1?").arg(_itemSelectionModel.currentIndex.data(SdContentModel.NameRole))
 
         buttons: QmlDialogs.MessageDialog.Ok | QmlDialogs.MessageDialog.Cancel
 

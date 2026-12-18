@@ -62,8 +62,9 @@
 
 ## Current work
 
-- Fixed the SD delete-confirmation name lookup to use the filesystem basename regardless of the selected TreeView column; added a regression test for a size-column selection.
+- Removed the presentation-specific `fileNameAt()` invokable. The delete-confirmation dialog now reads `NameRole` from the selected proxy-model index, and the regression test verifies that the role returns the entry name from both name and size columns.
 - Added a blank line before and after the copied-file list in the display-compatibility warning.
+- Updated `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, and `docs/architecture/MEDIA_IMPORT.md` to reflect the completed drag-and-drop implementation and dialog behavior.
 - Updated `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, and `docs/architecture/MEDIA_IMPORT.md` to reflect the completed drag-and-drop implementation and dialog behavior.
 
 ## Next action

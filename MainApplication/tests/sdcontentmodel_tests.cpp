@@ -762,7 +762,7 @@ private slots:
         QVERIFY2(!errors.isEmpty(), "A foreign model index must be rejected explicitly");
     }
 
-    void fileNameAtReturnsNameWhenSelectionIsInAnotherColumn()
+    void nameRoleReturnsTheEntryNameForEveryColumn()
     {
         QTemporaryDir workspace;
         QVERIFY(workspace.isValid());
@@ -780,21 +780,12 @@ private slots:
         model.setWorkspace(QDir(workspace.path()));
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, filePath).isValid(), 5000);
 
-        const QModelIndex sizeColumnIndex = proxyIndexForPath(model, filePath).siblingAtColumn(1);
+        const QModelIndex nameColumnIndex = proxyIndexForPath(model, filePath);
+        const QModelIndex sizeColumnIndex = nameColumnIndex.siblingAtColumn(1);
+        QVERIFY(nameColumnIndex.isValid());
         QVERIFY(sizeColumnIndex.isValid());
-        QCOMPARE(model.fileNameAt(sizeColumnIndex), QStringLiteral("track.wav"));
-    }
-
-    void fileNameAtRejectsForeignModelIndex()
-    {
-        QTemporaryDir workspace;
-        QVERIFY(workspace.isValid());
-
-        SdContentModel model;
-        model.setWorkspace(QDir(workspace.path()));
-        QStandardItemModel foreignModel(1, 1);
-
-        QCOMPARE(model.fileNameAt(foreignModel.index(0, 0)), QString());
+        QCOMPARE(nameColumnIndex.data(SdContentModel::NameRole).toString(), QStringLiteral("track.wav"));
+        QCOMPARE(sizeColumnIndex.data(SdContentModel::NameRole).toString(), QStringLiteral("track.wav"));
     }
 
     void staleSameModelIndexIsRejectedAfterWorkspaceSwitch()
