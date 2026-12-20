@@ -100,23 +100,29 @@ void UiCore::initialize()
 {
     const bool previousSelectionRequired = m_workspaceStartupController->workspaceSelectionRequired();
     const auto result = m_workspaceStartupController->initialize();
+
     if (!result.success)
     {
         emit errorOccurred(result.error);
         return;
     }
+    // Apply workspace-scoped settings after startup has selected the workspace.
     setLanguage(m_localizationService->preferredLanguageCode());
+
     m_midiSettingsController.setWorkspacePath(workspacePath());
     m_libraryManager.setWorkspacePath(workspacePath());
     if (!workspaceSelectionRequired())
         m_midiSettingsController.load();
+
     if (!result.error.isEmpty())
         emit errorOccurred(result.error);
     if (previousSelectionRequired != result.selectionRequired && !result.changed)
         emit workspaceChanged();
+
     if (!result.changed)
         return;
     setCurrentPlaylistIndex(0);
+
     if (!result.loadIssues.isEmpty())
         emit playlistLoadIssuesFound(result.loadIssues);
     rebuildPlaylistTree();
@@ -140,10 +146,13 @@ void UiCore::requestWorkspaceSelection(const QString &path)
 
 void UiCore::handleWorkspaceActivated(const QStringList &issues)
 {
+    // Refresh workspace-bound subsystems before notifying the presentation layer.
     m_midiSettingsController.setWorkspacePath(workspacePath());
     m_midiSettingsController.load();
     m_libraryManager.setWorkspacePath(workspacePath());
+
     setCurrentPlaylistIndex(0);
+
     if (!issues.isEmpty())
         emit playlistLoadIssuesFound(issues);
     rebuildPlaylistTree();
@@ -159,6 +168,7 @@ void UiCore::addPlaylist(QString playlistPath)
         return;
     }
 
+    // Refresh the tree before selecting the newly created playlist.
     rebuildPlaylistTree();
     emit workspaceChanged();
 
@@ -174,6 +184,7 @@ void UiCore::deletePlaylist(quint16 index)
         return;
 
     const QString playlistPath = playlist->playlistPath();
+
     QString errorString;
     if (!m_playlistService.removePlaylist(playlistPath, &errorString))
     {
