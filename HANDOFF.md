@@ -16,9 +16,16 @@
 - Manually grouped declarations and member state by responsibility across application models/managers, workspace controllers, audio, media import, MIDI, playlist/storage, settings, localization, QML-facing facades, and test doubles. No new access sections or public/private boundary changes were introduced.
 - Added phase spacing to the workspace activation flow in `UiCore::initialize()` and `handleWorkspaceActivated()`. Reviewed the longer Library tree rebuild, SD import, MIDI load/save, MIDI file transfer, and SongLibrary transfer paths; existing spacing already separates meaningful phases, so no artificial per-statement spacing was added.
 - Reviewed populated English, Russian, Italian, and German Qt catalog entries and all four localized tour/changelog resources. Corrected product-name capitalization, Russian diagnostic/workspace wording, the Italian Discard action, and the German legacy-converter label. Updated Italian and German tour copy to reflect MP3 folder import and per-editor playback volume; the Russian tour now uses consistent product capitalization. All four tour JSON files parse and contain six steps.
-- Italian and German Qt catalogs still contain 161 unfinished diagnostic entries each; these currently fall back to English. This is existing documented translation coverage, not a claim that those strings have been translated.
+- Completed the Italian and German Qt catalogs: all 161 previously unfinished entries in each catalog are now translated. Both files contain 257 messages, with no unfinished or empty translations. Placeholder checks found no missing or altered `%1`/`%2`-style arguments. The catalog files were re-fetched from GitHub after the updates; XML structure and message/translation counts were checked.
 - Changelog HTML was reviewed in all four languages; no content changes were needed.
 - `AGENTS.md` and `docs/ROADMAP.md` retain the logical-formatting and manual-review requirements. The roadmap's final checks remain open until formatter verification and CI complete.
+
+## Translation completion evidence
+
+- `MainApplication/translations/EgoGIG_it.ts`: completed in commit `1f2abadae836a7b053ac09c157da7371c87ab772`.
+- `MainApplication/translations/EgoGIG_de.ts`: completed in commit `bd2c356562e5b1eaa057f41ca533d8a2512ea95f`.
+- Both catalogs were re-fetched from `feature/final-polish`; each has 257 source messages, 257 translations, zero unfinished entries, and zero empty translations. Placeholder multisets were checked against the source strings.
+- This completes catalog coverage, not the separate editorial proofreading of all user-facing copy in every supported language.
 
 ## Validation and CI
 
