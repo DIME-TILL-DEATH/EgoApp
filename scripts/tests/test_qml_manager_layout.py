@@ -110,8 +110,8 @@ class ManagerLayoutTests(unittest.TestCase):
             library,
             r"columnWidthProvider:\s*function\s*\(\s*column\s*\)\s*\{\s*return\s+width\s*;\s*\}",
         )
-        self.assertRegex(sd, r"case\\s+0:\\s*return\\s+Math\\.max\\(240,\\s*width\\s*-\\s*360\\)")
-        self.assertRegex(sd, r"case\\s+3:\\s*return\\s+180\\s*;")
+        self.assertRegex(sd, r"case\s+0:\s*return\s+Math\.max\(240,\s*width\s*-\s*360\)")
+        self.assertRegex(sd, r"case\s+3:\s*return\s+180\s*;")
         self.assertNotIn("displayNameAt", library)
         self.assertNotIn("directory:", library)
         sd_model = self.read("../media/sdcontentmodel.h")
