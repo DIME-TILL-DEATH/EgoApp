@@ -132,8 +132,8 @@ class ManagerLayoutTests(unittest.TestCase):
         library_model = self.read("../playlists/librarycontentmodel.cpp")
         for role_name in expected_roles.values():
             self.assertIn(f'"{role_name}"', library_model)
-        self.assertIn("case 1: return 80", sd)
-        self.assertIn("case 3: return 180", sd)
+        self.assertRegex(sd, r"case\s+1:\s*return\s+80\s*;")
+        self.assertRegex(sd, r"case\s+3:\s*return\s+180\s*;")
         self.assertIn("function applySelection(index, row, modifiers)", library)
         self.assertIn("function selectRange(row)", library)
         self.assertNotIn("} else if (modifiers & Qt.ControlModifier)", library)
