@@ -36,17 +36,20 @@ public:
         bool selectionRequired { false };
     };
 
-    WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &fileSystem,
-                         PlaylistService &playlistService, SdContentModel &sdContentModel);
+    explicit WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &fileSystem,
+                                   PlaylistService &playlistService, SdContentModel &sdContentModel);
 
+    // Workspace activation and validation.
     Result initialize(bool ignoreSavedPreference = false);
     Result setWorkspace(const QUrl &workspaceFolderPath, const QByteArray &workspaceBookmark = {});
     WorkspaceValidation validateWorkspace(const QString &workspacePath) const;
 
+    // Current coordinator state.
     bool isInitialized() const;
     QString workspacePath() const;
 
 private:
+    // Collaborators and committed state.
     UiCoreSettingsStore &m_settingsStore;
     UiCoreWorkspaceFileSystem &m_fileSystem;
     PlaylistService &m_playlistService;
