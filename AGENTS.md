@@ -60,6 +60,7 @@ Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, 
 ## Formatting
 - Format C/C++ sources and headers with the root `.clang-format` using clang-format 18.1.8.
 - Format QML with `.qmlformat.ini` using Qt 6.7.3 `qmlformat`.
+- Formatting is only the mechanical pass: group class declarations and member state by responsibility, avoid needless access-section churn, and separate meaningful phases inside longer methods with blank lines. Do not insert blank lines between every statement; keep tightly coupled checks and updates together.
 - Run `python scripts/format_code.py --write` to apply formatting and `python scripts/format_code.py --check` to verify it.
 - Update main-application translation catalogs with `cmake --build <build-dir> --target egogig_mainapp_lupdate`; commit the resulting `.ts` changes with the source changes.
 - The formatter intentionally excludes generated outputs, deployment payloads, and third-party/vendor trees. Exclusion is only from formatting: never delete, ignore, or untrack these repository assets as part of a formatting task.

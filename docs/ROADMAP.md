@@ -9,8 +9,9 @@ This document lists approved work that has not yet been implemented. Completed w
 - Review all user-facing text for spelling, grammar, and punctuation in every supported language.
 - Perform a repository-wide final source-formatting pass:
   - require a blank line between C++ method implementations and between peer QML objects;
-  - group header methods and members by logical responsibility without repeatedly alternating access sections;
-  - keep logically connected operations together inside method implementations, with blank lines between distinct groups of steps.
+  - group class properties, public operations, signals, private helpers, and member state by logical responsibility, without repeatedly alternating access sections;
+  - group related operations inside longer methods into meaningful phases (preconditions, preparation, main operation, and state/result updates), separating phases with blank lines while keeping tightly coupled statements together;
+  - review the formatter output manually: clang-format/qmlformat provide consistent syntax layout but do not determine logical responsibility.
 - Run the repository formatters and the cross-platform build/test CI matrix.
 
 ### MVC boundary review and cleanup (deferred)
