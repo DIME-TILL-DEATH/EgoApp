@@ -17,7 +17,10 @@ struct PlaylistLoadResult
 class PlaylistStorage
 {
 public:
+    // Read existing numbered records.
     PlaylistLoadResult loadSongs(const QString &directoryPath) const;
+
+    // Persist the affected range while preserving the numbered-file contract.
     bool saveChanges(const QString &directoryPath, const QList<Song> &oldSongs, const QList<Song> &newSongs,
                      int firstIndex, int lastIndex, QString *errorString = nullptr) const;
 };

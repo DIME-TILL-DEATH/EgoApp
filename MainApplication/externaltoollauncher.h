@@ -1,5 +1,6 @@
 #ifndef EXTERNALTOOLLAUNCHER_H
 #define EXTERNALTOOLLAUNCHER_H
+
 #include <QString>
 #include <QStringList>
 #include <memory>
@@ -9,8 +10,21 @@
 class ExternalToolPlatform
 {
 public:
-    enum class Platform { Windows, MacOS, Linux, Android, IOS, Other };
-    enum class Location { AppLocalData, Temporary };
+    enum class Platform
+    {
+        Windows,
+        MacOS,
+        Linux,
+        Android,
+        IOS,
+        Other
+    };
+
+    enum class Location
+    {
+        AppLocalData,
+        Temporary
+    };
 
     virtual ~ExternalToolPlatform() = default;
 
@@ -54,4 +68,5 @@ private:
 };
 
 std::unique_ptr<ExternalToolPlatform> createQtExternalToolPlatform();
-#endif
+
+#endif // EXTERNALTOOLLAUNCHER_H
