@@ -1,8 +1,8 @@
 [
   {"title":"Cartella di lavoro","description":"Benvenuto in EgoGIG! Questa breve guida presenta le aree principali dell'applicazione e mostra dove trovare gli strumenti più importanti. Per iniziare, seleziona la scheda SD EgoGIG oppure una cartella di lavoro in cui preparare i contenuti prima di copiarli sulla scheda."},
   {"title":"Playlist","description":"Qui puoi creare e gestire le playlist. Aggiungi i brani dalla cartella di lavoro e organizza la scaletta."},
-  {"title":"Contenuto della scheda SD","description":"Esplora file e cartelle sulla scheda SD. Aggiungi file WAV o MIDI e cartelle trascinandoli qui."},
+  {"title":"Contenuto della scheda SD","description":"Esplora file e cartelle sulla scheda SD. Aggiungi file WAV, MP3 o MIDI oppure trascina una cartella qui per importare i file e le sottocartelle supportati."},
   {"title":"MEDIA e SONGS","description":"Passa da MEDIA a SONGS usando queste schede. In MEDIA puoi aggiungere file audio e MIDI e preparare nuovi brani; in SONGS puoi sfogliare e aggiungere i brani già preparati e salvati nella Libreria."},
-  {"title":"Livelli di riproduzione","description":"Regola il volume di uscita e i controlli di silenziamento delle tracce. Questi controlli restano disponibili mentre lavori con le playlist e i contenuti della scheda SD."},
+  {"title":"Volume di riproduzione degli editor","description":"I controlli del volume regolano il livello di riproduzione dell'editor corrispondente. Ogni editor dispone di impostazioni del volume indipendenti."},
   {"title":"Aiuto e documentazione","description":"Apri il menu Aiuto in qualsiasi momento per ripetere la guida, visitare i siti AMT ed EgoGIG o aprire il manuale del dispositivo."}
 ]
