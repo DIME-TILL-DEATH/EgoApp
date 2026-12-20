@@ -451,10 +451,6 @@ Item {
         }
     }
 
-    SystemPalette {
-        id: _dragPalette
-    }
-
     Item {
         id: _libraryDragProxy
         x: 0
@@ -477,14 +473,14 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: 4
-            color: _dragPalette.highlight
+            color: _treeView.palette.highlight
             opacity: 0.94
-            border.color: _dragPalette.highlightedText
+            border.color: _treeView.palette.highlightedText
             Label {
                 anchors.fill: parent
                 anchors.leftMargin: 12
                 verticalAlignment: Text.AlignVCenter
-                color: _dragPalette.highlightedText
+                color: _treeView.palette.highlightedText
                 elide: Text.ElideRight
                 text: _libraryDragProxy.songPaths.length > 1 ? _libraryDragProxy.songPaths[0].split("/").pop() + " +" + (_libraryDragProxy.songPaths.length - 1) : (_libraryDragProxy.songPaths.length === 1 ? _libraryDragProxy.songPaths[0].split("/").pop() : "")
             }

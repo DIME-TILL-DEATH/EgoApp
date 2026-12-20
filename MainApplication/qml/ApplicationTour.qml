@@ -7,10 +7,7 @@ Item {
     objectName: "applicationTour"
     visible: active
     z: 1000
-    SystemPalette {
-        id: systemPalette
-    }
-
+    property var applicationPalette
     property var settings
     property var content
     property Item workspaceTarget
@@ -174,7 +171,7 @@ Item {
         radius: 8
         color: "transparent"
         border.width: 2
-        border.color: systemPalette.highlight
+        border.color: root.applicationPalette.highlight
     }
     Rectangle {
         id: tourCard
@@ -183,8 +180,8 @@ Item {
         y: (root.step === 0 || root.step === 3) && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
         width: Math.min(parent.width - 32, 520)
         radius: 10
-        color: systemPalette.window
-        border.color: systemPalette.mid
+        color: root.applicationPalette.window
+        border.color: root.applicationPalette.mid
         border.width: 1
         implicitHeight: cardLayout.implicitHeight + 32
         height: implicitHeight

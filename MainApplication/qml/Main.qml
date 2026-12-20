@@ -182,6 +182,7 @@ ApplicationWindow {
         anchors.fill: parent
         settings: _onboardingSettings
         content: _onboardingContent
+        applicationPalette: _mainWindow.palette
         workspaceTarget: _workspaceButton
         playlistTarget: _playlistManagerView
         sdContentTarget: _mediaManager
