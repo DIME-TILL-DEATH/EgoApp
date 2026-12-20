@@ -38,6 +38,8 @@ class UiCoreMountedVolumeProvider
 {
 public:
     virtual ~UiCoreMountedVolumeProvider() = default;
+
+    // Enumerate currently mounted volumes.
     virtual QList<MountedWorkspaceVolume> mountedVolumes() const = 0;
 };
 
@@ -57,6 +59,8 @@ class UiCoreWorkspaceDiscovery
 {
 public:
     virtual ~UiCoreWorkspaceDiscovery() = default;
+
+    // Discover candidate workspaces without activating one.
     virtual WorkspaceDiscoveryResult discover() = 0;
 };
 
@@ -83,6 +87,8 @@ class UiCoreWorkspaceAccess
 {
 public:
     virtual ~UiCoreWorkspaceAccess() = default;
+
+    // Access lifecycle for the selected workspace.
     virtual bool requiresPersistentAccess() const = 0;
     virtual WorkspaceAccessResult restoreBookmark(const QByteArray &bookmark) = 0;
     virtual WorkspaceAccessResult requestFolderAccess(const QString &suggestedPath) = 0;
@@ -100,8 +106,11 @@ class UiCoreWorkspaceFileSystem
 public:
     virtual ~UiCoreWorkspaceFileSystem() = default;
 
+    // Basic filesystem queries.
     virtual bool isDirectory(const QString &path) const { return QFileInfo(path).isDir(); }
     virtual bool isReadable(const QString &path) const { return QDir(path).isReadable(); }
+
+    // Inspect the workspace marker without modifying the filesystem.
     virtual WorkspaceMarkerInspection inspectWorkspaceMarker(const QString &rootPath) const
     {
         const QDir root(rootPath);

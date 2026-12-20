@@ -10,6 +10,7 @@
 using TestSupport::FakeSettingsStore;
 using TestSupport::FakeWorkspaceAccess;
 using TestSupport::FakeWorkspaceFileSystem;
+
 class FakeWorkspaceDiscovery final : public UiCoreWorkspaceDiscovery
 {
 public:
@@ -18,13 +19,16 @@ public:
         ++calls;
         return result;
     }
+
     std::atomic_int calls { 0 };
     WorkspaceDiscoveryResult result;
 };
+
 class WorkspaceStartupControllerTests final : public QObject
 {
     Q_OBJECT
 private slots:
+
     void missingPreferenceRequiresExplicitSelectionAndRunsDiscoveryAsynchronously()
     {
         QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoStartupDiscovery-XXXXXX"));
@@ -49,6 +53,7 @@ private slots:
         QVERIFY(playlists.workspacePath().isEmpty());
         QVERIFY(sd.workspacePath().isEmpty());
     }
+
     void validSavedWorkspaceIsRestoredWithoutDiscovery()
     {
         QTemporaryDir parent(QDir::homePath() + QStringLiteral("/EgoStartupController-XXXXXX"));
@@ -71,6 +76,7 @@ private slots:
         QCOMPARE(controller.workspacePath(), QDir(path).absolutePath());
         QCOMPARE(sd.workspacePath(), QDir(path).absolutePath());
     }
+
     void invalidSavedBookmarkIsResetAsOnePreferenceCleanup()
     {
         FakeSettingsStore settings;
@@ -94,6 +100,7 @@ private slots:
         QCOMPARE(access.discardCalls, 1);
         QCOMPARE(access.restoreCalls, 1);
     }
+
     void explicitSelectionActivatesWorkspace()
     {
         QTemporaryDir parent(QDir::homePath() + QStringLiteral("/EgoStartupSelection-XXXXXX"));

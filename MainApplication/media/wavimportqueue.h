@@ -38,6 +38,7 @@ class WavImportQueue final : public QObject
 public:
     explicit WavImportQueue(MediaImportService &mediaImportService, QObject *parent = nullptr);
 
+    // Batch lifecycle.
     bool isBusy() const;
     void start(QList<WavImportItem> items);
     void cancel(const QString &reason);
@@ -51,11 +52,13 @@ signals:
     void decodingFinished();
 
 private slots:
+    // Decoder events.
     void handleBufferReady();
     void handleDecodingChanged(bool isDecoding);
     void handleDecodingError(QAudioDecoder::Error error);
 
 private:
+    // Batch and per-file state transitions.
     void processNext(quint64 generation);
     void scheduleNext(quint64 generation);
     void completeCurrent(WavImportResult::Status status, const QString &message = {});
@@ -64,12 +67,15 @@ private:
     void finalizeCurrent(const QByteArray &header);
     void finishBatch();
 
+    // Active decoder, file transaction, and pending results.
     MediaImportService &m_mediaImportService;
     QAudioDecoder m_decoder { this };
     QList<WavImportItem> m_pendingItems;
     QList<WavImportResult> m_results;
     WavImportItem m_currentItem;
     std::unique_ptr<WavOutputFile> m_wavOutputFile;
+
+    // Guards for asynchronous and cancellation paths.
     bool m_batchActive = false;
     bool m_currentItemActive = false;
     bool m_decodeActive = false;

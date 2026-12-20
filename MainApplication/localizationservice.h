@@ -11,6 +11,8 @@ class LocalizationTranslator
 {
 public:
     virtual ~LocalizationTranslator() = default;
+
+    // Translator resource lifecycle.
     virtual bool load(const QString &languageCode) = 0;
     virtual bool install() = 0;
     virtual void remove() = 0;
@@ -33,11 +35,13 @@ public:
     explicit LocalizationService(UiCoreSettingsStore &settingsStore, TranslatorFactory translatorFactory = {},
                                  LocaleLanguageResolver localeLanguageResolver = {});
 
+    // Language selection and current preference.
     Result setLanguage(const QString &languageCode);
     QString preferredLanguageCode() const;
     QString activeLanguageCode() const;
 
 private:
+    // Persistence and translator dependencies.
     UiCoreSettingsStore &m_settingsStore;
     TranslatorFactory m_translatorFactory;
     LocaleLanguageResolver m_localeLanguageResolver;

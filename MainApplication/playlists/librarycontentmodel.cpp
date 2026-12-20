@@ -190,7 +190,6 @@ bool LibraryContentModel::refresh(QString *errorString)
     return true;
 }
 
-
 QStringList LibraryContentModel::selectedSongPaths(const QModelIndexList &selectedIndexes) const
 {
     QSet<const Node *> selectedNodes;
@@ -277,10 +276,41 @@ LibraryContentProxyModel::LibraryContentProxyModel(QObject *parent)
     setSortCaseSensitivity(Qt::CaseInsensitive);
     sort(0, Qt::AscendingOrder);
 }
-QString LibraryContentProxyModel::filterString() const { return m_filterString; }
-void LibraryContentProxyModel::setFilterString(const QString &value) { if (m_filterString == value) return; m_filterString = value; invalidateFilter(); emit filterStringChanged(); }
-bool LibraryContentProxyModel::filterAcceptsRow(int row, const QModelIndex &parent) const { const QModelIndex index = sourceModel()->index(row, 0, parent); return index.isValid() && subtreeMatches(index); }
-bool LibraryContentProxyModel::subtreeMatches(const QModelIndex &index) const { const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel()); if (!model || !index.isValid()) return false; if (m_filterString.isEmpty() || model->data(index, LibraryContentModel::NameRole).toString().contains(m_filterString, Qt::CaseInsensitive)) return true; for (int row = 0; row < model->rowCount(index); ++row) if (subtreeMatches(model->index(row, 0, index))) return true; return false; }
+
+QString LibraryContentProxyModel::filterString() const
+{
+    return m_filterString;
+}
+
+void LibraryContentProxyModel::setFilterString(const QString &value)
+{
+    if (m_filterString == value)
+        return;
+    m_filterString = value;
+    invalidateFilter();
+    emit filterStringChanged();
+}
+
+bool LibraryContentProxyModel::filterAcceptsRow(int row, const QModelIndex &parent) const
+{
+    const QModelIndex index = sourceModel()->index(row, 0, parent);
+    return index.isValid() && subtreeMatches(index);
+}
+
+bool LibraryContentProxyModel::subtreeMatches(const QModelIndex &index) const
+{
+    const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel());
+    if (!model || !index.isValid())
+        return false;
+    if (m_filterString.isEmpty()
+        || model->data(index, LibraryContentModel::NameRole).toString().contains(m_filterString, Qt::CaseInsensitive))
+        return true;
+    for (int row = 0; row < model->rowCount(index); ++row)
+        if (subtreeMatches(model->index(row, 0, index)))
+            return true;
+    return false;
+}
+
 bool LibraryContentProxyModel::lessThan(const QModelIndex &left, const QModelIndex &right) const
 {
     const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel());
@@ -297,7 +327,46 @@ bool LibraryContentProxyModel::lessThan(const QModelIndex &left, const QModelInd
         return insensitiveOrder < 0;
     return QString::compare(leftName, rightName, Qt::CaseSensitive) < 0;
 }
-QStringList LibraryContentProxyModel::selectedSongPaths(const QModelIndexList &indexes) const { QModelIndexList mapped; for (const QModelIndex &index : indexes) if (index.isValid() && index.model() == this) mapped.append(mapToSource(index)); const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel()); return model ? model->selectedSongPaths(mapped) : QStringList(); }
-QStringList LibraryContentProxyModel::selectedTopLevelPaths(const QModelIndexList &indexes) const { QModelIndexList mapped; for (const QModelIndex &index : indexes) if (index.isValid() && index.model() == this) mapped.append(mapToSource(index)); const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel()); return model ? model->selectedTopLevelPaths(mapped) : QStringList(); }
-QString LibraryContentProxyModel::directoryForIndex(const QModelIndex &index) const { const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel()); return model && index.isValid() && index.model() == this ? model->directoryForIndex(mapToSource(index)) : QString(); }
-QModelIndexList LibraryContentProxyModel::allIndexes() const { QModelIndexList result; const auto append = [&](const auto &self, const QModelIndex &parent) -> void { for (int row = 0; row < rowCount(parent); ++row) { const QModelIndex index = this->index(row, 0, parent); result.append(index); if (hasChildren(index)) self(self, index); } }; append(append, QModelIndex()); return result; }
+
+QStringList LibraryContentProxyModel::selectedSongPaths(const QModelIndexList &indexes) const
+{
+    QModelIndexList mapped;
+    for (const QModelIndex &index : indexes)
+        if (index.isValid() && index.model() == this)
+            mapped.append(mapToSource(index));
+    const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel());
+    return model ? model->selectedSongPaths(mapped) : QStringList();
+}
+
+QStringList LibraryContentProxyModel::selectedTopLevelPaths(const QModelIndexList &indexes) const
+{
+    QModelIndexList mapped;
+    for (const QModelIndex &index : indexes)
+        if (index.isValid() && index.model() == this)
+            mapped.append(mapToSource(index));
+    const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel());
+    return model ? model->selectedTopLevelPaths(mapped) : QStringList();
+}
+
+QString LibraryContentProxyModel::directoryForIndex(const QModelIndex &index) const
+{
+    const auto *model = qobject_cast<const LibraryContentModel *>(sourceModel());
+    return model && index.isValid() && index.model() == this ? model->directoryForIndex(mapToSource(index)) : QString();
+}
+
+QModelIndexList LibraryContentProxyModel::allIndexes() const
+{
+    QModelIndexList result;
+    const auto append = [&](const auto &self, const QModelIndex &parent) -> void
+    {
+        for (int row = 0; row < rowCount(parent); ++row)
+        {
+            const QModelIndex index = this->index(row, 0, parent);
+            result.append(index);
+            if (hasChildren(index))
+                self(self, index);
+        }
+    };
+    append(append, QModelIndex());
+    return result;
+}

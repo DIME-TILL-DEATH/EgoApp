@@ -30,6 +30,7 @@ public:
     explicit LibraryContentModel(QObject *parent = nullptr);
     ~LibraryContentModel() override;
 
+    // QAbstractItemModel contract.
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
     QModelIndex index(int row, int column, const QModelIndex &parent = QModelIndex()) const override;
@@ -37,10 +38,12 @@ public:
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    // Workspace lifecycle.
     QString workspacePath() const;
     void setWorkspacePath(const QString &workspacePath);
     bool refresh(QString *errorString = nullptr);
 
+    // Selection-to-path helpers used by the Library view.
     Q_INVOKABLE QStringList selectedSongPaths(const QModelIndexList &selectedIndexes) const;
     Q_INVOKABLE QStringList selectedTopLevelPaths(const QModelIndexList &selectedIndexes) const;
     Q_INVOKABLE QString directoryForIndex(const QModelIndex &index) const;
@@ -70,21 +73,30 @@ class LibraryContentProxyModel : public QSortFilterProxyModel
 {
     Q_OBJECT
     Q_PROPERTY(QString filterString READ filterString WRITE setFilterString NOTIFY filterStringChanged)
+
 public:
     explicit LibraryContentProxyModel(QObject *parent = nullptr);
+
+    // Filter configuration.
     QString filterString() const;
     void setFilterString(const QString &value);
+
+    // Selection mapping helpers.
     Q_INVOKABLE QStringList selectedSongPaths(const QModelIndexList &indexes) const;
     Q_INVOKABLE QStringList selectedTopLevelPaths(const QModelIndexList &indexes) const;
     Q_INVOKABLE QString directoryForIndex(const QModelIndex &index) const;
     Q_INVOKABLE QModelIndexList allIndexes() const;
+
 signals:
     void filterStringChanged();
+
 protected:
     bool filterAcceptsRow(int row, const QModelIndex &parent) const override;
     bool lessThan(const QModelIndex &left, const QModelIndex &right) const override;
+
 private:
     QString m_filterString;
+
     bool subtreeMatches(const QModelIndex &index) const;
 };
 

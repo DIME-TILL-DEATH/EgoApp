@@ -10,9 +10,12 @@ namespace TestSupport
 {
 struct FakeTranslatorState
 {
+    // Configured outcomes.
     bool loadResult { true };
     bool installResult { true };
     bool installed { false };
+
+    // Captured interactions.
     int loadCalls { 0 };
     int installCalls { 0 };
     int removeCalls { 0 };
@@ -70,6 +73,7 @@ public:
         };
     }
 
+    // Created translator states and defaults for the next instance.
     QList<std::shared_ptr<FakeTranslatorState>> states;
     bool nextLoadResult { true };
     bool nextInstallResult { true };

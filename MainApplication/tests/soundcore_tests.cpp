@@ -21,20 +21,30 @@ class FakeAudioOutput final : public AudioOutput
 {
 public:
     void setStateChangedHandler(StateChangedHandler handler) override { m_handler = std::move(handler); }
+
     QtAudio::State state() const override { return m_state; }
+
     QAudio::Error error() const override { return m_error; }
+
     void start(QIODevice *source) override
     {
         m_source = source;
         ++m_startCount;
         setState(QtAudio::ActiveState);
     }
+
     void stop() override { setState(QtAudio::IdleState); }
+
     void suspend() override { setState(QtAudio::SuspendedState); }
+
     void resume() override { setState(QtAudio::ActiveState); }
+
     int startCount() const { return m_startCount; }
+
     void setError(QAudio::Error error) { m_error = error; }
+
     qint64 consume(qint64 bytes) { return m_source ? m_source->read(bytes).size() : 0; }
+
     void simulateState(QtAudio::State state) { setState(state); }
 
 private:
@@ -44,6 +54,7 @@ private:
         if (m_handler)
             m_handler(state);
     }
+
     StateChangedHandler m_handler;
     QIODevice *m_source { nullptr };
     QtAudio::State m_state { QtAudio::IdleState };
@@ -95,6 +106,7 @@ private:
     }
 
 private slots:
+
     void publicSignalsAndSlotParametersUseCorrectNames()
     {
         SoundCore core(std::make_unique<FakeAudioOutput>());

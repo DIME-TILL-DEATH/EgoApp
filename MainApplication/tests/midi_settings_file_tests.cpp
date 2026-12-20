@@ -7,6 +7,7 @@ class MidiSettingsFileTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void validatesFileSizesAndDefinedFields()
     {
         MidiSettingsFile::ValidationError error = MidiSettingsFile::ValidationError::None;

@@ -216,6 +216,7 @@ void WavImportQueue::finalizeCurrent(const QByteArray &header)
     else
         finishBatch();
 }
+
 void WavImportQueue::failCurrent(const QString &message)
 {
     if (!m_decodeActive)

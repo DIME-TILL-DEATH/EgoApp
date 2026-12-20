@@ -154,8 +154,7 @@ ApplicationWindow {
                 target: _playlistManagerView
                 function onLibrarySongsDropped(songPaths, insertionPosition) {
                     if (UiCore.currentPlaylist !== null)
-                        _mediaManager.libraryManagerView.copyToPlaylist(
-                            UiCore.currentPlaylist.playlistPath, insertionPosition, songPaths);
+                        _mediaManager.libraryManagerView.copyToPlaylist(UiCore.currentPlaylist.playlistPath, insertionPosition, songPaths);
                 }
             }
 

@@ -72,6 +72,7 @@ public:
     explicit SoundCore(QObject *parent = nullptr);
     explicit SoundCore(std::unique_ptr<AudioOutput> audioOutput, QObject *parent = nullptr);
 
+    // Playback commands and seeking.
     Q_INVOKABLE void playContent(const QModelIndex &contentIndex);
     Q_INVOKABLE void playEgo(const QModelIndex &contentIndex);
     Q_INVOKABLE void playLibrary(const QString &track1Path, const QString &track2Path, const QString &songName,
@@ -83,6 +84,7 @@ public:
 
     Q_INVOKABLE void setPosition(SoundPlayer::State mode, qint64 msPosition);
 
+    // Track volume and channel configuration.
     float track1Volume() const;
     void setTrack1Volume(float newTrack1Volume);
 
@@ -129,6 +131,7 @@ public:
     bool sdTrackREnabled() const;
     void setSdTrackREnabled(bool newSdTrackREnabled);
 
+    // Playback progress and state.
     qint64 egoTrackDuration() const;
     qint64 sdTrackDuration() const;
     qint64 libraryTrackDuration() const;
@@ -143,6 +146,7 @@ public:
     bool sdPlaybackActive() const;
     bool libraryPlaybackActive() const;
 
+    // Legacy track mute properties.
     bool track1LMuted() const;
     void setTrack1LMuted(bool newTrack1Muted);
 
@@ -152,6 +156,7 @@ public:
     bool sdTrackLMuted() const;
     void setSdTrackLMuted(bool newSdTrackMuted);
 
+    // Current playback labels.
     QString egoSongPlaying() const;
 
     QString wavPlaying() const;
@@ -184,19 +189,23 @@ signals:
     void errorOccurred(QString errorString);
 
 private:
+    // Playback engine and persisted settings.
     QSettings m_settings;
     SoundPlayer m_soundPlayer;
 
+    // Playback duration and position.
     qint64 m_egoTrackDuration { 0 };
     qint64 m_sdTrackDuration { 0 };
     qint64 m_libraryTrackDuration { 0 };
 
+    // Per-source volume levels.
     float m_track1Volume { 1.0 };
     float m_track2Volume { 1.0 };
     float m_sdTrackVolume { 1.0 };
     float m_libraryTrack1Volume { 1.0 };
     float m_libraryTrack2Volume { 1.0 };
 
+    // Channel enablement and mute state.
     bool m_track1LEnabled;
     bool m_track1REnabled;
     bool m_track2LEnabled;
@@ -215,6 +224,7 @@ private:
     bool m_libraryTrack1REnabled { true };
     bool m_libraryTrack2LEnabled { true };
     bool m_libraryTrack2REnabled { true };
+    // Display labels and source identity for the active playback.
     QString m_egoSongPlaying;
     QString m_wavPlaying;
     QString m_librarySongPlaying;

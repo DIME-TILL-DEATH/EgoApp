@@ -27,19 +27,22 @@ public:
 
     explicit PlaylistService(QObject *parent = nullptr);
 
+    // Transactional workspace preparation and activation.
     bool prepareWorkspacePath(const QString &workspacePath, PreparedWorkspace *prepared,
                               QString *errorString = nullptr) const;
     QStringList commitWorkspace(PreparedWorkspace &&prepared);
     bool setWorkspacePath(const QString &workspacePath, QString *errorString = nullptr);
     QString workspacePath() const;
 
+    // Playlist lookup and lifecycle operations.
     QList<PlaylistModel *> playlists() const;
     QStringList playlistPaths() const;
     PlaylistModel *playlistAt(int index) const;
     int indexOfPath(const QString &relativePath) const;
-
     bool createPlaylist(const QString &relativePath, QString *errorString = nullptr);
     bool removePlaylist(const QString &relativePath, QString *errorString = nullptr);
+
+    // Validation and refresh.
     QStringList checkPlaylist(const QString &relativePath);
     void refreshMediaValidity();
     void reload();
@@ -55,9 +58,12 @@ private:
     void configureDirectoryWatchers();
     void refreshPlaylists();
 
+    // Workspace data and owned models.
     QString m_workspacePath;
     PlaylistRepository m_repository;
     std::vector<std::unique_ptr<PlaylistModel>> m_playlists;
+
+    // Filesystem change monitoring.
     DirectoryTreeWatcher m_mediaTreeWatcher { this };
     DirectoryTreeWatcher m_playlistTreeWatcher { this };
 };

@@ -63,6 +63,7 @@ public:
     ~UiCore() override;
     Q_INVOKABLE void initialize();
 
+    // Workspace discovery, selection, and activation.
     Q_INVOKABLE void setWorkspace(QUrl workspaceFolderPath);
     Q_INVOKABLE void retryWorkspaceDiscovery();
     Q_INVOKABLE void startWorkspaceDiscovery();
@@ -77,6 +78,7 @@ public:
     bool workspaceDiscoveryInProgress() const;
     bool workspaceDiscoveryHasInvalidCandidates() const;
 
+    // Playlist tree and current-playlist management.
     Q_INVOKABLE void addPlaylist(QString playlistPath);
     Q_INVOKABLE bool createPlaylist(const QString &parentPath, const QString &name);
     Q_INVOKABLE bool removePlaylist(const QString &relativePath);
@@ -90,10 +92,14 @@ public:
     int currentPlaylistIndex() const;
     void setCurrentPlaylistIndex(int newCurrentPlaylistIndex);
 
+    // QML-facing subsystem accessors.
     SdContentModel *sdContentModel() { return &m_sdContentModel; }
+
     LibraryManager *libraryManager() { return &m_libraryManager; }
+
     MidiSettingsController *midiSettings() { return &m_midiSettingsController; }
 
+    // Localization and external tools.
     Q_INVOKABLE void openManualExternally(QString fileName);
     Q_INVOKABLE void runWavConverter();
     Q_INVOKABLE void setLanguage(QString languageCode);
@@ -115,9 +121,11 @@ signals:
     void translatorChanged(QString langaugeCode);
 
 private:
+    // QML-facing subsystem objects.
     SdContentModel m_sdContentModel { this };
     LibraryManager m_libraryManager { this };
     MidiSettingsController m_midiSettingsController { this };
+    // Settings and filesystem collaborators (owned adapters precede their references).
     std::unique_ptr<UiCoreSettingsStore> m_ownedSettingsStore;
     std::unique_ptr<UiCoreWorkspaceFileSystem> m_ownedWorkspaceFileSystem;
     UiCoreSettingsStore &m_settingsStore;
@@ -125,11 +133,13 @@ private:
     PlaylistService m_playlistService;
     QStandardItemModel m_playlistTreeModel;
 
+    // Application services and platform integrations.
     std::unique_ptr<WorkspaceStartupController> m_workspaceStartupController;
     std::unique_ptr<LocalizationService> m_localizationService;
     std::unique_ptr<ExternalToolPlatform> m_ownedExternalToolPlatform;
     std::unique_ptr<ExternalToolLauncher> m_externalToolLauncher;
 
+    // Current playlist selection.
     QPointer<PlaylistModel> m_currentPlaylist;
 
     int m_currentPlaylistIndex { 0 };

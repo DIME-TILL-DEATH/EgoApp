@@ -12,6 +12,7 @@ class LocalizationServiceTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void productionLocalizationLoadsBundledCatalog()
     {
         FakeSettingsStore settings;

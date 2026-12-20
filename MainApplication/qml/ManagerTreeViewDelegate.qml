@@ -12,11 +12,16 @@ TreeViewDelegate {
     property bool treeActiveFocus: false
     readonly property string cellText: {
         switch (column) {
-        case 0: return managerItemName;
-        case 1: return managerItemSizeText;
-        case 2: return managerItemTypeText;
-        case 3: return managerItemModifiedText;
-        default: return "";
+        case 0:
+            return managerItemName;
+        case 1:
+            return managerItemSizeText;
+        case 2:
+            return managerItemTypeText;
+        case 3:
+            return managerItemModifiedText;
+        default:
+            return "";
         }
     }
 
@@ -24,17 +29,13 @@ TreeViewDelegate {
     font.bold: managerItemIsDirectory
 
     background: Rectangle {
-        color: _delegate.highlighted
-            ? _delegate.palette.highlight
-            : (_delegate.row % 2 === 0 ? _delegate.palette.base : _delegate.palette.alternateBase)
+        color: _delegate.highlighted ? _delegate.palette.highlight : (_delegate.row % 2 === 0 ? _delegate.palette.base : _delegate.palette.alternateBase)
     }
 
     contentItem: Label {
         text: _delegate.cellText
         font: _delegate.font
-        color: _delegate.highlighted
-            ? _delegate.palette.highlightedText
-            : (_delegate.managerItemIsDirectory ? _delegate.palette.link : _delegate.palette.text)
+        color: _delegate.highlighted ? _delegate.palette.highlightedText : (_delegate.managerItemIsDirectory ? _delegate.palette.link : _delegate.palette.text)
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }

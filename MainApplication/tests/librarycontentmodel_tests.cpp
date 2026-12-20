@@ -24,6 +24,7 @@ private:
     }
 
 private slots:
+
     void init()
     {
         m_temporaryDirectory = std::make_unique<QTemporaryDir>();
@@ -95,10 +96,10 @@ private slots:
         const QModelIndex secondSong = model.index(0, 0, nested);
         const QModelIndex rootSong = model.index(1, 0);
 
-        QCOMPARE(model.selectedSongPaths({alpha, firstSong, nested, secondSong, rootSong}),
-                 QStringList({"Alpha/First.ego", "Alpha/Nested/Second.ego", "Root.ego"}));
-        QCOMPARE(model.selectedTopLevelPaths({alpha, firstSong, nested, secondSong, rootSong}),
-                 QStringList({"Alpha", "Root.ego"}));
+        QCOMPARE(model.selectedSongPaths({ alpha, firstSong, nested, secondSong, rootSong }),
+                 QStringList({ "Alpha/First.ego", "Alpha/Nested/Second.ego", "Root.ego" }));
+        QCOMPARE(model.selectedTopLevelPaths({ alpha, firstSong, nested, secondSong, rootSong }),
+                 QStringList({ "Alpha", "Root.ego" }));
         QCOMPARE(model.directoryForIndex(secondSong), QString("Alpha/Nested"));
         QCOMPARE(model.directoryForIndex(alpha), QString("Alpha"));
         QCOMPARE(model.directoryForIndex({}), QString());
@@ -140,7 +141,7 @@ private slots:
         QCOMPARE(proxy.rowCount(), 1);
         const QModelIndex alpha = proxy.index(0, 0);
         QCOMPARE(proxy.data(alpha, LibraryContentModel::NameRole).toString(), QString("Alpha"));
-        QCOMPARE(proxy.selectedSongPaths({proxy.index(0, 0, alpha)}), QStringList({"Alpha/Needle.ego"}));
+        QCOMPARE(proxy.selectedSongPaths({ proxy.index(0, 0, alpha) }), QStringList({ "Alpha/Needle.ego" }));
     }
 
     void refreshRebuildsTreeAfterLibraryChanges()

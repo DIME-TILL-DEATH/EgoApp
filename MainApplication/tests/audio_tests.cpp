@@ -22,30 +22,43 @@ class FakeAudioOutput final : public AudioOutput
 {
 public:
     void setStateChangedHandler(StateChangedHandler handler) override { m_handler = std::move(handler); }
+
     void setAvailabilityChangedHandler(AvailabilityChangedHandler handler) override
     {
         m_availabilityHandler = std::move(handler);
     }
+
     bool isAvailable() const override { return m_available; }
+
     QtAudio::State state() const override { return m_state; }
+
     QAudio::Error error() const override { return m_error; }
+
     void start(QIODevice *source) override
     {
         m_source = source;
         ++m_startCount;
         setState(QtAudio::ActiveState);
     }
+
     void stop() override
     {
         m_source = nullptr;
         setState(QtAudio::IdleState);
     }
+
     void suspend() override { setState(QtAudio::SuspendedState); }
+
     void resume() override { setState(QtAudio::ActiveState); }
+
     int startCount() const { return m_startCount; }
+
     QByteArray consumeAvailable() { return m_source ? m_source->readAll() : QByteArray {}; }
+
     void setError(QAudio::Error error) { m_error = error; }
+
     void simulateState(QtAudio::State state) { setState(state); }
+
     void simulateAvailability(bool available)
     {
         if (m_available == available)
@@ -62,6 +75,7 @@ private:
         if (m_handler)
             m_handler(state);
     }
+
     StateChangedHandler m_handler;
     AvailabilityChangedHandler m_availabilityHandler;
     QIODevice *m_source { nullptr };
@@ -75,6 +89,7 @@ class SeekFailingBuffer final : public QBuffer
 {
 public:
     using QBuffer::QBuffer;
+
     bool seek(qint64 position) override
     {
         if (position > 0)
@@ -87,6 +102,7 @@ class ShortReadBuffer final : public QBuffer
 {
 public:
     using QBuffer::QBuffer;
+
     void shortReadOnce() { m_shortReadOnce = true; }
 
 protected:
@@ -119,12 +135,14 @@ private:
         }
         return result;
     }
+
     static qint16 sampleAt(const QByteArray &data, qsizetype index)
     {
         qint16 sample = 0;
         std::memcpy(&sample, data.constData() + index * sizeof(qint16), sizeof(sample));
         return sample;
     }
+
     static std::unique_ptr<QTemporaryFile> makeWaveFile(int durationMs)
     {
         constexpr quint32 sampleRate = 44100;
@@ -151,6 +169,7 @@ private:
             return {};
         return file;
     }
+
     static QAudioFormat pcmFormat()
     {
         QAudioFormat format;
@@ -161,6 +180,7 @@ private:
     }
 
 private slots:
+
     void waitsUntilBothActiveTracksHaveData()
     {
         QBuffer track1, track2;
@@ -184,6 +204,7 @@ private slots:
         QCOMPARE(sampleAt(mixed, 2), qint16(300));
         QCOMPARE(sampleAt(mixed, 3), qint16(300));
     }
+
     void drainsFinishedTrackThenContinuesWithSilence()
     {
         QBuffer shorter, longer;
@@ -205,6 +226,7 @@ private slots:
         QCOMPARE(sampleAt(tail, 2), qint16(200));
         QCOMPARE(sampleAt(tail, 3), qint16(200));
     }
+
     void supportsTrackTwoOnly()
     {
         QBuffer track2;
@@ -221,6 +243,7 @@ private slots:
         QCOMPARE(sampleAt(result, 2), qint16(-100));
         QCOMPARE(sampleAt(result, 3), qint16(100));
     }
+
     void appliesVolumeMuteAndChannelRouting()
     {
         QBuffer first, second;
@@ -241,6 +264,7 @@ private slots:
         QCOMPARE(sampleAt(result, 2), qint16(500));
         QCOMPARE(sampleAt(result, 3), qint16(0));
     }
+
     void seekUpdatesBothStreamsAndPosition()
     {
         const QByteArray samples(50000, '\0');
@@ -260,6 +284,7 @@ private slots:
         QVERIFY(positionSpy.count() >= 1);
         QCOMPARE(positionSpy.last().at(0).toLongLong(), qint64(100));
     }
+
     void failedSecondTrackSeekRollsBackFirstTrack()
     {
         const QByteArray samples(50000, '\0');
@@ -376,6 +401,7 @@ private slots:
         QVERIFY(positionSpy.count() >= 1);
         QCOMPARE(positionSpy.last().at(0).toLongLong(), qint64(1000));
     }
+
     void clipsMixedSamplesToSigned16BitRange()
     {
         QBuffer first, second;
@@ -415,6 +441,7 @@ private slots:
     }
 
     void pcmSpoolIsLimitedToOneHourPerTrack() { QCOMPARE(DecodeStream::MaxPcmBytes, qint64(635040000)); }
+
     void decodeStreamEnforcesPcmSpoolLimit()
     {
         const qint64 limit = DecodeStream::MaxPcmBytes;
@@ -480,6 +507,7 @@ private slots:
         QVERIFY(!decoder.isOpen());
         QVERIFY(decoder.isDecodingFinished());
     }
+
     void decodeStreamRejectsUnsupportedOpenModes()
     {
         auto wave = makeWaveFile(100);
@@ -568,6 +596,7 @@ private slots:
         QCOMPARE(finishedSpy.count(), 1);
         QVERIFY(decoder.isDecodingFinished());
     }
+
     void decoderFailureIsNotReportedAsSuccessfulCompletion()
     {
         QTemporaryFile invalidSource;
@@ -583,6 +612,7 @@ private slots:
         QCOMPARE(finishedSpy.count(), 0);
         QVERIFY(decoder.isDecodingFinished());
     }
+
     void soundPlayerRejectsInvalidPlaybackModes()
     {
         auto wave = makeWaveFile(250);

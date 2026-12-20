@@ -6,6 +6,7 @@
 #include <QSaveFile>
 #include <QVariantMap>
 #include <utility>
+
 MidiSettingsController::MidiSettingsController(QObject *parent)
     : QObject(parent)
     , m_controlData(MidiSettingsFile::ControlFileSize, '\0')
@@ -17,6 +18,7 @@ QString MidiSettingsController::workspacePath() const
 {
     return m_workspacePath;
 }
+
 void MidiSettingsController::setWorkspacePath(const QString &path)
 {
     const QString normalized = path.isEmpty() ? QString() : QDir(path).absolutePath();
@@ -35,10 +37,12 @@ void MidiSettingsController::setWorkspacePath(const QString &path)
     emit commandsChanged();
     emit songMappingsChanged();
 }
+
 int MidiSettingsController::midiChannel() const
 {
     return MidiSettingsFile::midiChannel(m_controlData);
 }
+
 QVariantList MidiSettingsController::commands() const
 {
     QVariantList result;
@@ -72,6 +76,7 @@ QVariantList MidiSettingsController::commands() const
     }
     return result;
 }
+
 QVariantList MidiSettingsController::songMappings() const
 {
     QVariantList result;
@@ -86,6 +91,7 @@ QVariantList MidiSettingsController::songMappings() const
     }
     return result;
 }
+
 bool MidiSettingsController::loaded() const
 {
     return m_loaded;
@@ -105,6 +111,7 @@ QString MidiSettingsController::errorMessage() const
 {
     return m_errorMessage;
 }
+
 bool MidiSettingsController::load()
 {
     const bool wasLoaded = m_loaded;
@@ -157,6 +164,7 @@ bool MidiSettingsController::load()
     emit songMappingsChanged();
     return true;
 }
+
 bool MidiSettingsController::setMidiChannel(int channel)
 {
     if (!m_loaded || channel < 1 || channel > 16)
@@ -169,6 +177,7 @@ bool MidiSettingsController::setMidiChannel(int channel)
 
     return true;
 }
+
 bool MidiSettingsController::setCommand(int commandIndex, int type, int value)
 {
     if (!m_loaded || commandIndex < 0 || commandIndex >= MidiSettingsFile::CommandCount
@@ -181,6 +190,7 @@ bool MidiSettingsController::setCommand(int commandIndex, int type, int value)
     setControlDirty(true);
     return true;
 }
+
 bool MidiSettingsController::setSongMapping(int songIndex, int type, int value)
 {
     if (!m_loaded || songIndex < 0 || songIndex >= MidiSettingsFile::SongCount
@@ -194,6 +204,7 @@ bool MidiSettingsController::setSongMapping(int songIndex, int type, int value)
     emit songMappingsChanged();
     return true;
 }
+
 bool MidiSettingsController::saveControlSettings()
 {
     QString error;
@@ -210,6 +221,7 @@ bool MidiSettingsController::saveControlSettings()
     setErrorMessage({});
     return true;
 }
+
 bool MidiSettingsController::saveSongMappings()
 {
     QString error;
@@ -226,6 +238,7 @@ bool MidiSettingsController::saveSongMappings()
     setErrorMessage({});
     return true;
 }
+
 void MidiSettingsController::setErrorMessage(const QString &message)
 {
     if (m_errorMessage == message)
@@ -233,6 +246,7 @@ void MidiSettingsController::setErrorMessage(const QString &message)
     m_errorMessage = message;
     emit errorMessageChanged();
 }
+
 void MidiSettingsController::setControlDirty(bool dirty)
 {
     if (m_controlDirty == dirty)
@@ -240,6 +254,7 @@ void MidiSettingsController::setControlDirty(bool dirty)
     m_controlDirty = dirty;
     emit controlDirtyChanged();
 }
+
 void MidiSettingsController::setMappingsDirty(bool dirty)
 {
     if (m_mappingsDirty == dirty)
@@ -247,6 +262,7 @@ void MidiSettingsController::setMappingsDirty(bool dirty)
     m_mappingsDirty = dirty;
     emit mappingsDirtyChanged();
 }
+
 QString MidiSettingsController::validationErrorMessage(MidiSettingsFile::ValidationError error,
                                                        const QString &fileName) const
 {
@@ -306,6 +322,7 @@ bool MidiSettingsController::readSettingsFile(const QString &fileName, int expec
     *data = contents;
     return true;
 }
+
 bool MidiSettingsController::writeSettingsFile(const QString &fileName, const QByteArray &data, QString *error) const
 {
     if (m_workspacePath.isEmpty() || !QDir(m_workspacePath).exists())

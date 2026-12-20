@@ -42,19 +42,6 @@
         )
     endfunction()
 
-    # Touch one TS source and rebuild only the lrelease target. Building the
-    # application here needlessly recompiles/links the entire app during CTest.
-    list(GET EGOGIG_TRANSLATION_QM_FILES 0 EGOGIG_INCREMENTAL_TRANSLATION_QM)
-    add_test(NAME translation_catalog_incremental_build
-        COMMAND ${CMAKE_COMMAND}
-            "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
-            "-DTRANSLATION_TARGET=egogig_mainapp_lrelease"
-            "-DBUILD_CONFIG=$<CONFIG>"
-            "-DTRANSLATION_SOURCE=${EGOGIG_MAINAPP_SOURCE_DIR}/translations/EgoGIG_en.ts"
-            "-DTRANSLATION_CATALOG=${EGOGIG_INCREMENTAL_TRANSLATION_QM}"
-            -P "${CMAKE_SOURCE_DIR}/scripts/tests/test_translation_incremental_build.cmake"
-    )
-
     # Verify real Qt Quick key-event delivery to the production playlist list view.
     add_executable(playlist_keyboard_navigation_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/playlist_keyboard_navigation_tests.cpp

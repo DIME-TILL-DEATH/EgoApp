@@ -32,12 +32,14 @@ void LibraryManagerTests::folderOperationsRefreshTheExposedModel()
 
     QVERIFY(manager.createFolder({}, QStringLiteral("Favorites")));
     QCOMPARE(manager.contentModel()->rowCount(), 1);
-    QCOMPARE(manager.contentModel()->data(manager.contentModel()->index(0, 0), LibraryContentModel::NameRole).toString(),
-             QStringLiteral("Favorites"));
+    QCOMPARE(
+            manager.contentModel()->data(manager.contentModel()->index(0, 0), LibraryContentModel::NameRole).toString(),
+            QStringLiteral("Favorites"));
 
     QVERIFY(manager.renameEntry(QStringLiteral("Favorites"), QStringLiteral("Archive")));
-    QCOMPARE(manager.contentModel()->data(manager.contentModel()->index(0, 0), LibraryContentModel::NameRole).toString(),
-             QStringLiteral("Archive"));
+    QCOMPARE(
+            manager.contentModel()->data(manager.contentModel()->index(0, 0), LibraryContentModel::NameRole).toString(),
+            QStringLiteral("Archive"));
 
     QVERIFY(manager.deleteEntry(QStringLiteral("Archive")));
     QCOMPARE(manager.contentModel()->rowCount(), 0);
@@ -57,7 +59,6 @@ void LibraryManagerTests::failedMutationKeepsTheModelUsable()
     QCOMPARE(manager.contentModel()->rowCount(), 0);
     QCOMPARE(errors.count(), 1);
 }
-
 
 void LibraryManagerTests::playbackInfoResolvesBothWorkspaceTracks()
 {
@@ -132,7 +133,6 @@ void LibraryManagerTests::songExistsRequiresRegularEgoFileInsideLibrary()
     QVERIFY(!manager.songExists({}, QStringLiteral("not-a-song.txt")));
 }
 
-
 void LibraryManagerTests::successfulBatchCopyNotifiesPlaylistReload()
 {
     QTemporaryDir workspace;
@@ -157,7 +157,6 @@ void LibraryManagerTests::successfulBatchCopyNotifiesPlaylistReload()
     QCOMPARE(modified.count(), 1);
     QCOMPARE(modified.takeFirst().at(0).toString(), QStringLiteral("Set"));
 }
-
 
 void LibraryManagerTests::batchDeleteKeepsSuccessfulRemovalsWhenAnotherFails()
 {

@@ -68,6 +68,7 @@ private:
     }
 
 private slots:
+
     void init()
     {
         m_temporaryDirectory = std::make_unique<QTemporaryDir>();

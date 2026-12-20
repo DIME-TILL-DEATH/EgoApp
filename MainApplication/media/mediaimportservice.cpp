@@ -27,13 +27,21 @@ public:
     }
 
     bool open() override { return m_file.open(QIODevice::WriteOnly); }
+
     qint64 write(const char *data, qint64 size) override { return m_file.write(data, size); }
+
     qint64 size() const override { return m_file.size(); }
+
     bool seek(qint64 position) override { return m_file.seek(position); }
+
     bool flush() override { return m_file.flush(); }
+
     bool commit() override { return m_file.commit(); }
+
     void cancelWriting() override { m_file.cancelWriting(); }
+
     bool isOpen() const override { return m_file.isOpen(); }
+
     QString errorString() const override { return m_file.errorString(); }
 
 private:
@@ -50,9 +58,13 @@ public:
     }
 
     bool open() override { return m_file.open(QIODevice::WriteOnly); }
+
     qint64 write(const char *data, qint64 size) override { return m_file.write(data, size); }
+
     bool commit() override { return m_file.commit(); }
+
     void cancelWriting() override { m_file.cancelWriting(); }
+
     QString errorString() const override { return m_file.errorString(); }
 
 private:
@@ -68,9 +80,13 @@ public:
     }
 
     bool open() override { return m_file.open(QIODevice::ReadOnly); }
+
     qint64 read(char *data, qint64 size) override { return m_file.read(data, size); }
+
     bool atEnd() const override { return m_file.atEnd(); }
+
     bool hasError() const override { return m_file.error() != QFileDevice::NoError; }
+
     QString errorString() const override { return m_file.errorString(); }
 
 private:

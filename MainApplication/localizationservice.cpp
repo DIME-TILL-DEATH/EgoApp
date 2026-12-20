@@ -14,8 +14,7 @@ class QtLocalizationTranslator final : public LocalizationTranslator
 public:
     bool load(const QString &languageCode) override
     {
-        const QString catalogPath =
-                QStringLiteral(":/translations/EgoGIG_%1.qm").arg(languageCode);
+        const QString catalogPath = QStringLiteral(":/translations/EgoGIG_%1.qm").arg(languageCode);
         const bool loaded = m_translator.load(catalogPath);
         m_empty = loaded && m_translator.isEmpty();
         return loaded;
@@ -152,8 +151,8 @@ QString LocalizationService::resolveLanguageCode(const QString &languageCode) co
                 : QStringLiteral("en");
     }
 
-    if (normalized == QStringLiteral("en") || normalized == QStringLiteral("ru")
-        || normalized == QStringLiteral("it") || normalized == QStringLiteral("de"))
+    if (normalized == QStringLiteral("en") || normalized == QStringLiteral("ru") || normalized == QStringLiteral("it")
+        || normalized == QStringLiteral("de"))
         return normalized;
 
     return {};

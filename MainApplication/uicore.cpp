@@ -22,6 +22,7 @@ UiCore::UiCore(QObject *parent)
             createQtWorkspaceDiscovery(m_workspaceFileSystem), createPlatformWorkspaceAccess());
     connectWorkspaceStartupController();
 }
+
 UiCore::UiCore(UiCoreDependencies dependencies, QObject *parent)
     : QObject { parent }
     , m_settingsStore(dependencies.settingsStore)
@@ -30,7 +31,9 @@ UiCore::UiCore(UiCoreDependencies dependencies, QObject *parent)
     initializeServices(std::move(dependencies.translatorFactory));
     createWorkspaceStartupController(dependencies.workspaceDiscovery, dependencies.workspaceAccess);
 }
+
 UiCore::~UiCore() = default;
+
 void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
 {
     m_playlistTreeModel.setItemRoleNames({ { Qt::DisplayRole, "display" },
@@ -75,12 +78,14 @@ void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
     m_ownedExternalToolPlatform = createQtExternalToolPlatform();
     m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
 }
+
 void UiCore::createWorkspaceStartupController(UiCoreWorkspaceDiscovery *d, UiCoreWorkspaceAccess *a)
 {
     m_workspaceStartupController = std::make_unique<WorkspaceStartupController>(
             m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel, d, a);
     connectWorkspaceStartupController();
 }
+
 void UiCore::connectWorkspaceStartupController()
 {
     connect(m_workspaceStartupController.get(), &WorkspaceStartupController::workspaceDiscoveryChanged, this,
@@ -90,55 +95,70 @@ void UiCore::connectWorkspaceStartupController()
     connect(m_workspaceStartupController.get(), &WorkspaceStartupController::errorOccurred, this,
             &UiCore::errorOccurred);
 }
+
 void UiCore::initialize()
 {
     const bool previousSelectionRequired = m_workspaceStartupController->workspaceSelectionRequired();
     const auto result = m_workspaceStartupController->initialize();
+
     if (!result.success)
     {
         emit errorOccurred(result.error);
         return;
     }
+    // Apply workspace-scoped settings after startup has selected the workspace.
     setLanguage(m_localizationService->preferredLanguageCode());
+
     m_midiSettingsController.setWorkspacePath(workspacePath());
     m_libraryManager.setWorkspacePath(workspacePath());
     if (!workspaceSelectionRequired())
         m_midiSettingsController.load();
+
     if (!result.error.isEmpty())
         emit errorOccurred(result.error);
     if (previousSelectionRequired != result.selectionRequired && !result.changed)
         emit workspaceChanged();
+
     if (!result.changed)
         return;
     setCurrentPlaylistIndex(0);
+
     if (!result.loadIssues.isEmpty())
         emit playlistLoadIssuesFound(result.loadIssues);
     rebuildPlaylistTree();
     emit workspaceChanged();
 }
+
 void UiCore::setWorkspace(QUrl url)
 {
     m_workspaceStartupController->setWorkspace(url);
 }
+
 void UiCore::selectDiscoveredWorkspace(const QString &path)
 {
     m_workspaceStartupController->selectDiscoveredWorkspace(path);
 }
+
 void UiCore::requestWorkspaceSelection(const QString &path)
 {
     m_workspaceStartupController->requestWorkspaceSelection(path);
 }
+
 void UiCore::handleWorkspaceActivated(const QStringList &issues)
 {
+    // Refresh workspace-bound subsystems before notifying the presentation layer.
     m_midiSettingsController.setWorkspacePath(workspacePath());
     m_midiSettingsController.load();
     m_libraryManager.setWorkspacePath(workspacePath());
+
     setCurrentPlaylistIndex(0);
+
     if (!issues.isEmpty())
         emit playlistLoadIssuesFound(issues);
     rebuildPlaylistTree();
     emit workspaceChanged();
 }
+
 void UiCore::addPlaylist(QString playlistPath)
 {
     QString errorString;
@@ -148,6 +168,7 @@ void UiCore::addPlaylist(QString playlistPath)
         return;
     }
 
+    // Refresh the tree before selecting the newly created playlist.
     rebuildPlaylistTree();
     emit workspaceChanged();
 
@@ -163,6 +184,7 @@ void UiCore::deletePlaylist(quint16 index)
         return;
 
     const QString playlistPath = playlist->playlistPath();
+
     QString errorString;
     if (!m_playlistService.removePlaylist(playlistPath, &errorString))
     {
@@ -179,26 +201,32 @@ QString UiCore::workspacePath() const
 {
     return m_workspaceStartupController->workspacePath();
 }
+
 bool UiCore::workspaceSelectionRequired() const
 {
     return m_workspaceStartupController->workspaceSelectionRequired();
 }
+
 bool UiCore::workspaceAccessRequiresAuthorization() const
 {
     return m_workspaceStartupController->workspaceAccessRequiresAuthorization();
 }
+
 QVariantList UiCore::workspaceCandidates() const
 {
     return m_workspaceStartupController->workspaceCandidates();
 }
+
 bool UiCore::workspaceDiscoveryIncomplete() const
 {
     return m_workspaceStartupController->workspaceDiscoveryIncomplete();
 }
+
 bool UiCore::workspaceDiscoveryInProgress() const
 {
     return m_workspaceStartupController->workspaceDiscoveryInProgress();
 }
+
 bool UiCore::workspaceDiscoveryHasInvalidCandidates() const
 {
     return m_workspaceStartupController->workspaceDiscoveryHasInvalidCandidates();
@@ -208,6 +236,7 @@ void UiCore::retryWorkspaceDiscovery()
 {
     m_workspaceStartupController->retryWorkspaceDiscovery();
 }
+
 void UiCore::startWorkspaceDiscovery()
 {
     m_workspaceStartupController->startWorkspaceDiscovery();

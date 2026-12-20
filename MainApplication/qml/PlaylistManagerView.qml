@@ -33,9 +33,7 @@ Rectangle {
             var item = _listView.itemAtIndex(row);
             var after = item !== null && contentY > item.y + item.height / 2;
             _root.libraryDropPosition = row + (after ? 1 : 0);
-            _root.libraryDropIndicatorY = item !== null
-                ? item.y - _listView.contentY + (after ? item.height : 0)
-                : 0;
+            _root.libraryDropIndicatorY = item !== null ? item.y - _listView.contentY + (after ? item.height : 0) : 0;
         }
         _root.libraryDropActive = true;
     }
@@ -354,13 +352,17 @@ Rectangle {
                     z: 100
                     keys: ["ego-library-song"]
 
-                    onEntered: function(drag) { _root.updateLibraryDropPosition(drag); }
-                    onPositionChanged: function(drag) { _root.updateLibraryDropPosition(drag); }
+                    onEntered: function (drag) {
+                        _root.updateLibraryDropPosition(drag);
+                    }
+                    onPositionChanged: function (drag) {
+                        _root.updateLibraryDropPosition(drag);
+                    }
                     onExited: {
                         _root.libraryDropActive = false;
                         _root.libraryDropPosition = -1;
                     }
-                    onDropped: function(drag) {
+                    onDropped: function (drag) {
                         if (!drag.source || drag.source.isLibraryDrag !== true)
                             return;
                         if (UiCore.currentPlaylist !== null && drag.source.songPaths.length > 0)

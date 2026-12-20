@@ -60,6 +60,7 @@ Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, 
 ## Formatting
 - Format C/C++ sources and headers with the root `.clang-format` using clang-format 18.1.8.
 - Format QML with `.qmlformat.ini` using Qt 6.7.3 `qmlformat`.
+- Formatting is only the mechanical pass: group class declarations and member state by responsibility, avoid needless access-section churn, and separate meaningful phases inside longer methods with blank lines. Do not insert blank lines between every statement; keep tightly coupled checks and updates together.
 - Run `python scripts/format_code.py --write` to apply formatting and `python scripts/format_code.py --check` to verify it.
 - Update main-application translation catalogs with `cmake --build <build-dir> --target egogig_mainapp_lupdate`; commit the resulting `.ts` changes with the source changes.
 - The formatter intentionally excludes generated outputs, deployment payloads, and third-party/vendor trees. Exclusion is only from formatting: never delete, ignore, or untrack these repository assets as part of a formatting task.
@@ -91,8 +92,9 @@ Baseline observed during the 2026-11-29 review (EgoGIG `main`, commit `0de5fa0ed
 Before continuing planned work, read the root `HANDOFF.md` and verify its status against the current branch. Keep it updated with each coherent implementation group. Trace data flow before editing; keep changes local; add tests; test Debug/Release for resource-lifetime changes; update docs. Report changes, checks, and limitations.
 
 ## Testing philosophy
-- Tests must protect backend/domain behavior and integration between collaborating objects: persistence, filesystem safety, model/view contracts, state transitions, ownership/lifetimes, and end-to-end data flow.
-- Do not assert exact user-facing wording, translations, changelog copy, labels, or other presentation text. Such content changes frequently and copy checks create brittle, low-value failures. Keep tests focused on observable behavior and structured results rather than message wording.
+- Tests must protect backend/domain behavior and integration between collaborating objects: persistence, filesystem safety, model/view data contracts, state transitions, ownership/lifetimes, and end-to-end data flow.
+- Do not add tests for exact UI wording/translations, translation-catalog completeness or regeneration mechanics, source formatting, static QML layout/composition, or other presentation-only details. Do not pin implementation source text with substring/whitespace assertions. These checks are brittle and do not protect application behavior.
+- Keep runtime integration tests when they verify real behavior across collaborating components; do not test how a view happens to be written or arranged in source.
 - For failure paths, assert the failure state and important side effects (for example source/destination preservation), not the exact diagnostic sentence.
 
 ## Checklist

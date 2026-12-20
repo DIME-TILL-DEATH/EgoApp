@@ -17,6 +17,7 @@
 class SdProxyModel : public QSortFilterProxyModel
 {
     Q_OBJECT
+
 public:
     explicit SdProxyModel(QObject *parent)
         : QSortFilterProxyModel { parent } {};
@@ -25,6 +26,7 @@ public:
 
 private:
     QString m_filterString;
+
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
     bool subtreeMatches(const QModelIndex &sourceIndex) const;
     bool lessThan(const QModelIndex &sourceLeft, const QModelIndex &sourceRight) const override;
@@ -61,6 +63,7 @@ public:
     explicit SdContentModel(QObject *parent = nullptr);
     explicit SdContentModel(SdContentModelDependencies dependencies, QObject *parent = nullptr);
 
+    // Model data and workspace root.
     SdProxyModel *sdProxyModel() { return &m_sdProxyModel; }
     QModelIndex rootIndex() const;
     void setWorkspace(const QDir &workspaceDir);
@@ -68,13 +71,15 @@ public:
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    Q_INVOKABLE void currentSelectionChanged(QModelIndex currentIndex);
+    // QML-facing media and folder operations.
     Q_INVOKABLE void addContent(QModelIndex parentIndex, QList<QUrl> filesPathList);
     Q_INVOKABLE void addContentToSongs(QList<QUrl> filesPathList);
     Q_INVOKABLE void addFolder(QModelIndex parentIndex, QString name);
     Q_INVOKABLE void deleteObject(QModelIndex index);
     Q_INVOKABLE QString pathForIndex(QModelIndex index) const;
 
+    // Selection and filtering state.
+    Q_INVOKABLE void currentSelectionChanged(QModelIndex currentIndex);
     bool canSetTrack() const;
     void setCanSetTrack(bool newCanSetTrack);
     QString selectedPath() const;
@@ -96,11 +101,13 @@ signals:
     void filterStringChanged();
 
 private:
+    // Collaborators and import pipeline.
     MediaImportService m_mediaImportService;
     WavImportQueue m_wavImportQueue;
     std::function<bool(const QModelIndex &)> m_removeOperation;
     SdProxyModel m_sdProxyModel { this };
 
+    // Batch outcome and diagnostics.
     int m_importedItems = 0;
     int m_skippedItems = 0;
     int m_failedItems = 0;
@@ -108,11 +115,13 @@ private:
     QStringList m_importIssues;
     QStringList m_displayWarnings;
 
+    // Workspace and view state.
     bool m_canSetTrack { false };
     QString m_workspacePath;
     QString m_selectedPath;
     QString m_filterString;
 
+    // Import and destination helpers.
     void addWav(const QString &dstPath, const QList<QPair<QUrl, QString>> &filesPathList);
     void addMidi(const QString &dstPath, const QList<QPair<QUrl, QString>> &filesPathList);
     void cancelWavImportForWorkspaceChange();
