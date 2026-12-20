@@ -2,6 +2,7 @@
 
 #include <QAbstractItemModel>
 #include <QCoreApplication>
+#include <QColor>
 #include <QDir>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -58,6 +59,26 @@ private:
     }
 
 private slots:
+
+    void applicationTourTracksApplicationWindowPalette()
+    {
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("ApplicationThemeHarness"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+
+        auto *const window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        QVERIFY(window);
+        QObject *const tourCard = window->findChild<QObject *>(QStringLiteral("applicationTourCard"));
+        QVERIFY(tourCard);
+
+        const QColor initialColor = window->property("expectedWindowColor").value<QColor>();
+        QTRY_COMPARE(tourCard->property("color").value<QColor>(), initialColor);
+
+        const QColor updatedColor(QStringLiteral("#24384c"));
+        QVERIFY(window->setProperty("expectedWindowColor", updatedColor));
+        QTRY_COMPARE(tourCard->property("color").value<QColor>(), updatedColor);
+    }
 
     void playlistManagerActivatesPlaylistOnDoubleClick()
     {

@@ -175,6 +175,7 @@ Item {
     }
     Rectangle {
         id: tourCard
+        objectName: "applicationTourCard"
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
         y: (root.step === 0 || root.step === 3) && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
