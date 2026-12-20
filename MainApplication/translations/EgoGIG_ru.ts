@@ -82,7 +82,7 @@
     </message>
     <message>
         <source>What’s new in EgoGIG</source>
-        <translation>Что нового в EgoGig</translation>
+        <translation>Что нового в EgoGIG</translation>
     </message>
     <message>
         <source>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</source>
@@ -90,7 +90,7 @@
     </message>
     <message>
         <source>What’s new in EgoGIG %1</source>
-        <translation>Что нового в EgoGig %1</translation>
+        <translation>Что нового в EgoGIG %1</translation>
     </message>
     <message>
         <source>• Playlist manager now detects folders created, renamed, or removed outside the application.\n• MIDI settings can be edited in a dedicated window.\n• WAV import displays decoding progress.\n• Native platform menus better match the desktop environment.</source>
@@ -346,7 +346,7 @@
     <message>
         <location filename="../uicore.cpp" line="262"/>
         <source> track 2 not found: </source>
-        <translation> трек2 не найден: </translation>
+        <translation> трек 2 не найден: </translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
@@ -760,7 +760,7 @@
 
 <context>
     <name>UiCore</name>
-    <message><source>This folder can't be used as a workspace</source><translation>Эту папку нельзя использовать в качестве рабочей.</translation></message>
+    <message><source>This folder can't be used as a workspace</source><translation>Эту папку нельзя использовать в качестве рабочей папки.</translation></message>
     <message><source>The workspace directory is unavailable or unreadable.</source><translation>Рабочая папка недоступна или не может быть прочитана.</translation></message>
     <message><source>The PLAYLIST path is not a supported directory.</source><translation>Путь PLAYLIST не является поддерживаемой папкой.</translation></message>
     <message><source>The PLAYLIST directory is unavailable or unreadable.</source><translation>Папка PLAYLIST недоступна или не может быть прочитана.</translation></message>
