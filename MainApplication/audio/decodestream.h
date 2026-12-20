@@ -22,12 +22,14 @@ public:
     explicit DecodeStream(QObject *parent = nullptr);
     ~DecodeStream() override;
 
+    // Decoder configuration and lifecycle.
     void setFormat(const QAudioFormat &format);
-
     bool open(const QString &filePath, OpenMode mode = QIODevice::ReadOnly);
     bool open(OpenMode mode) override;
     void close() override;
+    bool isDecodingFinished() const;
 
+    // QIODevice read/seek contract.
     qint64 readData(char *data, qint64 maxSize) override;
     qint64 writeData(const char *data, qint64 maxSize) override;
     qint64 bytesAvailable() const override;
@@ -35,8 +37,6 @@ public:
     qint64 pos() const override;
     bool seek(qint64 pos) override;
     bool atEnd() const override;
-
-    bool isDecodingFinished() const;
 
 signals:
     void durationChanged(qint64 duration);
@@ -52,11 +52,14 @@ private:
     void handleDecoderError(quint64 generation, QAudioDecoder::Error error);
     void reportDuration(qint64 duration);
 
+    // Decoder session and backing storage.
     QString m_sourcePath;
     QPointer<QFile> m_sourceFile;
     std::unique_ptr<QTemporaryFile> m_pcmFile;
     QPointer<QAudioDecoder> m_decoder;
     QAudioFormat m_format;
+
+    // Session state and synchronization.
     qint64 m_reportedDuration { 0 };
     quint64 m_generation { 0 };
     std::atomic_bool m_decodingFinished { true };

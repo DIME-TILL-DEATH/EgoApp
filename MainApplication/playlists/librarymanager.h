@@ -27,19 +27,20 @@ public:
 
     explicit LibraryManager(QObject *parent = nullptr);
 
+    // Models and workspace lifecycle.
     LibraryContentModel *contentModel() { return &m_contentModel; }
-
     LibraryContentProxyModel *proxyModel() { return &m_proxyModel; }
-
     QString workspacePath() const;
-
     void setWorkspacePath(const QString &workspacePath);
-
     Q_INVOKABLE bool refresh();
+
+    // Library entry management.
     Q_INVOKABLE bool createFolder(const QString &parentDirectory, const QString &name);
     Q_INVOKABLE bool renameEntry(const QString &relativePath, const QString &newName);
     Q_INVOKABLE bool deleteEntry(const QString &relativePath);
     Q_INVOKABLE QVariantMap deleteEntries(const QStringList &relativePaths);
+
+    // Playlist/library transfer and playback.
     Q_INVOKABLE bool copyPlaylistSongToLibrary(const QString &playlistPath, quint16 sourceFileNum,
                                                const QString &libraryDirectory, const QString &destinationFileName,
                                                bool replaceExisting = false);
