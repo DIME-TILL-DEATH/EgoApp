@@ -13,9 +13,11 @@ public:
     WorkspaceRootDiscovery(const UiCoreMountedVolumeProvider &volumeProvider,
                            const UiCoreWorkspaceFileSystem &fileSystem);
 
+    // Candidate discovery.
     WorkspaceDiscoveryResult discover() override;
 
 private:
+    // Read-only collaborators.
     const UiCoreMountedVolumeProvider &m_volumeProvider;
     const UiCoreWorkspaceFileSystem &m_fileSystem;
 };
