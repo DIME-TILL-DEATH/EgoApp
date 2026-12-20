@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the current high-level structure. Detailed contracts are split by subsystem; historical audits and completed task plans are intentionally kept out of the active architecture reference.
+This document describes the current high-level structure. Detailed contracts are split by subsystem.
 
 ```mermaid
 flowchart TD

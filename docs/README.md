@@ -5,7 +5,7 @@ Keep each fact in one primary document. Other documents should link to it rather
 | Document | Owns |
 |---|---|
 | [AGENTS.md](../AGENTS.md) | Mandatory repository rules, safety invariants, TDD, Git workflow |
-| [HANDOFF.md](../HANDOFF.md) | Current branch/HEAD, active work, CI evidence, risks, next action |
+| [HANDOFF.md](../HANDOFF.md) | Current repository baseline, engineering focus, risks, and next action |
 | [AI_CONTEXT.md](AI_CONTEXT.md) | Short agent entry point and non-negotiable project invariants |
 | [ROADMAP.md](ROADMAP.md) | Approved future work only |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | High-level component map and runtime/QML boundaries |
@@ -18,8 +18,8 @@ Keep each fact in one primary document. Other documents should link to it rather
 
 ## Ownership rule
 
-- Current status appears only in HANDOFF.
-- Platform support and CI policy appear only in PLATFORM_SUPPORT.
+- HANDOFF describes only the current repository state and immediate engineering focus.
+- PLATFORM_SUPPORT owns platform targets and CI policy.
 - Component contracts appear in their subsystem architecture document.
 - Durable agent instructions appear in AGENTS; AI_CONTEXT only points agents to the right material.
-- Completed implementation history is preserved in Git commits/PRs, not copied into active planning documents.
+- ROADMAP contains only approved work that remains to be done.

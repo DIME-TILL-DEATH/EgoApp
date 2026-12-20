@@ -4,7 +4,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 
 ## Application languages
 
-The main application offers English, Russian, Italian, and German language options. The language can be selected in Interface → Language; System default follows the operating-system locale for these languages and falls back to English otherwise. The selected preference is persisted across launches. The application tour and in-app changelog are localized in all four languages. The Italian and German Qt catalogs have been completed; all catalog entries are translated.
+The main application offers English, Russian, Italian, and German language options. The language can be selected in Interface → Language; System default follows the operating-system locale for these languages and falls back to English otherwise. The selected preference is persisted across launches. The application tour and in-app changelog are localized in all four languages.
 
 ## Build tools
 
@@ -65,7 +65,6 @@ The main application offers English, Russian, Italian, and German language optio
 The source of truth is `.github/workflows/ci.yml`.
 
 - The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
-
 - The Debug test matrix runs 25 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022. Linux C/C++ compilation uses a persistent `ccache` cache; macOS uses the native compiler without ccache because the Homebrew-based cache setup failed on its dependency installation. Build jobs request four parallel compile tasks. Windows currently uses the Visual Studio generator, for which CMake's compiler-launcher cache integration is not enabled.
 - The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 25 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. It uses four parallel build tasks; the Visual Studio generator currently does not use the CMake compiler-launcher cache.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.

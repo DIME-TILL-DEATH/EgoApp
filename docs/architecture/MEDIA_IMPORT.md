@@ -43,33 +43,17 @@ Every imported destination path is checked component by component before creatin
 
 - The filesystem check follows the companion EgoGIG firmware's FatFs configuration at `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`: long filenames are enabled (`FF_USE_LFN=3`, `FF_MAX_LFN=255`), the OEM code page is CP866 (`FF_CODE_PAGE=866`), and the FatFs API uses ANSI/OEM strings (`FF_LFN_UNICODE=0`). The branch reports firmware version 1.04.08; no firmware tags are currently published.
 - A component is rejected when it exceeds 255 UTF-16 code units, cannot be represented in CP866, is empty or `.`/`..`, ends in a dot or space, contains control characters, or contains a FAT-forbidden character (`"`, `*`, `/`, `:`, `<`, `>`, `?`, `\`, or `|`). Rejected items are not copied; the source remains untouched. Invalid directory components prevent creation of the corresponding destination subtree.
-- Display compatibility is a separate check and reuses the same character whitelist previously used by playlist diagnostics. Filesystem-valid names outside that display whitelist are still copied. After successful copies, one warning lists their workspace-relative paths.
-- Cyrillic letters are representable in CP866 and therefore pass the filesystem check, but the current display whitelist excludes them. Names containing Cyrillic are supported only by firmware versions newer than 1.05.00. Other non-displayable names receive the same warning without being blocked solely for display reasons.
+- Display compatibility is a separate check and reuses the same character whitelist used by playlist diagnostics. Filesystem-valid names outside that display whitelist are still copied. After successful copies, one warning lists their workspace-relative paths.
+- Cyrillic letters represented in the CP866 compatibility set pass the filesystem check, but the current display whitelist excludes them. Names outside the display whitelist are copied and reported in the post-import warning; their rendering depends on the device firmware.
 
 The filesystem check is deliberately stricter than FatFs' storage format where host filesystems impose additional trailing-dot/space restrictions. It does not claim that every CP866 character is supported by the LCD font.
 
-## WAV output write-performance contract
+## WAV output writing
 
 - For each decoded WAV destination, `WavImportQueue` creates one output writer and opens it once before starting `QAudioDecoder`.
-- Every `bufferReady` callback writes its decoded PCM bytes through that same writer. Never reopen/close the destination for individual audio buffers; this defeats buffered I/O and was measured to be about 6.7× slower on the tested SD card.
-- Finalization rewrites the WAV header, flushes, and commits the same `QSaveFile` transaction. The UI changes its status text from conversion to file saving; it does not display a second progress bar or imply a percentage. The synchronous commit is intentionally kept simple and preserves atomic replacement, but a slow filesystem may briefly block the UI. Measure the complete operation through commit rather than timing only individual `write()` calls, because filesystem writeback may be deferred until flush/commit.
+- Every `bufferReady` callback writes its decoded PCM bytes through that same writer. Keep one destination writer open for all decoded buffers; do not reopen and close the destination for individual buffers.
+- Finalization rewrites the WAV header, flushes, and commits the same `QSaveFile` transaction. The UI changes its status text from conversion to file saving; it does not display a second progress bar or imply a percentage. The synchronous commit preserves atomic replacement, but a slow filesystem may briefly block the UI.
 - `sdcontentmodel_tests` includes `wavImportUsesOneWriterAndReportsTheSavePhase()`, asserting one writer factory call, one open, multiple buffer writes, one commit per successful import, and that save-phase notifications bracket the commit.
-
-### Measured SD-card write findings (macOS ARM64)
-
-The owner supplied comparative measurements made with Qt 6.7.3 and a FAT (MS-DOS) SD volume. The one-off diagnostic program used to gather them is not maintained in this repository. With a 43 MiB PCM WAV source (`Nas_net_T1.wav`, 2,758 decoder buffers):
-
-| Writer strategy | Total time | Throughput |
-|---|---:|---:|
-| Legacy open/append/close for every buffer | 17.9 s | 2.4 MiB/s |
-| QFile opened once | 2.6–3.5 s | 12.2–16.4 MiB/s |
-| Production QSaveFile | 2.67 s | 16.1 MiB/s |
-
-The old per-buffer pattern took about 6.7× as long as the production writer. Its write callback time was about 17.5 s, versus roughly 5–6 ms summed across the one-open writers.
-
-A 256 MiB synthetic test measured approximately 16.9–17.7 MiB/s for both one-open QFile and production QSaveFile. Most elapsed time was observed at close/commit, so payload `write()` duration alone is not a useful throughput metric. The legacy SoX path completed conversion plus destination write in 2.85 s for the 43 MiB source/output; no speed-driven SoX change is indicated.
-
-These measurements do not include a forced `fsync` and therefore do not establish power-loss durability. They describe completion time reported by Qt and the filesystem on the tested Mac/SD-card combination, not a universal card-speed guarantee.
 
 ## Filesystem change behavior
 
@@ -87,4 +71,4 @@ See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test tar
 - WAV/MP3 imports map the source basename to a `.wav` destination in the corresponding imported folder. If that destination already exists (including a symlink), the item is skipped and reported; it is checked before decoding and again before commit.
 - Dropping a folder creates/merges a same-named folder below the selected destination and recursively imports supported descendants while preserving their relative directory layout. Symbolic links are not traversed; unsupported files are ignored.
 - MIDI and WAV import collisions use the same user-facing `File already exists` policy. A failed filesystem deletion is reported as a deletion failure; path-containment/symlink violations are reported as unsafe-path rejections.
-- The checks do not provide a strict no-clobber guarantee against another process creating the destination in the narrow interval before `QSaveFile::commit()`. This race is considered unlikely in the intended sequential, single-instance workflow, so no additional platform-specific mechanism is currently justified. Reassess if concurrent access becomes a supported or observed use case.
+- The checks do not provide a strict no-clobber guarantee against another process creating the destination in the narrow interval before `QSaveFile::commit()`. The application workflow is sequential and single-instance; no additional platform-specific no-clobber mechanism is implemented.

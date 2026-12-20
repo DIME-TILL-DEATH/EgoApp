@@ -43,14 +43,26 @@ Use RAII and explicit ownership. Prefer `std::unique_ptr<T>` for owned objects, 
 - Load with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`; never switch to source-relative runtime loading.
 - Group C++ sources by stable domain boundaries once defined (for example `workspace/`, `media/`, `playlists/`, and `audio/`); keep QML presentation in `MainApplication/qml/`.
 
-## Documentation maintenance (mandatory)
-- Treat documentation as part of the implementation, not as optional follow-up work. Keep it accurate in the same coherent change as the code/configuration it describes.
-- Before changing behavior, build configuration, supported platforms, public component contracts, or CI, inspect the affected documentation and search for related claims elsewhere in the repository.
-- Update every affected source of truth together: `README.md`, `docs/ARCHITECTURE.md`, `docs/AI_CONTEXT.md`, `docs/PLATFORM_SUPPORT.md`, `AGENTS.md`, agent-specific instruction files (`CLAUDE.md`, `GEMINI.md`, `QWEN.md`), and `HANDOFF.md` as applicable.
-- Update `HANDOFF.md` in the same logical change: refresh branch baseline/status, evidence, decisions, risks, and the next action. Do not leave known stale status or branch information for a later session.
-- Keep claims evidence-based. Distinguish implemented behavior, automated CI coverage, manual validation, supported targets, and proposals. Never describe a planned check or unverified OS/distribution as supported or tested.
-- When a change makes a statement obsolete, remove or rewrite it rather than appending a contradictory note. Keep duplicate agent instruction files aligned with this file.
-- Documentation-only changes do not need a dedicated branch or pull request: commit them directly to the branch currently used for the active work. When documentation accompanies code/configuration changes, include it in the same logical change and pull request. Create a documentation-only PR only when the user explicitly requests one.
+## Documentation policy (mandatory)
+
+Documentation is divided by purpose. Keep this separation strict:
+
+- `docs/ROADMAP.md` is the only place for the approved future-work list. It contains only work that remains to be done and has been explicitly approved. Remove an item when it is no longer future work; do not preserve completed tasks, milestones, phase history, or implementation logs.
+- Root `HANDOFF.md` is the only place for the current working handoff: the present repository/workstream state, active focus, relevant unresolved risks, and the immediate next action. Keep it concise and current. Do not turn it into a changelog, completed-work list, decision history, or a duplicate roadmap.
+- Every other documentation file is a current-state reference. It must describe only behavior, architecture, interfaces, configuration, constraints, support status, and procedures that are true in the current repository state. Do not put plans, proposals, future tasks, milestones, phases, progress reports, completed-work notes, dated snapshots, historical measurements, or "what was done" narratives in these files. If historical context is essential to explain a current contract, retain only the minimum context needed to understand that contract, without chronology or project-status commentary.
+
+Documentation updates must be targeted, not a repository-wide cleanup ritual:
+
+- Update documentation only when the code/configuration/contract being changed makes a specific documented statement inaccurate, incomplete, or materially misleading, or when the owner explicitly requests a documentation change.
+- Before editing docs, identify the exact current-state statement affected and verify it against the implementation/configuration. Change only the relevant source-of-truth document(s) and genuinely dependent references. Do not edit unrelated documentation merely because it contains wording that could be polished, reorganized, or made more uniform.
+- Do not add speculative guidance, proposed designs, "consider doing" notes, future improvements, or unverified assumptions to current-state references. Put an approved future task in the Roadmap instead. Do not add planning language to architecture, subsystem, platform, README, or agent-instruction reference material.
+- When a statement becomes obsolete, replace or remove it. Do not append dated corrections, status annotations, historical explanations, or contradictory notes.
+- Keep claims evidence-based. Distinguish implemented behavior, automated CI coverage, manual validation, and supported targets. Never describe a planned check or unverified OS/distribution as supported or tested.
+- Do not add commit hashes or transient branch-head pointers to documentation; they become stale immediately. Use stable links only when they serve a lasting reference purpose.
+- Do not update `HANDOFF.md` mechanically for every commit or documentation edit. Update it only when the current focus, material state, relevant risk, or immediate next action changes. Do not copy implementation history into it.
+- Do not modify agent-specific instruction files (`CLAUDE.md`, `GEMINI.md`, `QWEN.md`) unless they exist and the specific instruction being changed must remain aligned. Do not create or update duplicate instruction files as a routine documentation step.
+- Documentation-only changes do not need a dedicated branch or pull request: commit them directly to the branch currently used for the active work. When documentation accompanies code/configuration changes, include only the affected docs in the same logical change and pull request. Create a documentation-only PR only when the user explicitly requests one.
+
 ## QML UI translations (mandatory)
 - Whenever adding or changing a user-visible string in a QML file (for example `qsTr()`, `placeholderText`, button text, tooltips, dialogs, or onboarding copy), update the corresponding translation catalog entries in the same change.
 - Keep every supported locale catalog in sync; at minimum add/update the Russian translation in `MainApplication/translations/EgoGIG_ru.ts` and preserve the source string in the English/source catalog as required by the project's Qt Linguist setup.
@@ -75,11 +87,6 @@ Before making or documenting a firmware-compatibility claim:
 - Inspect the relevant implementation under `src/application/` and configuration under `src/include/`. In particular, `src/include/ffconf.h` is the FatFs configuration; trace the application/UI path as well when the question concerns how names or other data are displayed.
 - Cite the exact ref (tag or commit) in investigation notes when a finding is version-sensitive. Re-check tags and source before future decisions; do not treat values recorded here as permanently current.
 - Separate filesystem capability from user-visible device behavior. FatFs accepting/storing a name does not by itself prove that the device UI can decode or render it correctly. Do not generalize support for one path component or file type to all names without tracing and testing the relevant code.
-
-Baseline observed during the 2026-11-29 review (EgoGIG `main`, commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`; `src/options.mk` sets `FIRMWARE_VER=1.04.08`):
-- `src/include/ffconf.h`: `FF_USE_LFN=3`, `FF_MAX_LFN=255`, `FF_CODE_PAGE=866`, and `FF_LFN_UNICODE=0`.
-- Thus long-file-name support is enabled and the configured OEM code page is Cyrillic CP866, but FatFs' application-facing name API is not configured for UTF-8. This is not equivalent to full Unicode support and does not establish that the LCD/UI renders every Cyrillic or other non-ASCII name.
-- Treat this as a snapshot of `main`, not a statement about every released tag. Verify the selected tag's configuration before drawing compatibility conclusions.
 
 ## Git history and pull-request workflow
 - Treat `dev` as the integration branch and `master` as the release branch.

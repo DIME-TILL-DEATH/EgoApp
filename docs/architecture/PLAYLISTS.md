@@ -4,10 +4,8 @@
 
 ### Filesystem role-query performance
 
-- Do not add a filesystem-result cache to `PlaylistModel::data()` for the current playlist model. The measured workload on the tested SD card was comfortably fast, and caching would add invalidation and stale-state complexity without a demonstrated benefit.
-- Ordinary device playlists contain at most 99 records. The filesystem-role workload for a playlist of this size is small; the 38-row SD_EGO measurement (four media-presence roles per row) completed a full sweep in a 2.343 ms warm median.
+- Ordinary device playlists contain at most 99 records.
 - SD cards that cannot sustain the device's required continuous audio-stream read rate are unsuitable for use with the device. Optimizing metadata polling cannot compensate for inadequate sequential read throughput.
-- Measurement context and limitations are recorded in `HANDOFF.md`. The probe was read-only and did not modify the card.
 
 - PlaylistModel is a flat list; `rowCount(parent)` returns zero for a valid parent index.
 - `moveSong(from, to)` accepts final row indexes and translates them to Qt `moveRows()` destination-child semantics.
@@ -41,7 +39,7 @@ The song list owns keyboard navigation only while it has active focus. It starts
 - `PlaylistStorage` is an instance-owned collaborator of `PlaylistRepository` and `PlaylistModel`; its read/write operations are instance methods rather than a static utility API.
 - `PlaylistModel::m_corrupted` is the single source of truth for the read-only state. It remains limited to structural/load errors so missing media does not unexpectedly disable editing. A separate `hasIssues` state covers all structural and media-link diagnostics for the playlist-manager warning role. The same read-only diagnostics are collected for every playlist at workspace activation; validation does not modify playlist files.
 - Individual record updates use same-directory `QSaveFile`.
-- Multi-file updates are planned, backed up, applied, and restored in separate named storage steps. Affected records are backed up before replacement/removal. On detected failure, storage attempts restoration; if restoration cannot be confirmed, retain the backup and report its path.
+- Multi-file updates follow separate named storage steps for planning, backup, apply, and restore. Affected records are backed up before replacement/removal. On detected failure, storage attempts restoration; if restoration cannot be confirmed, retain the backup and report its path.
 - This is rollback after detected filesystem errors, not crash/power-loss atomicity.
 - Loading validates numeric filenames, duplicates/out-of-range numbers, UTF-8 content, record structure, and read errors. Read-error playlists are read-only to avoid overwriting records that could not be loaded.
 - Structural .ego/filename/numbering errors mark a playlist corrupted. Missing media is a separate validation state and does not mark the playlist corrupted.
