@@ -70,14 +70,21 @@ private slots:
         auto *const window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
         QVERIFY(window);
         QObject *const tourCard = window->findChild<QObject *>(QStringLiteral("applicationTourCard"));
+        QObject *const tourTitle = window->findChild<QObject *>(QStringLiteral("applicationTourTitleLabel"));
         QVERIFY(tourCard);
+        QVERIFY(tourTitle);
 
-        const QColor initialColor = window->property("expectedWindowColor").value<QColor>();
-        QTRY_COMPARE(tourCard->property("color").value<QColor>(), initialColor);
+        const QColor initialBackground = window->property("expectedWindowColor").value<QColor>();
+        const QColor initialText = window->property("expectedWindowTextColor").value<QColor>();
+        QTRY_COMPARE(tourCard->property("color").value<QColor>(), initialBackground);
+        QTRY_COMPARE(tourTitle->property("color").value<QColor>(), initialText);
 
-        const QColor updatedColor(QStringLiteral("#24384c"));
-        QVERIFY(window->setProperty("expectedWindowColor", updatedColor));
-        QTRY_COMPARE(tourCard->property("color").value<QColor>(), updatedColor);
+        const QColor updatedBackground(QStringLiteral("#24384c"));
+        const QColor updatedText(QStringLiteral("#f0e0d0"));
+        QVERIFY(window->setProperty("expectedWindowColor", updatedBackground));
+        QVERIFY(window->setProperty("expectedWindowTextColor", updatedText));
+        QTRY_COMPARE(tourCard->property("color").value<QColor>(), updatedBackground);
+        QTRY_COMPARE(tourTitle->property("color").value<QColor>(), updatedText);
     }
 
     void playlistManagerActivatesPlaylistOnDoubleClick()

@@ -10,13 +10,15 @@ ApplicationWindow {
     visible: true
 
     property color expectedWindowColor: "#182838"
+    property color expectedWindowTextColor: "#e8eef4"
 
     palette.window: expectedWindowColor
+    palette.windowText: expectedWindowTextColor
     palette.highlight: "#d07838"
     palette.mid: "#607080"
 
     Rectangle {
-        id: workspaceTarget
+        id: tourTarget
         x: 32
         y: 32
         width: 120
@@ -32,7 +34,7 @@ ApplicationWindow {
                     description: "Test description"
                 }]
         }
-        workspaceTarget: workspaceTarget
+        workspaceTarget: tourTarget
         active: true
     }
 }
