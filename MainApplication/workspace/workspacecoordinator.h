@@ -36,8 +36,8 @@ public:
         bool selectionRequired { false };
     };
 
-    explicit WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &fileSystem,
-                                   PlaylistService &playlistService, SdContentModel &sdContentModel);
+    WorkspaceCoordinator(UiCoreSettingsStore &settingsStore, UiCoreWorkspaceFileSystem &fileSystem,
+                         PlaylistService &playlistService, SdContentModel &sdContentModel);
 
     // Workspace activation and validation.
     Result initialize(bool ignoreSavedPreference = false);
