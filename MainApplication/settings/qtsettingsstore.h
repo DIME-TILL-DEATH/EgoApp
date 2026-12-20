@@ -14,6 +14,7 @@ public:
     QtSettingsStore();
     explicit QtSettingsStore(const QString &fileName);
 
+    // UiCoreSettingsStore implementation.
     QVariant value(const QString &key, const QVariant &defaultValue = QVariant()) const override;
     void setValue(const QString &key, const QVariant &value) override;
     bool sync() override;

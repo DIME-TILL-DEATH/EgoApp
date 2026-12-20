@@ -15,6 +15,8 @@ class OnboardingContent : public QObject
 
 public:
     explicit OnboardingContent(QObject *parent = nullptr);
+
+    // Selected locale and loaded presentation content.
     QString languageCode() const;
     void setLanguageCode(const QString &languageCode);
     QVariantList tourSteps() const;
@@ -24,9 +26,11 @@ signals:
     void contentChanged();
 
 private:
+    // Cached localized resources.
     QString m_languageCode;
     QVariantList m_tourSteps;
     QString m_changelogHtml;
+
     void loadContent();
 };
 

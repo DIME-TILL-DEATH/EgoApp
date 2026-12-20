@@ -6,10 +6,13 @@
 #include <functional>
 #include <memory>
 
+// Transactional file abstractions keep import behavior testable.
 class WavOutputFile
 {
 public:
     virtual ~WavOutputFile() = default;
+
+    // WAV output lifecycle and streaming.
     virtual bool open() = 0;
     virtual qint64 write(const char *data, qint64 size) = 0;
     virtual qint64 size() const = 0;
@@ -25,6 +28,8 @@ class MidiOutputFile
 {
 public:
     virtual ~MidiOutputFile() = default;
+
+    // MIDI destination lifecycle.
     virtual bool open() = 0;
     virtual qint64 write(const char *data, qint64 size) = 0;
     virtual bool commit() = 0;
@@ -36,6 +41,8 @@ class MidiInputFile
 {
 public:
     virtual ~MidiInputFile() = default;
+
+    // MIDI source streaming and read status.
     virtual bool open() = 0;
     virtual qint64 read(char *data, qint64 size) = 0;
     virtual bool atEnd() const = 0;
@@ -54,11 +61,13 @@ public:
     using MidiOutputFileFactory = std::function<std::unique_ptr<MidiOutputFile>(const QString &)>;
     using MidiInputFileFactory = std::function<std::unique_ptr<MidiInputFile>(const QString &)>;
 
+    // Injectable file adapters.
     void setWavOutputFileFactory(WavOutputFileFactory factory);
     void setMidiOutputFileFactory(MidiOutputFileFactory factory);
     void setMidiInputFileFactory(MidiInputFileFactory factory);
-
     std::unique_ptr<WavOutputFile> createWavOutputFile(const QString &destinationPath) const;
+
+    // Format generation and safe file transfer.
     QByteArray makePcmWavHeader(quint32 pcmDataSize) const;
     QString copyMidiFileAtomically(const QString &sourcePath, const QString &destinationPath) const;
 
