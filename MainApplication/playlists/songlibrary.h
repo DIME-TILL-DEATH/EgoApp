@@ -16,6 +16,7 @@ public:
         QStringList errors;
     };
 
+    // Library enumeration and entry management.
     QStringList listDirectories(const QString &workspacePath, QString *errorString = nullptr) const;
     QStringList listSongs(const QString &workspacePath, const QString &relativeDirectory,
                           QString *errorString = nullptr) const;
@@ -29,7 +30,8 @@ public:
                   QString *errorString = nullptr) const;
     bool songExists(const QString &workspacePath, const QString &relativeDirectory, const QString &fileName) const;
 
-    // Both operations copy. The source record is never removed or renamed.
+    // Copy-only transfers between playlists and the reusable library.
+    // The source record is never removed or renamed.
     bool copySongToLibrary(const QString &workspacePath, const QString &playlistPath, quint16 sourceFileNum,
                            const QString &libraryDirectory, const QString &destinationFileName,
                            QString *errorString = nullptr) const;
@@ -44,11 +46,14 @@ public:
                                         int destinationPosition) const;
 
 private:
+    // Path validation and safe directory resolution.
     static bool isValidRelativePath(const QString &path, bool allowEmpty);
     static bool resolveWorkspaceDirectory(const QString &workspacePath, const QString &relativePath,
                                           const QString &rootName, bool createRoot, QString *directoryPath,
                                           QString *errorString);
     static bool loadLibrarySong(const QString &filePath, Song *song, QString *errorString);
+
+    // Shared implementation for non-replacing and replacing copies.
     bool copySongToLibraryInternal(const QString &workspacePath, const QString &playlistPath, quint16 sourceFileNum,
                                    const QString &libraryDirectory, const QString &destinationFileName,
                                    bool replaceExisting, QString *errorString) const;

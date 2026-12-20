@@ -17,8 +17,11 @@ class MidiSettingsController final : public QObject
     Q_PROPERTY(bool controlDirty READ controlDirty NOTIFY controlDirtyChanged FINAL)
     Q_PROPERTY(bool mappingsDirty READ mappingsDirty NOTIFY mappingsDirtyChanged FINAL)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY errorMessageChanged FINAL)
+
 public:
     explicit MidiSettingsController(QObject *parent = nullptr);
+
+    // Workspace and exposed settings state.
     QString workspacePath() const;
     void setWorkspacePath(const QString &path);
     int midiChannel() const;
@@ -28,12 +31,15 @@ public:
     bool controlDirty() const;
     bool mappingsDirty() const;
     QString errorMessage() const;
+
+    // Load, edit, and persist the two independent settings files.
     Q_INVOKABLE bool load();
     Q_INVOKABLE bool setMidiChannel(int channel);
     Q_INVOKABLE bool setCommand(int commandIndex, int type, int value);
     Q_INVOKABLE bool setSongMapping(int songIndex, int type, int value);
     Q_INVOKABLE bool saveControlSettings();
     Q_INVOKABLE bool saveSongMappings();
+
 signals:
     void workspacePathChanged();
     void midiChannelChanged();
@@ -45,6 +51,7 @@ signals:
     void errorMessageChanged();
 
 private:
+    // Current workspace data and dirty/load state.
     QString m_workspacePath;
     QByteArray m_controlData;
     QByteArray m_mappingData;
@@ -52,6 +59,8 @@ private:
     bool m_controlDirty { false };
     bool m_mappingsDirty { false };
     QString m_errorMessage;
+
+    // Validation, persistence, and state notification helpers.
     void setErrorMessage(const QString &message);
     void setControlDirty(bool dirty);
     void setMappingsDirty(bool dirty);
