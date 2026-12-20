@@ -1,8 +1,8 @@
 [
   {"title":"Arbeitsordner","description":"Willkommen bei EgoGIG! Diese kurze Einführung stellt die wichtigsten Bereiche der Anwendung vor und zeigt, wo Sie die wichtigsten Werkzeuge finden. Wählen Sie zunächst Ihre EgoGIG-SD-Karte oder einen Arbeitsordner aus, in dem Sie Inhalte vorbereiten können, bevor Sie sie auf die Karte kopieren."},
   {"title":"Playlists","description":"Hier können Sie Playlists erstellen und verwalten. Fügen Sie Songs aus Ihrem Arbeitsordner hinzu und ordnen Sie die Titelliste."},
-  {"title":"Inhalt der SD-Karte","description":"Durchsuchen Sie Dateien und Ordner auf der SD-Karte. Fügen Sie WAV- oder MIDI-Dateien und Ordner per Drag-and-drop hinzu."},
+  {"title":"Inhalt der SD-Karte","description":"Durchsuchen Sie Dateien und Ordner auf der SD-Karte. Fügen Sie WAV-, MP3- oder MIDI-Dateien hinzu oder ziehen Sie einen Ordner hierher, um unterstützte Dateien und Unterordner zu importieren."},
   {"title":"MEDIA und SONGS","description":"Wechseln Sie über diese Registerkarten zwischen MEDIA und SONGS. In MEDIA können Sie Audio- und MIDI-Dateien hinzufügen und neue Songs vorbereiten. In SONGS können Sie bereits vorbereitete und in Ihrer Bibliothek gespeicherte Songs durchsuchen und hinzufügen."},
-  {"title":"Wiedergabelautstärke","description":"Passen Sie die Ausgangslautstärke und die Stummschaltung der Spuren an. Diese Regler bleiben verfügbar, während Sie mit Playlists und SD-Karteninhalten arbeiten."},
+  {"title":"Wiedergabelautstärke der Editoren","description":"Die Lautstärkeregler passen den Wiedergabepegel des jeweiligen Editors an. Jeder Editor verfügt über eigene Lautstärkeeinstellungen."},
   {"title":"Hilfe und Dokumentation","description":"Öffnen Sie jederzeit das Hilfe-Menü, um die Einführung erneut zu starten, die AMT- und EgoGIG-Websites aufzurufen oder das Gerätehandbuch zu öffnen."}
 ]
