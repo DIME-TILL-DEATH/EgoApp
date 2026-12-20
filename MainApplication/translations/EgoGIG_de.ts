@@ -131,7 +131,7 @@
     <message>
         <location filename="../MainMenu.qml" line="63"/>
         <source>Legacy WAV converter</source>
-        <translation>Alter WAV-Konverter</translation>
+        <translation>Bisheriger WAV-Konverter</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="70"/>
