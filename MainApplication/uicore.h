@@ -91,7 +91,9 @@ public:
     void setCurrentPlaylistIndex(int newCurrentPlaylistIndex);
 
     SdContentModel *sdContentModel() { return &m_sdContentModel; }
+
     LibraryManager *libraryManager() { return &m_libraryManager; }
+
     MidiSettingsController *midiSettings() { return &m_midiSettingsController; }
 
     Q_INVOKABLE void openManualExternally(QString fileName);

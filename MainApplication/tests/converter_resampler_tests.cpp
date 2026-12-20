@@ -47,6 +47,7 @@ class ConverterResamplerTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void convertsMono22050ToStereo44100()
     {
         QTemporaryDir directory;

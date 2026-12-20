@@ -11,13 +11,18 @@ class FakeExternalToolPlatform final : public ExternalToolPlatform
 {
 public:
     Platform platform() const override { return currentPlatform; }
+
     QString applicationDirPath() const override { return appDir; }
+
     QString writableLocation(Location location) const override
     {
         return location == Location::AppLocalData ? appLocalPath : temporaryPath;
     }
+
     QString systemLocale() const override { return locale; }
+
     bool fileExists(const QString &path) const override { return existingFiles.contains(path); }
+
     bool copyFile(const QString &source, const QString &destination, QString *error) override
     {
         copiedSource = source;
@@ -26,6 +31,7 @@ public:
             *error = QStringLiteral("copy failed");
         return copyResult;
     }
+
     bool openLocalFile(const QString &path, QString *error) override
     {
         openedPath = path;
@@ -33,6 +39,7 @@ public:
             *error = QStringLiteral("open failed");
         return openResult;
     }
+
     bool openAndroidFile(const QString &fileName, QString *error) override
     {
         androidFileName = fileName;
@@ -40,6 +47,7 @@ public:
             *error = QStringLiteral("Android open failed");
         return openResult;
     }
+
     bool startDetached(const QString &program, const QStringList &arguments, const QString &workingDirectory,
                        bool removeLdLibraryPath, QString *error) override
     {
@@ -51,6 +59,7 @@ public:
             *error = QStringLiteral("start failed");
         return startResult;
     }
+
     Platform currentPlatform { Platform::Linux };
     QString appDir { QStringLiteral("/opt/EgoGIG/bin") };
     QString appLocalPath { QStringLiteral("/app/data") };

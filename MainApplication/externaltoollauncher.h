@@ -4,6 +4,7 @@
 #include <QStringList>
 #include <memory>
 #include <utility>
+
 class ExternalToolPlatform
 {
 public:
@@ -33,6 +34,7 @@ public:
     virtual bool startDetached(const QString &program, const QStringList &arguments, const QString &workingDirectory,
                                bool removeLdLibraryPath, QString *error) = 0;
 };
+
 class ExternalToolLauncher
 {
 public:
@@ -40,9 +42,12 @@ public:
     {
         bool success { false };
         QString error;
+
         static Result ok() { return { true, {} }; }
+
         static Result failure(QString message) { return { false, std::move(message) }; }
     };
+
     explicit ExternalToolLauncher(ExternalToolPlatform &platform);
     Result openManual(const QString &baseName, const QString &languagePreference) const;
     Result runWavConverter() const;
@@ -51,5 +56,6 @@ private:
     QString resolvedLanguage(const QString &preference) const;
     ExternalToolPlatform &m_platform;
 };
+
 std::unique_ptr<ExternalToolPlatform> createQtExternalToolPlatform();
 #endif

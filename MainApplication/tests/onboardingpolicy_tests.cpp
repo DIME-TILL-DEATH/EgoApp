@@ -7,6 +7,7 @@ class OnboardingPolicyTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void firstRunAlwaysShowsTour_data()
     {
         QTest::addColumn<bool>("completed");

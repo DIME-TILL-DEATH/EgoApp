@@ -62,9 +62,12 @@ public:
     explicit SdContentModel(SdContentModelDependencies dependencies, QObject *parent = nullptr);
 
     SdProxyModel *sdProxyModel() { return &m_sdProxyModel; }
+
     QModelIndex rootIndex() const;
     void setWorkspace(const QDir &workspaceDir);
+
     QString workspacePath() const { return m_workspacePath; }
+
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 

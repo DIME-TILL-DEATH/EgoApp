@@ -44,6 +44,7 @@ private:
     }
 
 private slots:
+
     void initializedWorkspaceSwitchKeepsPlaylistAndMediaModelsInSync()
     {
         QTemporaryDir settingsDirectory;
@@ -192,6 +193,7 @@ private slots:
         QSettings persistedSettings;
         QCOMPARE(persistedSettings.value(QStringLiteral("workspace_path")).toString(), recoveredPath);
     }
+
     void deletingMediaFromLibraryImmediatelyRefreshesOpenPlaylist()
     {
         QTemporaryDir settingsDirectory;

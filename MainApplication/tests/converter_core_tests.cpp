@@ -22,6 +22,7 @@ class ConverterCoreTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void legacyChannelSettingMigratesToCorrectedKeyWithoutLosingSourceValue()
     {
         QTemporaryDir settingsHome;

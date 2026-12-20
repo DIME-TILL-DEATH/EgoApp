@@ -9,6 +9,7 @@ class WavHeaderTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void pcmHeaderMatchesGoldenBytes()
     {
         const QByteArray expected = QByteArray::fromHex(

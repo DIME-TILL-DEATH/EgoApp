@@ -76,8 +76,7 @@ bool SdProxyModel::subtreeMatches(const QModelIndex &sourceIndex) const
         const bool isDeviceMedia = suffix.compare(QStringLiteral("wav"), Qt::CaseInsensitive) == 0
                 || suffix.compare(QStringLiteral("mid"), Qt::CaseInsensitive) == 0;
         return isDeviceMedia
-                && (m_filterString.isEmpty()
-                    || fileInfo.fileName().contains(m_filterString, Qt::CaseInsensitive));
+                && (m_filterString.isEmpty() || fileInfo.fileName().contains(m_filterString, Qt::CaseInsensitive));
     }
 
     if (!fileInfo.isDir())
@@ -92,6 +91,7 @@ bool SdProxyModel::subtreeMatches(const QModelIndex &sourceIndex) const
 
     return false;
 }
+
 bool SdProxyModel::lessThan(const QModelIndex &sourceLeft, const QModelIndex &sourceRight) const
 {
     const auto *fileSystemModel = qobject_cast<const QFileSystemModel *>(sourceModel());

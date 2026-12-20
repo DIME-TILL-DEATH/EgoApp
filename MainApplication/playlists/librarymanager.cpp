@@ -106,7 +106,7 @@ bool LibraryManager::copyPlaylistSongToLibrary(const QString &playlistPath, quin
             ? m_library.copySongToLibraryReplacing(m_workspacePath, playlistPath, sourceFileNum, libraryDirectory,
                                                    destinationFileName, &error)
             : m_library.copySongToLibrary(m_workspacePath, playlistPath, sourceFileNum, libraryDirectory,
-                                           destinationFileName, &error);
+                                          destinationFileName, &error);
     if (!copied)
     {
         reportError(error);
@@ -159,7 +159,6 @@ QString LibraryManager::suggestedFileName(const QString &playlistPath, quint16 s
     }
     return QStringLiteral("noname");
 }
-
 
 bool LibraryManager::songExists(const QString &libraryDirectory, const QString &fileName) const
 {

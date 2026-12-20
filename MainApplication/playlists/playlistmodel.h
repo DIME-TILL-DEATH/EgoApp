@@ -44,14 +44,19 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     QString playlistName() const { return m_playlistName; }
+
     void setPlaylistName(const QString &newName) { m_playlistName = newName; }
 
     QString playlistPath() const { return m_playlistPath; }
+
     void setPlaylistPath(const QString &newPath) { m_playlistPath = newPath; }
 
     void setWorkspacePath(const QString &workspacePath);
+
     bool isCorrupted() const { return m_corrupted; }
+
     bool hasIssues() const { return m_hasIssues; }
+
     bool resolveMediaPath(const QString &storedPath, QString *resolvedPath) const;
 
     Q_INVOKABLE bool insertRows(int position, int count, const QModelIndex &parent = QModelIndex()) override;
@@ -72,6 +77,7 @@ private:
     friend class PlaylistService;
 
     void setCorrupted(bool corrupted);
+
     void setHasIssues(bool hasIssues)
     {
         if (m_hasIssues == hasIssues)
@@ -79,6 +85,7 @@ private:
         m_hasIssues = hasIssues;
         emit hasIssuesChanged();
     }
+
     void refreshMediaValidity();
     bool ensureEditable();
 

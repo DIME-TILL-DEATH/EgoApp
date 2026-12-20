@@ -58,6 +58,7 @@ private:
     }
 
 private slots:
+
     void playlistManagerActivatesPlaylistOnDoubleClick()
     {
         QTemporaryDir settingsDirectory;

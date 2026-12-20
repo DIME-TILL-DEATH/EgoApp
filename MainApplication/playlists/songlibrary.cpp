@@ -431,7 +431,8 @@ bool SongLibrary::deleteEntry(const QString &workspacePath, const QString &relat
     return true;
 }
 
-bool SongLibrary::readSong(const QString &workspacePath, const QString &relativePath, Song *song, QString *errorString) const
+bool SongLibrary::readSong(const QString &workspacePath, const QString &relativePath, Song *song,
+                           QString *errorString) const
 {
     if (!song || !isValidRelativePath(relativePath, false))
     {
@@ -449,7 +450,8 @@ bool SongLibrary::readSong(const QString &workspacePath, const QString &relative
         return false;
     }
     QString libraryDirectory;
-    if (!resolveWorkspaceDirectory(workspacePath, directory, QStringLiteral("LIBRARY"), false, &libraryDirectory, errorString))
+    if (!resolveWorkspaceDirectory(workspacePath, directory, QStringLiteral("LIBRARY"), false, &libraryDirectory,
+                                   errorString))
         return false;
     const QString filePath = QDir(libraryDirectory).filePath(fileName);
     const QFileInfo info(filePath);
@@ -464,12 +466,14 @@ bool SongLibrary::readSong(const QString &workspacePath, const QString &relative
     return loadLibrarySong(filePath, song, errorString);
 }
 
-bool SongLibrary::songExists(const QString &workspacePath, const QString &relativeDirectory, const QString &fileName) const
+bool SongLibrary::songExists(const QString &workspacePath, const QString &relativeDirectory,
+                             const QString &fileName) const
 {
     if (!validSingleName(fileName) || !fileName.endsWith(QStringLiteral(".ego"), Qt::CaseInsensitive))
         return false;
     QString directory;
-    if (!resolveWorkspaceDirectory(workspacePath, relativeDirectory, QStringLiteral("LIBRARY"), false, &directory, nullptr))
+    if (!resolveWorkspaceDirectory(workspacePath, relativeDirectory, QStringLiteral("LIBRARY"), false, &directory,
+                                   nullptr))
         return false;
     const QFileInfo info(QDir(directory).filePath(fileName));
     if (!info.exists() || !info.isFile() || info.isSymLink())

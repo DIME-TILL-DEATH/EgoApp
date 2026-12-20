@@ -1,15 +1,18 @@
 #include "externaltoollauncher.h"
 #include <QDir>
+
 ExternalToolLauncher::ExternalToolLauncher(ExternalToolPlatform &platform)
     : m_platform(platform)
 {
 }
+
 QString ExternalToolLauncher::resolvedLanguage(const QString &preference) const
 {
     if (preference != QStringLiteral("autoselect"))
         return preference;
     return m_platform.systemLocale().left(2) == QStringLiteral("ru") ? QStringLiteral("ru") : QStringLiteral("en");
 }
+
 ExternalToolLauncher::Result ExternalToolLauncher::openManual(const QString &baseName,
                                                               const QString &languagePreference) const
 {
@@ -90,6 +93,7 @@ ExternalToolLauncher::Result ExternalToolLauncher::openManual(const QString &bas
         return Result::failure(QStringLiteral("Cannot open manual document: %1").arg(error));
     return Result::ok();
 }
+
 ExternalToolLauncher::Result ExternalToolLauncher::runWavConverter() const
 {
     const auto platform = m_platform.platform();

@@ -9,6 +9,7 @@ class ExternalToolLauncherTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void externalLauncherOpensLocalizedManualAndFallsBackToCommonOnAndroid()
     {
         FakeExternalToolPlatform platform;

@@ -22,6 +22,7 @@ public:
     void setStateChangedHandler(StateChangedHandler handler) override { m_handler = std::move(handler); }
 
     QtAudio::State state() const override { return m_state; }
+
     QAudio::Error error() const override { return QAudio::NoError; }
 
     void start(QIODevice *source) override
@@ -32,7 +33,9 @@ public:
     }
 
     void stop() override { setState(QtAudio::IdleState); }
+
     void suspend() override { setState(QtAudio::SuspendedState); }
+
     void resume() override { setState(QtAudio::ActiveState); }
 
     int startCount() const { return m_startCount; }
@@ -111,6 +114,7 @@ private:
     }
 
 private slots:
+
     void importedWavAppearsInMediaModelAndPlaysThroughSoundCore()
     {
         QTemporaryDir settingsDirectory;

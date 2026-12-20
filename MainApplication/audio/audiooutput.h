@@ -18,8 +18,11 @@ public:
     using AvailabilityChangedHandler = std::function<void(bool)>;
     virtual ~AudioOutput() = default;
     virtual void setStateChangedHandler(StateChangedHandler handler) = 0;
+
     virtual void setAvailabilityChangedHandler(AvailabilityChangedHandler handler) { Q_UNUSED(handler); }
+
     virtual bool isAvailable() const { return true; }
+
     virtual QtAudio::State state() const = 0;
     virtual QAudio::Error error() const = 0;
     virtual void start(QIODevice *source) = 0;

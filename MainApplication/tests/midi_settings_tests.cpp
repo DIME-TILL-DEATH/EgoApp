@@ -32,6 +32,7 @@ private:
     }
 
 private slots:
+
     void init()
     {
         m_workspace = std::make_unique<QTemporaryDir>();

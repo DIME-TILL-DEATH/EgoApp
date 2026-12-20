@@ -43,6 +43,7 @@ private:
     }
 
 private slots:
+
     void startsWithoutSelectionAndNavigatesInBothDirections()
     {
         QObject *list = nullptr;

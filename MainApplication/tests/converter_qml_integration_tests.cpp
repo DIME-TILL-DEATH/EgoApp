@@ -22,6 +22,7 @@ class ConverterQmlIntegrationTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void outputFormatControlsReachCoreAndLegacySettingsAreRestored()
     {
         QTemporaryDir home;

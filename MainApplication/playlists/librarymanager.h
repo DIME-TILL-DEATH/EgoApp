@@ -28,7 +28,9 @@ public:
     explicit LibraryManager(QObject *parent = nullptr);
 
     LibraryContentModel *contentModel() { return &m_contentModel; }
+
     LibraryContentProxyModel *proxyModel() { return &m_proxyModel; }
+
     QString workspacePath() const;
 
     void setWorkspacePath(const QString &workspacePath);

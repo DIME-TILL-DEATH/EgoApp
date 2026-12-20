@@ -97,7 +97,7 @@ Item {
         applyingExpansionState = true;
         _treeView.collapseRecursively(0);
         var paths = expandedFolderPaths.slice();
-        paths.sort(function(left, right) {
+        paths.sort(function (left, right) {
             return left.split("/").length - right.split("/").length;
         });
         for (var i = 0; i < paths.length; ++i) {
@@ -247,13 +247,18 @@ Item {
                         event.accepted = true;
                 }
 
-                columnWidthProvider: function(column) {
+                columnWidthProvider: function (column) {
                     switch (column) {
-                    case 0: return Math.max(240, width - 360);
-                    case 1: return 80;
-                    case 2: return 100;
-                    case 3: return 180;
-                    default: return 0;
+                    case 0:
+                        return Math.max(240, width - 360);
+                    case 1:
+                        return 80;
+                    case 2:
+                        return 100;
+                    case 3:
+                        return 180;
+                    default:
+                        return 0;
                     }
                 }
 

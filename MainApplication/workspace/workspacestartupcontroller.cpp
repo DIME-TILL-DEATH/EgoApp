@@ -5,6 +5,7 @@
 #include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 #include <utility>
+
 WorkspaceStartupController::WorkspaceStartupController(UiCoreSettingsStore &settings, UiCoreWorkspaceFileSystem &fs,
                                                        PlaylistService &playlists, SdContentModel &sd,
                                                        UiCoreWorkspaceDiscovery *discovery,
@@ -17,6 +18,7 @@ WorkspaceStartupController::WorkspaceStartupController(UiCoreSettingsStore &sett
 {
     connectDiscoveryWatcher();
 }
+
 WorkspaceStartupController::WorkspaceStartupController(UiCoreSettingsStore &settings, UiCoreWorkspaceFileSystem &fs,
                                                        PlaylistService &playlists, SdContentModel &sd,
                                                        std::unique_ptr<UiCoreWorkspaceDiscovery> discovery,
@@ -31,6 +33,7 @@ WorkspaceStartupController::WorkspaceStartupController(UiCoreSettingsStore &sett
 {
     connectDiscoveryWatcher();
 }
+
 WorkspaceStartupController::~WorkspaceStartupController()
 {
     disconnect(&m_discoveryWatcher, nullptr, this, nullptr);
@@ -38,6 +41,7 @@ WorkspaceStartupController::~WorkspaceStartupController()
     if (m_access)
         m_access->releaseCurrentAccess();
 }
+
 WorkspaceStartupController::Result WorkspaceStartupController::initialize()
 {
     Result result;
@@ -100,6 +104,7 @@ WorkspaceStartupController::Result WorkspaceStartupController::initialize()
         clearDiscoveryResult();
     return result;
 }
+
 void WorkspaceStartupController::setWorkspace(const QUrl &url)
 {
     if (workspaceAccessRequiresAuthorization())
@@ -107,6 +112,7 @@ void WorkspaceStartupController::setWorkspace(const QUrl &url)
     else
         activateWorkspaceSelection(url);
 }
+
 void WorkspaceStartupController::selectDiscoveredWorkspace(const QString &path)
 {
     if (path.isEmpty())
@@ -116,6 +122,7 @@ void WorkspaceStartupController::selectDiscoveredWorkspace(const QString &path)
     else
         activateWorkspaceSelection(QUrl::fromLocalFile(path));
 }
+
 void WorkspaceStartupController::requestWorkspaceSelection(const QString &suggested)
 {
     if (!workspaceAccessRequiresAuthorization())
@@ -135,6 +142,7 @@ void WorkspaceStartupController::requestWorkspaceSelection(const QString &sugges
     }
     activateWorkspaceSelection(QUrl::fromLocalFile(access.workspacePath), access.bookmark);
 }
+
 void WorkspaceStartupController::activateWorkspaceSelection(const QUrl &url, const QByteArray &bookmark)
 {
     const Result result = m_coordinator->setWorkspace(url, bookmark);
@@ -153,18 +161,22 @@ void WorkspaceStartupController::activateWorkspaceSelection(const QUrl &url, con
     clearDiscoveryResult();
     emit workspaceActivated(result.loadIssues);
 }
+
 QString WorkspaceStartupController::workspacePath() const
 {
     return m_coordinator->workspacePath();
 }
+
 bool WorkspaceStartupController::workspaceSelectionRequired() const
 {
     return m_selectionRequired;
 }
+
 bool WorkspaceStartupController::workspaceAccessRequiresAuthorization() const
 {
     return m_access && m_access->requiresPersistentAccess();
 }
+
 QVariantList WorkspaceStartupController::workspaceCandidates() const
 {
     QVariantList result;
@@ -174,23 +186,28 @@ QVariantList WorkspaceStartupController::workspaceCandidates() const
                                     { QStringLiteral("rootPath"), candidate.rootPath } });
     return result;
 }
+
 bool WorkspaceStartupController::workspaceDiscoveryIncomplete() const
 {
     return m_discoveryResult.completeness != WorkspaceDiscoveryCompleteness::Complete;
 }
+
 bool WorkspaceStartupController::workspaceDiscoveryInProgress() const
 {
     return m_discoveryInProgress;
 }
+
 bool WorkspaceStartupController::workspaceDiscoveryHasInvalidCandidates() const
 {
     return !m_discoveryResult.invalidWorkspaceVolumes.isEmpty() || !m_discoveryResult.invalidMarkerVolumes.isEmpty();
 }
+
 void WorkspaceStartupController::retryWorkspaceDiscovery()
 {
     if (m_selectionRequired)
         startWorkspaceDiscovery();
 }
+
 void WorkspaceStartupController::startWorkspaceDiscovery()
 {
     if (m_discoveryInProgress || !m_discovery)
@@ -208,6 +225,7 @@ void WorkspaceStartupController::startWorkspaceDiscovery()
                                    QtConcurrent::run([discovery] { return discovery->discover(); }));
                        });
 }
+
 void WorkspaceStartupController::connectDiscoveryWatcher()
 {
     connect(&m_discoveryWatcher, &QFutureWatcher<WorkspaceDiscoveryResult>::finished, this,
@@ -220,6 +238,7 @@ void WorkspaceStartupController::connectDiscoveryWatcher()
                 emit workspaceDiscoveryChanged();
             });
 }
+
 void WorkspaceStartupController::applyWorkspaceDiscoveryResult(WorkspaceDiscoveryResult result)
 {
     m_discoveryResult = std::move(result);
@@ -240,6 +259,7 @@ void WorkspaceStartupController::applyWorkspaceDiscoveryResult(WorkspaceDiscover
     }
     m_discoveryResult.candidates = std::move(valid);
 }
+
 void WorkspaceStartupController::clearDiscoveryResult()
 {
     if (m_discoveryResult.candidates.isEmpty() && m_discoveryResult.invalidWorkspaceVolumes.isEmpty()
@@ -249,6 +269,7 @@ void WorkspaceStartupController::clearDiscoveryResult()
     m_discoveryResult = {};
     emit workspaceDiscoveryChanged();
 }
+
 void WorkspaceStartupController::resetSavedWorkspace()
 {
     m_settingsStore.remove(QStringLiteral("workspace_path"));

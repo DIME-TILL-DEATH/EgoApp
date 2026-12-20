@@ -9,6 +9,7 @@ class SettingsStoreTests final : public QObject
     Q_OBJECT
 
 private slots:
+
     void readsCallerDefaultWhenKeyIsMissing()
     {
         QTemporaryDir directory;

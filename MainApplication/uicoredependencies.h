@@ -101,7 +101,9 @@ public:
     virtual ~UiCoreWorkspaceFileSystem() = default;
 
     virtual bool isDirectory(const QString &path) const { return QFileInfo(path).isDir(); }
+
     virtual bool isReadable(const QString &path) const { return QDir(path).isReadable(); }
+
     virtual WorkspaceMarkerInspection inspectWorkspaceMarker(const QString &rootPath) const
     {
         const QDir root(rootPath);

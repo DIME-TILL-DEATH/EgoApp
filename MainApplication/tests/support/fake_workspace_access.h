@@ -24,7 +24,9 @@ public:
     }
 
     void commitPendingAccess() override { ++commitCalls; }
+
     void discardPendingAccess() override { ++discardCalls; }
+
     void releaseCurrentAccess() override { ++releaseCalls; }
 
     bool required { true };

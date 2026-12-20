@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QVariantList>
 #include <memory>
+
 class WorkspaceStartupController final : public QObject
 {
     Q_OBJECT

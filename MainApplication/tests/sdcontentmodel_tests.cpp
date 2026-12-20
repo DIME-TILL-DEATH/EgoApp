@@ -249,6 +249,7 @@ private:
     }
 
 private slots:
+
     void proxyModelIsDetachedUntilWorkspaceIsConfigured()
     {
         SdContentModel model;
@@ -291,7 +292,6 @@ private slots:
         QCOMPARE(model.nameFilters(), (QStringList { QStringLiteral("*.wav"), QStringLiteral("*.mid") }));
     }
 
-
     void treePresentationRolesMapThroughProxyAndExposeAllColumns()
     {
         QTemporaryDir workspace;
@@ -316,12 +316,10 @@ private slots:
 
         const QModelIndex trackIndex = proxyIndexForPath(model, trackPath);
         const QModelIndex sourceIndex = model.sdProxyModel()->mapToSource(trackIndex);
-        const QList<QPair<int, int>> roles {
-            { SdContentModel::NameRole, 0 },
-            { SdContentModel::SizeRole, 1 },
-            { SdContentModel::TypeRole, 2 },
-            { SdContentModel::ModifiedRole, 3 }
-        };
+        const QList<QPair<int, int>> roles { { SdContentModel::NameRole, 0 },
+                                             { SdContentModel::SizeRole, 1 },
+                                             { SdContentModel::TypeRole, 2 },
+                                             { SdContentModel::ModifiedRole, 3 } };
         const QHash<int, QByteArray> roleNames = model.sdProxyModel()->roleNames();
         QCOMPARE(roleNames.value(SdContentModel::NameRole), QByteArray("managerItemName"));
         QCOMPARE(roleNames.value(SdContentModel::SizeRole), QByteArray("managerItemSizeText"));
@@ -331,14 +329,18 @@ private slots:
 
         for (const auto &[role, column] : roles)
         {
-            const QString expected = model.QFileSystemModel::data(sourceIndex.siblingAtColumn(column), Qt::DisplayRole).toString();
+            const QString expected =
+                    model.QFileSystemModel::data(sourceIndex.siblingAtColumn(column), Qt::DisplayRole).toString();
             QVERIFY(!expected.isEmpty());
             QCOMPARE(model.sdProxyModel()->data(trackIndex, role).toString(), expected);
         }
 
-        QCOMPARE(model.sdProxyModel()->data(trackIndex, SdContentModel::NameRole).toString(), QStringLiteral("track.wav"));
+        QCOMPARE(model.sdProxyModel()->data(trackIndex, SdContentModel::NameRole).toString(),
+                 QStringLiteral("track.wav"));
         QVERIFY(!model.sdProxyModel()->data(trackIndex, SdContentModel::IsDirectoryRole).toBool());
-        QVERIFY(model.sdProxyModel()->data(proxyIndexForPath(model, artistPath), SdContentModel::IsDirectoryRole).toBool());
+        QVERIFY(model.sdProxyModel()
+                        ->data(proxyIndexForPath(model, artistPath), SdContentModel::IsDirectoryRole)
+                        .toBool());
     }
 
     void pathForIndexReturnsStableFilesystemPathForProxyIndexes()
@@ -375,10 +377,14 @@ private slots:
 
         SdContentModel model;
         model.setWorkspace(QDir(workspace.path()));
-        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("Alpha"))).isValid(), 5000);
-        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("Zulu"))).isValid(), 5000);
-        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("a-track.wav"))).isValid(), 5000);
-        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("z-track.wav"))).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("Alpha"))).isValid(),
+                                 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("Zulu"))).isValid(),
+                                 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+                proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("a-track.wav"))).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+                proxyIndexForPath(model, QDir(songsPath).filePath(QStringLiteral("z-track.wav"))).isValid(), 5000);
 
         const QModelIndex songsIndex = proxyIndexForPath(model, songsPath);
         QStringList actualNames;
@@ -387,8 +393,9 @@ private slots:
             const QModelIndex child = model.sdProxyModel()->index(row, 0, songsIndex);
             actualNames.append(model.sdProxyModel()->data(child, SdContentModel::NameRole).toString());
         }
-        QCOMPARE(actualNames, (QStringList { QStringLiteral("Alpha"), QStringLiteral("Zulu"),
-                                             QStringLiteral("a-track.wav"), QStringLiteral("z-track.wav") }));
+        QCOMPARE(actualNames,
+                 (QStringList { QStringLiteral("Alpha"), QStringLiteral("Zulu"), QStringLiteral("a-track.wav"),
+                                QStringLiteral("z-track.wav") }));
     }
 
     void deleteObjectRefusesTargetsOutsideWorkspaceWhenSongsRootIsSymlink()

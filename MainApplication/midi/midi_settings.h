@@ -5,6 +5,7 @@
 #include <QString>
 #include <QVariantList>
 #include "midi_settings_file.h"
+
 class MidiSettingsController final : public QObject
 {
     Q_OBJECT

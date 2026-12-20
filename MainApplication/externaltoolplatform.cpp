@@ -36,14 +36,19 @@ public:
         return Platform::Other;
 #endif
     }
+
     QString applicationDirPath() const override { return QCoreApplication::applicationDirPath(); }
+
     QString writableLocation(Location l) const override
     {
         return QStandardPaths::writableLocation(l == Location::AppLocalData ? QStandardPaths::AppLocalDataLocation
                                                                             : QStandardPaths::TempLocation);
     }
+
     QString systemLocale() const override { return QLocale().name(); }
+
     bool fileExists(const QString &p) const override { return QFileInfo::exists(p); }
+
     bool copyFile(const QString &src, const QString &dst, QString *error) override
     {
         QFile in(src);
@@ -99,6 +104,7 @@ public:
         }
         return true;
     }
+
     bool openLocalFile(const QString &p, QString *error) override
     {
         if (QDesktopServices::openUrl(QUrl::fromLocalFile(p)))
@@ -107,6 +113,7 @@ public:
             *error = QStringLiteral("The operating system rejected the file URL");
         return false;
     }
+
     bool openAndroidFile(const QString &name, QString *error) override
     {
 #ifdef Q_OS_ANDROID
@@ -130,6 +137,7 @@ public:
         return false;
 #endif
     }
+
     bool startDetached(const QString &program, const QStringList &args, const QString &wd, bool removeLd,
                        QString *error) override
     {
@@ -152,6 +160,7 @@ public:
     }
 };
 }
+
 std::unique_ptr<ExternalToolPlatform> createQtExternalToolPlatform()
 {
     return std::make_unique<QtExternalToolPlatform>();

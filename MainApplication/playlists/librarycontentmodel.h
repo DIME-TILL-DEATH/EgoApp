@@ -80,9 +80,11 @@ public:
     Q_INVOKABLE QModelIndexList allIndexes() const;
 signals:
     void filterStringChanged();
+
 protected:
     bool filterAcceptsRow(int row, const QModelIndex &parent) const override;
     bool lessThan(const QModelIndex &left, const QModelIndex &right) const override;
+
 private:
     QString m_filterString;
     bool subtreeMatches(const QModelIndex &index) const;

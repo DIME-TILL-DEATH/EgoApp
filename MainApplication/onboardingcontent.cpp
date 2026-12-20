@@ -11,8 +11,7 @@ namespace
 QString normalizedLanguageCode(const QString &languageCode)
 {
     const QString normalized = languageCode.trimmed().toLower().left(2);
-    if (normalized == QStringLiteral("ru") || normalized == QStringLiteral("it")
-        || normalized == QStringLiteral("de"))
+    if (normalized == QStringLiteral("ru") || normalized == QStringLiteral("it") || normalized == QStringLiteral("de"))
         return normalized;
     return QStringLiteral("en");
 }
