@@ -7,16 +7,16 @@
 
 ## Current engineering focus
 
-Unify application color-scheme selection and palette propagation across Qt Quick Controls and custom QML components. The application must consistently follow the active system light/dark color scheme on supported platforms, with a single application-level source of palette colors. Avoid per-component platform checks or independent system-palette lookups.
+The main application uses Fusion for both Qt Widgets and Qt Quick Controls. Fusion follows the active system palette, and custom QML components use the palette of their containing `ApplicationWindow` or control rather than independent `SystemPalette` instances. The application tour card and its controls receive the main window palette explicitly; the Library drag preview and playlist selection states use their owning control palette.
 
-The Windows `Qt.labs.platform.MenuBar` fallback is a separate Qt Widgets/native-platform boundary. Preserve the native macOS menu. Change menu styling only if it can be done without compromising native macOS behavior; otherwise keep that work explicitly out of the current implementation.
+The Windows `Qt.labs.platform.MenuBar` fallback is rendered through Qt Widgets and therefore uses the Fusion Widgets style. The native macOS menu remains platform-rendered.
+
+A QML integration test verifies that the application tour background and text colors track live changes to the owning window palette.
 
 Next actions:
-- Establish the application color scheme before QML engine/component creation and ensure Qt Quick Controls use it consistently.
-- Replace component-local/system palette access where it bypasses the application palette; make the application tour card use the same palette as the main window.
-- Audit custom QML colors and palette usage for inconsistent sources; retain semantic colors only where they represent status/meaning rather than theme.
-- Add focused regression coverage for the application color-scheme/palette contract without asserting static QML layout or exact presentation details.
-- Validate on Windows Qt 6.12 and macOS Qt 6.7 through CI; inspect runtime behavior where CI can provide evidence.
+- Review the Windows Qt 6.12, macOS Qt 6.7, and Linux CI results; resolve any build or integration-test failures.
+- Verify light and dark appearance on Windows, especially the inactive MEDIA / SONGS tab, menu bar fallback, and application tour.
+- If the Windows menu fallback still does not follow the application palette consistently, isolate that platform boundary without changing the native macOS menu.
 
 The MVC boundary review remains the next separate workstream described in [ROADMAP.md](docs/ROADMAP.md).
 
