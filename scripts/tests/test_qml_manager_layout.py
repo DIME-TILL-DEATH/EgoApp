@@ -108,7 +108,7 @@ class ManagerLayoutTests(unittest.TestCase):
                 self.assertNotIn("delegate: TreeViewDelegate", source)
         self.assertRegex(
             library,
-            r"columnWidthProvider:\\s*function\\s*\\(\\s*column\\s*\\)\\s*\\{\\s*return\\s+width\\s*;\\s*\\}",
+            r"columnWidthProvider:\s*function\s*\(\s*column\s*\)\s*\{\s*return\s+width\s*;\s*\}",
         )
         self.assertIn("case 0: return Math.max(240, width - 360)", sd)
         self.assertIn("case 3: return 180", sd)
