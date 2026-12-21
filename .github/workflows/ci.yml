@@ -4,6 +4,7 @@ on:
   push:
     branches: [dev, master]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -375,6 +376,8 @@ jobs:
 
 
   windows-arm64:
+    # Keep ARM64 validation available on demand; it is not part of routine CI.
+    if: github.event_name == 'workflow_dispatch'
     name: Windows 11 ARM64 / Qt 6.12.1
     runs-on: windows-11-arm
     timeout-minutes: 90

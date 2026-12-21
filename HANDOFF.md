@@ -7,25 +7,18 @@
 
 ## Current engineering focus
 
-The legacy WAV converter uses the same Fusion-based system-palette path as the main application: Qt Widgets and Qt Quick Controls both use Fusion, so standard controls and palette-aware QML surfaces follow the active light/dark palette.
+Routine CI excludes Windows ARM64 because its native validation job materially exceeds the duration of every supported-platform job. ARM64 build, test, and installer validation remain available through manual workflow dispatch. Windows ARM64 is experimental and is not a supported user platform.
 
-The main application uses Fusion for both Qt Widgets and Qt Quick Controls. Fusion follows the active system palette, and custom QML components use the palette of their containing `ApplicationWindow` or control rather than independent `SystemPalette` instances. The application tour card and its controls receive the main window palette explicitly; the Library drag preview and playlist selection states use their owning control palette.
+The CI comparison is based on completed run #2735: ARM64 took 14m44s; the longest non-ARM64 job (macOS 15 Intel) took 9m23s. The ARM64 job therefore exceeds the 5% allowance by about 4m53s. It serializes SoX library generation, Debug build/tests, and Release installer compilation; the x64 test and release builds run as separate jobs. The ARM64 Visual Studio generator does not use CMake's compiler-launcher cache, so the existing ccache arguments do not accelerate it.
 
-The application uses the native `Qt.labs.platform.MenuBar` on macOS and the Qt Quick Controls `MenuBar` on Windows and Linux. The non-macOS menu is attached through `ApplicationWindow.menuBar` and uses the same Fusion palette path as the rest of the Quick Controls UI.
+## Next action
 
-A QML integration test verifies that the main menu is attached to the appropriate window API on each platform. Another test verifies that the application tour background and text colors track live changes to the owning window palette.
-
-Next actions:
-- Review CI results for the platform-specific menu split.
-- Verify light and dark appearance on Windows, including the menu bar and its popup menus; confirm that the native macOS menu remains unchanged.
-
-The MVC boundary review remains the next separate workstream described in [ROADMAP.md](docs/ROADMAP.md).
+Review the CI workflow change and its checks. Use manual workflow dispatch when native Windows ARM64 validation is needed.
 
 ## Working constraints
 
 - Preserve user data and existing file-format/path contracts.
 - Keep filesystem and domain logic in C++ services/models rather than QML.
 - Respect Qt Model/View index and notification contracts.
-- Keep selection, expansion, and navigation state in the view/controller layer.
 - Keep tests focused on backend invariants, state transitions, model/view contracts, and collaboration between objects. Do not test exact UI wording, translations, formatting, static QML layout, or source-code text.
 - Group related changes into coherent commits and follow the repository branch/PR workflow in `AGENTS.md`.
