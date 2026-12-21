@@ -10,6 +10,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QQuickStyle>
+#include <QStyle>
 #include <QUrl>
 
 #include "core.h"
