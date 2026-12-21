@@ -78,18 +78,28 @@ ApplicationWindow {
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
 
-    menuBar: MainMenu {
-        id: _mainMenu
-        visible: Qt.platform.os !== "osx"
+    menuBar: _quickMainMenuLoader.item
+
+    Loader {
+        id: _quickMainMenuLoader
+        active: Qt.platform.os !== "osx"
+        sourceComponent: Component {
+            MainMenu {}
+        }
     }
 
-    MacOSMainMenu {
-        id: _macOSMainMenu
-        window: Qt.platform.os === "osx" ? _mainWindow : null
+    Loader {
+        id: _macOSMainMenuLoader
+        active: Qt.platform.os === "osx"
+        sourceComponent: Component {
+            MacOSMainMenu {
+                window: _mainWindow
+            }
+        }
     }
 
     Connections {
-        target: Qt.platform.os === "osx" ? _macOSMainMenu : _mainMenu
+        target: Qt.platform.os === "osx" ? _macOSMainMenuLoader.item : _quickMainMenuLoader.item
 
         function onFindEgoGigSdCardRequested() {
             _workspaceDiscoveryDialog.openForDiscovery();

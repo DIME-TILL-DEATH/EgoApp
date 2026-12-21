@@ -10,8 +10,12 @@ ApplicationWindow {
     visible: true
 
     property bool mainMenuAttachedToRoot: Qt.platform.os === "osx"
-                                          ? nativeMainMenu.window === root
-                                          : menuBar === mainMenu
+                                          ? _nativeMainMenuLoader.item !== null
+                                                    && _nativeMainMenuLoader.item.window === root
+                                                    && _quickMainMenuLoader.item === null
+                                          : _quickMainMenuLoader.item !== null
+                                                    && menuBar === _quickMainMenuLoader.item
+                                                    && _nativeMainMenuLoader.item === null
 
     property var uiCore: UiCore
     property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
@@ -33,15 +37,26 @@ ApplicationWindow {
     property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
     property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
-    menuBar: MainMenu {
-        id: mainMenu
-        objectName: "mainMenu"
-        visible: Qt.platform.os !== "osx"
+    menuBar: _quickMainMenuLoader.item
+
+    Loader {
+        id: _quickMainMenuLoader
+        active: Qt.platform.os !== "osx"
+        sourceComponent: Component {
+            MainMenu {
+                objectName: "mainMenu"
+            }
+        }
     }
 
-    MacOSMainMenu {
-        id: nativeMainMenu
-        window: Qt.platform.os === "osx" ? root : null
+    Loader {
+        id: _nativeMainMenuLoader
+        active: Qt.platform.os === "osx"
+        sourceComponent: Component {
+            MacOSMainMenu {
+                window: root
+            }
+        }
     }
 
     MidiSettingsWindow {
