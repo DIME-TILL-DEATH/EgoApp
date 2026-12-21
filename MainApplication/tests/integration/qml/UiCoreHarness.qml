@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Window
 import EgoApp
 
 ApplicationWindow {
@@ -35,27 +34,6 @@ ApplicationWindow {
     property bool discoveryManualButtonVisible: discoveryDialog.manualButtonVisible
     property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
     property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
-
-    menuBar: Qt.platform.os === "osx" ? null : _mainMenuLoader.item
-
-    Loader {
-        id: _mainMenuLoader
-        sourceComponent: Qt.platform.os === "osx" ? nativeMenuComponent : quickMenuComponent
-    }
-
-    Component {
-        id: quickMenuComponent
-        MainMenu {
-            objectName: "mainMenu"
-        }
-    }
-
-    Component {
-        id: nativeMenuComponent
-        MacOSMainMenu {
-            window: root
-        }
-    }
 
     MidiSettingsWindow {
         id: midiSettingsWindow
