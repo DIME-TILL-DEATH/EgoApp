@@ -24,7 +24,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Concurrent LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Concurrent LinguistTools)
 
 qt6_add_resources(RCC_FILES
     "qml.qrc"
@@ -58,6 +58,7 @@ qt_add_resources(${WAVCONVERTER_TARGET} "wavconverter_translations"
 target_link_libraries(${WAVCONVERTER_TARGET} PRIVATE
     Qt6::Core
     Qt6::Gui
+    Qt6::Widgets
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::Qml

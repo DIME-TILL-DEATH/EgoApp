@@ -1,57 +1,16 @@
 # Platform support
 
-CI compilation is not proof of runtime support. Supported OS baselines remain owner-defined.
+This document describes current platform constraints and support evidence.
 
-## Application languages
+## Qt and operating-system baselines
 
-The main application offers English, Russian, Italian, and German language options. The language can be selected in Interface → Language; System default follows the operating-system locale for these languages and falls back to English otherwise. The selected preference is persisted across launches. The application tour and in-app changelog are localized in all four languages.
+- The main application uses Qt 6.7 or newer.
+- Windows uses Qt 6.12; macOS uses Qt 6.7; Linux uses Qt 6.12.
+- The minimum supported operating systems are Windows 10 1809, macOS 11, and Ubuntu 22.04.
 
-## Build tools
+## System appearance
 
-- The project-wide minimum is CMake 3.25. This applies to every supported Qt configuration, including Qt 6.7. A newer CMake is backward-compatible with the project's declared CMake 3.25 baseline.
-- CI pins CMake 3.25.2 for Linux Qt 6.11 and Qt 6.12 jobs; other runners must provide CMake 3.25 or newer.
-
-## Target matrix
-
-| Target | Qt used in CI | Minimum / baseline OS | Status |
-|---|---:|---|---|
-| macOS | 6.7.3 | macOS 11 | Build/tests in CI; Standalone and App Store packaging paths |
-| Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 25 Qt Test targets, and Release installer compilation pass in CI |
-| Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
-
-## Windows
-
-- Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are out of scope.
-- Windows x64 minimum remains Windows 10 1809.
-- ARM64 targets Windows 11 ARM64 and remains experimental. Native compilation, automated tests, and installer compilation are covered by CI.
-- ARM64 CI uses the native `windows-11-arm` runner, Qt `win64_msvc2022_arm64`, and the MSVC v143 toolset.
-- The x64 and ARM64 VC++ redistributables are tracked under `deploy_windows/release/`; their signatures, versions, and hashes are verified in CI. The matching redistributable is staged into each installer payload.
-
-## macOS
-
-- Qt 6.7.3 is used in CI; macOS 11 is the minimum target.
-- Keep `CMAKE_OSX_DEPLOYMENT_TARGET`, `LSMinimumSystemVersion`, and binary verification aligned.
-- Before signing or packaging, run `python scripts/check_macos_universal_app.py path/to/EgoGIG.app`. It recursively checks Mach-O images and embedded `.a` archives under `Contents` with `lipo -archs`, and fails unless each contains both `arm64` and `x86_64`. It requires macOS command-line tools `file` and `lipo`; it checks CPU slices only, not signing, deployment-target compatibility, or runtime behavior.
-- App Store and Standalone packaging have different signing identities and entitlements. Do not place certificates, provisioning profiles, or notarization credentials in CI.
-- The App Store bundle is explicitly marked with `EgoGIGDistribution=AppStore` before signing; the Standalone bundle retains `Standalone`. The App Store entitlement set includes `com.apple.security.files.bookmarks.app-scope`.
-- App Store workspace selection uses a native `NSOpenPanel`, app-scoped security bookmarks, stale-bookmark refresh, and a scope retained for the active workspace.
-- Standalone uses ordinary filesystem access and does not require security-scoped bookmarks.
-- Standalone notarization is a manual owner workflow documented in `deploy_mac/Standalone/manual_notarization.md`.
-
-## Application menu integration
-
-- The main QML menu uses `Qt.labs.platform.MenuBar`, available with the project's Qt 6.7.3 macOS baseline. The application uses `QApplication` to support the Qt Widgets fallback provided by Qt Labs Platform; the rest of the interface remains Qt Quick/QML.
-- macOS uses the native system menu bar. Windows keeps the menu in the application window. Linux can use a global menu only on desktop environments that expose the supported global D-Bus menu integration; otherwise the menu remains in the application window.
-- Qt Labs Platform is an experimental Qt API. CI verifies compilation and QML integration, but does not establish manual runtime behavior on every desktop environment.
-
-## Linux
-
-- Ubuntu 22.04 is the minimum distribution baseline.
-- Qt 6.12 requires CMake 3.25+; Qt 6.11 requires CMake 3.22+.
-- Release packaging requires `cqtdeployer`, Qt `qmake`, `tar`, and `dpkg-deb`; missing tools fail configuration.
-- Linux Release artifacts (`EgoGIG.tar.gz` and `EgoGIG.deb`) are staged in the repository-level `deploy_linux/` directory, independent of the CMake build directory.
-- CI verifies TAR archive layout and DEB metadata (`Package: egogig`, `Architecture: amd64`) at that location.
+The main application and legacy WAV converter use the Fusion style for Qt Widgets and Qt Quick Controls. Fusion consumes the active system palette so standard controls and palette-aware QML surfaces follow the operating system's light or dark appearance.
 
 ## Legacy WAV converter dependencies
 
@@ -59,15 +18,3 @@ The main application offers English, Russian, Italian, and German language optio
 - The repository contains SoX binaries for Linux, macOS, Android ABIs, and Windows x64. Windows ARM64 libraries are generated by `scripts/build_sox_arm64.ps1`; that script pins SoX 14.4.2 and verifies the resulting ARM64 COFF objects. The generated ARM64 directory is not itself a tracked source artifact.
 - The tracked Linux `libsox.so` is ELF x86_64 only; converter CMake rejects other Linux architectures at configure time instead of allowing an architecture-mismatched link. The tracked macOS `libsox.a` is checked with `lipo -verify_arch` against the configured `CMAKE_OSX_ARCHITECTURES`; current CI verifies and tests the Intel x86_64 slice. An Apple Silicon runtime build is not in the CI matrix.
 - iOS has no tracked SoX library and the legacy converter target is rejected at configure time.
-
-## CI
-
-The source of truth is `.github/workflows/ci.yml`.
-
-- The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
-- The Debug test matrix runs 25 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022. Linux C/C++ compilation uses a persistent `ccache` cache; macOS uses the native compiler without ccache because the Homebrew-based cache setup failed on its dependency installation. Build jobs request four parallel compile tasks. Windows currently uses the Visual Studio generator, for which CMake's compiler-launcher cache integration is not enabled.
-- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 25 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. It uses four parallel build tasks; the Visual Studio generator currently does not use the CMake compiler-launcher cache.
-- The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
-- The CI workflow runs on pushes to `dev` and on pull-request events; pushes to topic branches do not start a second, duplicate workflow run. Compiler outputs are cached between Ubuntu runs; macOS caching is disabled.
-- macOS signing/package generation remains owner-local. The universal-bundle checker's unit tests are part of the repository tooling test suite with mocked `file`/`lipo` commands; inspecting a real packaged `.app` remains a manual macOS step.
-- CI does not test translation wording/catalog completeness, source formatting, or static QML layout. Translation catalogs are synchronized as part of the build; formatters are run as a development task, not as a test suite.

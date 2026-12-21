@@ -7,6 +7,8 @@
 
 ## Current engineering focus
 
+The legacy WAV converter uses the same Fusion-based system-palette path as the main application: Qt Widgets and Qt Quick Controls both use Fusion, so standard controls and palette-aware QML surfaces follow the active light/dark palette.
+
 The main application uses Fusion for both Qt Widgets and Qt Quick Controls. Fusion follows the active system palette, and custom QML components use the palette of their containing `ApplicationWindow` or control rather than independent `SystemPalette` instances. The application tour card and its controls receive the main window palette explicitly; the Library drag preview and playlist selection states use their owning control palette.
 
 The application uses the native `Qt.labs.platform.MenuBar` on macOS and the Qt Quick Controls `MenuBar` on Windows and Linux. The non-macOS menu is attached through `ApplicationWindow.menuBar` and uses the same Fusion palette path as the rest of the Quick Controls UI.
