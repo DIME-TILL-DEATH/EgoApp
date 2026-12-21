@@ -442,6 +442,10 @@
         PROPERTIES QT_RESOURCE_ALIAS MainMenu.qml
     )
     set_source_files_properties(
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MacOSMainMenu.qml
+        PROPERTIES QT_RESOURCE_ALIAS MacOSMainMenu.qml
+    )
+    set_source_files_properties(
         ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MidiSettingsWindow.qml
         PROPERTIES QT_RESOURCE_ALIAS MidiSettingsWindow.qml
     )
@@ -488,6 +492,7 @@
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/ApplicationTour.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppGlobals.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MainMenu.qml
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MacOSMainMenu.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceDiscoveryDialog.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MidiSettingsWindow.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/PlaylistManagerDialog.qml
