@@ -422,28 +422,12 @@
         PROPERTIES QT_RESOURCE_ALIAS UiCoreHarness.qml
     )
     set_source_files_properties(
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/qml/ApplicationThemeHarness.qml
-        PROPERTIES QT_RESOURCE_ALIAS ApplicationThemeHarness.qml
-    )
-    set_source_files_properties(
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/ApplicationTour.qml
-        PROPERTIES QT_RESOURCE_ALIAS ApplicationTour.qml
-    )
-    set_source_files_properties(
         ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceDiscoveryDialog.qml
         PROPERTIES QT_RESOURCE_ALIAS WorkspaceDiscoveryDialog.qml
     )
     set_source_files_properties(
         ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppGlobals.qml
         PROPERTIES QT_RESOURCE_ALIAS AppGlobals.qml QT_QML_SINGLETON_TYPE TRUE
-    )
-    set_source_files_properties(
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MainMenu.qml
-        PROPERTIES QT_RESOURCE_ALIAS MainMenu.qml
-    )
-    set_source_files_properties(
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MacOSMainMenu.qml
-        PROPERTIES QT_RESOURCE_ALIAS MacOSMainMenu.qml
     )
     set_source_files_properties(
         ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MidiSettingsWindow.qml
@@ -488,11 +472,7 @@
         OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml-integration/EgoApp"
         QML_FILES
             integration/qml/UiCoreHarness.qml
-            integration/qml/ApplicationThemeHarness.qml
-            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/ApplicationTour.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppGlobals.qml
-            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MainMenu.qml
-            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MacOSMainMenu.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceDiscoveryDialog.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MidiSettingsWindow.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/PlaylistManagerDialog.qml
@@ -639,6 +619,7 @@
                 Qt6::Core
                 Qt6::Concurrent
                 Qt6::Test
+                Qt6::Widgets
                 Qt6::Quick
                 Qt6::Qml
                 Qt6::QuickControls2

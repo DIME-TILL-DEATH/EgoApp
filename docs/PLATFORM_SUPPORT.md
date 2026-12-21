@@ -17,14 +17,14 @@ The main application offers English, Russian, Italian, and German language optio
 |---|---:|---|---|
 | macOS | 6.7.3 | macOS 11 | Build/tests in CI; Standalone and App Store packaging paths |
 | Windows x64 | 6.12.1 | Windows 10 1809 | Build/tests and installer compilation in CI; generated Release staging is written to repository-level `deploy_windows/` |
-| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; native build, all 25 Qt Test targets, and Release installer compilation pass in CI |
+| Windows ARM64 | 6.12.1 | Windows 11 ARM64 | Experimental; not a supported user platform; validation is manual via workflow dispatch |
 | Linux | 6.12.1 | Ubuntu 22.04 | Build/tests and TAR/DEB packaging checks in CI; Release artifacts are staged in repository-level `deploy_linux/` |
 
 ## Windows
 
 - Windows 7, Windows 8/8.1, and Windows 10 versions earlier than 1809 are out of scope.
 - Windows x64 minimum remains Windows 10 1809.
-- ARM64 targets Windows 11 ARM64 and remains experimental. Native compilation, automated tests, and installer compilation are covered by CI.
+- ARM64 targets Windows 11 ARM64 and remains experimental, not a supported user platform. Native compilation, automated tests, and installer compilation are available through manual workflow dispatch; ARM64 is excluded from routine push and pull-request CI.
 - ARM64 CI uses the native `windows-11-arm` runner, Qt `win64_msvc2022_arm64`, and the MSVC v143 toolset.
 - The x64 and ARM64 VC++ redistributables are tracked under `deploy_windows/release/`; their signatures, versions, and hashes are verified in CI. The matching redistributable is staged into each installer payload.
 
@@ -68,7 +68,7 @@ The source of truth is `.github/workflows/ci.yml`.
 
 - The test matrix runs `egogig_mainapp_lupdate` before compiling test targets so the main-application `.ts` catalogs are refreshed from C++ and QML sources.
 - The Debug test matrix runs 25 Qt Test targets on Ubuntu 22.04, macOS 15 Intel, and Windows Server 2022. Linux C/C++ compilation uses a persistent `ccache` cache; macOS uses the native compiler without ccache because the Homebrew-based cache setup failed on its dependency installation. Build jobs request four parallel compile tasks. Windows currently uses the Visual Studio generator, for which CMake's compiler-launcher cache integration is not enabled.
-- The native Windows 11 ARM64 job builds SoX 14.4.2, runs all 25 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. It uses four parallel build tasks; the Visual Studio generator currently does not use the CMake compiler-launcher cache.
+- The Windows 11 ARM64 job is available only through manual workflow dispatch. It builds SoX 14.4.2, runs all 25 Debug/CTest targets including the SoX resampler integration suite, verifies the ARM64 VC++ redistributable, and compiles the ARM64 installer. It uses four parallel build tasks; the Visual Studio generator does not use the CMake compiler-launcher cache.
 - The Release packaging job builds the full app on Ubuntu and Windows; Linux verifies TAR/DEB contents and metadata, Windows verifies the x64 redistributable and compiles the x64 installer.
 - The CI workflow runs on pushes to `dev` and on pull-request events; pushes to topic branches do not start a second, duplicate workflow run. Compiler outputs are cached between Ubuntu runs; macOS caching is disabled.
 - macOS signing/package generation remains owner-local. The universal-bundle checker's unit tests are part of the repository tooling test suite with mocked `file`/`lipo` commands; inspecting a real packaged `.app` remains a manual macOS step.

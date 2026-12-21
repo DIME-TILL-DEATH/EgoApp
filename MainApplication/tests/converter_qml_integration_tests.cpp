@@ -9,7 +9,6 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
-#include <QQuickStyle>
 #include <QUrl>
 
 #include "core.h"
@@ -26,9 +25,6 @@ private slots:
 
     void outputFormatControlsReachCoreAndLegacySettingsAreRestored()
     {
-        QCOMPARE(QApplication::style()->objectName(), QStringLiteral("fusion"));
-        QCOMPARE(QQuickStyle::name(), QStringLiteral("Fusion"));
-
         QTemporaryDir home;
         QTemporaryDir destination;
         QVERIFY(home.isValid());
@@ -72,8 +68,6 @@ private slots:
         QVERIFY(startButton);
 
         QCOMPARE(destinationField->property("text").toString(), destination.path());
-        QVERIFY(!root->findChild<QObject *>(QStringLiteral("maxFileSizeField")));
-
         const QString inputPath = QDir(home.path()).filePath(QStringLiteral("source.wav"));
         QVERIFY(QMetaObject::invokeMethod(root, "addSourceFile", Q_ARG(QVariant, QVariant(inputPath))));
 
@@ -97,9 +91,7 @@ private slots:
 int main(int argc, char *argv[])
 {
     qputenv("QT_QPA_PLATFORM", QByteArrayLiteral("offscreen"));
-    QApplication::setStyle("Fusion");
     QApplication app(argc, argv);
-    QQuickStyle::setStyle("Fusion");
     app.setOrganizationName(QStringLiteral("AMT"));
     app.setApplicationName(QStringLiteral("WavConverter"));
     QStandardPaths::setTestModeEnabled(true);

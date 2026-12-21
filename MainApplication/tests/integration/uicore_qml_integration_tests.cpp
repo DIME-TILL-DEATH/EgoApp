@@ -2,12 +2,10 @@
 
 #include <QAbstractItemModel>
 #include <QCoreApplication>
-#include <QColor>
 #include <QDir>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
-#include <QQmlError>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QUrl>
@@ -59,33 +57,6 @@ private:
     }
 
 private slots:
-
-    void applicationTourTracksApplicationWindowPalette()
-    {
-        QQmlApplicationEngine engine;
-        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
-        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("ApplicationThemeHarness"));
-        QCOMPARE(engine.rootObjects().size(), 1);
-
-        auto *const window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
-        QVERIFY(window);
-        QObject *const tourCard = window->findChild<QObject *>(QStringLiteral("applicationTourCard"));
-        QObject *const tourTitle = window->findChild<QObject *>(QStringLiteral("applicationTourTitleLabel"));
-        QVERIFY(tourCard);
-        QVERIFY(tourTitle);
-
-        const QColor initialBackground = window->property("expectedWindowColor").value<QColor>();
-        const QColor initialText = window->property("expectedWindowTextColor").value<QColor>();
-        QTRY_COMPARE(tourCard->property("color").value<QColor>(), initialBackground);
-        QTRY_COMPARE(tourTitle->property("color").value<QColor>(), initialText);
-
-        const QColor updatedBackground(QStringLiteral("#24384c"));
-        const QColor updatedText(QStringLiteral("#f0e0d0"));
-        QVERIFY(window->setProperty("expectedWindowColor", updatedBackground));
-        QVERIFY(window->setProperty("expectedWindowTextColor", updatedText));
-        QTRY_COMPARE(tourCard->property("color").value<QColor>(), updatedBackground);
-        QTRY_COMPARE(tourTitle->property("color").value<QColor>(), updatedText);
-    }
 
     void playlistManagerActivatesPlaylistOnDoubleClick()
     {
@@ -156,8 +127,6 @@ private slots:
                                               Q_ARG(QModelIndex, secondPlaylistIndex))
                     && secondPlaylistDelegate);
         QVERIFY(secondPlaylistDelegate);
-        QVERIFY(secondPlaylistDelegate->isVisible());
-
         const QPointF scenePosition = secondPlaylistDelegate->mapToScene(
                 QPointF(secondPlaylistDelegate->width() / 2.0, secondPlaylistDelegate->height() / 2.0));
         QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier,
@@ -168,8 +137,6 @@ private slots:
         QVERIFY(activePlaylist);
         QCOMPARE(activePlaylist->property("playlistPath").toString(), QStringLiteral("Second"));
 
-        // The explicit Select button remains available as an alternative.
-        QVERIFY(manager->findChild<QObject *>(QStringLiteral("playlistManagerSelectButton")));
     }
 
     void firstRunKeepsSdTreeDisconnectedUntilWorkspaceSelection()
@@ -200,26 +167,13 @@ private slots:
                     || root->property("discoveryDialogState").toString()
                             == QStringLiteral("workspaceDiscoveryIncomplete"));
         QVERIFY(root->property("discoveryDialogVisible").toBool());
-        QVERIFY(root->property("discoveryDialogIsApplicationWindow").toBool());
         QObject *const discoveryDialog = root->findChild<QObject *>(QStringLiteral("workspaceDiscoveryDialog"));
         QVERIFY(discoveryDialog);
-        QObject *const stateGroup =
-                discoveryDialog->findChild<QObject *>(QStringLiteral("workspaceDiscoveryPresentationStates"));
-        QVERIFY(stateGroup);
-        QVERIFY(QString::fromLatin1(stateGroup->metaObject()->className()).contains(QStringLiteral("StateGroup")));
-        QVERIFY(root->property("discoveryDialogHasThemedBackground").toBool());
-        QVERIFY(root->property("discoveryManualButtonVisible").toBool());
-        QVERIFY(!root->property("discoveryFoundButtonVisible").toBool());
-        QVERIFY(!root->property("discoveryOtherButtonVisible").toBool());
 
         root->setProperty("candidateOverride",
                           QVariantList { QVariantMap { { QStringLiteral("displayName"), QStringLiteral("Test SD") },
                                                        { QStringLiteral("rootPath"), workspace } } });
         QTRY_COMPARE(root->property("discoveryDialogState").toString(), QStringLiteral("workspaceFound"));
-        QVERIFY(root->property("discoveryFoundButtonVisible").toBool());
-        QVERIFY(root->property("discoveryOtherButtonVisible").toBool());
-        QVERIFY(!root->property("discoveryManualButtonVisible").toBool());
-
         QVERIFY(QMetaObject::invokeMethod(uiCore, "setWorkspace", Q_ARG(QUrl, QUrl::fromLocalFile(workspace))));
         QTRY_VERIFY(!root->property("workspaceSelectionRequired").toBool());
         QTRY_VERIFY(root->property("sdTreeHasModel").toBool());
@@ -252,13 +206,6 @@ private slots:
         QVERIFY(configureSettings(settingsDirectory, workspace));
 
         QQmlApplicationEngine engine;
-        QStringList qmlWarnings;
-        connect(&engine, &QQmlEngine::warnings, &engine,
-                [&qmlWarnings](const QList<QQmlError> &warnings)
-                {
-                    for (const QQmlError &warning : warnings)
-                        qmlWarnings.append(warning.toString());
-                });
         engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
         engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("UiCoreHarness"));
         QCOMPARE(engine.rootObjects().size(), 1);
@@ -275,13 +222,6 @@ private slots:
         midiWindow->setProperty("visible", true);
         QTRY_VERIFY(settings->property("loaded").toBool());
         QCOMPARE(settings->property("midiChannel").toInt(), 10);
-        for (const QString &warningMessage : qmlWarnings)
-        {
-            QVERIFY2(!warningMessage.contains(
-                             QStringLiteral("Injection of parameters into signal handlers is deprecated")),
-                     qPrintable(warningMessage));
-        }
-
         QObject *const commandRepeater = midiWindow->findChild<QObject *>(QStringLiteral("midiCommandRepeater"));
         QVERIFY(commandRepeater);
         QQuickItem *commandDelegate = nullptr;
@@ -296,22 +236,10 @@ private slots:
         QCOMPARE(commandSettings.size(), 5);
         QCOMPARE(commandSettings.at(0).toMap().value(QStringLiteral("type")).toInt(), 1);
 
-        QObject *const songNumber = midiWindow->findChild<QObject *>(QStringLiteral("midiSongNumberSpinBox"));
         QObject *const mappingType = midiWindow->findChild<QObject *>(QStringLiteral("midiSongMappingType"));
         QObject *const mappingValue = midiWindow->findChild<QObject *>(QStringLiteral("midiSongMappingValue"));
-        QObject *const saveButton = midiWindow->findChild<QObject *>(QStringLiteral("midiSettingsSaveButton"));
-        QObject *const warning = midiWindow->findChild<QObject *>(QStringLiteral("midiFirmwareWarning"));
-        QVERIFY(songNumber);
         QVERIFY(mappingType);
         QVERIFY(mappingValue);
-        QVERIFY(saveButton);
-        QVERIFY(warning);
-        QObject *const content = midiWindow->findChild<QObject *>(QStringLiteral("midiSettingsContent"));
-        QVERIFY(content);
-        QVERIFY(midiWindow->property("height").toReal() <= 520.0);
-        QCOMPARE(songNumber->property("to").toInt(), 99);
-        QVERIFY(saveButton->property("visible").toBool());
-        QVERIFY(warning->property("horizontalAlignment").toInt() == Qt::AlignHCenter);
 
         midiWindow->setProperty("selectedSongNumber", 42);
         QTRY_COMPARE(mappingType->property("currentIndex").toInt(), 2);
@@ -386,8 +314,6 @@ private slots:
         QCOMPARE(engine.rootObjects().size(), 1);
         QObject *const root = engine.rootObjects().constFirst();
         QVERIFY(root);
-
-        QVERIFY(root->property("mainMenuAttachedToRoot").toBool());
 
         const QString firstPath = QDir(firstWorkspace).absolutePath();
         QCOMPARE(root->property("observedWorkspace").toString(), firstPath);

@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Window
 import EgoApp
 
 ApplicationWindow {
@@ -8,13 +7,6 @@ ApplicationWindow {
     width: 320
     height: 240
     visible: true
-
-    property bool mainMenuAttachedToRoot: Qt.platform.os === "osx"
-                                          ? _mainMenuLoader.item !== null
-                                                    && _mainMenuLoader.item.window === root
-                                                    && menuBar === null
-                                          : _mainMenuLoader.item !== null
-                                                    && menuBar === _mainMenuLoader.item
 
     property var uiCore: UiCore
     property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
@@ -30,32 +22,6 @@ ApplicationWindow {
     property var candidateOverride: null
     property bool discoveryDialogVisible: discoveryDialog.visible
     property string discoveryDialogState: discoveryDialog.presentationState
-    property bool discoveryFoundButtonVisible: discoveryDialog.foundButtonVisible
-    property bool discoveryOtherButtonVisible: discoveryDialog.otherButtonVisible
-    property bool discoveryManualButtonVisible: discoveryDialog.manualButtonVisible
-    property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
-    property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
-
-    menuBar: Qt.platform.os === "osx" ? null : _mainMenuLoader.item
-
-    Loader {
-        id: _mainMenuLoader
-        sourceComponent: Qt.platform.os === "osx" ? nativeMenuComponent : quickMenuComponent
-    }
-
-    Component {
-        id: quickMenuComponent
-        MainMenu {
-            objectName: "mainMenu"
-        }
-    }
-
-    Component {
-        id: nativeMenuComponent
-        MacOSMainMenu {
-            window: root
-        }
-    }
 
     MidiSettingsWindow {
         id: midiSettingsWindow

@@ -98,9 +98,13 @@ Before making or documenting a firmware-compatibility claim:
 ## Workflow
 Before continuing planned work, read the root `HANDOFF.md` and verify its status against the current branch. Keep it updated with each coherent implementation group. Trace data flow before editing; keep changes local; add tests; test Debug/Release for resource-lifetime changes; update docs. Report changes, checks, and limitations.
 
-## Testing philosophy
+## TDD and testing philosophy
+- Apply TDD to behavior changes: write a focused test for the expected contract, confirm that it fails for the intended reason, implement the smallest change, then run the relevant tests.
 - Tests must protect backend/domain behavior and integration between collaborating objects: persistence, filesystem safety, model/view data contracts, state transitions, ownership/lifetimes, and end-to-end data flow.
-- Do not add tests for exact UI wording/translations, translation-catalog completeness or regeneration mechanics, source formatting, static QML layout/composition, or other presentation-only details. Do not pin implementation source text with substring/whitespace assertions. These checks are brittle and do not protect application behavior.
+- UI tests are deliberately limited to functional behavior. Verify that representative controls accept the relevant user action or input (mouse, keyboard, text entry, selection) and that it triggers the expected application/backend action and resulting state or data change. Test meaningful user workflows, not every control or property.
+- Do not test presentation details: exact UI wording/translations, colors/palettes, fonts, dimensions, spacing, alignment, icons, animation, visual styling, or layout. Do not assert the presence/absence/visibility of individual decorative elements, QML object/class names, internal property wiring, or implementation structure unless it is itself a documented functional/accessibility contract.
+- Do not duplicate backend rules in UI tests. Test domain logic at the service/model level; use a small number of QML integration tests to prove that user actions reach those services and produce the expected effects.
+- Do not add tests for translation-catalog completeness or regeneration mechanics, source formatting, static QML layout/composition, or source-code text. Do not pin implementation source text with substring/whitespace assertions. These checks are brittle and do not protect application behavior.
 - Keep runtime integration tests when they verify real behavior across collaborating components; do not test how a view happens to be written or arranged in source.
 - For failure paths, assert the failure state and important side effects (for example source/destination preservation), not the exact diagnostic sentence.
 
