@@ -639,6 +639,7 @@
                 Qt6::Core
                 Qt6::Concurrent
                 Qt6::Test
+                Qt6::Widgets
                 Qt6::Quick
                 Qt6::Qml
                 Qt6::QuickControls2
