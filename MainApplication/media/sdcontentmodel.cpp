@@ -604,8 +604,9 @@ void SdContentModel::reportImportIssues()
                 + QLatin1Char('\n') + m_displayWarnings.join(QLatin1Char('\n')) + QLatin1Char('\n')
                 + QCoreApplication::translate(
                             "SdContentModel",
-                            "Names containing Cyrillic will display only on firmware newer than 1.05.xx (planned, not "
-                            "yet available). Other unsupported characters may also display incorrectly.");
+                            "Names containing Cyrillic may not display correctly on the current firmware. Support is "
+                            "planned for a future firmware release. Other unsupported characters may also "
+                            "display incorrectly.");
     };
 
     if (m_importIssues.size() == 1 && m_importedItems == 0 && m_cancelledItems == 0)

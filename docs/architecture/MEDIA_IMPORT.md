@@ -43,10 +43,10 @@ Every imported destination path is checked component by component before creatin
 
 - The filesystem check follows the companion EgoGIG firmware's FatFs configuration at `main` commit `0de5fa0ed97411b39cc1c98e40972767b7006a4f`: long filenames are enabled (`FF_USE_LFN=3`, `FF_MAX_LFN=255`), the OEM code page is CP866 (`FF_CODE_PAGE=866`), and the FatFs API uses ANSI/OEM strings (`FF_LFN_UNICODE=0`). The branch reports firmware version 1.04.08; no firmware tags are currently published.
 - A component is rejected when it exceeds 255 UTF-16 code units, cannot be represented in CP866, is empty or `.`/`..`, ends in a dot or space, contains control characters, or contains a FAT-forbidden character (`"`, `*`, `/`, `:`, `<`, `>`, `?`, `\`, or `|`). Rejected items are not copied; the source remains untouched. Invalid directory components prevent creation of the corresponding destination subtree.
-- Display compatibility is a separate check and reuses the same character whitelist used by playlist diagnostics. Filesystem-valid names outside that display whitelist are still copied. After successful copies, one warning lists their workspace-relative paths.
-- Cyrillic letters represented in the CP866 compatibility set pass the filesystem check, but the current display whitelist excludes them. Names outside the display whitelist are copied and reported in the post-import warning; their rendering depends on the device firmware.
+- Device-display compatibility is checked only as part of media import, after successful copy/conversion. It is not part of playlist validation, startup, playlist selection, or CHECK. The warning lists imported workspace-relative paths that may not render correctly on the current device firmware.
+- The firmware's HD44780 driver writes printable ASCII bytes directly to the LCD. The full printable ASCII range is therefore allowed, including apostrophes, square brackets, and other punctuation. The application continues to flag Cyrillic paths during import according to its current firmware-compatibility policy; this warning does not make an existing playlist invalid.
 
-The filesystem check is deliberately stricter than FatFs' storage format where host filesystems impose additional trailing-dot/space restrictions. It does not claim that every CP866 character is supported by the LCD font.
+The filesystem check is deliberately stricter than FatFs' storage format where host filesystems impose additional trailing-dot/space restrictions. The current firmware source is main commit 0de5fa0ed97411b39cc1c98e40972767b7006a4f and reports version 1.04.08 in src/options.mk; no release tags are published.
 
 ## WAV output writing
 

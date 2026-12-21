@@ -607,6 +607,33 @@ private slots:
         QCOMPARE(serviceIssuesSpy.count(), 0);
     }
 
+    void serviceDoesNotTreatDisplayCompatibilityAsAPlaylistIssue()
+    {
+        const QString songsDirectory = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));
+        QVERIFY(QDir().mkpath(songsDirectory));
+
+        const QString storedPath = QStringLiteral("/SONGS/Трек [Live]'s.wav");
+        QVERIFY(writeFile(QDir(songsDirectory).filePath(QStringLiteral("Трек [Live]'s.wav")), QByteArray("audio")));
+        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath(QStringLiteral("0.ego")),
+                          storedPath.toUtf8() + QByteArray("\n\n")));
+
+        PlaylistService service;
+        QSignalSpy issuesSpy(&service, &PlaylistService::loadIssuesFound);
+        QVERIFY(issuesSpy.isValid());
+        QString error;
+        QVERIFY2(service.setWorkspacePath(m_workspacePath, &error), qPrintable(error));
+
+        const int playlistIndex = service.indexOfPath(QStringLiteral("Test"));
+        QVERIFY(playlistIndex >= 0);
+        QVERIFY(!service.playlistAt(playlistIndex)->hasIssues());
+        QCOMPARE(issuesSpy.count(), 0);
+
+        const QStringList diagnostics = service.checkPlaylist(QStringLiteral("Test"));
+        QVERIFY(diagnostics.join(QLatin1Char('\n')).contains(QStringLiteral("Playlist is OK")));
+        QVERIFY(!diagnostics.join(QLatin1Char('\n')).contains(QStringLiteral("non-Latin")));
+        QVERIFY(!service.playlistAt(playlistIndex)->hasIssues());
+    }
+
     void serviceChecksEveryPlaylistAndMarksBrokenLinksCorrupted()
     {
         const QString songsDirectory = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));

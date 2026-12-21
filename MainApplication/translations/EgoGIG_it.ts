@@ -583,6 +583,10 @@
     <message><source>Song %1 (%2) contains non-Latin characters.</source><translation>Il brano %1 (%2) contiene caratteri non latini.</translation></message>
     <message><source>track 1</source><translation>traccia 1</translation></message>
     <message><source>track 2</source><translation>traccia 2</translation></message>
+
+    <message><source>Cannot load .ego record: </source><translation>Impossibile caricare il record .ego: </translation></message>
+    <message><source>Playlist is OK</source><translation>La playlist è corretta</translation></message>
+    <message><source>Playlist not found: %1</source><translation>Playlist non trovata: %1</translation></message>
 </context>
 
 <context>
@@ -639,7 +643,12 @@
             <source>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</source>
             <translation>Riepilogo importazione: %1 importati, %2 ignorati, %3 non riusciti, %4 annullati.</translation>
         </message>
-    </context>
+    
+    <message>
+        <source>Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+        <translation>I nomi contenenti caratteri cirillici potrebbero non essere visualizzati correttamente con il firmware attuale. Il supporto è previsto in una futura versione del firmware. Anche altri caratteri non supportati potrebbero essere visualizzati in modo errato.</translation>
+    </message>
+</context>
 
 <context>
     <name>UiCore</name>

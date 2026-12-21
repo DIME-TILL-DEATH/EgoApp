@@ -8,8 +8,8 @@ namespace MediaFilenameCompatibility
 {
 inline bool isDeviceDisplayCompatiblePath(const QString &path)
 {
-    static const QRegularExpression englishRegex(QStringLiteral("^[a-zA-Z0-9\\\\:/._\\-\\s()&]+$"));
-    return englishRegex.match(path).hasMatch();
+    static const QRegularExpression printableAsciiRegex(QStringLiteral("^[\\x20-\\x7E]+$"));
+    return printableAsciiRegex.match(path).hasMatch();
 }
 
 inline bool isFatFsCompatibleComponent(const QString &component)
