@@ -8,13 +8,6 @@ ApplicationWindow {
     height: 240
     visible: true
 
-    property bool mainMenuAttachedToRoot: Qt.platform.os === "osx"
-                                          ? _mainMenuLoader.item !== null
-                                                    && _mainMenuLoader.item.window === root
-                                                    && menuBar === null
-                                          : _mainMenuLoader.item !== null
-                                                    && menuBar === _mainMenuLoader.item
-
     property var uiCore: UiCore
     property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
     property bool workspaceDiscoveryInProgress: UiCore.workspaceDiscoveryInProgress
@@ -29,11 +22,6 @@ ApplicationWindow {
     property var candidateOverride: null
     property bool discoveryDialogVisible: discoveryDialog.visible
     property string discoveryDialogState: discoveryDialog.presentationState
-    property bool discoveryFoundButtonVisible: discoveryDialog.foundButtonVisible
-    property bool discoveryOtherButtonVisible: discoveryDialog.otherButtonVisible
-    property bool discoveryManualButtonVisible: discoveryDialog.manualButtonVisible
-    property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
-    property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
     MidiSettingsWindow {
         id: midiSettingsWindow
