@@ -21,7 +21,6 @@ ApplicationWindow {
     maximumHeight: 1000
 
     visible: false
-    menuBar: Qt.platform.os === "osx" ? null : _mainMenu
 
     // Modal dialogs dim the application window with an almost opaque black overlay.
     Overlay.modal: Rectangle {
@@ -79,7 +78,7 @@ ApplicationWindow {
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
 
-    MainMenu {
+    menuBar: MainMenu {
         id: _mainMenu
         visible: Qt.platform.os !== "osx"
     }

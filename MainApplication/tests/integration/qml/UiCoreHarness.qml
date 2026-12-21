@@ -8,7 +8,6 @@ ApplicationWindow {
     width: 320
     height: 240
     visible: true
-    menuBar: Qt.platform.os === "osx" ? null : mainMenu
 
     property bool mainMenuAttachedToRoot: Qt.platform.os === "osx"
                                           ? nativeMainMenu.window === root
@@ -34,7 +33,7 @@ ApplicationWindow {
     property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
     property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
-    MainMenu {
+    menuBar: MainMenu {
         id: mainMenu
         objectName: "mainMenu"
         visible: Qt.platform.os !== "osx"
