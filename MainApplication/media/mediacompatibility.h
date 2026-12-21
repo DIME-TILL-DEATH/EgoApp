@@ -8,6 +8,7 @@ namespace MediaFilenameCompatibility
 {
 inline bool isDeviceDisplayCompatiblePath(const QString &path)
 {
+    // EgoGIG's oem2wh1602d_cyr table preserves printable ASCII bytes 0x20 through 0x7E.
     static const QRegularExpression printableAsciiRegex(QStringLiteral("^[\\x20-\\x7E]+$"));
     return printableAsciiRegex.match(path).hasMatch();
 }
