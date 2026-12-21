@@ -613,9 +613,10 @@ private slots:
         QVERIFY(QDir().mkpath(songsDirectory));
 
         const QString storedPath = QStringLiteral("/SONGS/Трек [Live]'s.wav");
-        QVERIFY(writeFile(QDir(songsDirectory).filePath(QStringLiteral("Трек [Live]'s.wav")), QByteArray("audio")));
-        QVERIFY(writeFile(QDir(m_playlistDirectory).filePath(QStringLiteral("0.ego")),
-                          storedPath.toUtf8() + QByteArray("\n\n")));
+        const QString mediaPath = QDir(songsDirectory).filePath(QStringLiteral("Трек [Live]'s.wav"));
+        QVERIFY(writeFile(mediaPath, QByteArray("audio")));
+        const QString playlistPath = QDir(m_playlistDirectory).filePath(QStringLiteral("0.ego"));
+        QVERIFY(writeFile(playlistPath, storedPath.toUtf8() + QByteArray("\n\n")));
 
         PlaylistService service;
         QSignalSpy issuesSpy(&service, &PlaylistService::loadIssuesFound);
