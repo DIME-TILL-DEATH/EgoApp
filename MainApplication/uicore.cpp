@@ -1,418 +1,423 @@
 #include "uicore.h"
+#include "uicoredependencies_p.h"
+#include "workspace/workspacediscovery.h"
 
-#include <QResource>
-#include <QStandardPaths>
-#include <QDesktopServices>
-#include <QFileInfo>
+#include <QQmlEngine>
+#include <QStandardItem>
+#include <QDir>
+#include <QVariantMap>
 
-#include <QProcess>
-#include <QCoreApplication>
-#include <QUrl>
-
-#include <QCollator>
+#include <memory>
+#include <utility>
 
 UiCore::UiCore(QObject *parent)
-    : QObject{parent}
+    : QObject { parent }
+    , m_ownedSettingsStore(UiCoreDefaultAdapters::createSettingsStore())
+    , m_ownedWorkspaceFileSystem(UiCoreDefaultAdapters::createWorkspaceFileSystem())
+    , m_settingsStore(*m_ownedSettingsStore)
+    , m_workspaceFileSystem(*m_ownedWorkspaceFileSystem)
 {
-    QString workspacePath = m_settings.value("workspace_path").toString();
-
-    if(workspacePath.isEmpty())
-    {
-#ifdef Q_OS_MACOS
-        workspacePath = QDir::homePath() + "/Documents";
-#else
-        workspacePath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-#endif
-        workspacePath += "/AMT/EgoGIG/Default_workspace/";
-
-        QDir dir(workspacePath);
-        dir.mkpath(workspacePath);
-    }
-
-    m_workspaceDir = QDir(workspacePath);
-    m_sdContentModel.setWorkspace(workspacePath);
-
-    connect(&m_sdContentModel, &SdContentModel::errorOccured, this, &UiCore::errorOccured);
-
-    readPlaylistFolder();
-    setCurrentPlaylistIndex(0);
-
-    QString appLanguage = m_settings.value("application_language", "autoselect").toString();
-
-    if(appLanguage=="autoselect")
-    {
-        appLanguage = QLocale().name().left(2);
-    }
-    setLanguage(appLanguage);
+    initializeServices();
+    m_workspaceStartupController = std::make_unique<WorkspaceStartupController>(
+            m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel,
+            createQtWorkspaceDiscovery(m_workspaceFileSystem), createPlatformWorkspaceAccess());
+    connectWorkspaceStartupController();
 }
 
-void UiCore::setWorkspace(QUrl workspaceFolderPath)
+UiCore::UiCore(UiCoreDependencies dependencies, QObject *parent)
+    : QObject { parent }
+    , m_settingsStore(dependencies.settingsStore)
+    , m_workspaceFileSystem(dependencies.workspaceFileSystem)
 {
-    QString path = workspaceFolderPath.path();
-#ifdef Q_OS_WINDOWS
-    path = path.removeFirst();
-#endif
-    m_workspaceDir = QDir(path);
-    m_sdContentModel.setWorkspace(path);
+    initializeServices(std::move(dependencies.translatorFactory));
+    createWorkspaceStartupController(dependencies.workspaceDiscovery, dependencies.workspaceAccess);
+}
 
-    m_settings.setValue("workspace_path", path);
+UiCore::~UiCore() = default;
 
-    readPlaylistFolder();
-    setCurrentPlaylistIndex(0);
+void UiCore::initializeServices(LocalizationService::TranslatorFactory factory)
+{
+    m_playlistTreeModel.setItemRoleNames({ { Qt::DisplayRole, "display" },
+                                           { Qt::UserRole + 1, "playlistPath" },
+                                           { Qt::UserRole + 2, "playlistIndex" },
+                                           { Qt::UserRole + 3, "playlistName" },
+                                           { Qt::UserRole + 4, "playlistHasIssues" } });
+    connect(&m_sdContentModel, &SdContentModel::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_libraryManager, &LibraryManager::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_libraryManager, &LibraryManager::playlistModified, this,
+            [this](const QString &modifiedPlaylistPath)
+            {
+                const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
+                m_playlistService.reload();
+                rebuildPlaylistTree();
+                int activeIndex = activePath.isEmpty() ? -1 : m_playlistService.indexOfPath(activePath);
+                if (activeIndex < 0)
+                    activeIndex = m_playlistService.indexOfPath(modifiedPlaylistPath);
+                setCurrentPlaylistIndex(activeIndex);
+                emit workspaceChanged();
+            });
+    connect(&m_playlistService, &PlaylistService::errorOccurred, this, &UiCore::errorOccurred);
+    connect(&m_playlistService, &PlaylistService::loadIssuesFound, this, &UiCore::playlistLoadIssuesFound);
+    connect(&m_playlistService, &PlaylistService::playlistsChanged, this,
+            [this]
+            {
+                const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
+                const bool hadActivePlaylist = m_currentPlaylistIndex >= 0;
+                rebuildPlaylistTree();
+                const int activeIndex = activePath.isEmpty() ? -1 : m_playlistService.indexOfPath(activePath);
+                if (activeIndex >= 0 && m_playlistService.playlistAt(activeIndex) == m_currentPlaylist.data())
+                    setCurrentPlaylistIndex(activeIndex);
+                else if (hadActivePlaylist)
+                    setCurrentPlaylistIndex(0);
+                emit workspaceChanged();
+            });
+    connect(&m_playlistService, &PlaylistService::playlistIssuesChanged, this,
+            [this](const QString &) { rebuildPlaylistTree(); });
+    connect(&m_sdContentModel, &SdContentModel::mediaFilesystemChanged, this,
+            [this] { m_playlistService.refreshMediaValidity(); });
+    m_localizationService = std::make_unique<LocalizationService>(m_settingsStore, std::move(factory));
+    m_ownedExternalToolPlatform = createQtExternalToolPlatform();
+    m_externalToolLauncher = std::make_unique<ExternalToolLauncher>(*m_ownedExternalToolPlatform);
+}
 
+void UiCore::createWorkspaceStartupController(UiCoreWorkspaceDiscovery *d, UiCoreWorkspaceAccess *a)
+{
+    m_workspaceStartupController = std::make_unique<WorkspaceStartupController>(
+            m_settingsStore, m_workspaceFileSystem, m_playlistService, m_sdContentModel, d, a);
+    connectWorkspaceStartupController();
+}
+
+void UiCore::connectWorkspaceStartupController()
+{
+    connect(m_workspaceStartupController.get(), &WorkspaceStartupController::workspaceDiscoveryChanged, this,
+            &UiCore::workspaceDiscoveryChanged);
+    connect(m_workspaceStartupController.get(), &WorkspaceStartupController::workspaceActivated, this,
+            &UiCore::handleWorkspaceActivated);
+    connect(m_workspaceStartupController.get(), &WorkspaceStartupController::errorOccurred, this,
+            &UiCore::errorOccurred);
+}
+
+void UiCore::initialize()
+{
+    const bool previousSelectionRequired = m_workspaceStartupController->workspaceSelectionRequired();
+    const auto result = m_workspaceStartupController->initialize();
+
+    if (!result.success)
+    {
+        emit errorOccurred(result.error);
+        return;
+    }
+    // Apply workspace-scoped settings after startup has selected the workspace.
+    setLanguage(m_localizationService->preferredLanguageCode());
+
+    m_midiSettingsController.setWorkspacePath(workspacePath());
+    m_libraryManager.setWorkspacePath(workspacePath());
+    if (!workspaceSelectionRequired())
+        m_midiSettingsController.load();
+
+    if (!result.error.isEmpty())
+        emit errorOccurred(result.error);
+    if (previousSelectionRequired != result.selectionRequired && !result.changed)
+        emit workspaceChanged();
+
+    if (!result.changed)
+        return;
+    restoreLastPlaylist();
+
+    if (!result.loadIssues.isEmpty())
+        emit playlistLoadIssuesFound(result.loadIssues);
+    rebuildPlaylistTree();
     emit workspaceChanged();
 }
 
-void UiCore::addPlaylist(QString plsName)
+void UiCore::setWorkspace(QUrl url)
 {
-    QFileInfo dirInfo(m_workspaceDir.absolutePath() + "/PLAYLIST/" + plsName);
-    if(dirInfo.exists())
+    m_workspaceStartupController->setWorkspace(url);
+}
+
+void UiCore::selectDiscoveredWorkspace(const QString &path)
+{
+    m_workspaceStartupController->selectDiscoveredWorkspace(path);
+}
+
+void UiCore::requestWorkspaceSelection(const QString &path)
+{
+    m_workspaceStartupController->requestWorkspaceSelection(path);
+}
+
+void UiCore::handleWorkspaceActivated(const QStringList &issues)
+{
+    // Refresh workspace-bound subsystems before notifying the presentation layer.
+    m_midiSettingsController.setWorkspacePath(workspacePath());
+    m_midiSettingsController.load();
+    m_libraryManager.setWorkspacePath(workspacePath());
+
+    restoreLastPlaylist();
+
+    if (!issues.isEmpty())
+        emit playlistLoadIssuesFound(issues);
+    rebuildPlaylistTree();
+    emit workspaceChanged();
+}
+
+void UiCore::addPlaylist(QString playlistPath)
+{
+    QString errorString;
+    if (!m_playlistService.createPlaylist(playlistPath, &errorString))
     {
-        emit errorOccured(QObject::tr("Playlist already exist"));
+        emit errorOccurred(errorString);
         return;
     }
 
-    m_workspaceDir.mkpath("PLAYLIST/" + plsName);
-    readPlaylistFolder();
+    // Refresh the tree before selecting the newly created playlist.
+    rebuildPlaylistTree();
+    emit workspaceChanged();
 
-    for(int i=0; i < m_avaliablePlaylists.size(); i++)
-    {
-        if(m_avaliablePlaylists.at(i)->playlistName() == plsName)
-        {
-            emit workspaceChanged();
-            setCurrentPlaylistIndex(i);
-        }
-    }
+    const int playlistIndex = m_playlistService.indexOfPath(playlistPath);
+    if (playlistIndex >= 0)
+        setCurrentPlaylistIndex(playlistIndex);
 }
 
 void UiCore::deletePlaylist(quint16 index)
 {
-    QDir playlistDir = m_workspaceDir;
-    if(playlistDir.cd("PLAYLIST"))
-    {
-        if(index < m_avaliablePlaylists.size())
-        {
-            QDir plsDir(playlistDir.absolutePath() + "/" + m_avaliablePlaylists.at(index)->playlistName());
-            plsDir.removeRecursively();
-            readPlaylistFolder();
-            emit workspaceChanged();
+    PlaylistModel *playlist = m_playlistService.playlistAt(index);
+    if (!playlist)
+        return;
 
-            setCurrentPlaylistIndex(0);
-        }
+    const QString playlistPath = playlist->playlistPath();
+
+    QString errorString;
+    if (!m_playlistService.removePlaylist(playlistPath, &errorString))
+    {
+        emit errorOccurred(errorString);
+        return;
     }
+
+    emit workspaceChanged();
+
+    setCurrentPlaylistIndex(0);
 }
 
 QString UiCore::workspacePath() const
 {
-    return m_workspaceDir.absolutePath();
+    return m_workspaceStartupController->workspacePath();
 }
 
-QStringList UiCore::avaliablePlaylists() const
+bool UiCore::workspaceSelectionRequired() const
 {
-    QStringList playlists;
+    return m_workspaceStartupController->workspaceSelectionRequired();
+}
 
-    foreach (PlaylistModel* plsModel, m_avaliablePlaylists)
+bool UiCore::workspaceAccessRequiresAuthorization() const
+{
+    return m_workspaceStartupController->workspaceAccessRequiresAuthorization();
+}
+
+QVariantList UiCore::workspaceCandidates() const
+{
+    return m_workspaceStartupController->workspaceCandidates();
+}
+
+bool UiCore::workspaceDiscoveryIncomplete() const
+{
+    return m_workspaceStartupController->workspaceDiscoveryIncomplete();
+}
+
+bool UiCore::workspaceDiscoveryInProgress() const
+{
+    return m_workspaceStartupController->workspaceDiscoveryInProgress();
+}
+
+bool UiCore::workspaceDiscoveryHasInvalidCandidates() const
+{
+    return m_workspaceStartupController->workspaceDiscoveryHasInvalidCandidates();
+}
+
+void UiCore::retryWorkspaceDiscovery()
+{
+    m_workspaceStartupController->retryWorkspaceDiscovery();
+}
+
+void UiCore::startWorkspaceDiscovery()
+{
+    m_workspaceStartupController->startWorkspaceDiscovery();
+}
+
+QStringList UiCore::availablePlaylists() const
+{
+    return m_playlistService.playlistPaths();
+}
+
+QAbstractItemModel *UiCore::playlistTreeModel()
+{
+    return &m_playlistTreeModel;
+}
+
+void UiCore::rebuildPlaylistTree()
+{
+    m_playlistTreeModel.clear();
+    QStringList paths = m_playlistService.playlistPaths();
+    paths.sort(Qt::CaseSensitive);
+    QHash<QString, QStandardItem *> items;
+    for (const QString &path : paths)
     {
-        playlists.append(plsModel->playlistName());
-    }
-
-    return playlists;
-}
-
-PlaylistModel* UiCore::currentPlaylist() const
-{
-    return m_currentPlaylist;
-}
-
-void UiCore::readPlaylistFolder()
-{
-    qDeleteAll(m_avaliablePlaylists);
-    m_avaliablePlaylists.clear();
-    m_currentPlaylist = nullptr;
-
-    QDir roorPlstDir = m_workspaceDir;
-    if(roorPlstDir.cd("PLAYLIST"))
-    {
-        QStringList allDirs = roorPlstDir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot);
-
-        foreach(QString plsDirName, allDirs)
-        {
-            QDir plsDir(roorPlstDir.absolutePath() + "/" + plsDirName);
-
-            QStringList filters;
-            filters.append("*.ego");
-            QStringList egoFiles = plsDir.entryList(filters, QDir::Files, QDir::Name);
-            QCollator collator;
-            collator.setNumericMode(true);
-            std::sort(egoFiles.begin(), egoFiles.end(), collator);
-
-            QList<Song> songList;
-            if(!egoFiles.isEmpty())
-            {
-                foreach (QString egoFilePath, egoFiles)
-                {
-                    Song song;
-
-                    QFile file(plsDir.absoluteFilePath(egoFilePath));
-                    if(file.open(QIODevice::ReadOnly))
-                    {
-                        QByteArray track1Line = file.readLine();
-                        if(track1Line.size() != 0)
-                        {
-                            if(track1Line.front() == '>')
-                            {
-                                song.playNext = true;
-                                track1Line = track1Line.removeFirst();
-                            }
-                            song.t1Path = track1Line;
-                            song.t1Path.remove("\n");
-                        }
-                        song.t2Path = file.readLine();
-                        song.t2Path.remove("\n");
-                    }
-
-                    QFileInfo fileInfo(file);
-                    QString fileName = fileInfo.fileName();
-                    fileName.remove(".ego");
-                    song.fileNum = fileName.toInt();
-
-                    songList.append(song);
-                }
-
-            }
-            PlaylistModel* playListModel = new PlaylistModel(songList, this);
-            playListModel->setPlaylistName(plsDirName);
-
-            QDir playlistDir(roorPlstDir);
-            playlistDir.cd(plsDirName);
-
-            playListModel->setDir(playlistDir);
-            m_avaliablePlaylists.append(playListModel);
-        }
+        const int separator = path.lastIndexOf('/');
+        const QString parentPath = separator < 0 ? QString() : path.left(separator);
+        const QString name = separator < 0 ? path : path.mid(separator + 1);
+        auto *item = new QStandardItem(name);
+        item->setData(path, Qt::UserRole + 1);
+        item->setData(m_playlistService.indexOfPath(path), Qt::UserRole + 2);
+        item->setData(name, Qt::UserRole + 3);
+        const int playlistIndex = m_playlistService.indexOfPath(path);
+        const PlaylistModel *const playlist = m_playlistService.playlistAt(playlistIndex);
+        item->setData(playlist && playlist->hasIssues(), Qt::UserRole + 4);
+        if (parentPath.isEmpty())
+            m_playlistTreeModel.appendRow(item);
+        else if (items.contains(parentPath))
+            items.value(parentPath)->appendRow(item);
+        else
+            continue;
+        items.insert(path, item);
     }
 }
 
+PlaylistModel *UiCore::currentPlaylist() const
+{
+    return m_currentPlaylist.data();
+}
 
-quint16 UiCore::currentPlaylistIndex() const
+int UiCore::currentPlaylistIndex() const
 {
     return m_currentPlaylistIndex;
 }
 
-void UiCore::setCurrentPlaylistIndex(qint16 newCurrentPlaylistIndex)
+void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 {
-    m_currentPlaylistIndex = newCurrentPlaylistIndex;
+    const int playlistCount = m_playlistService.playlists().size();
+    const int nextIndex = playlistCount == 0 ? -1 : qBound(0, newCurrentPlaylistIndex, playlistCount - 1);
+    PlaylistModel *const nextPlaylist = nextIndex < 0 ? nullptr : m_playlistService.playlistAt(nextIndex);
 
-    if(m_avaliablePlaylists.size() == 0)
-    {
-        m_currentPlaylist = nullptr;
-        m_currentPlaylistIndex = -1;
-    }
-    else
-    {
-        if(m_currentPlaylistIndex <  m_avaliablePlaylists.size())
-            m_currentPlaylist = m_avaliablePlaylists.at(m_currentPlaylistIndex);
-    }
+    if (m_currentPlaylistIndex == nextIndex && m_currentPlaylist.data() == nextPlaylist)
+        return;
+
+    m_currentPlaylistIndex = nextIndex;
+    m_currentPlaylist = nextPlaylist;
 
     emit currentPlaylistChanged();
     emit currentPlaylistIndexChanged();
+
+    if (nextPlaylist && !workspacePath().isEmpty())
+    {
+        const QString settingsKey = QStringLiteral("last_playlists");
+        const QVariant previousPreference = m_settingsStore.value(settingsKey);
+        QVariantMap lastPlaylists = previousPreference.toMap();
+        lastPlaylists.insert(QDir::cleanPath(workspacePath()), nextPlaylist->playlistPath());
+        m_settingsStore.setValue(settingsKey, lastPlaylists);
+        if (!m_restoringPlaylistSelection && !m_settingsStore.sync())
+        {
+            if (previousPreference.isValid())
+                m_settingsStore.setValue(settingsKey, previousPreference);
+            else
+                m_settingsStore.remove(settingsKey);
+            m_settingsStore.sync();
+            emit errorOccurred(tr("Can't save the last selected playlist."));
+        }
+    }
 }
 
-void UiCore::checkPlaylists()
+void UiCore::restoreLastPlaylist()
 {
-    QStringList result;
+    const QString activeWorkspace = QDir::cleanPath(workspacePath());
+    const QVariantMap lastPlaylists = m_settingsStore.value(QStringLiteral("last_playlists")).toMap();
+    const QString savedPlaylistPath = lastPlaylists.value(activeWorkspace).toString();
+    const int savedIndex = savedPlaylistPath.isEmpty() ? -1 : m_playlistService.indexOfPath(savedPlaylistPath);
+    m_restoringPlaylistSelection = true;
+    setCurrentPlaylistIndex(savedIndex >= 0 ? savedIndex : 0);
+    m_restoringPlaylistSelection = false;
+}
 
-    QRegularExpression englishRegex("^[a-zA-Z0-9\\\\:/._\\-\\s()&]+$");
-
-
-    foreach(PlaylistModel* playlist, m_avaliablePlaylists)
+bool UiCore::createPlaylist(const QString &parentPath, const QString &name)
+{
+    const QString trimmedName = name.trimmed();
+    if (trimmedName.isEmpty() || trimmedName == "." || trimmedName == ".." || trimmedName.startsWith('.')
+        || trimmedName.contains('/') || trimmedName.contains('\\'))
     {
-        quint32 songsCount = playlist->rowCount(QModelIndex());
-
-        result.append(playlist->playlistName() + ":");
-        QStringList errors;
-        for(int i=0; i < songsCount; i++)
-        {
-            QModelIndex index0 = playlist->index(i, 0, QModelIndex());
-
-            QString t1Path = m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T1PathRole).toString();
-            QString t2Path = m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T2PathRole).toString();
-
-            QFileInfo t1PathInfo(t1Path);
-            QFileInfo t2PathInfo(t2Path);
-
-
-            QString errString;
-            if(!t1PathInfo.exists())
-            {
-                errString.append("\t");
-                errString.append(QObject::tr("Song ") + QString::number(i+1));
-
-                if(m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T1PathRole).toString() == "")
-                    errString.append(QObject::tr(" track 1 not settled"));
-                else
-                    errString.append(QObject::tr(" track 1 not found: ") + playlist->data(index0, PlaylistModel::T1PathRole).toString());
-            }
-
-            if(!errString.isEmpty()) errors.append(errString);
-
-            if (!englishRegex.match(t1Path).hasMatch()) errors.append("\t"
-                              + QObject::tr("Song ") + QString::number(i+1) +QObject::tr(" track1 contains non latin symbols."));
-
-            errString.clear();
-
-            if(!t2PathInfo.exists() && m_workspaceDir.absolutePath() + playlist->data(index0, PlaylistModel::T2PathRole).toString() != "")
-            {
-                errString.append("\t");
-                errString.append(QObject::tr("Song ") + QString::number(i+1) + QObject::tr(" track 2 not found: ") + playlist->data(index0, PlaylistModel::T2PathRole).toString());
-            }
-
-            if (!englishRegex.match(t2Path).hasMatch()) errors.append("\t"
-                              + QObject::tr("Song ") + QString::number(i+1) +QObject::tr(" track2 contains non latin symbols."));
-
-            if(!errString.isEmpty()) errors.append(errString);
-
-        }
-
-        if(errors.isEmpty()) result.append("\t" + QObject::tr("Playlist is OK"));
-        else result.append(errors);
-
-        result.append("\n");
+        emit errorOccurred(tr("Enter a playlist name without a folder path."));
+        return false;
     }
+    const QString playlistPath = parentPath.isEmpty() ? trimmedName : parentPath + '/' + trimmedName;
+    QString errorString;
+    if (!m_playlistService.createPlaylist(playlistPath, &errorString))
+    {
+        emit errorOccurred(errorString);
+        return false;
+    }
+    rebuildPlaylistTree();
+    emit workspaceChanged();
+    return true;
+}
 
-    emit checkingPlaylistsFinished(result);
+bool UiCore::removePlaylist(const QString &relativePath)
+{
+    const QString activePath = m_currentPlaylist ? m_currentPlaylist->playlistPath() : QString();
+    QString errorString;
+    if (!m_playlistService.removePlaylist(relativePath, &errorString))
+    {
+        emit errorOccurred(errorString);
+        return false;
+    }
+    rebuildPlaylistTree();
+    emit workspaceChanged();
+    const bool removedActive = activePath == relativePath || activePath.startsWith(relativePath + '/');
+    const int preservedIndex = removedActive ? -1 : m_playlistService.indexOfPath(activePath);
+    setCurrentPlaylistIndex(preservedIndex >= 0 ? preservedIndex : 0);
+    return true;
+}
+
+void UiCore::checkPlaylist(const QString &playlistPath)
+{
+    emit checkingPlaylistsFinished(m_playlistService.checkPlaylist(playlistPath));
 }
 
 void UiCore::setLanguage(QString languageCode)
 {
-    m_settings.setValue("application_language", languageCode);
-    m_settings.sync();
-
-    loadTranslator(languageCode);
-}
-
-QString UiCore::appLanguageCode()
-{
-    return m_settings.value("application_language", "en").toString();
-}
-
-void UiCore::loadTranslator(QString languageCode)
-{
-    QCoreApplication::removeTranslator(&m_translator);
-
-    if(languageCode=="autoselect")
+    const LocalizationService::Result result = m_localizationService->setLanguage(languageCode);
+    if (!result.success)
     {
-        loadDefaultTranslator();
+        emit errorOccurred(result.error);
         return;
     }
 
-    if (m_translator.load(pathFromCode.value(languageCode)))
-    {
-        QCoreApplication::installTranslator(&m_translator);
+    if (!result.changed)
+        return;
 
-        emit translatorChanged(languageCode);
-    }
-
-    QQmlEngine* engine = qmlEngine(this);
-    if(engine)
-    {
+    if (QQmlEngine *engine = qmlEngine(this))
         engine->retranslate();
-    }
+
+    emit translatorChanged(result.languageCode);
 }
 
-void UiCore::loadDefaultTranslator()
+QString UiCore::appLanguageCode() const
 {
-    if (m_translator.load(QLocale(), QLatin1String("EgoGIG"), QLatin1String("_"), ":/translations/"))
-    {
-        QCoreApplication::installTranslator(&m_translator);
-        emit translatorChanged(QLocale().nativeLanguageName());
-    }
+    return m_localizationService->activeLanguageCode();
+}
+
+QString UiCore::appLanguagePreference() const
+{
+    return m_localizationService->preferredLanguageCode();
 }
 
 void UiCore::openManualExternally(QString fileName)
 {
-    QString appLanguage = m_settings.value("application_language", "autoselect").toString();
-
-    if(appLanguage=="autoselect")
-    {
-        appLanguage = QLocale().name().left(2);
-
-        if(appLanguage != "ru") appLanguage = "en";
-    }
-
-    QString fullFileName =  fileName + "_" + appLanguage + ".pdf";
-
-#ifdef Q_OS_ANDROID
-    QString filePath = ":/docs/" + fullFileName;
-    QFile pdfFile(filePath);
-
-    if(!pdfFile.exists())
-    {
-        fullFileName = fileName + ".pdf";
-        filePath = ":/docs/" + fullFileName;
-        pdfFile.setFileName(filePath);
-    }
-
-    QString temporallyPath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)+"/" + fullFileName;
-    pdfFile.copy(temporallyPath);
-
-    QJniObject::callStaticMethod<void>(
-        "com.amtelectronics.utils/JavaFile", "openFileExternally",
-        "(Ljava/lang/String;Landroid/content/Context;)V",
-        QJniObject::fromString(fullFileName).object<jstring>(),
-        QNativeInterface::QAndroidApplication::context());
-#elif defined(Q_OS_IOS)
-    QString filePath = ":/docs/" + fullFileName;
-    QFile pdfFile(filePath);
-
-    if(!pdfFile.exists())
-    {
-        fullFileName = fileName + ".pdf";
-        filePath = ":/docs/" + fullFileName;
-        pdfFile.setFileName(filePath);
-    }
-
-    QString temporallyPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation)+"/" + fullFileName;
-    pdfFile.copy(temporallyPath);
-
-    QDesktopServices::openUrl(QUrl::fromLocalFile(temporallyPath));
-#elif defined(Q_OS_LINUX)
-    QString filePath = QCoreApplication::applicationDirPath() + "/../docs/" + fullFileName;
-
-    QProcess proc;
-    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    env.remove("LD_LIBRARY_PATH"); // force evince use system librarys
-
-    proc.setProcessEnvironment(env);
-    proc.setProgram("evince");
-    proc.setArguments(QStringList(filePath));
-    proc.startDetached();
-#elif defined(Q_OS_MACOS)
-    QString filePath =  QCoreApplication::applicationDirPath() + "/../Resources/docs/" + fullFileName;
-    qDebug() << filePath;
-    QDesktopServices::openUrl(QUrl::fromLocalFile(filePath));
-#else
-    QString filePath =  QCoreApplication::applicationDirPath() + "/docs/" + fullFileName;
-    QDesktopServices::openUrl(QUrl::fromLocalFile(filePath));
-#endif
+    const auto result = m_externalToolLauncher->openManual(
+            fileName, m_settingsStore.value("application_language", "autoselect").toString());
+    if (!result.success)
+        emit errorOccurred(result.error);
 }
 
-void UiCore::runWavConvertor()
+void UiCore::runWavConverter()
 {
-#ifdef Q_OS_WIN
-    QProcess wavConvertorProcess;
-    wavConvertorProcess.setWorkingDirectory(QCoreApplication::applicationDirPath());
-    wavConvertorProcess.setProgram("WavConverter.exe");
-    wavConvertorProcess.startDetached();
-#endif
-
-#ifdef Q_OS_MACOS
-    QProcess wavConvertorProcess;
-    wavConvertorProcess.setProgram(QCoreApplication::applicationDirPath() + "/wavconverter.app");
-    wavConvertorProcess.startDetached();
-#endif
-
-#ifdef Q_OS_LINUX
-    QProcess irConvertorProcess;
-    QString path = QCoreApplication::applicationDirPath() + "/IrConverter";
-#endif
+    const auto result = m_externalToolLauncher->runWavConverter();
+    if (!result.success)
+        emit errorOccurred(result.error);
 }

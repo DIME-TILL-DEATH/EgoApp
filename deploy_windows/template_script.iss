@@ -11,6 +11,7 @@
 #define MyAppURL "http://www.amtelectronics.ru/"
 #define MyAppExeName "EgoGIG.exe"
 #define ConverterAppExeName "WavConverter.exe"
+#define VCRedistFileName "@EGOGIG_VC_REDIST_NAME@"
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.
@@ -24,10 +25,12 @@ AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 DefaultDirName={pf64}\{#MyAppName}
+ArchitecturesAllowed=@EGOGIG_INNO_ARCHITECTURE@
+ArchitecturesInstallIn64BitMode=@EGOGIG_INNO_ARCHITECTURE@
 DefaultGroupName={#MyAppPublisher}
 ;DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-OutputBaseFilename=EgoGIG_Setup
+OutputBaseFilename=EgoGIG_Setup-@EGOGIG_WINDOWS_ARCH@
 SetupIconFile=.\resources\EgoGIG-App.ico
 Compression=lzma
 SolidCompression=yes
@@ -45,8 +48,8 @@ Name: russian; MessagesFile: compiler:Languages\Russian.isl
 Name: desktopicon; Description: {cm:CreateDesktopIcon}; GroupDescription: {cm:AdditionalIcons}; Flags: unchecked
 
 [Files]
-Source: release\*; DestDir: {app}; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "release\vc_redist.x64.exe"; DestDir: {tmp}; Flags: deleteafterinstall
+Source: "release\*"; Excludes: "{#VCRedistFileName}"; DestDir: {app}; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "release\{#VCRedistFileName}"; Flags: dontcopy
 
 [Icons]
 Name: {commondesktop}\{#MyAppName}; Filename: {app}\{#MyAppExeName}; Tasks: desktopicon
@@ -58,9 +61,77 @@ Name: {group}\{#MyAppNameUn}; Filename: "{app}\unins000.exe";
 
 
 [Run]
-Filename: {tmp}\vc_redist.x64.exe; \
-    Parameters: "/q /passive /Q:a /c:""msiexec /q /i vcredist.msi"""; \
-    StatusMsg: "Installing VC++ 2019 Redistributables..."
-
 Filename: {app}\{#MyAppExeName}; Description: {cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}; Flags: nowait postinstall skipifsilent
+
+[Code]
+const
+  VCRedistMinimumMajor = 14;
+  VCRedistMinimumMinor = 44;
+  VCRedistMinimumBuild = 35211;
+  VCRedistMinimumRevision = 0;
+  VCRedistRegistryKey = 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\@EGOGIG_WINDOWS_ARCH@';
+
+function ReadVCRedistDWord(const ValueName: String; var Value: Cardinal): Boolean;
+begin
+  Result := RegQueryDWordValue(HKLM64, VCRedistRegistryKey, ValueName, Value);
+end;
+
+function IsVCRedistInstalled: Boolean;
+var
+  Installed, Major, Minor, Build, Revision: Cardinal;
+begin
+  Result := False;
+
+  { EgoGIG Windows installers target x64 or ARM64, both using the native 64-bit registry view. }
+  if not ReadVCRedistDWord('Installed', Installed) then
+    Exit;
+  if Installed <> 1 then
+    Exit;
+
+  if not ReadVCRedistDWord('Major', Major) then Exit;
+  if not ReadVCRedistDWord('Minor', Minor) then Exit;
+  if not ReadVCRedistDWord('Bld', Build) then Exit;
+  if not ReadVCRedistDWord('Rbld', Revision) then Exit;
+
+  Result :=
+    (Major > VCRedistMinimumMajor) or
+    ((Major = VCRedistMinimumMajor) and (Minor > VCRedistMinimumMinor)) or
+    ((Major = VCRedistMinimumMajor) and (Minor = VCRedistMinimumMinor) and
+      (Build > VCRedistMinimumBuild)) or
+    ((Major = VCRedistMinimumMajor) and (Minor = VCRedistMinimumMinor) and
+      (Build = VCRedistMinimumBuild) and (Revision >= VCRedistMinimumRevision));
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  RedistPath: String;
+  ResultCode: Integer;
+  Started: Boolean;
+begin
+  Result := '';
+  if IsVCRedistInstalled then
+    Exit;
+
+  ExtractTemporaryFile('{#VCRedistFileName}');
+  RedistPath := ExpandConstant('{tmp}\{#VCRedistFileName}');
+  Started := Exec(RedistPath, '/install /quiet /norestart', '',
+    SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+  if not Started then
+  begin
+    Result := 'Unable to start the Microsoft Visual C++ Redistributable installer.';
+    Exit;
+  end;
+
+  case ResultCode of
+    0: ;
+    3010: NeedsRestart := True;
+    1638:
+      if not IsVCRedistInstalled then
+        Result := 'A different Visual C++ runtime is installed, but the required version was not detected.';
+  else
+    Result := 'Microsoft Visual C++ Redistributable installation failed (exit code ' +
+      IntToStr(ResultCode) + ').';
+  end;
+end;
 

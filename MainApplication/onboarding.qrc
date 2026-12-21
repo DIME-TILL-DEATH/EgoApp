@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/onboarding">
+        <file alias="tour_en.json">resources/onboarding/tour_en.json</file>
+        <file alias="tour_ru.json">resources/onboarding/tour_ru.json</file>
+        <file alias="tour_it.json">resources/onboarding/tour_it.json</file>
+        <file alias="tour_de.json">resources/onboarding/tour_de.json</file>
+        <file alias="changelog_en.html">resources/onboarding/changelog_en.html</file>
+        <file alias="changelog_ru.html">resources/onboarding/changelog_ru.html</file>
+        <file alias="changelog_it.html">resources/onboarding/changelog_it.html</file>
+        <file alias="changelog_de.html">resources/onboarding/changelog_de.html</file>
+    </qresource>
+</RCC>

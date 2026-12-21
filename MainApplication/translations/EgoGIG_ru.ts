@@ -11,25 +11,90 @@
     <message>
         <location filename="../CheckResultWindow.qml" line="44"/>
         <source>Ok</source>
-        <translation></translation>
+        <translation>ОК</translation>
     </message>
+    <message><source>Playlist check and loading results</source><translation>Результаты проверки и загрузки плейлиста</translation></message>
 </context>
 <context>
     <name>Main</name>
     <message>
         <location filename="../Main.qml" line="42"/>
         <source>Workspace:</source>
-        <translation></translation>
+        <translation>Рабочая папка:</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="55"/>
+        <source>Select workspace...</source>
+        <translation>Выбрать рабочую папку...</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="75"/>
+        <source>Workspace candidates were found on the following volume(s). Select one, then confirm the folder in the system dialog:</source>
+        <translation>На следующих дисках обнаружены возможные рабочие папки. Выберите диск и подтвердите папку в системном диалоге:</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="83"/>
+        <source>Some mounted volumes could not be inspected. You can retry discovery or select a workspace folder manually.</source>
+        <translation>Не удалось проверить некоторые подключённые диски. Повторите поиск или выберите рабочую папку вручную.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="86"/>
+        <source>No workspace was found on the volumes that could be inspected. Other mounted volumes may contain a workspace.</source>
+        <translation>На доступных для проверки дисках рабочая папка не найдена. На других подключённых дисках она может находиться.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="92"/>
+        <source>Some volumes contain an invalid workspace marker or unsupported folder structure.</source>
+        <translation>На некоторых дисках найден некорректный маркер рабочей папки или неподдерживаемая структура каталогов.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="77"/>
+        <source>No workspace was found at the root of mounted volumes. Select a workspace folder manually.</source>
+        <translation>В корне подключённых дисков рабочая папка не найдена. Выберите рабочую папку вручную.</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="96"/>
+        <source>Use workspace on %1…</source>
+        <translation>Использовать рабочую папку на диске %1…</translation>
+    </message>
+    <message>
+        <location filename="../Main.qml" line="105"/>
+        <source>Retry disk discovery</source>
+        <translation>Повторить поиск дисков</translation>
+    </message>
+    <message>
+        <source>Converting audio</source>
+        <translation>Преобразование аудио</translation>
+    </message>
+    <message>
+        <source>Saving file</source>
+        <translation>Сохранение файла</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="196"/>
-        <source>Converting and uploading. Files left: </source>
-        <translation>Конвертирование и загрузка файлов. осталось: </translation>
+        <source>Converting and uploading. Files left: %1</source>
+        <translation>Конвертирование и загрузка файлов. Осталось: %1</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="234"/>
         <source>Error!</source>
         <translation>Ошибка!</translation>
+    </message>
+    <message>
+        <source>What’s new in EgoGIG</source>
+        <translation>Что нового в EgoGIG</translation>
+    </message>
+    <message>
+        <source>This release introduces the in-app application tour and prepares version-aware release notes. Future release notes will appear here after an application update.</source>
+        <translation>В этой версии появился встроенный обзор приложения и подготовлен механизм заметок к выпускам. В дальнейшем здесь будут отображаться изменения после обновления приложения.</translation>
+    </message>
+    <message>
+        <source>What’s new in EgoGIG %1</source>
+        <translation>Что нового в EgoGIG %1</translation>
+    </message>
+    <message>
+        <source>• Playlist manager now detects folders created, renamed, or removed outside the application.\n• MIDI settings can be edited in a dedicated window.\n• WAV import displays decoding progress.\n• Native platform menus better match the desktop environment.</source>
+        <translation>• Менеджер плейлистов обнаруживает папки, созданные, переименованные или удалённые вне приложения.\n• Настройки MIDI можно редактировать в отдельном окне.\n• При импорте WAV отображается прогресс декодирования.\n• Меню приложения лучше соответствуют стилю рабочей среды.</translation>
     </message>
 </context>
 <context>
@@ -66,7 +131,7 @@
     </message>
     <message>
         <location filename="../MainMenu.qml" line="63"/>
-        <source>Legacy WAV convertor</source>
+        <source>Legacy WAV converter</source>
         <translation>Конвертер WAV</translation>
     </message>
     <message>
@@ -76,13 +141,13 @@
     </message>
     <message>
         <location filename="../MainMenu.qml" line="73"/>
-        <source>AMT web site</source>
-        <translation>Вэб-сайт AMT</translation>
+        <source>AMT website</source>
+        <translation>Сайт AMT</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="84"/>
-        <source>EgoGig web page</source>
-        <translation>Вэб страница EgoGIG</translation>
+        <source>EgoGIG website</source>
+        <translation>Сайт EgoGIG</translation>
     </message>
     <message>
         <location filename="../MainMenu.qml" line="99"/>
@@ -100,31 +165,11 @@
         <source>Hotkeys</source>
         <translation>Горячие клавиши</translation>
     </message>
-    <message>
-        <location filename="../MainMenu.qml" line="117"/>
-        <source>Add song: </source>
-        <translation>Добавить песню: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="118"/>
-        <source>Delete song: </source>
-        <translation>Удалить песню: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="119"/>
-        <source>Set track1 link: </source>
-        <translation>Установить трек 1: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="120"/>
-        <source>Set track2 link: </source>
-        <translation>Установить трек 2: </translation>
-    </message>
-    <message>
-        <location filename="../MainMenu.qml" line="121"/>
-        <source>Toggle play next: </source>
-        <translation>Проигрывать следующий трек: </translation>
-    </message>
+    
+    
+    
+    
+    
     <message>
         <location filename="../MainMenu.qml" line="122"/>
         <source>Play EGO song: </source>
@@ -138,22 +183,29 @@
     <message>
         <location filename="../MainMenu.qml" line="130"/>
         <source>AMT EgoGIG</source>
-        <translation></translation>
+        <translation>AMT EgoGIG</translation>
+    </message>
+    
+    
+    
+
+
+    <message>
+        <source>Find EgoGIG4 SD card…</source>
+        <translation>Найти SD-карту EgoGIG4…</translation>
     </message>
     <message>
-        <location filename="../MainMenu.qml" line="131"/>
-        <source>Desktop application</source>
-        <translation>Приложение</translation>
+        <source>Add song: %1\nDelete song: %2\nSet track1 link: %3\nSet track2 link: %4\nToggle play next: %5\nTab: switch navigation context\nUp/Down: navigate the active list\nSpace: play/pause selected item</source>
+        <translation>Добавить песню: %1\nУдалить песню: %2\nНазначить ссылку трека 1: %3\nНазначить ссылку трека 2: %4\nВоспроизводить следующий трек: %5\nTab: переключить контекст навигации\nСтрелки вверх/вниз: перемещение по активному списку\nПробел: воспроизвести/приостановить выбранный элемент</translation>
     </message>
     <message>
-        <location filename="../MainMenu.qml" line="132"/>
-        <source>Version: </source>
-        <translation>Версия: </translation>
+        <source>Desktop application\nVersion: %1\n© %2</source>
+        <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
     </message>
+    <message><source>System default</source><translation>Язык системы</translation></message>
     <message>
-        <location filename="../MainMenu.qml" line="133"/>
-        <source>(c) 2025</source>
-        <translation></translation>
+        <source>Start application tour</source>
+        <translation>Начать обзор приложения</translation>
     </message>
 </context>
 <context>
@@ -167,97 +219,105 @@
 <context>
     <name>PlaylistEditor</name>
     <message>
-        <location filename="../PlaylistEditor.qml" line="22"/>
+        <location filename="../PlaylistManagerView.qml" line="22"/>
         <source>Playlist:</source>
         <translation>Плейлист:</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="214"/>
+        <location filename="../PlaylistManagerView.qml" line="214"/>
         <source>ADD SONG</source>
         <translation>ДОБАВИТЬ ПЕСНЮ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="242"/>
+        <location filename="../PlaylistManagerView.qml" line="242"/>
         <source>DELETE SONG</source>
         <translation>УДАЛИТЬ ПЕСНЮ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="267"/>
+        <location filename="../PlaylistManagerView.qml" line="267"/>
         <source>CHECK</source>
         <translation>ПРОВЕРИТЬ</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="278"/>
+        <location filename="../PlaylistManagerView.qml" line="278"/>
         <source>Play next</source>
         <translation>Воспроизводить следующий</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="342"/>
-        <location filename="../PlaylistEditor.qml" line="401"/>
+        <location filename="../PlaylistManagerView.qml" line="342"/>
+        <location filename="../PlaylistManagerView.qml" line="401"/>
         <source>Set link</source>
         <translation>Установить</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="426"/>
+        <location filename="../PlaylistManagerView.qml" line="426"/>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="435"/>
+        <location filename="../PlaylistManagerView.qml" line="435"/>
         <source>EGO player</source>
         <translation>Проигрыватель EGO</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="435"/>
-        <source>, now playing: </source>
-        <translation>, сейчас играет: </translation>
+        <location filename="../PlaylistManagerView.qml"/>
+        <source>EGO player, now playing: %1</source>
+        <translation>Проигрыватель EGO, сейчас играет: %1</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="476"/>
+        <location filename="../PlaylistManagerView.qml" line="476"/>
         <source>Enter playlist name</source>
         <translation>Введите название плейлиста</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="504"/>
+        <location filename="../PlaylistManagerView.qml" line="504"/>
         <source>Remove playlist?</source>
         <translation>Удалить плейлист?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="506"/>
+        <location filename="../PlaylistManagerView.qml" line="506"/>
         <source>Do you really want to delete playlist?</source>
         <translation>Вы точно хотите удалить плейлист?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="519"/>
+        <location filename="../PlaylistManagerView.qml" line="519"/>
         <source>Remove song?</source>
         <translation>Удалить песню?</translation>
     </message>
     <message>
-        <location filename="../PlaylistEditor.qml" line="521"/>
+        <location filename="../PlaylistManagerView.qml" line="521"/>
         <source>Do you really want to delete song?</source>
         <translation>Вы точно хотите удалить песню?</translation>
+    </message>
+    <message>
+        <source>Damaged playlist</source>
+        <translation>Повреждённый плейлист</translation>
+    </message>
+    <message>
+        <source>This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.</source>
+        <translation>В плейлисте обнаружены повреждённые или нечитаемые файлы .ego либо ошибки нумерации. Редактирование и воспроизведение отключены до исправления файлов плейлиста.</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <location filename="../sdcontentmodel.cpp" line="144"/>
-        <source>Folder already exist</source>
+        <source>Folder already exists</source>
         <translation>Папка уже существует</translation>
     </message>
     <message>
         <location filename="../soundcore.cpp" line="82"/>
         <source>Track1 not found!</source>
-        <translation>Трек1 не найден!</translation>
+        <translation>Трек 1 не найден!</translation>
     </message>
     <message>
         <location filename="../soundcore.cpp" line="83"/>
         <source>Track2 not found!</source>
-        <translation>Трек2 не найден!</translation>
+        <translation>Трек 2 не найден!</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="67"/>
-        <source>Playlist already exist</source>
+        <source>Playlist already exists</source>
         <translation>Плейлист уже существует</translation>
     </message>
     <message>
@@ -270,8 +330,8 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="247"/>
-        <source> track 1 not settled</source>
-        <translation> трек 1 не установлен</translation>
+        <source> track 1 is not set</source>
+        <translation> трек 1 не задан</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="249"/>
@@ -280,25 +340,183 @@
     </message>
     <message>
         <location filename="../uicore.cpp" line="255"/>
-        <source> track1 contains non latin symbols.</source>
-        <translation> трек1 содержит не латинские символы.</translation>
+        <source> track 1 contains non-Latin characters.</source>
+        <translation> трек 1 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="262"/>
         <source> track 2 not found: </source>
-        <translation> трек2 не найден: </translation>
+        <translation> трек 2 не найден: </translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="266"/>
-        <source> track2 contains non latin symbols.</source>
-        <translation> трек2 содержит не латинские символы.</translation>
+        <source> track 2 contains non-Latin characters.</source>
+        <translation> трек 2 содержит нелатинские символы.</translation>
     </message>
     <message>
         <location filename="../uicore.cpp" line="272"/>
         <source>Playlist is OK</source>
         <translation>Ошибок не найдено</translation>
     </message>
-</context>
+    <message>
+        <source>Can't play the selected playlist track.</source>
+        <translation>Не удалось воспроизвести выбранную дорожку плейлиста.</translation>
+    </message>
+    <message>
+        <source>Playback is disabled because the playlist contains invalid or unreadable .ego files.</source>
+        <translation>Воспроизведение отключено: плейлист содержит некорректные или нечитаемые файлы .ego.</translation>
+    </message>
+    <message>
+        <source>Track 1 has an invalid workspace path.</source>
+        <translation>Некорректный путь к треку 1 в рабочей папке.</translation>
+    </message>
+    <message>
+        <source>Track 2 has an invalid workspace path.</source>
+        <translation>Некорректный путь к треку 2 в рабочей папке.</translation>
+    </message>
+    <message>
+        <source>Playlist editing is disabled because one or more .ego files could not be loaded. Fix the reported files before editing to avoid data loss.</source>
+        <translation>Редактирование плейлиста отключено: не удалось загрузить один или несколько файлов .ego. Исправьте указанные файлы, чтобы избежать потери данных.</translation>
+    </message>
+    <message>
+        <source>Invalid playlist persistence range.</source>
+        <translation>Некорректный диапазон сохранения плейлиста.</translation>
+    </message>
+    <message>
+        <source>Can't create playlist backup. Check the SD card and its available space.</source>
+        <translation>Не удалось создать резервную копию плейлиста. Проверьте SD-карту и наличие свободного места.</translation>
+    </message>
+    <message>
+        <source>Can't back up playlist file: %1. No playlist files were changed. Check the SD card.</source>
+        <translation>Не удалось создать резервную копию файла плейлиста %1. Файлы плейлиста не изменялись. Проверьте SD-карту.</translation>
+    </message>
+    <message>
+        <source>Can't open playlist file for writing: %1 (%2)</source>
+        <translation>Не удалось открыть файл плейлиста для записи: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Can't write playlist file: %1 (%2)</source>
+        <translation>Не удалось записать файл плейлиста: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Can't finalize playlist file: %1 (%2)</source>
+        <translation>Не удалось завершить запись файла плейлиста: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Can't remove obsolete playlist file: %1</source>
+        <translation>Не удалось удалить устаревший файл плейлиста: %1</translation>
+    </message>
+    <message>
+        <source>%1: can't read backup</source>
+        <translation>%1: не удалось прочитать резервную копию</translation>
+    </message>
+    <message>
+        <source>%1: can't open for restoration</source>
+        <translation>%1: не удалось открыть файл для восстановления</translation>
+    </message>
+    <message>
+        <source>%1: restoration failed</source>
+        <translation>%1: восстановление не удалось</translation>
+    </message>
+    <message>
+        <source>%1: can't remove newly created file</source>
+        <translation>%1: не удалось удалить созданный файл</translation>
+    </message>
+    <message>
+        <source>Playlist update failed: %1. The previous playlist state was restored. Check the SD card, its connection, and available space.</source>
+        <translation>Не удалось обновить плейлист: %1. Предыдущее состояние плейлиста восстановлено. Проверьте SD-карту, её подключение и наличие свободного места.</translation>
+    </message>
+    <message>
+        <source>Playlist update failed: %1. The previous state could not be fully restored: %2. Stop editing and check the SD card and its connection.</source>
+        <translation>Не удалось обновить плейлист: %1. Не удалось полностью восстановить предыдущее состояние: %2. Резервные копии сохранены здесь: %3. Прекратите редактирование и проверьте SD-карту и её подключение.</translation>
+    </message>
+    <message>
+        <source>Can't save playlist file: %1 (%2). Check the SD card.</source>
+        <translation>Не удалось сохранить файл плейлиста: %1 (%2). Проверьте SD-карту.</translation>
+    </message>
+    <message>
+        <source>Can't remove playlist file: %1. Check the SD card.</source>
+        <translation>Не удалось удалить файл плейлиста: %1. Проверьте SD-карту.</translation>
+    </message>
+    <message>
+        <source>Can't remove song: playlist numbering limit reached</source>
+        <translation>Не удалось удалить песню: достигнут предел нумерации плейлиста.</translation>
+    </message>
+    <message>
+        <source>Can't move song: the model rejected the move. The previous playlist state was restored.</source>
+        <translation>Не удалось переместить песню: модель отклонила перемещение. Предыдущее состояние плейлиста восстановлено.</translation>
+    </message>
+    <message>
+        <source>Can't move song: the model rejected the move, and restoring the previous playlist state failed: %1. Check the SD card.</source>
+        <translation>Не удалось переместить песню: модель отклонила перемещение, а восстановить предыдущее состояние плейлиста не удалось: %1. Проверьте SD-карту.</translation>
+    </message>
+    <message><source>The selected song has no linked audio tracks.</source><translation>У выбранной песни не назначены аудиодорожки.</translation></message>
+    <message><source>Track 1 not found.</source><translation>Трек 1 не найден.</translation></message>
+    <message><source>Track 2 not found.</source><translation>Трек 2 не найден.</translation></message>
+    <message><source>Unable to open the selected audio track.</source><translation>Не удалось открыть выбранную аудиодорожку.</translation></message>
+    <message><source>Audio decoding failed: %1</source><translation>Не удалось декодировать аудио: %1</translation></message>
+    <message>
+        <source>Can't read selected file: %1</source>
+        <translation>Не удалось прочитать выбранный файл: %1</translation>
+    </message>
+    <message>
+        <source>Can't read selected MIDI file: %1</source>
+        <translation>Не удалось прочитать выбранный MIDI-файл: %1</translation>
+    </message>
+    <message>
+        <source>File already exists: %1</source>
+        <translation>Файл уже существует: %1</translation>
+    </message>
+    <message>
+        <source>Can't read playlist directory: %1</source>
+        <translation>Не удалось прочитать папку плейлиста: %1</translation>
+    </message>
+    <message>
+        <source>%1: can't open file: %2</source>
+        <translation>%1: не удалось открыть файл: %2</translation>
+    </message>
+    <message>
+        <source>%1: read error: %2</source>
+        <translation>%1: ошибка чтения: %2</translation>
+    </message>
+    <message>
+        <source>Playlist directory does not exist: %1</source>
+        <translation>Папка плейлиста не существует: %1</translation>
+    </message>
+
+    <message><source>Another media import is already in progress</source><translation>Импорт другого медиафайла уже выполняется</translation></message>
+    <message><source>Workspace folder is not available</source><translation>Рабочая папка недоступна</translation></message>
+    <message><source>Invalid folder selection</source><translation>Выбрана недопустимая папка</translation></message>
+    <message><source>Invalid content destination</source><translation>Недопустимое место назначения</translation></message>
+    <message><source>Folder selection is no longer valid</source><translation>Выбранная папка больше недоступна</translation></message>
+    <message><source>Content destination is no longer valid</source><translation>Место назначения больше недоступно</translation></message>
+    <message><source>Selected item is not a folder</source><translation>Выбранный элемент не является папкой</translation></message>
+    <message><source>Can't access target folder</source><translation>Не удалось получить доступ к целевой папке</translation></message>
+    <message><source>Can't access content destination</source><translation>Не удалось получить доступ к месту назначения</translation></message>
+    <message><source>Refusing to create a folder outside of SONGS</source><translation>Создание папки за пределами SONGS запрещено</translation></message>
+    <message><source>Refusing to import outside of the SONGS folder</source><translation>Импорт за пределами папки SONGS запрещён</translation></message>
+    <message><source>Invalid folder name</source><translation>Недопустимое имя папки</translation></message>
+    <message><source>Can't create folder</source><translation>Не удалось создать папку</translation></message>
+    <message><source>Media import was cancelled because the workspace changed</source><translation>Импорт медиа отменён из-за смены рабочей папки</translation></message>
+    <message><source>Refusing to copy media outside of the SONGS folder</source><translation>Копирование медиа за пределами папки SONGS запрещено</translation></message>
+    <message><source>Can't copy MIDI file: </source><translation>Не удалось скопировать MIDI-файл: </translation></message>
+    <message><source>Invalid content selection</source><translation>Выбран недопустимый элемент</translation></message>
+    <message><source>Content selection is no longer valid</source><translation>Выбранный элемент больше недоступен</translation></message>
+    <message><source>Refusing to delete an item outside of the SONGS folder</source><translation>Удаление элементов за пределами папки SONGS запрещено</translation></message>
+    <message><source>Can't delete: </source><translation>Не удалось удалить: </translation></message>
+    <message><source>Can't play the selected audio track.</source><translation>Не удалось воспроизвести выбранную аудиодорожку.</translation></message>
+    <message><source>Can't insert song: playlist numbering limit reached</source><translation>Не удалось добавить песню: достигнут предел нумерации плейлиста</translation></message>
+    <message><source>Playlist directory became unavailable while listing .ego files: </source><translation>Папка плейлиста стала недоступна при просмотре файлов .ego: </translation></message>
+    <message><source>: invalid .ego filename (expected a number from 0 to 65535)</source><translation>: недопустимое имя файла .ego (ожидался номер от 0 до 65535)</translation></message>
+    <message><source>: duplicate .ego file number</source><translation>: повторяющийся номер файла .ego</translation></message>
+    <message><source>: file became unavailable after directory listing</source><translation>: файл стал недоступен после просмотра каталога</translation></message>
+    <message><source>: file disappeared or changed type while being read</source><translation>: файл исчез или изменил тип во время чтения</translation></message>
+    <message><source>: file changed while being read</source><translation>: файл изменился во время чтения</translation></message>
+    <message><source>: empty file</source><translation>: пустой файл</translation></message>
+    <message><source>: incomplete first line (missing newline)</source><translation>: неполная первая строка (отсутствует символ новой строки)</translation></message>
+    <message><source>: invalid UTF-8 in first line</source><translation>: неверная кодировка UTF-8 в первой строке</translation></message>
+    <message><source>: invalid UTF-8 in second line</source><translation>: неверная кодировка UTF-8 во второй строке</translation></message>
+    <message><source>: unexpected data after second line</source><translation>: неожиданные данные после второй строки</translation></message></context>
 <context>
     <name>SdContentEditor</name>
     <message>
@@ -352,9 +570,9 @@
         <translation>Проигрыватель WAV</translation>
     </message>
     <message>
-        <location filename="../SdContentEditor.qml" line="183"/>
-        <source>, now playing: </source>
-        <translation>, сейчас играет: </translation>
+        <location filename="../SdContentEditor.qml"/>
+        <source>WAV player, now playing: %1</source>
+        <translation>Проигрыватель WAV, сейчас играет: %1</translation>
     </message>
     <message>
         <location filename="../SdContentEditor.qml" line="222"/>
@@ -371,5 +589,657 @@
         <source>Do you really want to delete object?</source>
         <translation>Вы точно хотите удалить объект?</translation>
     </message>
+    <message><source>Delete object: %1?</source><translation>Удалить объект: %1?</translation></message>
 </context>
+<context>
+    <name>PlaylistService</name>
+    <message>
+        <source>Unable to load playlists: %1</source>
+        <translation>Не удалось загрузить плейлисты: %1</translation>
+    </message>
+    <message>
+        <source>The workspace directory is unavailable or unreadable.</source>
+        <translation>Рабочая папка недоступна или не может быть прочитана.</translation>
+    </message>
+    <message>
+        <source>The PLAYLIST path is not a supported directory.</source>
+        <translation>Путь PLAYLIST не является поддерживаемой папкой.</translation>
+    </message>
+    <message>
+        <source>The PLAYLIST directory is unavailable or unreadable.</source>
+        <translation>Папка PLAYLIST недоступна или не может быть прочитана.</translation>
+    </message>
+    <message>
+        <source>The PLAYLIST directory became unavailable while loading.</source>
+        <translation>Папка PLAYLIST стала недоступна во время загрузки.</translation>
+    </message>
+</context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>Song %1 has no linked tracks</source><translation>Песня %1 не содержит назначенных дорожек.</translation></message>
+    <message><source>Song %1 (%2) has an invalid workspace path: %3</source><translation>Песня %1 (%2): некорректный путь в рабочей папке: %3</translation></message>
+    <message><source>Song %1 (%2) not found: %3</source><translation>Песня %1 (%2): файл не найден: %3</translation></message>
+    <message><source>Song %1 (%2) contains non-Latin characters.</source><translation>Песня %1 (%2): путь содержит нелатинские символы.</translation></message>
+    <message><source>track 1</source><translation>дорожка 1</translation></message>
+    <message><source>track 2</source><translation>дорожка 2</translation></message>
+    <message>
+        <source>Can't initialize the workspace</source>
+        <translation>Не удалось инициализировать рабочую папку</translation>
+    </message>
+
+    <message><source>Cannot load .ego record: </source><translation>Не удалось загрузить запись .ego: </translation></message>
+    <message><source>Playlist is OK</source><translation>Ошибок не найдено</translation></message>
+    <message><source>Playlist not found: %1</source><translation>Плейлист не найден: %1</translation></message>
+</context>
+
+<context>
+    <name>UiCore</name>
+    <message><source> has no linked tracks</source><translation> не содержит назначенных дорожек</translation></message>
+    <message><source> has an invalid workspace path: </source><translation> содержит некорректный путь в рабочей папке: </translation></message>
+    <message><source> not found: </source><translation> не найден: </translation></message>
+    <message><source> contains non-Latin characters.</source><translation> содержит символы не из латиницы.</translation></message>
+    <message><source>track 1</source><translation>трек 1</translation></message>
+    <message><source>track 2</source><translation>трек 2</translation></message>
+</context>
+    <context>
+        <name>PlaylistEditor</name>
+        <message><source>No playlist selected</source><translation>Плейлист не выбран</translation></message>
+        <message><source>Manage playlists…</source><translation>Управление плейлистами…</translation></message>
+    </context>
+    <context>
+        <name>PlaylistManagerDialog</name>
+        <message><source>Manage playlists</source><translation>Управление плейлистами</translation></message>
+        <message><source>New playlist will be created in: %1</source><translation>Новый плейлист будет создан в: %1</translation></message>
+        <message><source>New playlist will be created in PLAYLIST</source><translation>Новый плейлист будет создан в корне PLAYLIST</translation></message>
+        <message><source>Playlist name</source><translation>Имя плейлиста</translation></message>
+        <message><source>Clear selection</source><translation>Снять выделение</translation></message>
+        <message><source>Create</source><translation>Создать</translation></message>
+        <message><source>Delete</source><translation>Удалить</translation></message>
+        <message><source>Delete playlist?</source><translation>Удалить плейлист?</translation></message>
+        <message><source>Delete %1 and all playlists inside it? The active playlist will be changed.</source><translation>Удалить %1 и все вложенные плейлисты? Активный плейлист будет изменён.</translation></message>
+        <message><source>Delete %1 and all playlists inside it?</source><translation>Удалить %1 и все вложенные плейлисты?</translation></message>
+    </context>
+    <context>
+        <name>UiCore</name>
+        <message><source>Enter a playlist name without a folder path.</source><translation>Введите имя плейлиста без пути к папке.</translation></message>
+    </context>
+    <context>
+        <name>PlaylistManagerDialog</name>
+        <message><source>No playlist selected — creation in PLAYLIST root</source><translation>Плейлист не выбран — создание в корне PLAYLIST</translation></message>
+        <message><source>Select</source><translation>Выбрать</translation></message>
+        <message><source>Clear selection</source><translation>Снять выделение</translation></message>
+        <message><source>Enter playlist name</source><translation>Введите название плейлиста</translation></message>
+        <message><source>Playlist name</source><translation>Название плейлиста</translation></message>
+        <message><source>Create</source><translation>Создать</translation></message>
+        <message><source>Delete</source><translation>Удалить</translation></message>
+        <message><source>Delete playlist?</source><translation>Удалить плейлист?</translation></message>
+        <message><source>Delete %1 and all playlists inside it? The active playlist will be changed.</source><translation>Удалить %1 и все вложенные плейлисты? Активный плейлист будет изменён.</translation></message>
+        <message><source>Delete %1 and all playlists inside it?</source><translation>Удалить %1 и все вложенные плейлисты?</translation></message>
+    </context>
+    <context>
+        <name>PlaylistManagerDialog</name>
+        <message><source>Cancel</source><translation>Отмена</translation></message>
+    </context>
+    <context>
+        <name>SdContentModel</name>
+        <message>
+            <source>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</source>
+            <translation>Итоги импорта: импортировано — %1, пропущено — %2, ошибок — %3, отменено — %4.</translation>
+        </message>
+    <message>
+        <source>WAV output factory returned no writer</source>
+        <translation>Не удалось создать средство записи WAV-файла</translation>
+    </message>
+    <message>
+        <source>Can't create temporary WAV file: %1</source>
+        <translation>Не удалось создать временный WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>Can't initialize temporary WAV file: %1</source>
+        <translation>Не удалось инициализировать временный WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>WAV output file is not available</source>
+        <translation>Выходной WAV-файл недоступен</translation>
+    </message>
+    <message>
+        <source>Decoded WAV contains no audio data</source>
+        <translation>В декодированном WAV-файле нет аудиоданных</translation>
+    </message>
+    <message>
+        <source>Decoded WAV data has an invalid PCM block size</source>
+        <translation>Данные декодированного WAV-файла имеют некорректный размер блока PCM</translation>
+    </message>
+    <message>
+        <source>Decoded WAV exceeds the RIFF file size limit</source>
+        <translation>Размер декодированного WAV-файла превышает ограничение RIFF</translation>
+    </message>
+    <message>
+        <source>Can't finalize WAV header: %1</source>
+        <translation>Не удалось завершить запись заголовка WAV: %1</translation>
+    </message>
+    <message>
+        <source>Can't commit WAV file: %1</source>
+        <translation>Не удалось сохранить WAV-файл: %1</translation>
+    </message>
+    <message>
+        <source>Decoder produced an invalid audio buffer</source>
+        <translation>Декодер создал некорректный аудиобуфер</translation>
+    </message>
+    <message>
+        <source>Can't write decoded audio data: %1</source>
+        <translation>Не удалось записать декодированные аудиоданные: %1</translation>
+    </message>
+    <message>
+        <source>WAV decoding failed</source>
+        <translation>Не удалось декодировать WAV-файл</translation>
+    </message>
+    <message>
+        <source>MIDI input factory returned no reader</source>
+        <translation>Не удалось создать средство чтения MIDI-файла</translation>
+    </message>
+    <message>
+        <source>MIDI output factory returned no writer</source>
+        <translation>Не удалось создать средство записи MIDI-файла</translation>
+    </message>
+    <message>
+        <source>Destination already exists</source>
+        <translation>Файл назначения уже существует</translation>
+    </message>
+    <message>
+        <source>Workspace folder is not available</source>
+        <translation>Рабочая папка недоступна</translation>
+    </message>
+    <message>
+        <source>Can't create SONGS folder</source>
+        <translation>Не удалось создать папку SONGS</translation>
+    </message>
+    <message>
+        <source>Invalid SONGS folder</source>
+        <translation>Некорректная папка SONGS</translation>
+    </message>
+    <message><source>File already exists: %1</source><translation>Файл уже существует: %1</translation></message>
+    
+    <message>
+        <source>Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+        <translation>Имена с кириллицей могут отображаться некорректно на текущей версии прошивки. Поддержка запланирована в одной из следующих версий. Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+    </message>
+</context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>This folder can't be used as a workspace</source><translation>Эту папку нельзя использовать в качестве рабочей папки.</translation></message>
+    <message><source>The workspace directory is unavailable or unreadable.</source><translation>Рабочая папка недоступна или не может быть прочитана.</translation></message>
+    <message><source>The PLAYLIST path is not a supported directory.</source><translation>Путь PLAYLIST не является поддерживаемой папкой.</translation></message>
+    <message><source>The PLAYLIST directory is unavailable or unreadable.</source><translation>Папка PLAYLIST недоступна или не может быть прочитана.</translation></message>
+    <message><source>Can't prepare the selected workspace</source><translation>Не удалось подготовить выбранную рабочую папку.</translation></message>
+    <message><source>Can't save the workspace preference</source><translation>Не удалось сохранить настройки рабочей папки.</translation></message>
+    <message><source>; unable to confirm restoration of the previous preference</source><translation>; не удалось подтвердить восстановление предыдущих настроек.</translation></message>
+    <message><source>Can't obtain persistent access to the selected workspace.</source><translation>Не удалось получить постоянный доступ к выбранной рабочей папке.</translation></message>
+    <message><source>No workspace bookmark is saved.</source><translation>Закладка рабочей папки не сохранена.</translation></message>
+    <message><source>The saved workspace bookmark can't be resolved.</source><translation>Не удалось восстановить закладку рабочей папки.</translation></message>
+    <message><source>macOS denied access to the saved workspace.</source><translation>macOS не предоставила доступ к сохранённой рабочей папке.</translation></message>
+    <message><source>The stale workspace bookmark can't be refreshed.</source><translation>Не удалось обновить устаревшую закладку рабочей папки.</translation></message>
+    <message><source>Select the folder that represents the root of your EgoGIG SD card.</source><translation>Выберите папку, которая является корнем SD-карты EgoGIG.</translation></message>
+    <message><source>Can't create a persistent workspace bookmark.</source><translation>Не удалось создать постоянную закладку рабочей папки.</translation></message>
+    <message><source>macOS denied access to the selected workspace.</source><translation>macOS не предоставила доступ к выбранной рабочей папке.</translation></message>
+</context>
+
+<context>
+    <name>UiCore</name>
+    <message><source>Can't save the restored workspace bookmark.</source><translation>Не удалось сохранить восстановленную закладку рабочей папки.</translation></message>
+    <message><source>The saved workspace is unavailable.</source><translation>Сохранённая рабочая папка недоступна.</translation></message>
+    <message><source>The saved workspace bookmark can't be restored.</source><translation>Не удалось восстановить закладку сохранённой рабочей папки.</translation></message>
+</context>
+
+
+
+
+<context>
+    <name>WorkspaceDiscoveryDialog</name>
+    <message>
+        <source>Workspace discovery</source>
+        <translation>Поиск SD-карты EgoGIG4</translation>
+    </message>
+    <message>
+        <source>Searching for an EgoGIG4 SD card…</source>
+        <translation>Выполняется поиск SD-карты EgoGIG4…</translation>
+    </message>
+    <message>
+        <source>EgoGIG4 SD card found</source>
+        <translation>Найдена SD-карта EgoGIG4</translation>
+    </message>
+    <message>
+        <source>One or more EgoGIG4 SD cards containing system.ego were found. Choose a card or select another workspace.</source>
+        <translation>Найдена одна или несколько SD-карт EgoGIG4 с файлом system.ego. Выберите карту или укажите другую рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card found</source>
+        <translation>SD-карта EgoGIG4 не найдена</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found. Choose a workspace folder to continue.</source>
+        <translation>Не найдена SD-карта EgoGIG4 с файлом system.ego. Для продолжения выберите рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No EgoGIG4 SD card containing system.ego was found.</source>
+        <translation>Не найдена SD-карта EgoGIG4 с файлом system.ego.</translation>
+    </message>
+    <message>
+        <source>SD card search was incomplete</source>
+        <translation>Поиск SD-карт завершён не полностью</translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected. Choose a workspace folder to continue.</source>
+        <translation>Среди проверенных дисков не найдена подходящая SD-карта EgoGIG4. Некоторые диски не удалось проверить. Для продолжения выберите рабочую папку.</translation>
+    </message>
+    <message>
+        <source>No usable EgoGIG4 SD card was found among the disks that could be checked. Some disks could not be inspected.</source>
+        <translation>Среди проверенных дисков не найдена подходящая SD-карта EgoGIG4. Некоторые диски не удалось проверить.</translation>
+    </message>
+    <message>
+        <source>Find an EgoGIG4 SD card</source>
+        <translation>Поиск SD-карты EgoGIG4</translation>
+    </message>
+    <message>
+        <source>Workspace is not selected</source>
+        <translation>Рабочая папка не выбрана</translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation>Использовать %1</translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation>Другое…</translation>
+    </message>
+    <message>
+        <source>Choose Workspace…</source>
+        <translation>Выбрать рабочую папку…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Choose another Workspace…</source>
+        <translation>Выбрать другую рабочую папку…</translation>
+    </message>
+</context>
+
+<context>
+    <name>DecodeStream</name>
+    <message><source>Decoded audio exceeds the one-hour per-track limit.</source><translation>Декодированный аудиофайл превышает ограничение в один час на дорожку.</translation></message>
+    <message><source>Unable to store decoded audio data.</source><translation>Не удалось сохранить декодированные аудиоданные.</translation></message>
+    <message><source>Unable to restore the decoded audio read position.</source><translation>Не удалось восстановить позицию чтения декодированного аудио.</translation></message>
+    <message><source>Audio decoder failed.</source><translation>Ошибка аудиодекодера.</translation></message>
+</context>
+
+<context>
+    <name>SoundPlayer</name>
+    <message><source>Audio decoding failed: %1</source><translation>Не удалось декодировать аудио: %1</translation></message>
+    <message><source>Unable to open the audio output device.</source><translation>Не удалось открыть устройство вывода аудио.</translation></message>
+    <message><source>Audio output failed.</source><translation>Ошибка вывода аудио.</translation></message>
+</context>
+<context><name>MainMenu</name><message><source>MIDI</source><translation>MIDI</translation></message><message><source>MIDI settings…</source><translation>Настройки MIDI…</translation></message></context>
+<context><name>MidiSettingsWindow</name><message><source>MIDI settings</source><translation>Настройки MIDI</translation></message><message><source>Configured MIDI commands are executed only on EgoGIG firmware version 1.04.01 and newer.</source><translation>Настроенные MIDI-команды выполняются только на прошивках EgoGIG версии 1.04.01 и новее.</translation></message><message><source>MIDI channel and transport commands</source><translation>MIDI-канал и команды управления</translation></message><message><source>MIDI channel</source><translation>MIDI-канал</translation></message><message><source>Program Change</source><translation>Program Change (смена программы)</translation></message><message><source>Control Change</source><translation>Control Change (изменение контроллера)</translation></message><message><source>Note</source><translation>Нота</translation></message><message><source>Song number mappings</source><translation>Соответствия номеров песен</translation></message><message><source>Song number</source><translation>Номер песни</translation></message><message><source>Save</source><translation>Сохранить</translation></message><message><source>Close</source><translation>Закрыть</translation></message><message><source>Unsaved changes</source><translation>Несохранённые изменения</translation></message><message><source>You have unsaved MIDI settings. Do you want to save them before closing?</source><translation>Настройки MIDI не сохранены. Сохранить изменения перед закрытием окна?</translation></message><message><source>Discard</source><translation>Не сохранять</translation></message><message><source>Cancel</source><translation>Отмена</translation></message></context>
+<context><name>MidiSettingsController</name><message><source>Play</source><translation>Воспроизведение</translation></message><message><source>Pause</source><translation>Пауза</translation></message><message><source>Stop</source><translation>Остановить</translation></message><message><source>Next song</source><translation>Следующая песня</translation></message><message><source>Previous song</source><translation>Предыдущая песня</translation></message><message><source>Select an active workspace before loading MIDI settings.</source><translation>Сначала выберите активную рабочую папку для загрузки настроек MIDI.</translation></message><message><source>MIDI control settings are not loaded.</source><translation>Настройки MIDI-команд не загружены.</translation></message><message><source>MIDI song mappings are not loaded.</source><translation>Соответствия MIDI-номеров песен не загружены.</translation></message><message><source>ctrl.ego must contain exactly 32 bytes.</source><translation>Файл ctrl.ego должен содержать ровно 32 байта.</translation></message><message><source>ctrl.ego contains an invalid MIDI channel.</source><translation>Файл ctrl.ego содержит недопустимый MIDI-канал.</translation></message><message><source>ctrl.ego contains an invalid MIDI command.</source><translation>Файл ctrl.ego содержит недопустимую MIDI-команду.</translation></message><message><source>midi_map.ego must contain exactly 256 bytes.</source><translation>Файл midi_map.ego должен содержать ровно 256 байт.</translation></message><message><source>midi_map.ego contains an invalid song mapping.</source><translation>Файл midi_map.ego содержит недопустимое соответствие песни.</translation></message><message><source>%1 must not be a symbolic link.</source><translation>%1 не должен быть символической ссылкой.</translation></message><message><source>%1 is not a regular file.</source><translation>%1 не является обычным файлом.</translation></message><message><source>Can't read %1: %2</source><translation>Не удалось прочитать %1: %2</translation></message><message><source>Can't write %1: %2</source><translation>Не удалось записать %1: %2</translation></message><message><source>Can't write the complete %1 file: %2</source><translation>Не удалось полностью записать файл %1: %2</translation></message><message><source>Can't preserve permissions for %1.</source><translation>Не удалось сохранить права доступа для %1.</translation></message><message><source>Can't replace %1: %2</source><translation>Не удалось заменить %1: %2</translation></message><message><source>The active workspace is unavailable.</source><translation>Активная рабочая папка недоступна.</translation></message></context>
+<context>
+    <name>ApplicationTour</name>
+    <message>
+        <source>Application tour</source>
+        <translation>Обзор приложения</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 из %2</translation>
+    </message>
+    <message>
+        <source>Close tour</source>
+        <translation>Закрыть обзор</translation>
+    </message>
+    <message>
+        <source>Workspace</source>
+        <translation>Рабочая папка</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Плейлисты</translation>
+    </message>
+    <message>
+        <source>SD-card content</source>
+        <translation>Содержимое SD-карты</translation>
+    </message>
+    <message>
+        <source>Playback levels</source>
+        <translation>Уровни воспроизведения</translation>
+    </message>
+    <message>
+        <source>Help and documentation</source>
+        <translation>Помощь и документация</translation>
+    </message>
+    <message>
+        <source>Choose the folder that represents your EgoGIG SD card.</source>
+        <translation>Выберите папку, соответствующую SD-карте EgoGIG.</translation>
+    </message>
+    <message>
+        <source>Create and manage playlists here. Add songs from your workspace and arrange the set list.</source>
+        <translation>Здесь можно создавать плейлисты и управлять ими. Добавляйте композиции из рабочей папки и меняйте порядок.</translation>
+    </message>
+    <message>
+        <source>Browse the SD-card folder tree. Add WAV or MIDI files and folders by dragging them here.</source>
+        <translation>Просматривайте дерево папок SD-карты. Сюда можно перетаскивать WAV- и MIDI-файлы, а также папки.</translation>
+    </message>
+    <message>
+        <source>Adjust the output level and mute controls for the tracks. These controls remain available while you work with playlists and SD-card content.</source>
+        <translation>Настраивайте уровень и отключение звука дорожек. Эти регуляторы доступны при работе с плейлистами и содержимым SD-карты.</translation>
+    </message>
+    <message>
+        <source>Open Help at any time to replay this tour, visit the AMT and EgoGig pages, or open the device manual.</source>
+        <translation>В меню «Помощь» можно в любой момент повторить обзор, перейти на сайты AMT и EgoGig или открыть руководство устройства.</translation>
+    </message>
+    <message>
+        <source>Don’t show automatically</source>
+        <translation>Больше не показывать</translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation>Завершить</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Далее</translation>
+    </message>
+</context>
+
+<context>
+    <name>SdContentModel</name>
+    <message><source>Invalid EgoGIG filename: %1</source><translation>Недопустимое имя файла для файловой системы EgoGIG: %1</translation></message>
+</context>
+<context>
+    <name>SdContentEditor</name>
+    <message><source>Some names may not display correctly</source><translation>Некоторые имена могут отображаться некорректно</translation></message>
+    <message>
+        <source>These files were copied successfully, but the device may not display some names correctly:
+%1
+
+Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Файлы успешно скопированы, однако устройство может отображать некоторые имена некорректно:
+%1
+
+Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
+    </message>
+</context>
+<context>
+    <name>SdContentModel</name>
+    <message>
+        <source>Some copied filenames may not display correctly on the device:</source>
+        <translation>Некоторые скопированные имена файлов могут отображаться на устройстве некорректно:</translation>
+    </message>
+    <message>
+        <source>Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+        <translation>Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
+    </message>
+</context>
+    <context>
+        <name>LibraryManagerView</name>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Some songs were not copied</source>
+            <translation>Некоторые песни не удалось скопировать</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Filter</source>
+            <translation>Фильтр</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Expand all</source>
+            <translation>Развернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Collapse all</source>
+            <translation>Свернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Automatically assign name</source>
+            <translation>Назначать имя автоматически</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>ADD FOLDER</source>
+            <translation>ДОБАВИТЬ ПАПКУ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>RENAME</source>
+            <translation>ПЕРЕИМЕНОВАТЬ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>DELETE</source>
+            <translation>УДАЛИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>LIBRARY player</source>
+            <translation>Проигрыватель библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Enter folder name</source>
+            <translation>Введите имя папки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Rename Library item</source>
+            <translation>Переименовать элемент библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Enter song filename</source>
+            <translation>Введите имя файла песни</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Overwrite?</source>
+            <translation>Перезаписать?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>A song with this name already exists. Replace it?</source>
+            <translation>Песня с таким именем уже существует. Заменить её?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Delete Library items?</source>
+            <translation>Удалить элементы библиотеки?</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Delete the selected files and folders? Folder contents will also be deleted.</source>
+            <translation>Удалить выбранные файлы и папки? Содержимое папок также будет удалено.</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Some items could not be deleted</source>
+            <translation>Не удалось удалить некоторые элементы</translation>
+        </message>
+        <message>
+            <location filename="../LibraryManagerView.qml"/>
+            <source>Operation completed with errors</source>
+            <translation>Операция завершена с ошибками</translation>
+        </message>
+    </context>
+    <context>
+        <name>SDContentManagerView</name>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Filter</source>
+            <translation>Фильтр</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Filter MEDIA</source>
+            <translation>Фильтр MEDIA</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Expand all</source>
+            <translation>Развернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Collapse all</source>
+            <translation>Свернуть всё</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>＋ Add to SONGS</source>
+            <translation>＋ Добавить в SONGS</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Set track 1 link</source>
+            <translation>Назначить связь дорожки 1</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Set track 2 link</source>
+            <translation>Назначить связь дорожки 2</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD FOLDER</source>
+            <translation>ДОБАВИТЬ ПАПКУ</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD WAV</source>
+            <translation>ДОБАВИТЬ WAV</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>ADD MIDI</source>
+            <translation>ДОБАВИТЬ MIDI</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>DELETE</source>
+            <translation>УДАЛИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>WAV player</source>
+            <translation>Проигрыватель WAV</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Enter folder name</source>
+            <translation>Введите имя папки</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Some names may not display correctly</source>
+            <translation>Некоторые имена могут отображаться некорректно</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>These files were copied successfully, but the device may not display some names correctly:
+%1
+
+Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+            <translation>Файлы успешно скопированы, однако устройство может некорректно отображать некоторые имена:
+%1
+
+Имена с кириллицей могут отображаться некорректно на текущей версии прошивки. Поддержка запланирована в одной из следующих версий. Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Remove item?</source>
+            <translation>Удалить элемент?</translation>
+        </message>
+        <message>
+            <location filename="../SDContentManagerView.qml"/>
+            <source>Delete object: %1?</source>
+            <translation>Удалить объект: %1?</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlaylistManagerView</name>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Playlist:</source>
+            <translation>Плейлист:</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>No playlist selected</source>
+            <translation>Плейлист не выбран</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Manage playlists…</source>
+            <translation>Управление плейлистами…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>ADD SONG</source>
+            <translation>ДОБАВИТЬ ПЕСНЮ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>DELETE SONG</source>
+            <translation>УДАЛИТЬ ПЕСНЮ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>CHECK</source>
+            <translation>ПРОВЕРИТЬ</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Play next</source>
+            <translation>Воспроизводить следующий</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Set link</source>
+            <translation>Установить</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Clear</source>
+            <translation>Очистить</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>EGO player</source>
+            <translation>Проигрыватель EGO</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Damaged playlist</source>
+            <translation>Повреждённый плейлист</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.</source>
+            <translation>В плейлисте обнаружены повреждённые или нечитаемые файлы .ego либо ошибки нумерации. Редактирование и воспроизведение отключены до исправления файлов плейлиста.</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Remove song?</source>
+            <translation>Удалить песню?</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Do you really want to delete song?</source>
+            <translation>Вы точно хотите удалить песню?</translation>
+        </message>
+    </context>
 </TS>
