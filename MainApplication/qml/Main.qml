@@ -21,6 +21,7 @@ ApplicationWindow {
     maximumHeight: 1000
 
     visible: false
+    menuBar: Qt.platform.os === "osx" ? null : _mainMenu
 
     // Modal dialogs dim the application window with an almost opaque black overlay.
     Overlay.modal: Rectangle {
@@ -79,14 +80,31 @@ ApplicationWindow {
     }
 
     MainMenu {
-        window: _mainWindow
-        onFindEgoGigSdCardRequested: _workspaceDiscoveryDialog.openForDiscovery()
-        onMidiSettingsRequested: {
+        id: _mainMenu
+        visible: Qt.platform.os !== "osx"
+    }
+
+    MacOSMainMenu {
+        id: _macOSMainMenu
+        window: Qt.platform.os === "osx" ? _mainWindow : null
+    }
+
+    Connections {
+        target: Qt.platform.os === "osx" ? _macOSMainMenu : _mainMenu
+
+        function onFindEgoGigSdCardRequested() {
+            _workspaceDiscoveryDialog.openForDiscovery();
+        }
+
+        function onMidiSettingsRequested() {
             _midiSettingsWindow.show();
             _midiSettingsWindow.raise();
             _midiSettingsWindow.requestActivate();
         }
-        onStartTourRequested: _applicationTour.startTour()
+
+        function onStartTourRequested() {
+            _applicationTour.startTour();
+        }
     }
 
     MidiSettingsWindow {

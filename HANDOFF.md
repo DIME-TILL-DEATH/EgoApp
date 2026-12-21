@@ -2,21 +2,20 @@
 
 > Current repository state and immediate engineering focus. Repository rules live in `AGENTS.md`; approved future work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-20  
+**Updated:** 2026-12-21  
 **Integration branch:** `dev`
 
 ## Current engineering focus
 
 The main application uses Fusion for both Qt Widgets and Qt Quick Controls. Fusion follows the active system palette, and custom QML components use the palette of their containing `ApplicationWindow` or control rather than independent `SystemPalette` instances. The application tour card and its controls receive the main window palette explicitly; the Library drag preview and playlist selection states use their owning control palette.
 
-The Windows `Qt.labs.platform.MenuBar` fallback is rendered through Qt Widgets and therefore uses the Fusion Widgets style. The native macOS menu remains platform-rendered.
+The application uses the native `Qt.labs.platform.MenuBar` on macOS and the Qt Quick Controls `MenuBar` on Windows and Linux. The non-macOS menu is attached through `ApplicationWindow.menuBar` and uses the same Fusion palette path as the rest of the Quick Controls UI.
 
-A QML integration test verifies that the application tour background and text colors track live changes to the owning window palette.
+A QML integration test verifies that the main menu is attached to the appropriate window API on each platform. Another test verifies that the application tour background and text colors track live changes to the owning window palette.
 
 Next actions:
-- Review the Windows Qt 6.12, macOS Qt 6.7, and Linux CI results; resolve any build or integration-test failures.
-- Verify light and dark appearance on Windows, especially the inactive MEDIA / SONGS tab, menu bar fallback, and application tour.
-- If the Windows menu fallback still does not follow the application palette consistently, isolate that platform boundary without changing the native macOS menu.
+- Review CI results for the platform-specific menu split.
+- Verify light and dark appearance on Windows, including the menu bar and its popup menus; confirm that the native macOS menu remains unchanged.
 
 The MVC boundary review remains the next separate workstream described in [ROADMAP.md](docs/ROADMAP.md).
 

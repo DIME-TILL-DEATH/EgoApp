@@ -3,11 +3,16 @@ import QtQuick.Controls
 import QtQuick.Window
 import EgoApp
 
-Window {
+ApplicationWindow {
     id: root
     width: 320
     height: 240
     visible: true
+    menuBar: Qt.platform.os === "osx" ? null : mainMenu
+
+    property bool mainMenuAttachedToRoot: Qt.platform.os === "osx"
+                                          ? nativeMainMenu.window === root
+                                          : menuBar === mainMenu
 
     property var uiCore: UiCore
     property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
@@ -32,7 +37,12 @@ Window {
     MainMenu {
         id: mainMenu
         objectName: "mainMenu"
-        window: root
+        visible: Qt.platform.os !== "osx"
+    }
+
+    MacOSMainMenu {
+        id: nativeMainMenu
+        window: Qt.platform.os === "osx" ? root : null
     }
 
     MidiSettingsWindow {

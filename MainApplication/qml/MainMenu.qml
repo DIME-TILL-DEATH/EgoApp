@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Dialogs
-import Qt.labs.platform as Platform
+import QtQuick.Controls
 
-Platform.MenuBar {
+MenuBar {
     id: mainMenu
     objectName: "mainMenu"
 
@@ -10,19 +10,19 @@ Platform.MenuBar {
     signal midiSettingsRequested
     signal startTourRequested
 
-    Platform.Menu {
+    Menu {
         objectName: "fileMenu"
         title: qsTr("File")
 
-        Platform.MenuItem {
+        MenuItem {
             objectName: "findEgoGigSdCardAction"
             text: qsTr("Find EgoGIG4 SD card…")
             enabled: !UiCore.workspaceDiscoveryInProgress
             onTriggered: mainMenu.findEgoGigSdCardRequested()
         }
 
-        Platform.MenuSeparator {}
-        Platform.MenuItem {
+        MenuSeparator {}
+        MenuItem {
             text: qsTr("Quit")
             onTriggered: {
                 Qt.quit();
@@ -30,10 +30,10 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         objectName: "midiMenu"
         title: qsTr("MIDI")
-        Platform.MenuItem {
+        MenuItem {
             objectName: "midiSettingsAction"
             text: qsTr("MIDI settings…")
             enabled: !UiCore.workspaceSelectionRequired
@@ -41,49 +41,49 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         objectName: "interfaceMenu"
         title: qsTr("Interface")
 
-        Platform.MenuItem {
+        MenuItem {
             text: qsTr("Show hotkeys")
 
             onTriggered: _hotKeysDialog.open()
         }
 
-        Platform.Menu {
+        Menu {
             id: languageMenu
             title: qsTr("Language")
 
-            Platform.MenuItem {
+            MenuItem {
                 text: qsTr("System default")
                 checkable: true
                 checked: UiCore.appLanguagePreference === "autoselect"
                 onTriggered: UiCore.setLanguage("autoselect")
             }
 
-            Platform.MenuItem {
+            MenuItem {
                 text: "English"
                 checkable: true
                 checked: UiCore.appLanguagePreference === "en"
                 onTriggered: UiCore.setLanguage("en")
             }
 
-            Platform.MenuItem {
+            MenuItem {
                 text: "Русский"
                 checkable: true
                 checked: UiCore.appLanguagePreference === "ru"
                 onTriggered: UiCore.setLanguage("ru")
             }
 
-            Platform.MenuItem {
+            MenuItem {
                 text: "Italiano"
                 checkable: true
                 checked: UiCore.appLanguagePreference === "it"
                 onTriggered: UiCore.setLanguage("it")
             }
 
-            Platform.MenuItem {
+            MenuItem {
                 text: "Deutsch"
                 checkable: true
                 checked: UiCore.appLanguagePreference === "de"
@@ -92,11 +92,11 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         objectName: "toolsMenu"
         title: qsTr("Tools")
 
-        Platform.MenuItem {
+        MenuItem {
             text: qsTr("Legacy WAV converter")
 
             onTriggered: {
@@ -105,19 +105,19 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         objectName: "helpMenu"
         title: qsTr("Help")
 
-        Platform.MenuItem {
+        MenuItem {
             objectName: "startTourAction"
             text: qsTr("Start application tour")
             onTriggered: mainMenu.startTourRequested()
         }
 
-        Platform.MenuSeparator {}
+        MenuSeparator {}
 
-        Platform.MenuItem {
+        MenuItem {
             text: qsTr("AMT website")
 
             onTriggered: {
@@ -128,7 +128,7 @@ Platform.MenuBar {
             }
         }
 
-        Platform.MenuItem {
+        MenuItem {
             text: qsTr("EgoGIG website")
 
             onTriggered: {
@@ -139,7 +139,7 @@ Platform.MenuBar {
             }
         }
 
-        Platform.MenuItem {
+        MenuItem {
             id: menuDeviceManual
 
             property string strManualBaseName: "EgoGIG_manual"
@@ -150,8 +150,8 @@ Platform.MenuBar {
                 UiCore.openManualExternally(strManualBaseName);
             }
         }
-        Platform.MenuSeparator {}
-        Platform.MenuItem {
+        MenuSeparator {}
+        MenuItem {
             text: qsTr("About...")
             onTriggered: aboutDialog.open()
         }
