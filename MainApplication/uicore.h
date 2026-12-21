@@ -143,8 +143,10 @@ private:
     QPointer<PlaylistModel> m_currentPlaylist;
 
     int m_currentPlaylistIndex { 0 };
+    bool m_restoringPlaylistSelection { false };
 
     void rebuildPlaylistTree();
+    void restoreLastPlaylist();
     void initializeServices(LocalizationService::TranslatorFactory translatorFactory = {});
     void createWorkspaceStartupController(UiCoreWorkspaceDiscovery *discovery, UiCoreWorkspaceAccess *access);
     void connectWorkspaceStartupController();
