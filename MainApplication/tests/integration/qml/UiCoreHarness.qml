@@ -10,12 +10,11 @@ ApplicationWindow {
     visible: true
 
     property bool mainMenuAttachedToRoot: Qt.platform.os === "osx"
-                                          ? _nativeMainMenuLoader.item !== null
-                                                    && _nativeMainMenuLoader.item.window === root
-                                                    && _quickMainMenuLoader.item === null
-                                          : _quickMainMenuLoader.item !== null
-                                                    && menuBar === _quickMainMenuLoader.item
-                                                    && _nativeMainMenuLoader.item === null
+                                          ? _mainMenuLoader.item !== null
+                                                    && _mainMenuLoader.item.window === root
+                                                    && menuBar === null
+                                          : _mainMenuLoader.item !== null
+                                                    && menuBar === _mainMenuLoader.item
 
     property var uiCore: UiCore
     property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
@@ -37,25 +36,24 @@ ApplicationWindow {
     property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
     property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
-    menuBar: _quickMainMenuLoader.item
+    menuBar: Qt.platform.os === "osx" ? null : _mainMenuLoader.item
 
     Loader {
-        id: _quickMainMenuLoader
-        active: Qt.platform.os !== "osx"
-        sourceComponent: Component {
-            MainMenu {
-                objectName: "mainMenu"
-            }
+        id: _mainMenuLoader
+        sourceComponent: Qt.platform.os === "osx" ? nativeMenuComponent : quickMenuComponent
+    }
+
+    Component {
+        id: quickMenuComponent
+        MainMenu {
+            objectName: "mainMenu"
         }
     }
 
-    Loader {
-        id: _nativeMainMenuLoader
-        active: Qt.platform.os === "osx"
-        sourceComponent: Component {
-            MacOSMainMenu {
-                window: root
-            }
+    Component {
+        id: nativeMenuComponent
+        MacOSMainMenu {
+            window: root
         }
     }
 
