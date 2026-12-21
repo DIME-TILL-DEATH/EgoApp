@@ -5,6 +5,7 @@
 #include <QQmlEngine>
 #include <QStandardItem>
 #include <QDir>
+#include <QVariantMap>
 
 #include <memory>
 #include <utility>
@@ -121,7 +122,7 @@ void UiCore::initialize()
 
     if (!result.changed)
         return;
-    setCurrentPlaylistIndex(0);
+    restoreLastPlaylist();
 
     if (!result.loadIssues.isEmpty())
         emit playlistLoadIssuesFound(result.loadIssues);
@@ -151,7 +152,7 @@ void UiCore::handleWorkspaceActivated(const QStringList &issues)
     m_midiSettingsController.load();
     m_libraryManager.setWorkspacePath(workspacePath());
 
-    setCurrentPlaylistIndex(0);
+    restoreLastPlaylist();
 
     if (!issues.isEmpty())
         emit playlistLoadIssuesFound(issues);
@@ -304,6 +305,35 @@ void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 
     emit currentPlaylistChanged();
     emit currentPlaylistIndexChanged();
+
+    if (nextPlaylist && !workspacePath().isEmpty())
+    {
+        const QString settingsKey = QStringLiteral("last_playlists");
+        const QVariant previousPreference = m_settingsStore.value(settingsKey);
+        QVariantMap lastPlaylists = previousPreference.toMap();
+        lastPlaylists.insert(QDir::cleanPath(workspacePath()), nextPlaylist->playlistPath());
+        m_settingsStore.setValue(settingsKey, lastPlaylists);
+        if (!m_restoringPlaylistSelection && !m_settingsStore.sync())
+        {
+            if (previousPreference.isValid())
+                m_settingsStore.setValue(settingsKey, previousPreference);
+            else
+                m_settingsStore.remove(settingsKey);
+            m_settingsStore.sync();
+            emit errorOccurred(tr("Can't save the last selected playlist."));
+        }
+    }
+}
+
+void UiCore::restoreLastPlaylist()
+{
+    const QString activeWorkspace = QDir::cleanPath(workspacePath());
+    const QVariantMap lastPlaylists = m_settingsStore.value(QStringLiteral("last_playlists")).toMap();
+    const QString savedPlaylistPath = lastPlaylists.value(activeWorkspace).toString();
+    const int savedIndex = savedPlaylistPath.isEmpty() ? -1 : m_playlistService.indexOfPath(savedPlaylistPath);
+    m_restoringPlaylistSelection = true;
+    setCurrentPlaylistIndex(savedIndex >= 0 ? savedIndex : 0);
+    m_restoringPlaylistSelection = false;
 }
 
 bool UiCore::createPlaylist(const QString &parentPath, const QString &name)

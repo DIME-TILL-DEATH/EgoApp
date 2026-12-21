@@ -12,6 +12,7 @@
 #include <QPointer>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QVariantMap>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <QtTest>
@@ -603,6 +604,95 @@ private slots:
         QCOMPARE(errors.count(), 1);
         QCOMPARE(core.appLanguageCode(), QStringLiteral("ru"));
         QVERIFY(factory.states.first()->installed);
+    }
+
+    void lastSelectedPlaylistIsRestoredAfterRestart()
+    {
+        QTemporaryDir parent(QDir::homePath() + QStringLiteral("/EgoAppLastPlaylist-XXXXXX"));
+        QVERIFY(parent.isValid());
+        const QString workspacePath = parent.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(QDir(workspacePath).filePath(QStringLiteral("PLAYLIST/Alpha"))));
+        QVERIFY(QDir().mkpath(QDir(workspacePath).filePath(QStringLiteral("PLAYLIST/Beta"))));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspacePath);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        const QString normalizedWorkspace = QDir(workspacePath).absolutePath();
+
+        {
+            UiCore core({ settings, fileSystem });
+            core.initialize();
+            QCOMPARE(core.availablePlaylists().size(), 2);
+
+            const int betaIndex = core.availablePlaylists().indexOf(QStringLiteral("Beta"));
+            QVERIFY(betaIndex >= 0);
+            core.setCurrentPlaylistIndex(betaIndex);
+
+            QCOMPARE(settings.values.value(QStringLiteral("last_playlists")).toMap()
+                             .value(normalizedWorkspace).toString(),
+                     QStringLiteral("Beta"));
+        }
+
+        {
+            UiCore core({ settings, fileSystem });
+            core.initialize();
+
+            QVERIFY(core.currentPlaylist());
+            QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Beta"));
+        }
+    }
+
+    void lastPlaylistSelectionIsRememberedSeparatelyForEachWorkspace()
+    {
+        QTemporaryDir parent(QDir::homePath() + QStringLiteral("/EgoAppWorkspacePlaylists-XXXXXX"));
+        QVERIFY(parent.isValid());
+        const QString firstWorkspace = parent.filePath(QStringLiteral("First"));
+        const QString secondWorkspace = parent.filePath(QStringLiteral("Second"));
+        QVERIFY(QDir().mkpath(QDir(firstWorkspace).filePath(QStringLiteral("PLAYLIST/Alpha"))));
+        QVERIFY(QDir().mkpath(QDir(firstWorkspace).filePath(QStringLiteral("PLAYLIST/Beta"))));
+        QVERIFY(QDir().mkpath(QDir(secondWorkspace).filePath(QStringLiteral("PLAYLIST/Gamma"))));
+        QVERIFY(QDir().mkpath(QDir(secondWorkspace).filePath(QStringLiteral("PLAYLIST/Delta"))));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), firstWorkspace);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        FakeWorkspaceFileSystem fileSystem;
+        UiCore core({ settings, fileSystem });
+        core.initialize();
+
+        core.setCurrentPlaylistIndex(core.availablePlaylists().indexOf(QStringLiteral("Beta")));
+        core.setWorkspace(QUrl::fromLocalFile(secondWorkspace));
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Gamma"));
+        core.setCurrentPlaylistIndex(core.availablePlaylists().indexOf(QStringLiteral("Delta")));
+        core.setWorkspace(QUrl::fromLocalFile(firstWorkspace));
+
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Beta"));
+    }
+
+    void missingRememberedPlaylistFallsBackToFirstAvailable()
+    {
+        QTemporaryDir parent(QDir::homePath() + QStringLiteral("/EgoAppMissingLastPlaylist-XXXXXX"));
+        QVERIFY(parent.isValid());
+        const QString workspacePath = parent.filePath(QStringLiteral("Workspace"));
+        QVERIFY(QDir().mkpath(QDir(workspacePath).filePath(QStringLiteral("PLAYLIST/Alpha"))));
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspacePath);
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("en"));
+        settings.values.insert(QStringLiteral("last_playlists"),
+                                QVariantMap { { QDir(workspacePath).absolutePath(), QStringLiteral("Removed") } });
+        FakeWorkspaceFileSystem fileSystem;
+        UiCore core({ settings, fileSystem });
+        core.initialize();
+
+        QVERIFY(core.currentPlaylist());
+        QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Alpha"));
+        QCOMPARE(settings.values.value(QStringLiteral("last_playlists")).toMap()
+                         .value(QDir(workspacePath).absolutePath()).toString(),
+                 QStringLiteral("Alpha"));
     }
 
     void initTestCase()
