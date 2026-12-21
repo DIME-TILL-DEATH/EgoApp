@@ -1152,11 +1152,11 @@ Cyrillic characters are supported in firmware versions newer than 1.05.00. Other
             <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
-            <translation>Файлы успешно скопированы, однако устройство может отображать некоторые имена некорректно:
+Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+            <translation>Файлы успешно скопированы, однако устройство может некорректно отображать некоторые имена:
 %1
 
-Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
+Имена с кириллицей могут отображаться некорректно на текущей версии прошивки. Поддержка запланирована в одной из следующих версий. Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
         </message>
         <message>
             <location filename="../SDContentManagerView.qml"/>

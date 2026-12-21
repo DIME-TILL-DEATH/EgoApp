@@ -863,8 +863,11 @@ Cyrillic characters are supported in firmware versions newer than 1.05.00. Other
         <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
-        <translation>Questi file sono stati copiati correttamente, ma il dispositivo potrebbe non visualizzare correttamente alcuni nomi:\n%1\n\nI caratteri cirillici sono supportati nelle versioni del firmware successive alla 1.05.00. Anche altri caratteri non supportati potrebbero essere visualizzati in modo errato.</translation>
+Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+        <translation>Questi file sono stati copiati correttamente, ma il dispositivo potrebbe non visualizzare correttamente alcuni nomi:
+%1
+
+I nomi contenenti caratteri cirillici potrebbero non essere visualizzati correttamente con il firmware attuale. Il supporto è previsto in una futura versione del firmware. Anche altri caratteri non supportati potrebbero essere visualizzati in modo errato.</translation>
     </message>
 </context>
 </TS>

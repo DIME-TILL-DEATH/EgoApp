@@ -866,11 +866,11 @@ Cyrillic characters are supported in firmware versions newer than 1.05.00. Other
         <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
+Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
         <translation>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</translation>
+Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</translation>
     </message>
 </context>
 </TS>
