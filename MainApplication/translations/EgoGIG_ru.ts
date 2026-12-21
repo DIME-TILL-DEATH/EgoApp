@@ -627,6 +627,10 @@
         <source>Can't initialize the workspace</source>
         <translation>Не удалось инициализировать рабочую папку</translation>
     </message>
+
+    <message><source>Cannot load .ego record: </source><translation>Не удалось загрузить запись .ego: </translation></message>
+    <message><source>Playlist is OK</source><translation>Ошибок не найдено</translation></message>
+    <message><source>Playlist not found: %1</source><translation>Плейлист не найден: %1</translation></message>
 </context>
 
 <context>
@@ -756,7 +760,12 @@
         <translation>Некорректная папка SONGS</translation>
     </message>
     <message><source>File already exists: %1</source><translation>Файл уже существует: %1</translation></message>
-    </context>
+    
+    <message>
+        <source>Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+        <translation>Имена с кириллицей могут отображаться некорректно на текущей версии прошивки. Поддержка запланирована в одной из следующих версий. Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
+    </message>
+</context>
 
 <context>
     <name>UiCore</name>
@@ -1143,11 +1152,11 @@ Cyrillic characters are supported in firmware versions newer than 1.05.00. Other
             <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
-            <translation>Файлы успешно скопированы, однако устройство может отображать некоторые имена некорректно:
+Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+            <translation>Файлы успешно скопированы, однако устройство может некорректно отображать некоторые имена:
 %1
 
-Отображение кириллицы поддерживается в прошивках новее 1.05.00. Другие неподдерживаемые символы также могут отображаться неправильно.</translation>
+Имена с кириллицей могут отображаться некорректно на текущей версии прошивки. Поддержка запланирована в одной из следующих версий. Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
         </message>
         <message>
             <location filename="../SDContentManagerView.qml"/>

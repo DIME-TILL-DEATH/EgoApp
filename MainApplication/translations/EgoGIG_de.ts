@@ -583,6 +583,10 @@
     <message><source>Song %1 (%2) contains non-Latin characters.</source><translation>Song %1 (%2) enthält nicht-lateinische Zeichen.</translation></message>
     <message><source>track 1</source><translation>Spur 1</translation></message>
     <message><source>track 2</source><translation>Spur 2</translation></message>
+
+    <message><source>Cannot load .ego record: </source><translation>.ego-Datensatz kann nicht geladen werden: </translation></message>
+    <message><source>Playlist is OK</source><translation>Playlist ist in Ordnung</translation></message>
+    <message><source>Playlist not found: %1</source><translation>Playlist nicht gefunden: %1</translation></message>
 </context>
 
 <context>
@@ -639,7 +643,12 @@
             <source>Import summary: %1 imported, %2 skipped, %3 failed, %4 cancelled.</source>
             <translation>Importübersicht: %1 importiert, %2 übersprungen, %3 fehlgeschlagen, %4 abgebrochen.</translation>
         </message>
-    </context>
+    
+    <message>
+        <source>Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+        <translation>Namen mit kyrillischen Zeichen werden auf der aktuellen Firmware möglicherweise nicht korrekt angezeigt. Die Unterstützung ist für eine zukünftige Firmware-Version geplant. Andere nicht unterstützte Zeichen können ebenfalls falsch dargestellt werden.</translation>
+    </message>
+</context>
 
 <context>
     <name>UiCore</name>
@@ -854,8 +863,11 @@ Cyrillic characters are supported in firmware versions newer than 1.05.00. Other
         <source>These files were copied successfully, but the device may not display some names correctly:
 %1
 
-Cyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.</source>
-        <translation>Diese Dateien wurden erfolgreich kopiert, aber das Gerät kann einige Namen möglicherweise nicht korrekt anzeigen:\n%1\n\nKyrillische Zeichen werden ab Firmwareversionen neuer als 1.05.00 unterstützt. Andere nicht unterstützte Zeichen können ebenfalls falsch dargestellt werden.</translation>
+Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
+        <translation>Diese Dateien wurden erfolgreich kopiert, aber das Gerät kann einige Namen möglicherweise nicht korrekt anzeigen:
+%1
+
+Namen mit kyrillischen Zeichen werden auf der aktuellen Firmware möglicherweise nicht korrekt angezeigt. Die Unterstützung ist für eine zukünftige Firmware-Version geplant. Andere nicht unterstützte Zeichen können ebenfalls falsch dargestellt werden.</translation>
     </message>
 </context>
 </TS>

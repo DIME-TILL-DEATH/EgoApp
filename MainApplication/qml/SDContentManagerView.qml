@@ -480,7 +480,7 @@ Item {
         target: UiCore.sdContentModel
 
         function onDisplayCompatibilityWarnings(filePaths) {
-            _displayCompatibilityWarningDialog.text = qsTr("These files were copied successfully, but the device may not display some names correctly:\n%1\n\nCyrillic characters are supported in firmware versions newer than 1.05.00. Other unsupported characters may also be displayed incorrectly.").arg("\n" + filePaths.join("\n"));
+            _displayCompatibilityWarningDialog.text = qsTr("These files were copied successfully, but the device may not display some names correctly:\n%1\n\nNames containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.").arg("\n" + filePaths.join("\n"));
             _displayCompatibilityWarningDialog.open();
         }
     }

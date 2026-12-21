@@ -1770,6 +1770,16 @@ private slots:
         QCOMPARE(preservedSource.readAll(), QByteArray("midi payload"));
     }
 
+    void deviceDisplayCompatibilityAllowsPrintableAsciiPunctuation()
+    {
+        QVERIFY(MediaFilenameCompatibility::isDeviceDisplayCompatiblePath(
+                QStringLiteral("SONGS/Artist's [Live]/Track (Mix) & More.wav")));
+        QVERIFY(!MediaFilenameCompatibility::isDeviceDisplayCompatiblePath(
+                QStringLiteral("SONGS/Трек.wav")));
+        QVERIFY(!MediaFilenameCompatibility::isDeviceDisplayCompatiblePath(
+                QStringLiteral("SONGS/Track🎵.wav")));
+    }
+
     void addContentRejectsFilenameUnsupportedByEgoGigFilesystem()
     {
         QTemporaryDir workspace;

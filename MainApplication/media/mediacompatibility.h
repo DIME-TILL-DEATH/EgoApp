@@ -8,8 +8,9 @@ namespace MediaFilenameCompatibility
 {
 inline bool isDeviceDisplayCompatiblePath(const QString &path)
 {
-    static const QRegularExpression englishRegex(QStringLiteral("^[a-zA-Z0-9\\\\:/._\\-\\s()&]+$"));
-    return englishRegex.match(path).hasMatch();
+    // EgoGIG's oem2wh1602d_cyr table preserves printable ASCII bytes 0x20 through 0x7E.
+    static const QRegularExpression printableAsciiRegex(QStringLiteral("^[\\x20-\\x7E]+$"));
+    return printableAsciiRegex.match(path).hasMatch();
 }
 
 inline bool isFatFsCompatibleComponent(const QString &component)

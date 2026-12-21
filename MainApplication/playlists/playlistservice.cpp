@@ -1,6 +1,5 @@
 #include "playlistservice.h"
 #include "mediapath.h"
-#include "../media/mediacompatibility.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -56,11 +55,6 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
                 }
             }
 
-            if (!MediaFilenameCompatibility::isDeviceDisplayCompatiblePath(storedPath))
-            {
-                appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) contains non-Latin characters.")
-                                         .arg(songNumber, trackLabel));
-            }
         };
 
         validateTrack(song.t1Path, QCoreApplication::translate("UiCore", "track 1"));
