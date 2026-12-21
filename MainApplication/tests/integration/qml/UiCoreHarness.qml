@@ -3,11 +3,18 @@ import QtQuick.Controls
 import QtQuick.Window
 import EgoApp
 
-Window {
+ApplicationWindow {
     id: root
     width: 320
     height: 240
     visible: true
+
+    property bool mainMenuAttachedToRoot: Qt.platform.os === "osx"
+                                          ? _mainMenuLoader.item !== null
+                                                    && _mainMenuLoader.item.window === root
+                                                    && menuBar === null
+                                          : _mainMenuLoader.item !== null
+                                                    && menuBar === _mainMenuLoader.item
 
     property var uiCore: UiCore
     property bool workspaceSelectionRequired: UiCore.workspaceSelectionRequired
@@ -29,10 +36,25 @@ Window {
     property bool discoveryDialogIsApplicationWindow: discoveryDialog instanceof ApplicationWindow
     property bool discoveryDialogHasThemedBackground: discoveryDialog.background !== null && discoveryDialog.background.color === discoveryDialog.palette.window
 
-    MainMenu {
-        id: mainMenu
-        objectName: "mainMenu"
-        window: root
+    menuBar: Qt.platform.os === "osx" ? null : _mainMenuLoader.item
+
+    Loader {
+        id: _mainMenuLoader
+        sourceComponent: Qt.platform.os === "osx" ? nativeMenuComponent : quickMenuComponent
+    }
+
+    Component {
+        id: quickMenuComponent
+        MainMenu {
+            objectName: "mainMenu"
+        }
+    }
+
+    Component {
+        id: nativeMenuComponent
+        MacOSMainMenu {
+            window: root
+        }
     }
 
     MidiSettingsWindow {

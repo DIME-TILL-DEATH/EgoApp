@@ -78,15 +78,41 @@ ApplicationWindow {
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
 
-    MainMenu {
-        window: _mainWindow
-        onFindEgoGigSdCardRequested: _workspaceDiscoveryDialog.openForDiscovery()
-        onMidiSettingsRequested: {
+    menuBar: Qt.platform.os === "osx" ? null : _mainMenuLoader.item
+
+    Loader {
+        id: _mainMenuLoader
+        sourceComponent: Qt.platform.os === "osx" ? macOSMainMenuComponent : quickMainMenuComponent
+    }
+
+    Component {
+        id: quickMainMenuComponent
+        MainMenu {}
+    }
+
+    Component {
+        id: macOSMainMenuComponent
+        MacOSMainMenu {
+            window: _mainWindow
+        }
+    }
+
+    Connections {
+        target: _mainMenuLoader.item
+
+        function onFindEgoGigSdCardRequested() {
+            _workspaceDiscoveryDialog.openForDiscovery();
+        }
+
+        function onMidiSettingsRequested() {
             _midiSettingsWindow.show();
             _midiSettingsWindow.raise();
             _midiSettingsWindow.requestActivate();
         }
-        onStartTourRequested: _applicationTour.startTour()
+
+        function onStartTourRequested() {
+            _applicationTour.startTour();
+        }
     }
 
     MidiSettingsWindow {
@@ -182,6 +208,7 @@ ApplicationWindow {
         anchors.fill: parent
         settings: _onboardingSettings
         content: _onboardingContent
+        applicationPalette: _mainWindow.palette
         workspaceTarget: _workspaceButton
         playlistTarget: _playlistManagerView
         sdContentTarget: _mediaManager

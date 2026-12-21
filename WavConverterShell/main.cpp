@@ -1,4 +1,4 @@
-#include <QGuiApplication>
+#include <QApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -9,7 +9,8 @@
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    QApplication::setStyle("Fusion");
+    QApplication app(argc, argv);
 
     app.setOrganizationName("AMT");
     app.setApplicationName("WavConverter");
@@ -20,13 +21,11 @@ int main(int argc, char *argv[])
         && translator.load(QStringLiteral(":/i18n/WavConverter_ru.qm")))
         app.installTranslator(&translator);
 
+    QQuickStyle::setStyle("Fusion");
+
     QQmlApplicationEngine engine;
     Core core;
     engine.rootContext()->setContextProperty("_core", &core);
-
-#ifdef Q_OS_MACOS
-    QQuickStyle::setStyle("Basic");
-#endif
 
     engine.addImportPath(":/");
     const QUrl url(QStringLiteral("qrc:/main.qml"));

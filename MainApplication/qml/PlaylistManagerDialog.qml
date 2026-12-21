@@ -39,6 +39,7 @@ Dialog {
                 height: parent.height - selectedRow.height - actionRow.height - 20
                 clip: true
                 model: UiCore.playlistTreeModel
+                palette: root.palette
                 selectionModel: ItemSelectionModel {}
                 columnWidthProvider: function (column) {
                     return playlistTree.width;
@@ -58,13 +59,14 @@ Dialog {
                     text: model.display
                     highlighted: current
                     contentItem: Label {
+                        palette: treeDelegate.palette
                         text: treeDelegate.text
-                        color: treeDelegate.playlistHasIssues ? "#E53935" : treeDelegate.palette.buttonText
+                        color: treeDelegate.playlistHasIssues ? "#E53935" : (treeDelegate.current ? treeDelegate.palette.highlightedText : treeDelegate.palette.text)
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                     }
                     background: Rectangle {
-                        color: treeDelegate.current ? "#2878D0" : treeDelegate.hovered ? "#3A78B8" : "#304A90D9"
+                        color: treeDelegate.current ? treeDelegate.palette.highlight : treeDelegate.hovered ? treeDelegate.palette.alternateBase : "transparent"
                     }
 
                     onClicked: {
@@ -96,7 +98,7 @@ Dialog {
                     radius: 4
                     color: "transparent"
                     border.width: 1
-                    border.color: root.selectedPath.length > 0 ? "#2878D0" : palette.mid
+                    border.color: root.selectedPath.length > 0 ? root.palette.highlight : root.palette.mid
 
                     Label {
                         anchors.fill: parent

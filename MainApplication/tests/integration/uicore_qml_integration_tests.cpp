@@ -2,6 +2,7 @@
 
 #include <QAbstractItemModel>
 #include <QCoreApplication>
+#include <QColor>
 #include <QDir>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -58,6 +59,33 @@ private:
     }
 
 private slots:
+
+    void applicationTourTracksApplicationWindowPalette()
+    {
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        engine.loadFromModule(QStringLiteral("EgoApp"), QStringLiteral("ApplicationThemeHarness"));
+        QCOMPARE(engine.rootObjects().size(), 1);
+
+        auto *const window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        QVERIFY(window);
+        QObject *const tourCard = window->findChild<QObject *>(QStringLiteral("applicationTourCard"));
+        QObject *const tourTitle = window->findChild<QObject *>(QStringLiteral("applicationTourTitleLabel"));
+        QVERIFY(tourCard);
+        QVERIFY(tourTitle);
+
+        const QColor initialBackground = window->property("expectedWindowColor").value<QColor>();
+        const QColor initialText = window->property("expectedWindowTextColor").value<QColor>();
+        QTRY_COMPARE(tourCard->property("color").value<QColor>(), initialBackground);
+        QTRY_COMPARE(tourTitle->property("color").value<QColor>(), initialText);
+
+        const QColor updatedBackground(QStringLiteral("#24384c"));
+        const QColor updatedText(QStringLiteral("#f0e0d0"));
+        QVERIFY(window->setProperty("expectedWindowColor", updatedBackground));
+        QVERIFY(window->setProperty("expectedWindowTextColor", updatedText));
+        QTRY_COMPARE(tourCard->property("color").value<QColor>(), updatedBackground);
+        QTRY_COMPARE(tourTitle->property("color").value<QColor>(), updatedText);
+    }
 
     void playlistManagerActivatesPlaylistOnDoubleClick()
     {
@@ -359,9 +387,7 @@ private slots:
         QObject *const root = engine.rootObjects().constFirst();
         QVERIFY(root);
 
-        QObject *const mainMenu = root->findChild<QObject *>(QStringLiteral("mainMenu"));
-        QVERIFY(mainMenu);
-        QCOMPARE(mainMenu->property("window").value<QObject *>(), root);
+        QVERIFY(root->property("mainMenuAttachedToRoot").toBool());
 
         const QString firstPath = QDir(firstWorkspace).absolutePath();
         QCOMPARE(root->property("observedWorkspace").toString(), firstPath);

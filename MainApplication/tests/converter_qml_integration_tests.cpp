@@ -1,7 +1,7 @@
 #include <QByteArray>
+#include <QApplication>
 #include <QDir>
 #include <QFileInfo>
-#include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QSettings>
@@ -9,6 +9,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QQuickStyle>
 #include <QUrl>
 
 #include "core.h"
@@ -25,6 +26,9 @@ private slots:
 
     void outputFormatControlsReachCoreAndLegacySettingsAreRestored()
     {
+        QCOMPARE(QApplication::style()->objectName(), QStringLiteral("fusion"));
+        QCOMPARE(QQuickStyle::name(), QStringLiteral("Fusion"));
+
         QTemporaryDir home;
         QTemporaryDir destination;
         QVERIFY(home.isValid());
@@ -93,8 +97,9 @@ private slots:
 int main(int argc, char *argv[])
 {
     qputenv("QT_QPA_PLATFORM", QByteArrayLiteral("offscreen"));
-    qputenv("QT_QUICK_CONTROLS_STYLE", QByteArrayLiteral("Basic"));
-    QGuiApplication app(argc, argv);
+    QApplication::setStyle("Fusion");
+    QApplication app(argc, argv);
+    QQuickStyle::setStyle("Fusion");
     app.setOrganizationName(QStringLiteral("AMT"));
     app.setApplicationName(QStringLiteral("WavConverter"));
     QStandardPaths::setTestModeEnabled(true);

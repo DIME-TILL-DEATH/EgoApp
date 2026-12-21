@@ -7,10 +7,7 @@ Item {
     objectName: "applicationTour"
     visible: active
     z: 1000
-    SystemPalette {
-        id: systemPalette
-    }
-
+    property var applicationPalette
     property var settings
     property var content
     property Item workspaceTarget
@@ -174,17 +171,18 @@ Item {
         radius: 8
         color: "transparent"
         border.width: 2
-        border.color: systemPalette.highlight
+        border.color: root.applicationPalette.highlight
     }
     Rectangle {
         id: tourCard
+        objectName: "applicationTourCard"
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
         y: (root.step === 0 || root.step === 3) && root.hasHighlight ? root.highlightRect.y + root.highlightRect.height + 12 : (root.step === root.stepCount - 1 ? Math.max(12, (parent.height - height) / 2) : (root.hasHighlight && root.highlightRect.y + root.highlightRect.height > parent.height * 0.55 ? 20 : parent.height - height - 20))
         width: Math.min(parent.width - 32, 520)
         radius: 10
-        color: systemPalette.window
-        border.color: systemPalette.mid
+        color: root.applicationPalette.window
+        border.color: root.applicationPalette.mid
         border.width: 1
         implicitHeight: cardLayout.implicitHeight + 32
         height: implicitHeight
@@ -197,22 +195,27 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Label {
+                    objectName: "applicationTourTitleLabel"
+                    palette: root.applicationPalette
                     Layout.fillWidth: true
                     text: qsTr("Application tour")
                     font.bold: true
                     font.pixelSize: 20
                 }
                 Label {
+                    palette: root.applicationPalette
                     text: qsTr("%1 of %2").arg(root.step + 1).arg(root.stepCount)
                     opacity: 0.7
                 }
                 ToolButton {
+                    palette: root.applicationPalette
                     text: "×"
                     Accessible.name: qsTr("Close tour")
                     onClicked: root.closeTour()
                 }
             }
             Label {
+                palette: root.applicationPalette
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 font.bold: true
@@ -220,11 +223,13 @@ Item {
                 text: root.currentStep.title
             }
             Label {
+                palette: root.applicationPalette
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: root.currentStep.description
             }
             CheckBox {
+                palette: root.applicationPalette
                 objectName: "dontShowTourAutomaticallyCheckBox"
                 Layout.fillWidth: true
                 text: qsTr("Don’t show automatically")
@@ -240,6 +245,7 @@ Item {
                     Layout.fillWidth: true
                 }
                 Button {
+                    palette: root.applicationPalette
                     text: root.step === root.stepCount - 1 ? qsTr("Finish") : qsTr("Next")
                     highlighted: true
                     onClicked: root.nextStep()
