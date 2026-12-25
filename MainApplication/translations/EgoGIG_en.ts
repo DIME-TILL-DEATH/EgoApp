@@ -229,6 +229,10 @@
         <source>Start application tour</source>
         <translation>Start application tour</translation>
     </message>
+    <message>
+        <source>What’s new</source>
+        <translation>What’s new</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>

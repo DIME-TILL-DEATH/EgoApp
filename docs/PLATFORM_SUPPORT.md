@@ -4,7 +4,7 @@ CI compilation is not proof of runtime support. Supported OS baselines remain ow
 
 ## Application languages
 
-The main application offers English, Russian, Italian, and German language options. The language can be selected in Interface → Language; System default follows the operating-system locale for these languages and falls back to English otherwise. The selected preference is persisted across launches. The application tour and in-app changelog are localized in all four languages.
+The main application offers English, Russian, Italian, and German language options. The language can be selected in Interface → Language; System default follows the operating-system locale for these languages and falls back to English otherwise. The selected preference is persisted across launches. The application tour and in-app changelog are localized in all four languages. Both can be opened manually from the Help menu; the changelog is available even after the current version has been acknowledged.
 
 ## Build tools
 

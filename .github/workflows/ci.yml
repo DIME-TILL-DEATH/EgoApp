@@ -1,4 +1,4 @@
-name: CI
+name: EgoApp CI
 
 on:
   push:

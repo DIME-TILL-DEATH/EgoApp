@@ -12,13 +12,6 @@ Dialog {
     padding: 18
     standardButtons: Dialog.Ok
 
-    background: Rectangle {
-        radius: 12
-        color: root.palette.window
-        border.color: root.palette.highlight
-        border.width: 2
-    }
-
     contentItem: ScrollView {
         id: scrollView
         clip: true
