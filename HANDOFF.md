@@ -2,16 +2,16 @@
 
 > Current repository state and immediate next action. Repository rules live in `AGENTS.md`; approved future work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-21  
+**Updated:** 2026-12-25  
 **Integration branch:** `dev`
 
 ## Current state
 
-A beta-test version of EgoApp is being released. The current development cycle is paused while users run the beta and report their results.
+Beta testing is in progress. The active fix branch addresses the reported disabled Windows main-window maximize button and prepares version 1.2.1.
 
 ## Next action
 
-Resume development after the user test runs have been completed and their feedback has been reviewed. Use the findings to determine and prioritize the next implementation work.
+Validate the fix in CI and manually on Windows, including maximizing and restoring the main window. Continue collecting beta feedback.
 
 ## Working constraints
 
