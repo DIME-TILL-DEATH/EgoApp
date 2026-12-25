@@ -90,7 +90,8 @@ Item {
     }
 
     function expandFilteredTree() {
-        _treeView.expandRecursively(0);
+        if (UiCore.sdContentModel.filterString.length > 0 && _treeView.rows > 0)
+            _treeView.expandRecursively(0);
     }
 
     function restoreExpandedFolders() {
@@ -319,9 +320,13 @@ Item {
 
                     function onFilterStringChanged() {
                         if (UiCore.sdContentModel.filterString.length > 0)
-                            _root.expandFilteredTree();
+                            Qt.callLater(_root.expandFilteredTree);
                         else
                             _root.restoreExpandedFolders();
+                    }
+
+                    function onFilterResultsChanged() {
+                        Qt.callLater(_root.expandFilteredTree);
                     }
                 }
 

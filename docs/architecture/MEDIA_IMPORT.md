@@ -68,7 +68,7 @@ See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test tar
 
 ## Search and destination collisions
 
-- The SD-tree filter is a case-insensitive literal prefix search. Characters such as `(`, `+`, and `.` are ordinary text, not regular-expression syntax.
+- The SD-tree filter is a case-insensitive literal substring search. Characters such as `(`, `+`, and `.` are ordinary text, not regular-expression syntax. While a search is active, the source model requests as-yet-unloaded SONGS subdirectories (without descending through symlinks), and coalesces asynchronous source updates into a new filter evaluation. The view expands matching branches again as results arrive.
 - WAV/MP3 imports map the source basename to a `.wav` destination in the corresponding imported folder. If that destination already exists (including a symlink), the item is skipped and reported; it is checked before decoding and again before commit.
 - Dropping a folder creates/merges a same-named folder below the selected destination and recursively imports supported descendants while preserving their relative directory layout. Symbolic links are not traversed; unsupported files are ignored.
 - MIDI and WAV import collisions use the same user-facing `File already exists` policy. A failed filesystem deletion is reported as a deletion failure; path-containment/symlink violations are reported as unsafe-path rejections.

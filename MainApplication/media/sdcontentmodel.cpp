@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
+#include <QTimer>
 #include <utility>
 
 bool hasSymlinkComponent(const QString &rootPath, const QString &targetPath)
@@ -40,6 +41,11 @@ void SdProxyModel::setFilterString(const QString &filterString)
     if (m_filterString == filterString)
         return;
     m_filterString = filterString;
+    invalidateFilter();
+}
+
+void SdProxyModel::refreshFilter()
+{
     invalidateFilter();
 }
 
@@ -150,6 +156,13 @@ SdContentModel::SdContentModel(SdContentModelDependencies dependencies, QObject 
     setReadOnly(false);
     m_sdProxyModel.setDynamicSortFilter(true);
 
+    // QFileSystemModel populates directories asynchronously. A child change
+    // can affect the filter decision for every ancestor, not just its parent.
+    connect(this, &QFileSystemModel::directoryLoaded, this, &SdContentModel::scheduleSearchRefresh);
+    connect(this, &QAbstractItemModel::rowsInserted, this, &SdContentModel::scheduleSearchRefresh);
+    connect(this, &QAbstractItemModel::rowsRemoved, this, &SdContentModel::scheduleSearchRefresh);
+    connect(this, &QAbstractItemModel::dataChanged, this, &SdContentModel::scheduleSearchRefresh);
+
     connect(&m_wavImportQueue, &WavImportQueue::decodingStarted, this, &SdContentModel::decodingStarted);
     connect(&m_wavImportQueue, &WavImportQueue::decodingUpdated, this, &SdContentModel::decodingUpdated);
     connect(&m_wavImportQueue, &WavImportQueue::writingStarted, this, &SdContentModel::writingStarted);
@@ -193,6 +206,7 @@ void SdContentModel::setWorkspace(const QDir &workspaceDir)
     }
 
     emit rootIndexChanged();
+    scheduleSearchRefresh();
 }
 
 void SdContentModel::currentSelectionChanged(QModelIndex currentIndex)
@@ -837,4 +851,49 @@ void SdContentModel::setFilterString(const QString &newFilterString)
     m_sdProxyModel.setFilterString(m_filterString);
 
     emit filterStringChanged();
+    scheduleSearchRefresh();
+}
+
+void SdContentModel::scheduleSearchRefresh()
+{
+    if (m_filterString.isEmpty() || m_workspacePath.isEmpty() || m_searchRefreshScheduled)
+        return;
+
+    m_searchRefreshScheduled = true;
+    QTimer::singleShot(0, this, [this]
+    {
+        m_searchRefreshScheduled = false;
+        refreshSearch();
+    });
+}
+
+void SdContentModel::refreshSearch()
+{
+    if (m_filterString.isEmpty() || m_workspacePath.isEmpty())
+        return;
+
+    const QString songsPath = QDir(m_workspacePath).filePath(QStringLiteral("SONGS"));
+    const QFileInfo songsInfo(songsPath);
+    if (songsInfo.isDir() && !songsInfo.isSymLink())
+        fetchSearchDirectories(index(songsPath));
+
+    m_sdProxyModel.refreshFilter();
+    emit filterResultsChanged();
+}
+
+void SdContentModel::fetchSearchDirectories(const QModelIndex &directoryIndex)
+{
+    if (!directoryIndex.isValid())
+        return;
+
+    if (canFetchMore(directoryIndex))
+        fetchMore(directoryIndex);
+
+    for (int row = 0; row < rowCount(directoryIndex); ++row)
+    {
+        const QModelIndex child = index(row, 0, directoryIndex);
+        const QFileInfo info = fileInfo(child);
+        if (info.isDir() && !info.isSymLink())
+            fetchSearchDirectories(child);
+    }
 }

@@ -1648,6 +1648,60 @@ private slots:
         QVERIFY(!proxyIndexForPath(model, parenthesizedPath).isValid());
     }
 
+    void filterFindsUnexpandedDirectoriesAndRecoversAfterNoMatches()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        const QString folderPath = QDir(songsPath).filePath("Artist/Album");
+        QVERIFY(QDir().mkpath(folderPath));
+        const QString trackPath = QDir(folderPath).filePath("unique-hit.wav");
+        QFile track(trackPath);
+        QVERIFY(track.open(QIODevice::WriteOnly));
+        QCOMPARE(track.write("audio"), qint64(5));
+        track.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        auto *proxy = model.sdProxyModel();
+        const auto findTrack = [&]()
+        {
+            QModelIndex current = model.rootIndex();
+            if (!current.isValid())
+                return false;
+            for (const QString &name : { QStringLiteral("SONGS"), QStringLiteral("Artist"), QStringLiteral("Album"),
+                                         QStringLiteral("unique-hit.wav") })
+            {
+                QModelIndex child;
+                for (int row = 0; row < proxy->rowCount(current); ++row)
+                {
+                    const QModelIndex candidate = proxy->index(row, 0, current);
+                    if (candidate.data(SdContentModel::NameRole).toString() == name)
+                    {
+                        child = candidate;
+                        break;
+                    }
+                }
+                if (!child.isValid())
+                    return false;
+                current = child;
+            }
+            return model.pathForIndex(current) == QDir::cleanPath(trackPath);
+        };
+
+        // Do not call source index(path), fetchMore(), or expand a folder:
+        // the search itself must discover the nested file.
+        model.setFilterString("no-such-track");
+        model.setFilterString("unique-hit");
+        QTRY_VERIFY_WITH_TIMEOUT(findTrack(), 5000);
+        model.setFilterString("no-such-track");
+        QTRY_VERIFY_WITH_TIMEOUT(!findTrack(), 5000);
+        model.setFilterString("UNIQUE");
+        QTRY_VERIFY_WITH_TIMEOUT(findTrack(), 5000);
+        model.setFilterString(QString());
+        QTRY_VERIFY_WITH_TIMEOUT(findTrack(), 5000);
+    }
+
     void deleteObjectReportsFilesystemFailureSeparatelyFromUnsafePath()
     {
         QTemporaryDir workspace;
