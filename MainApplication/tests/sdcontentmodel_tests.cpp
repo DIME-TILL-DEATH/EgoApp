@@ -744,6 +744,36 @@ private slots:
                  "Only the exact SONGS directory should be exposed at the workspace root");
     }
 
+    void proxyRootStaysInWorkspaceAcrossEmptySearch()
+    {
+        QTemporaryDir parent;
+        QVERIFY(parent.isValid());
+        const QString workspacePath = QDir(parent.path()).filePath("Workspace");
+        const QString songsPath = QDir(workspacePath).filePath("SONGS");
+        const QString unrelatedPath = QDir(parent.path()).filePath("Unrelated");
+        QVERIFY(QDir().mkpath(songsPath));
+        QVERIFY(QDir().mkpath(unrelatedPath));
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspacePath));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(model.index(unrelatedPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, unrelatedPath).isValid());
+        const QPersistentModelIndex root(model.rootIndex());
+        QVERIFY(root.isValid());
+
+        model.setFilterString("no-matching-media");
+        QVERIFY(root.isValid());
+        QCOMPARE(model.rootIndex(), QModelIndex(root));
+        QCOMPARE(model.pathForIndex(root), QDir::cleanPath(workspacePath));
+        QCOMPARE(model.sdProxyModel()->rowCount(root), 1);
+        QCOMPARE(model.pathForIndex(model.sdProxyModel()->index(0, 0, root)), QDir::cleanPath(songsPath));
+
+        model.setFilterString(QString());
+        QCOMPARE(model.rootIndex(), QModelIndex(root));
+        QVERIFY(!proxyIndexForPath(model, unrelatedPath).isValid());
+    }
+
     void deleteObjectRejectsForeignModelIndex()
     {
         QTemporaryDir workspace;
