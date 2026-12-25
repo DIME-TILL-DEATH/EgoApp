@@ -113,6 +113,10 @@ ApplicationWindow {
         function onStartTourRequested() {
             _applicationTour.startTour();
         }
+
+        function onShowChangelogRequested() {
+            _changelogDialog.open();
+        }
     }
 
     MidiSettingsWindow {

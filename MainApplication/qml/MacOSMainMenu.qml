@@ -11,6 +11,7 @@ Platform.MenuBar {
     signal findEgoGigSdCardRequested
     signal midiSettingsRequested
     signal startTourRequested
+    signal showChangelogRequested
 
     Platform.Menu {
         objectName: "fileMenu"
@@ -115,6 +116,12 @@ Platform.MenuBar {
             objectName: "startTourAction"
             text: qsTr("Start application tour")
             onTriggered: mainMenu.startTourRequested()
+        }
+
+        Platform.MenuItem {
+            objectName: "showChangelogAction"
+            text: qsTr("What’s new")
+            onTriggered: mainMenu.showChangelogRequested()
         }
 
         Platform.MenuSeparator {}
