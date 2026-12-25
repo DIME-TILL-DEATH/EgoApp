@@ -23,6 +23,7 @@ public:
         : QSortFilterProxyModel { parent } {};
 
     void setFilterString(const QString &filterString);
+    void refreshFilter();
 
 private:
     QString m_filterString;
@@ -99,6 +100,7 @@ signals:
     void canSetTrackChanged();
     void selectedPathChanged();
     void filterStringChanged();
+    void filterResultsChanged();
 
 private:
     // Collaborators and import pipeline.
@@ -120,6 +122,11 @@ private:
     QString m_workspacePath;
     QString m_selectedPath;
     QString m_filterString;
+    bool m_searchRefreshScheduled = false;
+
+    void scheduleSearchRefresh();
+    void refreshSearch();
+    void fetchSearchDirectories(const QModelIndex &directoryIndex);
 
     // Import and destination helpers.
     void addWav(const QString &dstPath, const QList<QPair<QUrl, QString>> &filesPathList);
