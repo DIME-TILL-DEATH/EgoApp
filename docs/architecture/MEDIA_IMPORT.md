@@ -9,6 +9,7 @@ SdContentModel is the QML-facing workspace media model. It owns browsing/filter/
 ## Tree presentation
 
 - `SdContentModel` exposes `managerItemName`, `managerItemSizeText`, `managerItemTypeText`, `managerItemModifiedText`, and `managerItemIsDirectory`. The four text roles read the corresponding `QFileSystemModel` columns independently.
+- The proxy retains the workspace and its filesystem ancestors independently of the search text, excludes unrelated host paths, and exposes only the SONGS directory beneath the workspace root. The MEDIA view stays detached when its workspace root is invalid.
 - `SdProxyModel` forwards those roles to QML. The shared TreeView delegate consumes them as required properties and selects the appropriate value by its current column.
 - The Library source model publishes the same collision-resistant role names, but its model has exactly one column: the entry name. Its unused metadata roles return empty strings. The MEDIA model remains four-column; it does not display the Library's single-column representation or substitute one generic `display` value for every cell.
 - Neither manager view calls a C++ method to obtain presentation text.
@@ -67,7 +68,7 @@ See `MainApplication/tests/` and `.github/workflows/ci.yml` for current test tar
 
 ## Search and destination collisions
 
-- The SD-tree filter is a case-insensitive literal prefix search. Characters such as `(`, `+`, and `.` are ordinary text, not regular-expression syntax.
+- The SD-tree filter is a case-insensitive literal substring search. Characters such as `(`, `+`, and `.` are ordinary text, not regular-expression syntax. While a search is active, the source model requests as-yet-unloaded SONGS subdirectories (without descending through symlinks), and coalesces asynchronous source updates into a new filter evaluation. The view expands matching branches again as results arrive.
 - WAV/MP3 imports map the source basename to a `.wav` destination in the corresponding imported folder. If that destination already exists (including a symlink), the item is skipped and reported; it is checked before decoding and again before commit.
 - Dropping a folder creates/merges a same-named folder below the selected destination and recursively imports supported descendants while preserving their relative directory layout. Symbolic links are not traversed; unsupported files are ignored.
 - MIDI and WAV import collisions use the same user-facing `File already exists` policy. A failed filesystem deletion is reported as a deletion failure; path-containment/symlink violations are reported as unsafe-path rejections.

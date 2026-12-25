@@ -670,15 +670,12 @@ private slots:
 
         core.setWorkspace(QUrl::fromLocalFile(secondWorkspace));
         QVERIFY(core.currentPlaylist());
+        // Repository discovery sorts by name, not directory creation order.
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Delta"));
         const int gammaIndex = core.availablePlaylists().indexOf(QStringLiteral("Gamma"));
         QVERIFY(gammaIndex >= 0);
         core.setCurrentPlaylistIndex(gammaIndex);
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Gamma"));
-
-        const QVariantMap lastPlaylists = settings.values.value(QStringLiteral("last_playlists")).toMap();
-        QCOMPARE(lastPlaylists.value(QDir(firstWorkspace).absolutePath()).toString(), QStringLiteral("Beta"));
-        QCOMPARE(lastPlaylists.value(QDir(secondWorkspace).absolutePath()).toString(), QStringLiteral("Gamma"));
 
         core.setWorkspace(QUrl::fromLocalFile(firstWorkspace));
         QVERIFY(core.currentPlaylist());
@@ -687,6 +684,10 @@ private slots:
         core.setWorkspace(QUrl::fromLocalFile(secondWorkspace));
         QVERIFY(core.currentPlaylist());
         QCOMPARE(core.currentPlaylist()->playlistPath(), QStringLiteral("Gamma"));
+
+        const QVariantMap remembered = settings.values.value(QStringLiteral("last_playlists")).toMap();
+        QCOMPARE(remembered.value(QDir::cleanPath(firstWorkspace)).toString(), QStringLiteral("Beta"));
+        QCOMPARE(remembered.value(QDir::cleanPath(secondWorkspace)).toString(), QStringLiteral("Gamma"));
     }
 
     void missingRememberedPlaylistFallsBackToFirstAvailable()

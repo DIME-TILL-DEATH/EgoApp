@@ -744,6 +744,36 @@ private slots:
                  "Only the exact SONGS directory should be exposed at the workspace root");
     }
 
+    void proxyRootStaysInWorkspaceAcrossEmptySearch()
+    {
+        QTemporaryDir parent;
+        QVERIFY(parent.isValid());
+        const QString workspacePath = QDir(parent.path()).filePath("Workspace");
+        const QString songsPath = QDir(workspacePath).filePath("SONGS");
+        const QString unrelatedPath = QDir(parent.path()).filePath("Unrelated");
+        QVERIFY(QDir().mkpath(songsPath));
+        QVERIFY(QDir().mkpath(unrelatedPath));
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspacePath));
+        QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, songsPath).isValid(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(model.index(unrelatedPath).isValid(), 5000);
+        QVERIFY(!proxyIndexForPath(model, unrelatedPath).isValid());
+        const QPersistentModelIndex root(model.rootIndex());
+        QVERIFY(root.isValid());
+
+        model.setFilterString("no-matching-media");
+        QVERIFY(root.isValid());
+        QCOMPARE(model.rootIndex(), QModelIndex(root));
+        QCOMPARE(model.pathForIndex(root), QDir::cleanPath(workspacePath));
+        QCOMPARE(model.sdProxyModel()->rowCount(root), 1);
+        QCOMPARE(model.pathForIndex(model.sdProxyModel()->index(0, 0, root)), QDir::cleanPath(songsPath));
+
+        model.setFilterString(QString());
+        QCOMPARE(model.rootIndex(), QModelIndex(root));
+        QVERIFY(!proxyIndexForPath(model, unrelatedPath).isValid());
+    }
+
     void deleteObjectRejectsForeignModelIndex()
     {
         QTemporaryDir workspace;
@@ -1616,6 +1646,60 @@ private slots:
         model.setFilterString("track.");
         QTRY_VERIFY_WITH_TIMEOUT(proxyIndexForPath(model, dottedPath).isValid(), 5000);
         QVERIFY(!proxyIndexForPath(model, parenthesizedPath).isValid());
+    }
+
+    void filterFindsUnexpandedDirectoriesAndRecoversAfterNoMatches()
+    {
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        const QString songsPath = QDir(workspace.path()).filePath("SONGS");
+        const QString folderPath = QDir(songsPath).filePath("Artist/Album");
+        QVERIFY(QDir().mkpath(folderPath));
+        const QString trackPath = QDir(folderPath).filePath("unique-hit.wav");
+        QFile track(trackPath);
+        QVERIFY(track.open(QIODevice::WriteOnly));
+        QCOMPARE(track.write("audio"), qint64(5));
+        track.close();
+
+        SdContentModel model;
+        model.setWorkspace(QDir(workspace.path()));
+        auto *proxy = model.sdProxyModel();
+        const auto findTrack = [&]()
+        {
+            QModelIndex current = model.rootIndex();
+            if (!current.isValid())
+                return false;
+            for (const QString &name : { QStringLiteral("SONGS"), QStringLiteral("Artist"), QStringLiteral("Album"),
+                                         QStringLiteral("unique-hit.wav") })
+            {
+                QModelIndex child;
+                for (int row = 0; row < proxy->rowCount(current); ++row)
+                {
+                    const QModelIndex candidate = proxy->index(row, 0, current);
+                    if (candidate.data(SdContentModel::NameRole).toString() == name)
+                    {
+                        child = candidate;
+                        break;
+                    }
+                }
+                if (!child.isValid())
+                    return false;
+                current = child;
+            }
+            return model.pathForIndex(current) == QDir::cleanPath(trackPath);
+        };
+
+        // Do not call source index(path), fetchMore(), or expand a folder:
+        // the search itself must discover the nested file.
+        model.setFilterString("no-such-track");
+        model.setFilterString("unique-hit");
+        QTRY_VERIFY_WITH_TIMEOUT(findTrack(), 5000);
+        model.setFilterString("no-such-track");
+        QTRY_VERIFY_WITH_TIMEOUT(!findTrack(), 5000);
+        model.setFilterString("UNIQUE");
+        QTRY_VERIFY_WITH_TIMEOUT(findTrack(), 5000);
+        model.setFilterString(QString());
+        QTRY_VERIFY_WITH_TIMEOUT(findTrack(), 5000);
     }
 
     void deleteObjectReportsFilesystemFailureSeparatelyFromUnsafePath()

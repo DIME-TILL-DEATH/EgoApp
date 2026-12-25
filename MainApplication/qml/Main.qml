@@ -12,13 +12,11 @@ ApplicationWindow {
 
     property bool startupReady: false
 
-    width: Math.min(maximumWidth, Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75)))
-    height: Math.min(maximumHeight, Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75)))
+    width: Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75))
+    height: Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75))
 
     minimumWidth: 960
-    maximumWidth: 2000
     minimumHeight: 400
-    maximumHeight: 1000
 
     visible: false
 
