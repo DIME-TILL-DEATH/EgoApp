@@ -53,10 +53,31 @@ bool SdProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePare
     if (!sourceIndex.isValid())
         return false;
 
-    const QModelIndex workspaceRootIndex = fileSystemModel->index(fileSystemModel->rootPath());
-    if (sourceParent == workspaceRootIndex)
+    const QString workspacePath = fileSystemModel->rootPath();
+    const QString candidatePath = fileSystemModel->filePath(sourceIndex);
+    if (workspacePath.isEmpty() || candidatePath.isEmpty())
+        return false;
+
+    const auto isWithin = [](const QString &directory, const QString &path)
     {
-        const QFileInfo fileInfo(fileSystemModel->filePath(sourceIndex));
+        const QString relative = QDir::fromNativeSeparators(QDir(directory).relativeFilePath(path));
+        return !relative.isEmpty() && relative != QStringLiteral("..") && !relative.startsWith(QStringLiteral("../"))
+                && !QDir::isAbsolutePath(relative);
+    };
+
+    // The source model also contains host filesystem ancestors. Keep the
+    // path to the workspace mapped even when a search has no results.
+    if (isWithin(candidatePath, workspacePath))
+        return true;
+
+    const QString songsPath = QDir(workspacePath).filePath(QStringLiteral("SONGS"));
+    if (!isWithin(songsPath, candidatePath))
+        return false;
+
+    const QString relative = QDir(songsPath).relativeFilePath(candidatePath);
+    if (relative == QStringLiteral("."))
+    {
+        const QFileInfo fileInfo(candidatePath);
         return fileInfo.isDir() && fileInfo.fileName() == QStringLiteral("SONGS");
     }
 

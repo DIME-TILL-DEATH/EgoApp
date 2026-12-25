@@ -219,7 +219,7 @@ Item {
                 boundsBehavior: Flickable.StopAtBounds
                 rootIndex: UiCore.sdContentModel.rootIndex
 
-                model: UiCore.workspaceSelectionRequired ? null : UiCore.sdContentModel.sdProxyModel
+                model: UiCore.workspaceSelectionRequired || !UiCore.sdContentModel.rootIndex.valid ? null : UiCore.sdContentModel.sdProxyModel
 
                 onModelChanged: {
                     if (model && rootIndex.valid)
