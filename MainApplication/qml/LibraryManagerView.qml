@@ -487,7 +487,7 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: _folderNameDialog
         title: qsTr("Enter folder name")
         standardButtons: Dialog.Ok | Dialog.Cancel
@@ -498,7 +498,7 @@ Item {
         onAccepted: UiCore.libraryManager.createFolder(_root.currentDirectory(), _folderField.text)
     }
 
-    Dialog {
+    AppDialog {
         id: _renameDialog
         title: qsTr("Rename Library item")
         standardButtons: Dialog.Ok | Dialog.Cancel
@@ -514,7 +514,7 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: _fileNameDialog
         title: qsTr("Enter song filename")
         standardButtons: Dialog.Ok | Dialog.Cancel

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-Dialog {
+AppDialog {
     id: root
     property string htmlContent: ""
 
@@ -17,15 +17,18 @@ Dialog {
         clip: true
         implicitWidth: Math.min(root.width - root.leftPadding - root.rightPadding, 520)
         implicitHeight: Math.min(changelogText.implicitHeight + 20, 360)
+        // Keep the style-provided scrollbar outside the text viewport.
+        rightPadding: (ScrollBar.vertical ? ScrollBar.vertical.implicitWidth : 0) + AppGlobals.defaultEdgeInset
         contentWidth: availableWidth
+        contentHeight: changelogText.implicitHeight
 
-        ScrollBar.vertical: ScrollBar {
-            id: verticalScrollBar
-        }
+        ScrollBar.vertical.policy: contentHeight > availableHeight ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+        ScrollBar.vertical.interactive: true
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
         Text {
             id: changelogText
-            width: Math.max(0, scrollView.availableWidth - verticalScrollBar.implicitWidth - AppGlobals.defaultEdgeInset)
+            width: scrollView.availableWidth
             textFormat: Text.RichText
             wrapMode: Text.Wrap
             color: root.palette.windowText

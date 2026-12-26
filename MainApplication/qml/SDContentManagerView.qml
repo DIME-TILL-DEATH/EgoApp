@@ -415,7 +415,7 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: _folderNameDialog
 
         title: qsTr("Enter folder name")

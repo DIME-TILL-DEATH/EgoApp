@@ -7,11 +7,11 @@
 
 ## Current state
 
-Beta testing of version 1.2.1 is in progress. The active fix branch addresses changelog text overlapping the vertical scrollbar.
+Beta testing of version 1.2.1 is in progress. The active fix branch addresses the missing changelog scrollbar after the dialog presentation fixes were integrated into dev.
 
 ## Next action
 
-Validate the changelog fix in CI and visually on Windows with long localized release notes, including scrolling to the bottom. The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
+Validate the scrollbar fix in CI and visually on Windows in light and dark themes before merging: long localized changelogs must show a draggable scrollbar with clearance from text, including when idle; short changelogs should not show a scrollbar. The other dialog presentation fixes still need visual verification (MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup). The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
 
 ## Working constraints
 

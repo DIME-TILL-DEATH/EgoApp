@@ -20,10 +20,6 @@ ApplicationWindow {
 
     visible: false
 
-    // Modal dialogs dim the application window with an almost opaque black overlay.
-    Overlay.modal: Rectangle {
-        color: "#E6000000"
-    }
     Component.onCompleted: {
         UiCore.initialize();
         _mainWindow.show();
@@ -74,6 +70,15 @@ ApplicationWindow {
         startupReady: _mainWindow.startupReady && !_applicationTour.active && !_changelogDialog.visible
 
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
+    }
+
+    // Workspace discovery is a separate application-modal window, not a Popup.
+    Rectangle {
+        anchors.fill: parent
+        z: 100
+        visible: _workspaceDiscoveryDialog.visible && _workspaceDiscoveryDialog.modal
+        enabled: false
+        color: AppGlobals.modalScrimColor(_mainWindow.palette.window)
     }
 
     menuBar: Qt.platform.os === "osx" ? null : _mainMenuLoader.item
@@ -267,6 +272,11 @@ ApplicationWindow {
         height: parent.height
 
         modal: true
+        dim: true
+
+        Overlay.modal: Rectangle {
+            color: AppGlobals.modalScrimColor(_mainWindow.palette.window)
+        }
 
         background: Rectangle {
             opacity: 0.6
