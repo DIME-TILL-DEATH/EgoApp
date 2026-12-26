@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-Dialog {
+AppDialog {
     id: root
     property string htmlContent: ""
 

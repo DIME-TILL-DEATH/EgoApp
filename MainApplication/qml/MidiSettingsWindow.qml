@@ -198,7 +198,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: unsavedChangesDialog
         objectName: "unsavedChangesDialog"
         width: Math.min(480, midiSettingsWindow.width - 80)
