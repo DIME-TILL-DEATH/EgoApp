@@ -128,6 +128,7 @@ Item {
     VolumeControl {
         id: _wavVolumeControl
         anchors.right: parent.right
+        anchors.rightMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: 48
@@ -143,8 +144,11 @@ Item {
     }
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.rightMargin: 48
+        anchors.left: parent.left
+        anchors.right: _wavVolumeControl.left
+        anchors.rightMargin: AppGlobals.defaultEdgeInset
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
 
         RowLayout {
             Layout.fillWidth: true
