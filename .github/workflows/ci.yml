@@ -71,6 +71,54 @@ jobs:
           key: ${{ runner.os }}-${{ matrix.qt-version }}-${{ matrix.qt-arch }}-${{ github.job }}
           max-size: 500M
 
+      # Use the upstream universal binary instead of Homebrew: the Intel
+      # runner must not build ccache and its dependencies from source.
+      - name: Install macOS compiler cache
+        if: runner.os == 'macOS'
+        id: macos_ccache
+        continue-on-error: true
+        timeout-minutes: 2
+        shell: bash
+        env:
+          CCACHE_VERSION: '4.14.3'
+          CCACHE_SHA256: '764dd2a8100ff83e6bbd7b9a1e2016cc401be34bee8a70ea99698186622c34d5'
+        run: |
+          set -euo pipefail
+          install_dir="$(mktemp -d "$RUNNER_TEMP/ccache-bin.XXXXXX")"
+          archive="$install_dir/ccache.tar.gz"
+          curl --fail --location --silent --show-error \
+            --connect-timeout 10 --max-time 45 --retry 2 --retry-max-time 85 \
+            "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/ccache-$CCACHE_VERSION-darwin.tar.gz" \
+            --output "$archive"
+          printf '%s  %s\n' "$CCACHE_SHA256" "$archive" | shasum -a 256 -c -
+          tar -xzf "$archive" -C "$install_dir"
+          ccache_bin="$(find "$install_dir" -type f -name ccache -print)"
+          test -x "$ccache_bin"
+          lipo -verify_arch x86_64 "$ccache_bin"
+          "$ccache_bin" --version
+          toolchain_hash="$({ xcodebuild -version; xcrun --sdk macosx --show-sdk-version; xcrun clang++ --version; } | shasum -a 256 | cut -d ' ' -f 1)"
+          cache_dir="$RUNNER_TEMP/egogig-ccache"
+          mkdir -p "$cache_dir"
+          echo "$(dirname "$ccache_bin")" >> "$GITHUB_PATH"
+          {
+            echo "CCACHE_DIR=$cache_dir"
+            echo "CCACHE_MAXSIZE=500M"
+            echo "CCACHE_COMPILERCHECK=content"
+          } >> "$GITHUB_ENV"
+          echo "prefix=macos-ccache-v1-$CCACHE_VERSION-$toolchain_hash-" >> "$GITHUB_OUTPUT"
+
+      - name: Restore macOS compiler cache
+        if: runner.os == 'macOS' && steps.macos_ccache.outcome == 'success'
+        id: macos_ccache_restore
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/egogig-ccache
+          key: ${{ steps.macos_ccache.outputs.prefix }}${{ runner.arch }}-${{ matrix.qt-version }}-${{ matrix.qt-arch }}-${{ github.sha }}
+          restore-keys: |
+            ${{ steps.macos_ccache.outputs.prefix }}${{ runner.arch }}-${{ matrix.qt-version }}-${{ matrix.qt-arch }}-
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
@@ -114,6 +162,8 @@ jobs:
 
       - name: Configure
         shell: bash
+        env:
+          MACOS_CCACHE_READY: ${{ steps.macos_ccache.outcome == 'success' }}
         run: |
           set -euo pipefail
           BUILD_CONVERTER=ON
@@ -129,6 +179,16 @@ jobs:
             # universal architecture list for local and release builds.
             ninja --version
             CMAKE_CONFIGURE_ARGS+=(-G Ninja -DCMAKE_OSX_ARCHITECTURES=x86_64)
+            if [[ "$MACOS_CCACHE_READY" == "true" ]]; then
+              ccache --zero-stats
+              CMAKE_CONFIGURE_ARGS+=(
+                -DCMAKE_C_COMPILER_LAUNCHER=ccache
+                -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+                -DCMAKE_OBJCXX_COMPILER_LAUNCHER=ccache
+              )
+            else
+              echo "::warning::macOS compiler cache unavailable; building without it."
+            fi
           fi
           if [[ "$RUNNER_OS" == "Linux" ]]; then
             CMAKE_CONFIGURE_ARGS+=(
@@ -163,6 +223,21 @@ jobs:
             --build-config Debug \
             --output-on-failure \
             --verbose 2>&1 | tee test-output.log
+
+      - name: Report macOS compiler cache statistics
+        if: always() && runner.os == 'macOS' && steps.macos_ccache.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: ccache --show-stats --verbose
+
+      - name: Save macOS compiler cache
+        if: success() && runner.os == 'macOS' && steps.macos_ccache.outcome == 'success' && steps.macos_ccache_restore.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/egogig-ccache
+          key: ${{ steps.macos_ccache.outputs.prefix }}${{ runner.arch }}-${{ matrix.qt-version }}-${{ matrix.qt-arch }}-${{ github.sha }}
 
       - name: Upload build and test logs
         if: always()
