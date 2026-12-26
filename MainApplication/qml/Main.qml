@@ -12,23 +12,39 @@ ApplicationWindow {
 
     property bool startupReady: false
     property var pendingDiagnostics: []
-    readonly property bool deferDiagnostics: OnboardingPolicy.shouldDeferDiagnostics(startupReady, _applicationTour.active, _changelogDialog.visible, _errorDialog.visible || _checkResultWindow.visible)
+    property bool pendingManualTour: false
+    property bool pendingManualChangelog: false
+    readonly property bool diagnosticVisible: _errorDialog.visible || _checkResultWindow.visible
+    readonly property bool deferDiagnostics: OnboardingPolicy.shouldDeferDiagnostics(startupReady, _applicationTour.active, _changelogDialog.visible, diagnosticVisible)
 
     onDeferDiagnosticsChanged: {
         if (!deferDiagnostics)
-            Qt.callLater(showNextDiagnostic);
+            Qt.callLater(presentNextNotice);
     }
 
-    function enqueueDiagnostic(kind, payload) {
+    function enqueueDiagnostic(kind, payload, title = "") {
         pendingDiagnostics.push({
             kind: kind,
-            payload: payload
+            payload: payload,
+            title: title
         });
-        Qt.callLater(showNextDiagnostic);
+        Qt.callLater(presentNextNotice);
     }
 
-    function showNextDiagnostic() {
-        if (deferDiagnostics || pendingDiagnostics.length === 0)
+    function presentNextNotice() {
+        if (deferDiagnostics)
+            return;
+        if (pendingManualTour) {
+            pendingManualTour = false;
+            _applicationTour.startTour();
+            return;
+        }
+        if (pendingManualChangelog) {
+            pendingManualChangelog = false;
+            _changelogDialog.open();
+            return;
+        }
+        if (pendingDiagnostics.length === 0)
             return;
         const diagnostic = pendingDiagnostics.shift();
         if (diagnostic.kind === "playlist") {
@@ -37,7 +53,9 @@ ApplicationWindow {
             _checkResultWindow.raise();
             _checkResultWindow.requestActivate();
         } else {
-            _errorDialog.informativeText = diagnostic.payload;
+            _errorDialog.customTitle = diagnostic.title;
+            _errorDialog.text = diagnostic.title === "" ? "" : diagnostic.payload;
+            _errorDialog.informativeText = diagnostic.title === "" ? diagnostic.payload : "";
             _errorDialog.open();
         }
     }
@@ -79,8 +97,12 @@ ApplicationWindow {
         const changelogEligible = OnboardingPolicy.isChangelogEligible(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
         if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active, changelogEligible))
             return;
-        if (changelogEligible && !_changelogDialog.visible)
-            _changelogDialog.open();
+        if (changelogEligible && !_changelogDialog.visible) {
+            if (diagnosticVisible)
+                pendingManualChangelog = true;
+            else
+                _changelogDialog.open();
+        }
     }
 
     function showStartupNotices() {
@@ -144,11 +166,13 @@ ApplicationWindow {
         }
 
         function onStartTourRequested() {
-            _applicationTour.startTour();
+            _mainWindow.pendingManualTour = true;
+            _mainWindow.presentNextNotice();
         }
 
         function onShowChangelogRequested() {
-            _changelogDialog.open();
+            _mainWindow.pendingManualChangelog = true;
+            _mainWindow.presentNextNotice();
         }
     }
 
@@ -215,6 +239,10 @@ ApplicationWindow {
 
             Connections {
                 target: _playlistManagerView
+                function onDamagedPlaylistDetected(title, description) {
+                    _mainWindow.enqueueDiagnostic("error", description, title);
+                }
+
                 function onLibrarySongsDropped(songPaths, insertionPosition) {
                     if (UiCore.currentPlaylist !== null)
                         _mediaManager.libraryManagerView.copyToPlaylist(UiCore.currentPlaylist.playlistPath, insertionPosition, songPaths);
@@ -383,7 +411,10 @@ ApplicationWindow {
     MessageDialog {
         id: _errorDialog
 
-        title: qsTr("Error!")
+        property string customTitle: ""
+
+        title: customTitle === "" ? qsTr("Error!") : customTitle
+        buttons: MessageDialog.Ok
     }
 
     CheckResultWindow {
