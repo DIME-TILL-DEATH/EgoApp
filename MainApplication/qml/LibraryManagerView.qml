@@ -489,6 +489,7 @@ Item {
 
     AppDialog {
         id: _folderNameDialog
+        width: 300
         title: qsTr("Enter folder name")
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: TextField {
@@ -500,6 +501,7 @@ Item {
 
     AppDialog {
         id: _renameDialog
+        width: 300
         title: qsTr("Rename Library item")
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: TextField {
@@ -516,6 +518,7 @@ Item {
 
     AppDialog {
         id: _fileNameDialog
+        width: 300
         title: qsTr("Enter song filename")
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: TextField {
