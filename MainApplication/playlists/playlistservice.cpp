@@ -486,9 +486,7 @@ void PlaylistService::startDuration()
     const auto songs = m_activePlaylist->m_songList;
     const auto cache = m_durationCache;
     m_durationWatcher.setFuture(QtConcurrent::run([workspace, songs, cache, cancelled]
-    {
-        return PlaylistDuration::calculate(workspace, songs, cache, *cancelled);
-    }));
+                                                { return PlaylistDuration::calculate(workspace, songs, cache, *cancelled); }));
 }
 
 void PlaylistService::finishDuration()

@@ -80,6 +80,35 @@ private slots:
         QVERIFY(QDir().mkpath(m_playlistDirectory));
     }
 
+    void durationCacheRevalidatesAndCountsRepeatedReferences()
+    {
+        QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
+        const QString path = QDir(m_workspacePath).filePath("SONGS/A.wav");
+        QVERIFY(writeFile(path, WavHeader::makePcmHeader(1, 1000, 8, 1000) + QByteArray(1000, '\0')));
+        const QList<Song> songs { song(0, "/SONGS/A.wav"), song(1, "SONGS/A.wav", "/SONGS/A.wav") };
+        const std::atomic_bool cancelled(false);
+
+        const auto initial = PlaylistDuration::calculate(m_workspacePath, songs, {}, cancelled);
+        QVERIFY(initial.durationMs.has_value());
+        QCOMPARE(*initial.durationMs, qint64(2000));
+        QCOMPARE(initial.cache.size(), 1);
+        auto cache = initial.cache;
+        // A sentinel distinguishes a cache hit from parsing the unchanged file.
+        cache[path].durationMs = 1234;
+        const auto warm = PlaylistDuration::calculate(m_workspacePath, songs, cache, cancelled);
+        QVERIFY(warm.durationMs.has_value());
+        QCOMPARE(*warm.durationMs, qint64(2468));
+
+        QVERIFY(writeFile(path, WavHeader::makePcmHeader(1, 1000, 8, 3000) + QByteArray(3000, '\0')));
+        const auto changed = PlaylistDuration::calculate(m_workspacePath, songs, warm.cache, cancelled);
+        QVERIFY(changed.durationMs.has_value());
+        QCOMPARE(*changed.durationMs, qint64(6000));
+        QVERIFY(QFile::remove(path));
+        const auto missing = PlaylistDuration::calculate(m_workspacePath, songs, changed.cache, cancelled);
+        QVERIFY(!missing.durationMs.has_value());
+        QVERIFY(missing.cache.isEmpty());
+    }
+
     void activePlaylistDurationTracksEditsAndMissingFiles()
     {
         QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));

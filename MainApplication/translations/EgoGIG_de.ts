@@ -874,4 +874,22 @@ Names containing Cyrillic may not display correctly on the current firmware. Sup
 Namen mit kyrillischen Zeichen werden auf der aktuellen Firmware möglicherweise nicht korrekt angezeigt. Die Unterstützung ist für eine zukünftige Firmware-Version geplant. Andere nicht unterstützte Zeichen können ebenfalls falsch dargestellt werden.</translation>
     </message>
 </context>
+    <context>
+        <name>PlaylistManagerView</name>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Songs: %1</source>
+            <translation>Titel: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: Calculating…</source>
+            <translation>Gesamt: Berechnung…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: %1</source>
+            <translation>Gesamt: %1</translation>
+        </message>
+    </context>
 </TS>

@@ -874,4 +874,22 @@ Names containing Cyrillic may not display correctly on the current firmware. Sup
 I nomi contenenti caratteri cirillici potrebbero non essere visualizzati correttamente con il firmware attuale. Il supporto è previsto in una futura versione del firmware. Anche altri caratteri non supportati potrebbero essere visualizzati in modo errato.</translation>
     </message>
 </context>
+    <context>
+        <name>PlaylistManagerView</name>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Songs: %1</source>
+            <translation>Brani: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: Calculating…</source>
+            <translation>Totale: Calcolo…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: %1</source>
+            <translation>Totale: %1</translation>
+        </message>
+    </context>
 </TS>

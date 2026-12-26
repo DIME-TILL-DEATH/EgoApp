@@ -11,9 +11,9 @@ Beta testing of version 1.2.1 is in progress. The active fix branch separates ed
 
 ## Playlist duration feature (topic branch)
 
-Active focus: `feature/playlist-duration`. PCM RIFF metadata reading is the first implementation group; CI validation is outstanding. The approved contract is active-playlist duration and song count, workspace-memory cache, sequential asynchronous reads, max(T1,T2) per song, no changes to `.ego`, and no partial total displayed. Show calculation while pending and unavailable when the completed result cannot be determined.
+Active focus: `feature/playlist-duration` implements active-playlist duration and song count with RIFF PCM metadata, workspace-memory caching, sequential asynchronous reads and no changes to `.ego`. CI and manual validation are outstanding.
 
-Next implementation group: add a workspace-scoped metadata cache and duration aggregation with tests, then integrate active playlist selection, successful edits, CHECK, media invalidation and cancellation. Add QML display and all locale entries, update affected architecture references, run CI and measure cold/warm SD access manually. Preserve the existing beta validation work below.
+Next action: review CI for parser, cache and service tests; fix failures, check formatting and translation generation, then manually verify cold/warm SD access, incomplete media, switching/editing during calculation, and the summary row at minimum window size. Preserve the existing beta validation work below.
 
 ## Next action
 

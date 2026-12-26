@@ -877,4 +877,22 @@ Names containing Cyrillic may not display correctly on the current firmware. Sup
 Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</translation>
     </message>
 </context>
+    <context>
+        <name>PlaylistManagerView</name>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Songs: %1</source>
+            <translation>Songs: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: Calculating…</source>
+            <translation>Total: Calculating…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: %1</source>
+            <translation>Total: %1</translation>
+        </message>
+    </context>
 </TS>

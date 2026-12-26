@@ -24,7 +24,12 @@ class PlaylistModel : public QAbstractListModel
     Q_PROPERTY(DurationState durationState READ durationState NOTIFY durationChanged)
 
 public:
-    enum DurationState { DurationUnavailable, DurationCalculating, DurationReady };
+    enum DurationState
+    {
+        DurationUnavailable,
+        DurationCalculating,
+        DurationReady
+    };
     Q_ENUM(DurationState)
 
     int songCount() const { return static_cast<int>(m_songList.size()); }
