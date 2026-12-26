@@ -195,12 +195,30 @@
         <translation>Найти SD-карту EgoGIG4…</translation>
     </message>
     <message>
-        <source>Add song: %1\nDelete song: %2\nSet track1 link: %3\nSet track2 link: %4\nToggle play next: %5\nTab: switch navigation context\nUp/Down: navigate the active list\nSpace: play/pause selected item</source>
-        <translation>Добавить песню: %1\nУдалить песню: %2\nНазначить ссылку трека 1: %3\nНазначить ссылку трека 2: %4\nВоспроизводить следующий трек: %5\nTab: переключить контекст навигации\nСтрелки вверх/вниз: перемещение по активному списку\nПробел: воспроизвести/приостановить выбранный элемент</translation>
+        <source>Add song: %1
+Delete song: %2
+Set track1 link: %3
+Set track2 link: %4
+Toggle play next: %5
+Tab: switch navigation context
+Up/Down: navigate the active list
+Space: play/pause selected item</source>
+        <translation>Добавить песню: %1
+Удалить песню: %2
+Назначить ссылку трека 1: %3
+Назначить ссылку трека 2: %4
+Воспроизводить следующий трек: %5
+Tab: переключить контекст навигации
+Стрелки вверх/вниз: перемещение по активному списку
+Пробел: воспроизвести/приостановить выбранный элемент</translation>
     </message>
     <message>
-        <source>Desktop application\nVersion: %1\n© %2</source>
-        <translation>Настольное приложение\nВерсия: %1\n© %2</translation>
+        <source>Desktop application
+Version: %1
+© %2</source>
+        <translation>Настольное приложение
+Версия: %1
+© %2</translation>
     </message>
     <message><source>System default</source><translation>Язык системы</translation></message>
     <message>
@@ -520,7 +538,160 @@
     <message><source>: incomplete first line (missing newline)</source><translation>: неполная первая строка (отсутствует символ новой строки)</translation></message>
     <message><source>: invalid UTF-8 in first line</source><translation>: неверная кодировка UTF-8 в первой строке</translation></message>
     <message><source>: invalid UTF-8 in second line</source><translation>: неверная кодировка UTF-8 во второй строке</translation></message>
-    <message><source>: unexpected data after second line</source><translation>: неожиданные данные после второй строки</translation></message></context>
+    <message><source>: unexpected data after second line</source><translation>: неожиданные данные после второй строки</translation></message>
+        <message>
+            <source>Playlist update failed: %1. The previous state could not be fully restored: %2. Backup files were kept at: %3. Stop editing and check the SD card and its connection.</source>
+            <translation>Не удалось обновить плейлист: %1. Предыдущее состояние не удалось полностью восстановить: %2. Резервные копии сохранены в: %3. Прекратите редактирование и проверьте SD-карту и её подключение.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t insert song: playlist numbering limit reached.</source>
+            <translation>Не удалось добавить песню: достигнут предел нумерации плейлиста.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create a temporary directory to validate the .ego record.</source>
+            <translation>Не удалось создать временную папку для проверки записи .ego.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t prepare the temporary .ego record for validation.</source>
+            <translation>Не удалось подготовить временную запись .ego к проверке.</translation>
+        </message>
+        <message>
+            <source>The .ego record is invalid.</source>
+            <translation>Запись .ego некорректна.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create library record (it may already exist): %1</source>
+            <translation>Не удалось создать запись библиотеки (возможно, она уже существует): %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t write library record: %1</source>
+            <translation>Не удалось записать запись библиотеки: %1</translation>
+        </message>
+        <message>
+            <source>The destination playlist position is out of range.</source>
+            <translation>Позиция в целевом плейлисте вне допустимого диапазона.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read library record: %1</source>
+            <translation>Не удалось прочитать запись библиотеки: %1</translation>
+        </message>
+        <message>
+            <source>The selected Library path or new name is invalid.</source>
+            <translation>Выбранный путь библиотеки или новое имя некорректны.</translation>
+        </message>
+        <message>
+            <source>The selected Library item does not exist or is not a regular file or directory.</source>
+            <translation>Выбранный элемент библиотеки не существует или не является обычным файлом или папкой.</translation>
+        </message>
+        <message>
+            <source>The selected Library item is outside the Library workspace.</source>
+            <translation>Выбранный элемент находится за пределами рабочей папки библиотеки.</translation>
+        </message>
+        <message>
+            <source>Library song filenames must end in .ego.</source>
+            <translation>Имена файлов песен библиотеки должны оканчиваться на .ego.</translation>
+        </message>
+        <message>
+            <source>A Library item with that name already exists.</source>
+            <translation>Элемент библиотеки с таким именем уже существует.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t rename the selected Library item.</source>
+            <translation>Не удалось переименовать выбранный элемент библиотеки.</translation>
+        </message>
+        <message>
+            <source>The selected Library path is invalid.</source>
+            <translation>Выбранный путь библиотеки некорректен.</translation>
+        </message>
+        <message>
+            <source>Only .ego song files can be deleted from the Library.</source>
+            <translation>Из библиотеки можно удалять только файлы песен .ego.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t delete the selected Library song.</source>
+            <translation>Не удалось удалить выбранную песню библиотеки.</translation>
+        </message>
+        <message>
+            <source>The selected Library folder contains an unsupported symbolic link or special file.</source>
+            <translation>Выбранная папка библиотеки содержит неподдерживаемую символическую ссылку или специальный файл.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t completely delete the selected Library folder.</source>
+            <translation>Не удалось полностью удалить выбранную папку библиотеки.</translation>
+        </message>
+        <message>
+            <source>The selected Library song path is invalid.</source>
+            <translation>Путь выбранной песни библиотеки некорректен.</translation>
+        </message>
+        <message>
+            <source>The selected Library item is not an .ego song.</source>
+            <translation>Выбранный элемент библиотеки не является песней .ego.</translation>
+        </message>
+        <message>
+            <source>The selected Library song does not exist or is not a regular file.</source>
+            <translation>Выбранная песня библиотеки не существует или не является обычным файлом.</translation>
+        </message>
+        <message>
+            <source>The selected playlist record does not exist.</source>
+            <translation>Выбранная запись плейлиста не существует.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read source playlist record: %1</source>
+            <translation>Не удалось прочитать исходную запись плейлиста: %1</translation>
+        </message>
+        <message>
+            <source>The existing Library destination is not a regular file.</source>
+            <translation>Существующий целевой элемент библиотеки не является обычным файлом.</translation>
+        </message>
+        <message>
+            <source>Unable to safely replace the existing Library record: %1</source>
+            <translation>Не удалось безопасно заменить существующую запись библиотеки: %1</translation>
+        </message>
+        <message>
+            <source>The selected library record does not exist or is not a regular file.</source>
+            <translation>Выбранная запись библиотеки не существует или не является обычным файлом.</translation>
+        </message>
+        <message>
+            <source>The copied playlist record could not be validated after saving.</source>
+            <translation>Не удалось проверить скопированную запись плейлиста после сохранения.</translation>
+        </message>
+        <message>
+            <source>The copied playlist record does not match the library source.</source>
+            <translation>Скопированная запись плейлиста не соответствует источнику в библиотеке.</translation>
+        </message>
+        <message>
+            <source>The Library record could not be copied.</source>
+            <translation>Не удалось скопировать запись библиотеки.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create or access import folder: %1</source>
+            <translation>Не удалось создать или открыть папку импорта: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read selected item: %1</source>
+            <translation>Не удалось прочитать выбранный элемент: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t import selected item: %1</source>
+            <translation>Не удалось импортировать выбранный элемент: %1</translation>
+        </message>
+        <message>
+            <source>Invalid source folder: %1</source>
+            <translation>Некорректная исходная папка: %1</translation>
+        </message>
+        <message>
+            <source>The selected library song has no linked audio tracks.</source>
+            <translation>У выбранной песни библиотеки нет назначенных аудиодорожек.</translation>
+        </message>
+        <message>
+            <source>A linked audio track in the selected library song could not be found.</source>
+            <translation>Не найдена аудиодорожка, связанная с выбранной песней библиотеки.</translation>
+        </message>
+        <message>
+            <source>Unable to open the selected library song.</source>
+            <translation>Не удалось открыть выбранную песню библиотеки.</translation>
+        </message>
+</context>
 <context>
     <name>SdContentEditor</name>
     <message>
@@ -617,6 +788,14 @@
         <source>The PLAYLIST directory became unavailable while loading.</source>
         <translation>Папка PLAYLIST стала недоступна во время загрузки.</translation>
     </message>
+        <message>
+            <source>Unable to refresh playlists: %1</source>
+            <translation>Не удалось обновить список плейлистов: %1</translation>
+        </message>
+        <message>
+            <source>The PLAYLIST directory became unavailable while scanning.</source>
+            <translation>Папка PLAYLIST стала недоступна во время сканирования.</translation>
+        </message>
 </context>
 
 <context>
@@ -635,6 +814,18 @@
     <message><source>Cannot load .ego record: </source><translation>Не удалось загрузить запись .ego: </translation></message>
     <message><source>Playlist is OK</source><translation>Ошибок не найдено</translation></message>
     <message><source>Playlist not found: %1</source><translation>Плейлист не найден: %1</translation></message>
+        <message>
+            <source>Can&apos;t create playlist</source>
+            <translation>Не удалось создать плейлист</translation>
+        </message>
+        <message>
+            <source>Playlist already exists</source>
+            <translation>Плейлист уже существует</translation>
+        </message>
+        <message>
+            <source>Refusing to delete a folder outside of PLAYLIST</source>
+            <translation>Удаление папки за пределами PLAYLIST запрещено</translation>
+        </message>
 </context>
 
 <context>
@@ -769,6 +960,10 @@
         <source>Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
         <translation>Имена с кириллицей могут отображаться некорректно на текущей версии прошивки. Поддержка запланирована в одной из следующих версий. Другие неподдерживаемые символы также могут отображаться некорректно.</translation>
     </message>
+        <message>
+            <source>Can&apos;t create WAV header</source>
+            <translation>Не удалось создать заголовок WAV</translation>
+        </message>
 </context>
 
 <context>
@@ -888,7 +1083,12 @@
 </context>
 <context><name>MainMenu</name><message><source>MIDI</source><translation>MIDI</translation></message><message><source>MIDI settings…</source><translation>Настройки MIDI…</translation></message></context>
 <context><name>MidiSettingsWindow</name><message><source>MIDI settings</source><translation>Настройки MIDI</translation></message><message><source>Configured MIDI commands are executed only on EgoGIG firmware version 1.04.01 and newer.</source><translation>Настроенные MIDI-команды выполняются только на прошивках EgoGIG версии 1.04.01 и новее.</translation></message><message><source>MIDI channel and transport commands</source><translation>MIDI-канал и команды управления</translation></message><message><source>MIDI channel</source><translation>MIDI-канал</translation></message><message><source>Program Change</source><translation>Program Change (смена программы)</translation></message><message><source>Control Change</source><translation>Control Change (изменение контроллера)</translation></message><message><source>Note</source><translation>Нота</translation></message><message><source>Song number mappings</source><translation>Соответствия номеров песен</translation></message><message><source>Song number</source><translation>Номер песни</translation></message><message><source>Save</source><translation>Сохранить</translation></message><message><source>Close</source><translation>Закрыть</translation></message><message><source>Unsaved changes</source><translation>Несохранённые изменения</translation></message><message><source>You have unsaved MIDI settings. Do you want to save them before closing?</source><translation>Настройки MIDI не сохранены. Сохранить изменения перед закрытием окна?</translation></message><message><source>Discard</source><translation>Не сохранять</translation></message><message><source>Cancel</source><translation>Отмена</translation></message></context>
-<context><name>MidiSettingsController</name><message><source>Play</source><translation>Воспроизведение</translation></message><message><source>Pause</source><translation>Пауза</translation></message><message><source>Stop</source><translation>Остановить</translation></message><message><source>Next song</source><translation>Следующая песня</translation></message><message><source>Previous song</source><translation>Предыдущая песня</translation></message><message><source>Select an active workspace before loading MIDI settings.</source><translation>Сначала выберите активную рабочую папку для загрузки настроек MIDI.</translation></message><message><source>MIDI control settings are not loaded.</source><translation>Настройки MIDI-команд не загружены.</translation></message><message><source>MIDI song mappings are not loaded.</source><translation>Соответствия MIDI-номеров песен не загружены.</translation></message><message><source>ctrl.ego must contain exactly 32 bytes.</source><translation>Файл ctrl.ego должен содержать ровно 32 байта.</translation></message><message><source>ctrl.ego contains an invalid MIDI channel.</source><translation>Файл ctrl.ego содержит недопустимый MIDI-канал.</translation></message><message><source>ctrl.ego contains an invalid MIDI command.</source><translation>Файл ctrl.ego содержит недопустимую MIDI-команду.</translation></message><message><source>midi_map.ego must contain exactly 256 bytes.</source><translation>Файл midi_map.ego должен содержать ровно 256 байт.</translation></message><message><source>midi_map.ego contains an invalid song mapping.</source><translation>Файл midi_map.ego содержит недопустимое соответствие песни.</translation></message><message><source>%1 must not be a symbolic link.</source><translation>%1 не должен быть символической ссылкой.</translation></message><message><source>%1 is not a regular file.</source><translation>%1 не является обычным файлом.</translation></message><message><source>Can't read %1: %2</source><translation>Не удалось прочитать %1: %2</translation></message><message><source>Can't write %1: %2</source><translation>Не удалось записать %1: %2</translation></message><message><source>Can't write the complete %1 file: %2</source><translation>Не удалось полностью записать файл %1: %2</translation></message><message><source>Can't preserve permissions for %1.</source><translation>Не удалось сохранить права доступа для %1.</translation></message><message><source>Can't replace %1: %2</source><translation>Не удалось заменить %1: %2</translation></message><message><source>The active workspace is unavailable.</source><translation>Активная рабочая папка недоступна.</translation></message></context>
+<context><name>MidiSettingsController</name><message><source>Play</source><translation>Воспроизведение</translation></message><message><source>Pause</source><translation>Пауза</translation></message><message><source>Stop</source><translation>Остановить</translation></message><message><source>Next song</source><translation>Следующая песня</translation></message><message><source>Previous song</source><translation>Предыдущая песня</translation></message><message><source>Select an active workspace before loading MIDI settings.</source><translation>Сначала выберите активную рабочую папку для загрузки настроек MIDI.</translation></message><message><source>MIDI control settings are not loaded.</source><translation>Настройки MIDI-команд не загружены.</translation></message><message><source>MIDI song mappings are not loaded.</source><translation>Соответствия MIDI-номеров песен не загружены.</translation></message><message><source>ctrl.ego must contain exactly 32 bytes.</source><translation>Файл ctrl.ego должен содержать ровно 32 байта.</translation></message><message><source>ctrl.ego contains an invalid MIDI channel.</source><translation>Файл ctrl.ego содержит недопустимый MIDI-канал.</translation></message><message><source>ctrl.ego contains an invalid MIDI command.</source><translation>Файл ctrl.ego содержит недопустимую MIDI-команду.</translation></message><message><source>midi_map.ego must contain exactly 256 bytes.</source><translation>Файл midi_map.ego должен содержать ровно 256 байт.</translation></message><message><source>midi_map.ego contains an invalid song mapping.</source><translation>Файл midi_map.ego содержит недопустимое соответствие песни.</translation></message><message><source>%1 must not be a symbolic link.</source><translation>%1 не должен быть символической ссылкой.</translation></message><message><source>%1 is not a regular file.</source><translation>%1 не является обычным файлом.</translation></message><message><source>Can't read %1: %2</source><translation>Не удалось прочитать %1: %2</translation></message><message><source>Can't write %1: %2</source><translation>Не удалось записать %1: %2</translation></message><message><source>Can't write the complete %1 file: %2</source><translation>Не удалось полностью записать файл %1: %2</translation></message><message><source>Can't preserve permissions for %1.</source><translation>Не удалось сохранить права доступа для %1.</translation></message><message><source>Can't replace %1: %2</source><translation>Не удалось заменить %1: %2</translation></message><message><source>The active workspace is unavailable.</source><translation>Активная рабочая папка недоступна.</translation></message>
+        <message>
+            <source>%1 must contain exactly %2 bytes.</source>
+            <translation>%1 должен содержать ровно %2 байт.</translation>
+        </message>
+</context>
 <context>
     <name>ApplicationTour</name>
     <message>
@@ -1078,7 +1278,15 @@ Cyrillic characters are supported in firmware versions newer than 1.05.00. Other
             <source>Operation completed with errors</source>
             <translation>Операция завершена с ошибками</translation>
         </message>
-    </context>
+        <message>
+            <source>Copy selected Library songs to Playlist</source>
+            <translation>Копировать выбранные песни из библиотеки в плейлист</translation>
+        </message>
+        <message>
+            <source>Copy selected Playlist song to Library</source>
+            <translation>Копировать выбранную песню из плейлиста в библиотеку</translation>
+        </message>
+</context>
     <context>
         <name>SDContentManagerView</name>
         <message>
@@ -1244,6 +1452,226 @@ Names containing Cyrillic may not display correctly on the current firmware. Sup
             <location filename="../qml/PlaylistManagerView.qml"/>
             <source>Do you really want to delete song?</source>
             <translation>Вы точно хотите удалить песню?</translation>
+        </message>
+    </context>
+    <context>
+        <name>ChangelogDialog</name>
+        <message>
+            <source>What’s new in EgoGIG %1</source>
+            <translation>Что нового в EgoGIG %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>MacOSMainMenu</name>
+        <message>
+            <source>File</source>
+            <translation>Файл</translation>
+        </message>
+        <message>
+            <source>Find EgoGIG4 SD card…</source>
+            <translation>Найти SD-карту EgoGIG4…</translation>
+        </message>
+        <message>
+            <source>Quit</source>
+            <translation>Выход</translation>
+        </message>
+        <message>
+            <source>MIDI</source>
+            <translation>MIDI</translation>
+        </message>
+        <message>
+            <source>MIDI settings…</source>
+            <translation>Настройки MIDI…</translation>
+        </message>
+        <message>
+            <source>Interface</source>
+            <translation>Интерфейс</translation>
+        </message>
+        <message>
+            <source>Show hotkeys</source>
+            <translation>Показать горячие клавиши</translation>
+        </message>
+        <message>
+            <source>Language</source>
+            <translation>Язык</translation>
+        </message>
+        <message>
+            <source>System default</source>
+            <translation>Язык системы</translation>
+        </message>
+        <message>
+            <source>Tools</source>
+            <translation>Утилиты</translation>
+        </message>
+        <message>
+            <source>Legacy WAV converter</source>
+            <translation>Конвертер WAV</translation>
+        </message>
+        <message>
+            <source>Help</source>
+            <translation>Помощь</translation>
+        </message>
+        <message>
+            <source>Start application tour</source>
+            <translation>Начать обзор приложения</translation>
+        </message>
+        <message>
+            <source>What’s new</source>
+            <translation>Что нового</translation>
+        </message>
+        <message>
+            <source>AMT website</source>
+            <translation>Сайт AMT</translation>
+        </message>
+        <message>
+            <source>EgoGIG website</source>
+            <translation>Сайт EgoGIG</translation>
+        </message>
+        <message>
+            <source>Device manual</source>
+            <translation>Руководство к прибору</translation>
+        </message>
+        <message>
+            <source>About...</source>
+            <translation>О программе...</translation>
+        </message>
+        <message>
+            <source>Hotkeys</source>
+            <translation>Горячие клавиши</translation>
+        </message>
+        <message>
+            <source>AMT EgoGIG</source>
+            <translation>AMT EgoGIG</translation>
+        </message>
+        <message>
+            <source>Add song: %1
+Delete song: %2
+Set track1 link: %3
+Set track2 link: %4
+Toggle play next: %5
+Tab: switch navigation context
+Up/Down: navigate the active list
+Space: play/pause selected item</source>
+            <translation>Добавить песню: %1
+Удалить песню: %2
+Назначить ссылку трека 1: %3
+Назначить ссылку трека 2: %4
+Воспроизводить следующий трек: %5
+Tab: переключить контекст навигации
+Стрелки вверх/вниз: перемещение по активному списку
+Пробел: воспроизвести/приостановить выбранный элемент</translation>
+        </message>
+        <message>
+            <source>Desktop application
+Version: %1
+© %2</source>
+            <translation>Настольное приложение
+Версия: %1
+© %2</translation>
+        </message>
+    </context>
+    <context>
+        <name>MediaManager</name>
+        <message>
+            <source>MEDIA</source>
+            <translation>MEDIA</translation>
+        </message>
+        <message>
+            <source>SONGS</source>
+            <translation>SONGS</translation>
+        </message>
+    </context>
+    <context>
+        <name>LibraryManager</name>
+        <message>
+            <source>Can&apos;t create the Library folder.</source>
+            <translation>Не удалось создать папку библиотеки.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t delete the selected Library item.</source>
+            <translation>Не удалось удалить выбранный элемент библиотеки.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t delete this Library item.</source>
+            <translation>Не удалось удалить этот элемент библиотеки.</translation>
+        </message>
+        <message>
+            <source>The selected Library song contains an invalid media path.</source>
+            <translation>Выбранная песня библиотеки содержит некорректный путь к медиафайлу.</translation>
+        </message>
+        <message>
+            <source>The selected Library song has no linked audio tracks.</source>
+            <translation>У выбранной песни библиотеки нет назначенных аудиодорожек.</translation>
+        </message>
+        <message>
+            <source>One or more audio tracks linked to the Library song are missing.</source>
+            <translation>Одна или несколько дорожек песни библиотеки отсутствуют.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t rename the selected Library item.</source>
+            <translation>Не удалось переименовать выбранный элемент библиотеки.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExternalToolLauncher</name>
+        <message>
+            <source>Manual document name is empty</source>
+            <translation>Имя файла руководства пустое</translation>
+        </message>
+        <message>
+            <source>Manual document not found: %1 or %2</source>
+            <translation>Файл руководства не найден: %1 или %2</translation>
+        </message>
+        <message>
+            <source>Cannot stage manual document: %1</source>
+            <translation>Не удалось подготовить файл руководства: %1</translation>
+        </message>
+        <message>
+            <source>Cannot open manual document: %1</source>
+            <translation>Не удалось открыть руководство: %1</translation>
+        </message>
+        <message>
+            <source>Manual document not found: %1</source>
+            <translation>Файл руководства не найден: %1</translation>
+        </message>
+        <message>
+            <source>Cannot open PDF document: %1</source>
+            <translation>Не удалось открыть PDF: %1</translation>
+        </message>
+        <message>
+            <source>WAV converter is not supported on this platform</source>
+            <translation>Конвертер WAV не поддерживается на этой платформе</translation>
+        </message>
+        <message>
+            <source>WAV converter executable not found: %1</source>
+            <translation>Исполняемый файл конвертера WAV не найден: %1</translation>
+        </message>
+        <message>
+            <source>Cannot start WAV converter: %1</source>
+            <translation>Не удалось запустить конвертер WAV: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>LocalizationService</name>
+        <message>
+            <source>Unsupported application language: %1</source>
+            <translation>Неподдерживаемый язык приложения: %1</translation>
+        </message>
+        <message>
+            <source>Could not create a language translator</source>
+            <translation>Не удалось создать переводчик приложения</translation>
+        </message>
+        <message>
+            <source>Could not load the %1 language catalog</source>
+            <translation>Не удалось загрузить каталог языка %1</translation>
+        </message>
+        <message>
+            <source>Could not install the %1 language catalog</source>
+            <translation>Не удалось установить каталог языка %1</translation>
+        </message>
+        <message>
+            <source>Could not save the application language preference</source>
+            <translation>Не удалось сохранить выбранный язык приложения</translation>
         </message>
     </context>
 </TS>
