@@ -2,16 +2,16 @@
 
 > Current repository state and immediate next action. Repository rules live in `AGENTS.md`; approved future work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-25  
+**Updated:** 2026-12-26  
 **Integration branch:** `dev`
 
 ## Current state
 
-Beta testing is in progress. The active fix branch addresses the reported disabled Windows main-window maximize button and prepares version 1.2.1.
+Beta testing of version 1.2.1 is in progress. The active fix branch addresses changelog text overlapping the vertical scrollbar and insufficient visual separation of dialogs.
 
 ## Next action
 
-Validate the fix in CI and manually on Windows, including maximizing and restoring the main window. Continue collecting beta feedback.
+Validate the fixes in CI and visually on Windows in light and dark themes: long localized changelog text and scrollbar, MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup. The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
 
 ## Working constraints
 

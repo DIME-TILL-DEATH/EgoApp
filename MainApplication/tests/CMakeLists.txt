@@ -426,6 +426,10 @@
         PROPERTIES QT_RESOURCE_ALIAS WorkspaceDiscoveryDialog.qml
     )
     set_source_files_properties(
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppDialog.qml
+        PROPERTIES QT_RESOURCE_ALIAS AppDialog.qml
+    )
+    set_source_files_properties(
         ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppGlobals.qml
         PROPERTIES QT_RESOURCE_ALIAS AppGlobals.qml QT_QML_SINGLETON_TYPE TRUE
     )
@@ -473,6 +477,7 @@
         QML_FILES
             integration/qml/UiCoreHarness.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppGlobals.qml
+            ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/AppDialog.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/WorkspaceDiscoveryDialog.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/MidiSettingsWindow.qml
             ${EGOGIG_MAINAPP_SOURCE_DIR}/qml/PlaylistManagerDialog.qml
