@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QMetaProperty>
 #include <QPointer>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -78,6 +79,37 @@ private slots:
         m_workspacePath = m_temporaryDirectory->path();
         m_playlistDirectory = QDir(m_workspacePath).filePath("PLAYLIST/Test");
         QVERIFY(QDir().mkpath(m_playlistDirectory));
+    }
+
+    void countNotificationIsIndependentOfDurationInputs()
+    {
+        QVERIFY(writeSongs({ song(0, "/SONGS/A.wav") }));
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+        auto *model = service.playlistAt(0);
+        QVERIFY(model);
+
+        const auto *meta = model->metaObject();
+        const int propertyIndex = meta->indexOfProperty("songCount");
+        QVERIFY(propertyIndex >= 0);
+        QSignalSpy countChanges(model, meta->property(propertyIndex).notifySignal());
+        QSignalSpy durationInputs(model, &PlaylistModel::durationInputsChanged);
+        QVERIFY(countChanges.isValid());
+
+        QVERIFY(model->setLink(model->index(0, 0), 0, "/SONGS/B.wav"));
+        QCOMPARE(countChanges.size(), 0);
+        QCOMPARE(durationInputs.size(), 1);
+        QVERIFY(model->insertRows(1, 1));
+        QCOMPARE(countChanges.size(), 1);
+        QCOMPARE(durationInputs.size(), 2);
+        QCOMPARE(model->songCount(), 2);
+        QVERIFY(model->removeRows(1, 1));
+        QCOMPARE(countChanges.size(), 2);
+        QCOMPARE(durationInputs.size(), 3);
+        QCOMPARE(model->songCount(), 1);
+        QVERIFY(model->setPlayNext(model->index(0, 0), true));
+        QCOMPARE(countChanges.size(), 2);
+        QCOMPARE(durationInputs.size(), 3);
     }
 
     void durationCacheRevalidatesAndCountsRepeatedReferences()
