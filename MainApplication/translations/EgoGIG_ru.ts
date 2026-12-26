@@ -207,6 +207,10 @@
         <source>Start application tour</source>
         <translation>Начать обзор приложения</translation>
     </message>
+    <message>
+        <source>What’s new</source>
+        <translation>Что нового</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>

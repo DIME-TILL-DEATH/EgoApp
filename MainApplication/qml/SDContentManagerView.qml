@@ -90,7 +90,8 @@ Item {
     }
 
     function expandFilteredTree() {
-        _treeView.expandRecursively(0);
+        if (UiCore.sdContentModel.filterString.length > 0 && _treeView.rows > 0)
+            _treeView.expandRecursively(0);
     }
 
     function restoreExpandedFolders() {
@@ -127,6 +128,7 @@ Item {
     VolumeControl {
         id: _wavVolumeControl
         anchors.right: parent.right
+        anchors.rightMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: 48
@@ -142,8 +144,11 @@ Item {
     }
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.rightMargin: 48
+        anchors.left: parent.left
+        anchors.right: _wavVolumeControl.left
+        anchors.rightMargin: AppGlobals.defaultEdgeInset
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
 
         RowLayout {
             Layout.fillWidth: true
@@ -219,7 +224,7 @@ Item {
                 boundsBehavior: Flickable.StopAtBounds
                 rootIndex: UiCore.sdContentModel.rootIndex
 
-                model: UiCore.workspaceSelectionRequired ? null : UiCore.sdContentModel.sdProxyModel
+                model: UiCore.workspaceSelectionRequired || !UiCore.sdContentModel.rootIndex.valid ? null : UiCore.sdContentModel.sdProxyModel
 
                 onModelChanged: {
                     if (model && rootIndex.valid)
@@ -319,9 +324,13 @@ Item {
 
                     function onFilterStringChanged() {
                         if (UiCore.sdContentModel.filterString.length > 0)
-                            _root.expandFilteredTree();
+                            Qt.callLater(_root.expandFilteredTree);
                         else
                             _root.restoreExpandedFolders();
+                    }
+
+                    function onFilterResultsChanged() {
+                        Qt.callLater(_root.expandFilteredTree);
                     }
                 }
 
@@ -410,7 +419,7 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: _folderNameDialog
 
         title: qsTr("Enter folder name")

@@ -62,6 +62,7 @@ Rectangle {
     VolumeControl {
         id: _track1VolumeControl
         anchors.left: parent.left
+        anchors.leftMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: 44
@@ -78,10 +79,9 @@ Rectangle {
 
     VolumeControl {
         id: _track2VolumeControl
-        anchors.left: parent.left
+        anchors.left: _track1VolumeControl.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: 44
         width: 44
         label: "T2"
         value: SoundCore.track2Volume
@@ -95,8 +95,11 @@ Rectangle {
     }
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.leftMargin: 88
+        anchors.left: _track2VolumeControl.right
+        anchors.leftMargin: AppGlobals.defaultEdgeInset
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
 
         RowLayout {
             Layout.fillWidth: true

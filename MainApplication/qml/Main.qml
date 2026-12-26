@@ -12,20 +12,14 @@ ApplicationWindow {
 
     property bool startupReady: false
 
-    width: Math.min(maximumWidth, Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75)))
-    height: Math.min(maximumHeight, Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75)))
+    width: Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75))
+    height: Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75))
 
     minimumWidth: 960
-    maximumWidth: 2000
     minimumHeight: 400
-    maximumHeight: 1000
 
     visible: false
 
-    // Modal dialogs dim the application window with an almost opaque black overlay.
-    Overlay.modal: Rectangle {
-        color: "#E6000000"
-    }
     Component.onCompleted: {
         UiCore.initialize();
         _mainWindow.show();
@@ -78,6 +72,15 @@ ApplicationWindow {
         onChooseFoundWorkspace: rootPath => UiCore.selectDiscoveredWorkspace(rootPath)
     }
 
+    // Workspace discovery is a separate application-modal window, not a Popup.
+    Rectangle {
+        anchors.fill: parent
+        z: 100
+        visible: _workspaceDiscoveryDialog.visible && _workspaceDiscoveryDialog.modal
+        enabled: false
+        color: AppGlobals.modalScrimColor(_mainWindow.palette.window)
+    }
+
     menuBar: Qt.platform.os === "osx" ? null : _mainMenuLoader.item
 
     Loader {
@@ -112,6 +115,10 @@ ApplicationWindow {
 
         function onStartTourRequested() {
             _applicationTour.startTour();
+        }
+
+        function onShowChangelogRequested() {
+            _changelogDialog.open();
         }
     }
 
@@ -265,6 +272,11 @@ ApplicationWindow {
         height: parent.height
 
         modal: true
+        dim: true
+
+        Overlay.modal: Rectangle {
+            color: AppGlobals.modalScrimColor(_mainWindow.palette.window)
+        }
 
         background: Rectangle {
             opacity: 0.6

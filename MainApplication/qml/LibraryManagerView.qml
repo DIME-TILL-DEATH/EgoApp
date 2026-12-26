@@ -152,11 +152,11 @@ Item {
     }
 
     VolumeControl {
-        anchors.right: parent.right
+        id: _track1VolumeControl
+        anchors.right: _track2VolumeControl.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: 44
-        anchors.rightMargin: 44
         label: "T1"
         value: SoundCore.libraryTrack1Volume
         muted: SoundCore.libraryTrack1Muted
@@ -169,7 +169,9 @@ Item {
     }
 
     VolumeControl {
+        id: _track2VolumeControl
         anchors.right: parent.right
+        anchors.rightMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: 44
@@ -185,8 +187,11 @@ Item {
     }
 
     RowLayout {
-        anchors.fill: parent
-        anchors.rightMargin: 88
+        anchors.left: parent.left
+        anchors.right: _track1VolumeControl.left
+        anchors.rightMargin: AppGlobals.defaultEdgeInset
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
         spacing: AppGlobals.defaultEdgeInset
 
         ColumnLayout {
@@ -487,8 +492,9 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: _folderNameDialog
+        width: 300
         title: qsTr("Enter folder name")
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: TextField {
@@ -498,8 +504,9 @@ Item {
         onAccepted: UiCore.libraryManager.createFolder(_root.currentDirectory(), _folderField.text)
     }
 
-    Dialog {
+    AppDialog {
         id: _renameDialog
+        width: 300
         title: qsTr("Rename Library item")
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: TextField {
@@ -514,8 +521,9 @@ Item {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: _fileNameDialog
+        width: 300
         title: qsTr("Enter song filename")
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: TextField {

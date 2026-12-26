@@ -2,16 +2,16 @@
 
 > Current repository state and immediate next action. Repository rules live in `AGENTS.md`; approved future work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-21  
+**Updated:** 2026-12-26  
 **Integration branch:** `dev`
 
 ## Current state
 
-A beta-test version of EgoApp is being released. The current development cycle is paused while users run the beta and report their results.
+Beta testing of version 1.2.1 is in progress. The active fix branch separates editor volume controls from neighboring content and keeps the volume-control tour highlight clear of adjacent editor elements.
 
 ## Next action
 
-Resume development after the user test runs have been completed and their feedback has been reviewed. Use the findings to determine and prioritize the next implementation work.
+Validate the volume-control layout and tour highlight visually before merging, including both MEDIA and SONGS, the smallest supported window size, and light/dark palettes. Verify volume and channel controls remain usable. Confirm the Library name-entry dialogs remain free of implicit-width binding-loop warnings and changelog scrolling remains correct. The other dialog presentation fixes still need visual verification (MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup). The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
 
 ## Working constraints
 

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-Dialog {
+AppDialog {
     id: root
 
     title: qsTr("Manage playlists")
@@ -176,7 +176,7 @@ Dialog {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: createDialog
 
         title: qsTr("Enter playlist name")
@@ -214,7 +214,7 @@ Dialog {
         }
     }
 
-    Dialog {
+    AppDialog {
         id: removeConfirmation
 
         title: qsTr("Delete playlist?")
