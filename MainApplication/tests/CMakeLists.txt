@@ -65,9 +65,12 @@
     add_executable(playlist_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistdurationcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -154,6 +157,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -259,9 +263,12 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistdurationcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -279,9 +286,12 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistdurationcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -319,9 +329,12 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistdurationcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
@@ -382,9 +395,12 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistdurationcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
@@ -458,9 +474,12 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistdurationcontroller.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
@@ -518,6 +537,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundplayer.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundcore.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -678,3 +698,7 @@ endforeach()
             Qt6::Test
     )
     add_test(NAME midi_settings_tests COMMAND midi_settings_tests)
+
+foreach(duration_test_target IN ITEMS playlist_tests workspacecoordinator_tests)
+    target_link_libraries(${duration_test_target} PRIVATE Qt6::Concurrent)
+endforeach()

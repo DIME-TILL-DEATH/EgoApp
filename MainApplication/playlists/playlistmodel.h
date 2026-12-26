@@ -19,8 +19,23 @@ class PlaylistModel : public QAbstractListModel
     Q_PROPERTY(bool hasIssues READ hasIssues NOTIFY hasIssuesChanged)
     Q_PROPERTY(QString playlistPath READ playlistPath CONSTANT)
     Q_PROPERTY(QString playlistName READ playlistName CONSTANT)
+    Q_PROPERTY(int songCount READ songCount NOTIFY songCountChanged)
+    Q_PROPERTY(qint64 totalDurationMs READ totalDurationMs NOTIFY durationChanged)
+    Q_PROPERTY(DurationState durationState READ durationState NOTIFY durationChanged)
 
 public:
+    enum DurationState
+    {
+        DurationUnavailable,
+        DurationCalculating,
+        DurationReady
+    };
+    Q_ENUM(DurationState)
+
+    int songCount() const { return static_cast<int>(m_songList.size()); }
+    qint64 totalDurationMs() const { return m_totalDurationMs; }
+    DurationState durationState() const { return m_durationState; }
+
     enum ListRoles
     {
         FileNumRole = Qt::UserRole + 1,
@@ -64,10 +79,14 @@ public:
 signals:
     void errorOccurred(QString errorString);
     void hasIssuesChanged();
+    void songCountChanged();
+    void durationInputsChanged();
+    void durationChanged();
 
 private:
     friend class PlaylistService;
 
+    void setDuration(DurationState state, qint64 durationMs = 0);
     void setCorrupted(bool corrupted);
     void setHasIssues(bool hasIssues)
     {
@@ -95,6 +114,8 @@ private:
     // Derived issue state.
     bool m_corrupted { false };
     bool m_hasIssues { false };
+    qint64 m_totalDurationMs { 0 };
+    DurationState m_durationState { DurationUnavailable };
 };
 
 #endif // PLAYLISTMODEL_H

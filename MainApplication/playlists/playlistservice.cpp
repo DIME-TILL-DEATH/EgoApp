@@ -1,5 +1,5 @@
 #include "playlistservice.h"
-#include "mediapath.h"
+#include "mediafileinfoprovider.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -14,6 +14,7 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
 {
     QStringList result;
     QStringList errors;
+    MediaFileInfoProvider provider(workspacePath);
     result.append(playlist.relativePath + QStringLiteral(":"));
 
     for (const QString &loadError : playlist.loadErrors)
@@ -37,24 +38,19 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
             if (storedPath.isEmpty())
                 return;
 
-            QString resolvedPath;
-            if (!MediaPath::resolveWorkspacePath(workspacePath, storedPath, &resolvedPath))
+            const auto info = provider.fileInfo(storedPath);
+            if (info.state == MediaFileState::InvalidPath)
             {
                 appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) has an invalid workspace path: %3")
                                          .arg(songNumber)
                                          .arg(trackLabel)
                                          .arg(storedPath));
             }
-            else
+            else if (!info.isRegularFile())
             {
-                const QFileInfo trackInfo(resolvedPath);
-                if (!trackInfo.exists() || !trackInfo.isFile())
-                {
-                    appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) not found: %3")
-                                             .arg(songNumber, trackLabel, storedPath));
-                }
+                appendTrackError(QCoreApplication::translate("UiCore", "Song %1 (%2) not found: %3")
+                                         .arg(songNumber, trackLabel, storedPath));
             }
-
         };
 
         validateTrack(song.t1Path, QCoreApplication::translate("UiCore", "track 1"));
@@ -78,6 +74,8 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
 PlaylistService::PlaylistService(QObject *parent)
     : QObject { parent }
 {
+    connect(&m_durationController, &PlaylistDurationController::calculationFinished, this,
+            &PlaylistService::applyDuration);
     configureDirectoryWatchers();
 }
 
@@ -150,6 +148,7 @@ QStringList PlaylistService::commitWorkspace(PreparedWorkspace &&prepared)
     m_mediaTreeWatcher.clear();
     m_playlistTreeWatcher.clear();
     clearModels();
+    m_durationController.invalidateCache();
     m_workspacePath = prepared.workspacePath;
     m_playlists = std::move(newPlaylists);
     configureDirectoryWatchers();
@@ -277,6 +276,8 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath)
         emit playlistIssuesChanged(relativePath);
     }
 
+    if (model && model == m_activePlaylist)
+        scheduleDuration(true);
     return diagnostics;
 }
 
@@ -284,6 +285,7 @@ void PlaylistService::refreshMediaValidity()
 {
     for (const auto &playlist : m_playlists)
         playlist->refreshMediaValidity();
+    scheduleDuration(true);
 }
 
 void PlaylistService::reload()
@@ -352,6 +354,8 @@ void PlaylistService::refreshPlaylists()
     {
         if (!discoveredPaths.contains((*it)->playlistPath()))
         {
+            if (it->get() == m_activePlaylist)
+                setActivePlaylist(nullptr);
             it = m_playlists.erase(it);
             changed = true;
         }
@@ -401,5 +405,60 @@ void PlaylistService::refreshPlaylists()
 
 void PlaylistService::clearModels()
 {
+    setActivePlaylist(nullptr);
     m_playlists.clear();
+}
+
+void PlaylistService::setActivePlaylist(PlaylistModel *model)
+{
+    if (m_activePlaylist == model)
+        return;
+    m_durationController.cancel();
+    m_durationRequestId = 0;
+    disconnect(m_durationInputsConnection);
+    if (m_activePlaylist && m_activePlaylist->durationState() == PlaylistModel::DurationCalculating)
+        m_activePlaylist->setDuration(PlaylistModel::DurationUnavailable);
+
+    m_activePlaylist = model;
+    if (model)
+    {
+        m_durationInputsConnection = connect(model, &PlaylistModel::durationInputsChanged, this,
+                                             [this] { scheduleDuration(); });
+        scheduleDuration();
+    }
+}
+
+void PlaylistService::scheduleDuration(bool invalidateCache)
+{
+    if (invalidateCache)
+        m_durationController.invalidateCache();
+    else
+        m_durationController.cancel();
+    m_durationRequestId = 0;
+
+    if (!m_activePlaylist)
+        return;
+    if (m_activePlaylist->isCorrupted())
+    {
+        m_activePlaylist->setDuration(PlaylistModel::DurationUnavailable);
+        return;
+    }
+    if (m_activePlaylist->m_songList.isEmpty())
+    {
+        m_activePlaylist->setDuration(PlaylistModel::DurationReady);
+        return;
+    }
+
+    m_durationRequestId = m_durationController.requestCalculation(m_workspacePath, m_activePlaylist->m_songList);
+    m_activePlaylist->setDuration(PlaylistModel::DurationCalculating);
+}
+
+void PlaylistService::applyDuration(quint64 requestId, bool available, qint64 durationMs)
+{
+    if (!m_activePlaylist || requestId != m_durationRequestId)
+        return;
+
+    m_durationRequestId = 0;
+    m_activePlaylist->setDuration(available ? PlaylistModel::DurationReady : PlaylistModel::DurationUnavailable,
+                                  durationMs);
 }

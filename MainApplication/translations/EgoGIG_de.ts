@@ -1591,6 +1591,21 @@ Version: %1
     <context>
         <name>PlaylistManagerView</name>
         <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Songs: %1</source>
+            <translation>Titel: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: Calculating…</source>
+            <translation>Gesamt: Berechnung…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: %1</source>
+            <translation>Gesamt: %1</translation>
+        </message>
+        <message>
             <source>No playlist selected</source>
             <translation>Keine Playlist ausgewählt</translation>
         </message>

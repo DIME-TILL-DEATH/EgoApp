@@ -13,6 +13,11 @@ flowchart TD
  COORD --> SD[SdContentModel]
  SERVICE --> REPO[PlaylistRepository]
  SERVICE --> PL[PlaylistModel]
+ SERVICE --> DURATION[PlaylistDurationController]
+ DURATION --> CALC[PlaylistDuration]
+ CALC --> META[MediaFileInfoProvider]
+ SERVICE --> META
+ PL --> META
  REPO --> STORAGE[PlaylistStorage]
  PL --> STORAGE
  STORAGE --> EGO[Numbered .ego files]
@@ -35,12 +40,12 @@ The diagram is conceptual, not a complete call graph.
 - `MainApplication/` — application entry point and QML-facing facade.
 - `MainApplication/settings/` — application-wide settings-store contract and QSettings adapter; no workspace or localization policy.
 - `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
-- `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation.
+- `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation, workspace media paths and media metadata inspection.
 - `MainApplication/midi/` — pure `MidiSettingsFile` binary-format component plus the MIDI settings controller and safe persistence for firmware `ctrl.ego` and `midi_map.ego` files.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
 - `MainApplication/tests/` — isolated Qt Test targets and shared test support.
-- `WavHeader/` — SoX-independent static PCM WAV-header writer shared by the main application and legacy converter.
+- `WavHeader/` — SoX-independent static PCM WAV-header reader and writer shared by the main application and legacy converter.
 - `WavConverterLib/` and `WavConverterShell/` — isolated legacy SoX-based converter path.
 
 ## Runtime and QML boundary
@@ -68,15 +73,18 @@ The main window keeps workspace selection in a dedicated full-width row above th
 | WorkspaceStartupController | Saved-workspace startup, security-bookmark lifecycle, asynchronous discovery, candidate validation, selection flow, and coordination of activation |
 | WorkspaceCoordinator | Structural validation and transactional workspace switching (including path/bookmark persistence) |
 | Platform workspace-access adapter | macOS App Store native folder authorization, security-scoped bookmark restore/refresh, and scope lifetime; isolated from domain logic |
-| PlaylistService | Playlist lifecycle, model ownership, media-validity refresh |
+| PlaylistService | Playlist lifecycle, model ownership, media-validity refresh, active-playlist duration requests and application of results |
+| PlaylistDuration | Playlist duration aggregation |
+| PlaylistDurationController | Sequential asynchronous duration requests, cancellation, workspace cache ownership |
+| MediaFileInfoProvider | Read-only workspace media inspection, RIFF duration lookup and cache revalidation |
 | PlaylistRepository | Playlist directory discovery and safe create/remove operations |
 | PlaylistStorage | Numbered `.ego` persistence and format compatibility |
-| PlaylistModel | One playlist's song state and Qt Model/View contract |
+| PlaylistModel | One playlist's song state, derived duration state and Qt Model/View contract |
 | LibraryContentModel | Read-only hierarchical view of `LIBRARY/` directories and `.ego` records; delegates enumeration/path safety to SongLibrary |
 | SdContentModel | Workspace media browser, explicit per-column Qt Model/View roles, path/destination validation, selection, QML-facing import state |
 | WavImportQueue | Sequential WAV decoder and batch lifecycle, cancellation, and structured per-file outcomes |
 | MediaImportService | Safe WAV/MIDI output transactions and shared SONGS directory preparation |
-| WavHeader | Shared, SoX-independent PCM WAV header serialization |
+| WavHeader | Shared, SoX-independent PCM WAV header serialization and duration parsing |
 | SoundCore | QML playback facade, playback-target identity, and source/model validation |
 | EditorNavigationController | Active playlist/audio-tree context, Tab switching, and routing Up/Down/Space to the focused editor; the audio-tree context delegates to the active MEDIA or SONGS manager |
 | SoundPlayer | Decoder, mixer, and audio-output lifecycle |

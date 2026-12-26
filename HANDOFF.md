@@ -11,6 +11,8 @@ Beta testing of version 1.2.1 is in progress. The active fix branch separates ed
 
 ## Next action
 
+For active-playlist duration, verify cold/warm SD access, incomplete media, switching/editing during calculation, and the summary row at minimum window size. Check combined integration CI and formatting/translation generation.
+
 Validate the volume-control layout and tour highlight visually before merging, including both MEDIA and SONGS, the smallest supported window size, and light/dark palettes. Verify volume and channel controls remain usable. Confirm the Library name-entry dialogs remain free of implicit-width binding-loop warnings and changelog scrolling remains correct. The other dialog presentation fixes still need visual verification (MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup). The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
 
 ## Working constraints
