@@ -56,6 +56,16 @@ private slots:
         QVERIFY(!policy.shouldDeferChangelog(true, false));
     }
 
+    void diagnosticsWaitForStartupNoticesAndPreviousDialog()
+    {
+        const OnboardingPolicy policy;
+        QVERIFY(policy.shouldDeferDiagnostics(false, false, false, false));
+        QVERIFY(policy.shouldDeferDiagnostics(true, true, false, false));
+        QVERIFY(policy.shouldDeferDiagnostics(true, false, true, false));
+        QVERIFY(policy.shouldDeferDiagnostics(true, false, false, true));
+        QVERIFY(!policy.shouldDeferDiagnostics(true, false, false, false));
+    }
+
     void changelogRequiresAnAcknowledgedOlderVersion()
     {
         const OnboardingPolicy policy;

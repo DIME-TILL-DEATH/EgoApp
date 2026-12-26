@@ -11,6 +11,54 @@ ApplicationWindow {
     id: _mainWindow
 
     property bool startupReady: false
+    property var pendingDiagnostics: []
+    property bool pendingManualTour: false
+    property bool pendingManualChangelog: false
+    readonly property bool diagnosticVisible: _errorDialog.visible || _checkResultWindow.visible
+    readonly property bool deferDiagnostics: OnboardingPolicy.shouldDeferDiagnostics(startupReady, _applicationTour.active, _changelogDialog.visible, diagnosticVisible)
+
+    onDeferDiagnosticsChanged: {
+        if (!deferDiagnostics)
+            Qt.callLater(presentNextNotice);
+    }
+
+    function enqueueDiagnostic(kind, payload, title = "") {
+        pendingDiagnostics.push({
+            kind: kind,
+            payload: payload,
+            title: title
+        });
+        Qt.callLater(presentNextNotice);
+    }
+
+    function presentNextNotice() {
+        if (deferDiagnostics)
+            return;
+        if (pendingManualTour) {
+            pendingManualTour = false;
+            _applicationTour.startTour();
+            return;
+        }
+        if (pendingManualChangelog) {
+            pendingManualChangelog = false;
+            _changelogDialog.open();
+            return;
+        }
+        if (pendingDiagnostics.length === 0)
+            return;
+        const diagnostic = pendingDiagnostics.shift();
+        if (diagnostic.kind === "playlist") {
+            _checkResultWindow.textResult = diagnostic.payload;
+            _checkResultWindow.show();
+            _checkResultWindow.raise();
+            _checkResultWindow.requestActivate();
+        } else {
+            _errorDialog.customTitle = diagnostic.title;
+            _errorDialog.text = diagnostic.title === "" ? "" : diagnostic.payload;
+            _errorDialog.informativeText = diagnostic.title === "" ? diagnostic.payload : "";
+            _errorDialog.open();
+        }
+    }
 
     width: Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75))
     height: Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75))
@@ -47,10 +95,14 @@ ApplicationWindow {
 
     function showPendingChangelog() {
         const changelogEligible = OnboardingPolicy.isChangelogEligible(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
-        if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
+        if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active, changelogEligible))
             return;
-        if (changelogEligible)
-            _changelogDialog.open();
+        if (changelogEligible && !_changelogDialog.visible) {
+            if (diagnosticVisible)
+                pendingManualChangelog = true;
+            else
+                _changelogDialog.open();
+        }
     }
 
     function showStartupNotices() {
@@ -114,11 +166,13 @@ ApplicationWindow {
         }
 
         function onStartTourRequested() {
-            _applicationTour.startTour();
+            _mainWindow.pendingManualTour = true;
+            _mainWindow.presentNextNotice();
         }
 
         function onShowChangelogRequested() {
-            _changelogDialog.open();
+            _mainWindow.pendingManualChangelog = true;
+            _mainWindow.presentNextNotice();
         }
     }
 
@@ -185,6 +239,10 @@ ApplicationWindow {
 
             Connections {
                 target: _playlistManagerView
+                function onDamagedPlaylistDetected(title, description) {
+                    _mainWindow.enqueueDiagnostic("error", description, title);
+                }
+
                 function onLibrarySongsDropped(songPaths, insertionPosition) {
                     if (UiCore.currentPlaylist !== null)
                         _mediaManager.libraryManagerView.copyToPlaylist(UiCore.currentPlaylist.playlistPath, insertionPosition, songPaths);
@@ -228,6 +286,7 @@ ApplicationWindow {
         }
         onTourDismissed: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, false);
+            showPendingChangelog();
         }
     }
 
@@ -352,7 +411,10 @@ ApplicationWindow {
     MessageDialog {
         id: _errorDialog
 
-        title: qsTr("Error!")
+        property string customTitle: ""
+
+        title: customTitle === "" ? qsTr("Error!") : customTitle
+        buttons: MessageDialog.Ok
     }
 
     CheckResultWindow {
@@ -365,23 +427,12 @@ ApplicationWindow {
     Connections {
         target: UiCore
 
-        function showPlaylistCheckResults(results) {
-            _checkResultWindow.textResult = results;
-            _checkResultWindow.show();
-            _checkResultWindow.raise();
-            _checkResultWindow.requestActivate();
-        }
-
         function onCheckingPlaylistsFinished(result) {
-            // Workspace activation can raise the main window after this signal.
-            // Defer the result window until activation has completed.
-            Qt.callLater(showPlaylistCheckResults, result);
+            _mainWindow.enqueueDiagnostic("playlist", result);
         }
 
         function onPlaylistLoadIssuesFound(issues) {
-            // Workspace activation can raise the main window after this signal.
-            // Defer the result window until activation has completed.
-            Qt.callLater(showPlaylistCheckResults, issues);
+            _mainWindow.enqueueDiagnostic("playlist", issues);
         }
 
         function onWorkspaceChanged() {
@@ -392,8 +443,7 @@ ApplicationWindow {
         }
 
         function onErrorOccurred(description) {
-            _errorDialog.informativeText = description;
-            _errorDialog.open();
+            _mainWindow.enqueueDiagnostic("error", description);
         }
     }
 
@@ -401,8 +451,7 @@ ApplicationWindow {
         target: SoundCore
 
         function onErrorOccurred(description) {
-            _errorDialog.informativeText = description;
-            _errorDialog.open();
+            _mainWindow.enqueueDiagnostic("error", description);
         }
     }
 }

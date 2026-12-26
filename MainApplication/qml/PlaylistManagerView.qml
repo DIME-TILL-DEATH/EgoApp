@@ -21,6 +21,7 @@ Rectangle {
     property real libraryDropIndicatorY: 0
     signal librarySongsDropped(var songPaths, int insertionPosition)
     signal navigationRequested
+    signal damagedPlaylistDetected(string title, string description)
     function updateLibraryDropPosition(drag) {
         if (!drag.source || drag.source.isLibraryDrag !== true || UiCore.currentPlaylist === null)
             return;
@@ -671,21 +672,13 @@ Rectangle {
         anchors.centerIn: Overlay.overlay
     }
 
-    QmlDialogs.MessageDialog {
-        id: _brokenPlaylistDialog
-
-        title: qsTr("Damaged playlist")
-        text: qsTr("This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.")
-        buttons: QmlDialogs.MessageDialog.Ok
-    }
-
     Connections {
         target: UiCore
 
         function onCurrentPlaylistChanged() {
             _listView.currentIndex = -1;
             if (UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted)
-                _brokenPlaylistDialog.open();
+                _root.damagedPlaylistDetected(qsTr("Damaged playlist"), qsTr("This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed."));
         }
     }
 
