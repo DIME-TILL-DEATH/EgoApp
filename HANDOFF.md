@@ -7,11 +7,11 @@
 
 ## Current state
 
-Beta testing of version 1.2.1 is in progress. The active fix branch addresses changelog text overlapping the vertical scrollbar and insufficient visual separation of dialogs.
+Beta testing of version 1.2.1 is in progress. The active fix branch restores the changelog scrollbar (owner reports the appearance is correct) and addresses implicit-width binding-loop warnings in the Library name-entry dialogs.
 
 ## Next action
 
-Validate the fixes in CI and visually on Windows in light and dark themes: long localized changelog text and scrollbar, MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup. The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
+Validate the Library name-entry dialogs in CI and in a running application before merging: creation, rename and song filename entry must work without implicit-width binding-loop warnings. Confirm changelog scrolling and scrollbar clearance remain correct, including idle visibility and short notes. The other dialog presentation fixes still need visual verification (MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup). The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
 
 ## Working constraints
 
