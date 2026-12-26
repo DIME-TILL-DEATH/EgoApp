@@ -68,6 +68,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -262,6 +263,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -282,6 +284,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
     )
@@ -322,6 +325,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
@@ -385,6 +389,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
@@ -461,6 +466,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
@@ -678,3 +684,7 @@ endforeach()
             Qt6::Test
     )
     add_test(NAME midi_settings_tests COMMAND midi_settings_tests)
+
+foreach(duration_test_target IN ITEMS playlist_tests workspacecoordinator_tests)
+    target_link_libraries(${duration_test_target} PRIVATE Qt6::Concurrent)
+endforeach()

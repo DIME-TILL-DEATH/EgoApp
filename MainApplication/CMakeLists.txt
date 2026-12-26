@@ -174,6 +174,8 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/directorytreewatcher.cpp
         playlists/playlistservice.h
         playlists/playlistservice.cpp
+        playlists/playlistduration.h
+        playlists/playlistduration.cpp
         playlists/playliststorage.h
         playlists/playliststorage.cpp
         playlists/song.h

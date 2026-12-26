@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QSet>
 #include <utility>
+#include <QtConcurrentRun>
 
 namespace
 {
@@ -78,7 +79,14 @@ QStringList checkPlaylistData(const QString &workspacePath, const PlaylistData &
 PlaylistService::PlaylistService(QObject *parent)
     : QObject { parent }
 {
+    connect(&m_durationWatcher, &QFutureWatcher<PlaylistDuration::Result>::finished, this,
+            &PlaylistService::finishDuration);
     configureDirectoryWatchers();
+}
+
+PlaylistService::~PlaylistService()
+{
+    cancelDuration();
 }
 
 void PlaylistService::configureDirectoryWatchers()
@@ -150,6 +158,8 @@ QStringList PlaylistService::commitWorkspace(PreparedWorkspace &&prepared)
     m_mediaTreeWatcher.clear();
     m_playlistTreeWatcher.clear();
     clearModels();
+    m_durationCache.clear();
+    ++m_cacheGeneration;
     m_workspacePath = prepared.workspacePath;
     m_playlists = std::move(newPlaylists);
     configureDirectoryWatchers();
@@ -277,6 +287,8 @@ QStringList PlaylistService::checkPlaylist(const QString &relativePath)
         emit playlistIssuesChanged(relativePath);
     }
 
+    if (model && model == m_activePlaylist)
+        scheduleDuration(true);
     return diagnostics;
 }
 
@@ -284,6 +296,7 @@ void PlaylistService::refreshMediaValidity()
 {
     for (const auto &playlist : m_playlists)
         playlist->refreshMediaValidity();
+    scheduleDuration(true);
 }
 
 void PlaylistService::reload()
@@ -352,6 +365,8 @@ void PlaylistService::refreshPlaylists()
     {
         if (!discoveredPaths.contains((*it)->playlistPath()))
         {
+            if (it->get() == m_activePlaylist)
+                setActivePlaylist(nullptr);
             it = m_playlists.erase(it);
             changed = true;
         }
@@ -401,5 +416,97 @@ void PlaylistService::refreshPlaylists()
 
 void PlaylistService::clearModels()
 {
+    setActivePlaylist(nullptr);
     m_playlists.clear();
+}
+
+void PlaylistService::setActivePlaylist(PlaylistModel *model)
+{
+    if (m_activePlaylist == model)
+        return;
+    cancelDuration();
+    disconnect(m_durationInputsConnection);
+    if (m_activePlaylist && m_activePlaylist->durationState() == PlaylistModel::DurationCalculating)
+        m_activePlaylist->setDuration(PlaylistModel::DurationUnavailable);
+
+    m_activePlaylist = model;
+    if (model)
+    {
+        m_durationInputsConnection = connect(model, &PlaylistModel::durationInputsChanged, this,
+                                             [this] { scheduleDuration(); });
+        scheduleDuration();
+    }
+}
+
+void PlaylistService::cancelDuration()
+{
+    m_durationPending = false;
+    if (m_durationCancelled)
+        m_durationCancelled->store(true);
+}
+
+void PlaylistService::scheduleDuration(bool invalidateCache)
+{
+    if (invalidateCache)
+    {
+        m_durationCache.clear();
+        ++m_cacheGeneration;
+    }
+    cancelDuration();
+    if (!m_activePlaylist)
+        return;
+    if (m_activePlaylist->isCorrupted())
+    {
+        m_activePlaylist->setDuration(PlaylistModel::DurationUnavailable);
+        return;
+    }
+    if (m_activePlaylist->m_songList.isEmpty())
+    {
+        m_activePlaylist->setDuration(PlaylistModel::DurationReady);
+        return;
+    }
+
+    m_activePlaylist->setDuration(PlaylistModel::DurationCalculating);
+    m_durationPending = true;
+    if (!m_durationRunning)
+        startDuration();
+}
+
+void PlaylistService::startDuration()
+{
+    if (!m_durationPending || !m_activePlaylist)
+        return;
+
+    m_durationPending = false;
+    m_durationRunning = true;
+    m_workerCacheGeneration = m_cacheGeneration;
+    m_durationCancelled = std::make_shared<std::atomic_bool>(false);
+    const auto cancelled = m_durationCancelled;
+    const auto workspace = m_workspacePath;
+    const auto songs = m_activePlaylist->m_songList;
+    const auto cache = m_durationCache;
+    m_durationWatcher.setFuture(QtConcurrent::run([workspace, songs, cache, cancelled]
+    {
+        return PlaylistDuration::calculate(workspace, songs, cache, *cancelled);
+    }));
+}
+
+void PlaylistService::finishDuration()
+{
+    auto result = m_durationWatcher.result();
+    const bool cancelled = m_durationCancelled->load();
+    if (m_workerCacheGeneration == m_cacheGeneration)
+        m_durationCache = std::move(result.cache);
+    m_durationCancelled.reset();
+    m_durationRunning = false;
+
+    if (!cancelled && m_activePlaylist)
+    {
+        if (result.durationMs)
+            m_activePlaylist->setDuration(PlaylistModel::DurationReady, *result.durationMs);
+        else
+            m_activePlaylist->setDuration(PlaylistModel::DurationUnavailable);
+    }
+    if (m_durationPending)
+        startDuration();
 }

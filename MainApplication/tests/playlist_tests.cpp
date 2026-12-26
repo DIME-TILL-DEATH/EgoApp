@@ -14,6 +14,7 @@
 #include "playlistrepository.h"
 #include "playlistservice.h"
 #include "playliststorage.h"
+#include "wavheader.h"
 
 #include <memory>
 
@@ -77,6 +78,42 @@ private slots:
         m_workspacePath = m_temporaryDirectory->path();
         m_playlistDirectory = QDir(m_workspacePath).filePath("PLAYLIST/Test");
         QVERIFY(QDir().mkpath(m_playlistDirectory));
+    }
+
+    void activePlaylistDurationTracksEditsAndMissingFiles()
+    {
+        QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
+        const QString a = QDir(m_workspacePath).filePath("SONGS/A.wav");
+        const QString b = QDir(m_workspacePath).filePath("SONGS/B.wav");
+        QVERIFY(writeFile(a, WavHeader::makePcmHeader(1, 1000, 8, 1000) + QByteArray(1000, '\0')));
+        QVERIFY(writeFile(b, WavHeader::makePcmHeader(1, 1000, 8, 2000) + QByteArray(2000, '\0')));
+        QVERIFY(writeSongs({ song(0, "/SONGS/A.wav", "/SONGS/B.wav"), song(1, "/SONGS/A.wav") }));
+
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+        auto *model = service.playlistAt(0);
+        QVERIFY(model);
+        QCOMPARE(model->durationState(), PlaylistModel::DurationUnavailable);
+        service.setActivePlaylist(model);
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(3000));
+        QCOMPARE(model->songCount(), 2);
+
+        QVERIFY(model->setLink(model->index(0, 0), 1, QString()));
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(2000));
+        QVERIFY(model->removeRows(1, 1));
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(1000));
+        QCOMPARE(model->songCount(), 1);
+
+        QVERIFY(QFile::remove(a));
+        service.refreshMediaValidity();
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationUnavailable);
+        QVERIFY(writeFile(a, WavHeader::makePcmHeader(1, 1000, 8, 3000) + QByteArray(3000, '\0')));
+        service.checkPlaylist(model->playlistPath());
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(3000));
     }
 
     void storageLoadsNumericOrderAndExistingFormat()

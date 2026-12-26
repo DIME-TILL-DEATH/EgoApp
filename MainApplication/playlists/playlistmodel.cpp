@@ -252,6 +252,7 @@ bool PlaylistModel::insertRows(int position, int count, const QModelIndex &paren
     beginInsertRows(parent, position, position + count - 1);
     m_songList = updatedSongs;
     endInsertRows();
+    emit durationInputsChanged();
     return true;
 }
 
@@ -288,6 +289,7 @@ bool PlaylistModel::removeRows(int position, int count, const QModelIndex &paren
     beginRemoveRows(parent, position, position + count - 1);
     m_songList = updatedSongs;
     endRemoveRows();
+    emit durationInputsChanged();
     return true;
 }
 
@@ -395,6 +397,7 @@ bool PlaylistModel::setLink(const QModelIndex &index, quint8 trackNum, QString p
     }
 
     emit dataChanged(index, index, changedRoles);
+    emit durationInputsChanged();
     return true;
 }
 
@@ -451,4 +454,14 @@ bool PlaylistModel::persistSongRange(const QList<Song> &songList, int firstIndex
     }
 
     return true;
+}
+
+void PlaylistModel::setDuration(DurationState state, qint64 durationMs)
+{
+    if (m_durationState == state && m_totalDurationMs == durationMs)
+        return;
+
+    m_durationState = state;
+    m_totalDurationMs = durationMs;
+    emit durationChanged();
 }
