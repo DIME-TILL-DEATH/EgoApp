@@ -19,7 +19,7 @@ class PlaylistModel : public QAbstractListModel
     Q_PROPERTY(bool hasIssues READ hasIssues NOTIFY hasIssuesChanged)
     Q_PROPERTY(QString playlistPath READ playlistPath CONSTANT)
     Q_PROPERTY(QString playlistName READ playlistName CONSTANT)
-    Q_PROPERTY(int songCount READ songCount NOTIFY durationInputsChanged)
+    Q_PROPERTY(int songCount READ songCount NOTIFY songCountChanged)
     Q_PROPERTY(qint64 totalDurationMs READ totalDurationMs NOTIFY durationChanged)
     Q_PROPERTY(DurationState durationState READ durationState NOTIFY durationChanged)
 
@@ -79,6 +79,7 @@ public:
 signals:
     void errorOccurred(QString errorString);
     void hasIssuesChanged();
+    void songCountChanged();
     void durationInputsChanged();
     void durationChanged();
 

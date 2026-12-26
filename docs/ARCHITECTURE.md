@@ -13,6 +13,11 @@ flowchart TD
  COORD --> SD[SdContentModel]
  SERVICE --> REPO[PlaylistRepository]
  SERVICE --> PL[PlaylistModel]
+ SERVICE --> DURATION[PlaylistDurationController]
+ DURATION --> CALC[PlaylistDuration]
+ CALC --> META[MediaFileInfoProvider]
+ SERVICE --> META
+ PL --> META
  REPO --> STORAGE[PlaylistStorage]
  PL --> STORAGE
  STORAGE --> EGO[Numbered .ego files]
@@ -35,7 +40,7 @@ The diagram is conceptual, not a complete call graph.
 - `MainApplication/` — application entry point and QML-facing facade.
 - `MainApplication/settings/` — application-wide settings-store contract and QSettings adapter; no workspace or localization policy.
 - `MainApplication/workspace/` — startup controller, workspace coordinator/discovery, and platform access adapters.
-- `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation.
+- `MainApplication/media/` — SD content model, media output transactions, streaming MIDI copies, WAV decoding queue, and shared SONGS directory preparation, workspace media paths and media metadata inspection.
 - `MainApplication/midi/` — pure `MidiSettingsFile` binary-format component plus the MIDI settings controller and safe persistence for firmware `ctrl.ego` and `midi_map.ego` files.
 - `MainApplication/playlists/` — playlist service, model, repository, storage, and song domain.
 - `MainApplication/audio/` — playback orchestration, decoding, mixing, and output abstraction.
@@ -67,8 +72,10 @@ The main window keeps workspace selection in a dedicated full-width row above th
 | WorkspaceStartupController | Saved-workspace startup, security-bookmark lifecycle, asynchronous discovery, candidate validation, selection flow, and coordination of activation |
 | WorkspaceCoordinator | Structural validation and transactional workspace switching (including path/bookmark persistence) |
 | Platform workspace-access adapter | macOS App Store native folder authorization, security-scoped bookmark restore/refresh, and scope lifetime; isolated from domain logic |
-| PlaylistService | Playlist lifecycle, model ownership, media-validity refresh, active-playlist duration scheduling and workspace cache ownership |
-| PlaylistDuration | Read-only media metadata lookup, cache revalidation and playlist duration aggregation |
+| PlaylistService | Playlist lifecycle, model ownership, media-validity refresh, active-playlist duration requests and application of results |
+| PlaylistDuration | Playlist duration aggregation |
+| PlaylistDurationController | Sequential asynchronous duration requests, cancellation, workspace cache ownership |
+| MediaFileInfoProvider | Read-only workspace media inspection, RIFF duration lookup and cache revalidation |
 | PlaylistRepository | Playlist directory discovery and safe create/remove operations |
 | PlaylistStorage | Numbered `.ego` persistence and format compatibility |
 | PlaylistModel | One playlist's song state, derived duration state and Qt Model/View contract |

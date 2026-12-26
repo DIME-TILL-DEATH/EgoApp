@@ -11,7 +11,7 @@ Beta testing of version 1.2.1 is in progress. The active fix branch separates ed
 
 ## Playlist duration feature (topic branch)
 
-Active focus: `feature/playlist-duration` implements active-playlist duration and song count with RIFF PCM metadata, workspace-memory caching, sequential asynchronous reads and no changes to `.ego`. CI and manual validation are outstanding.
+Active focus: `feature/playlist-duration` implements active-playlist duration and song count with RIFF PCM metadata, workspace-memory caching, sequential asynchronous reads and no changes to `.ego`. The metadata provider is independent of playlists, and the duration controller owns the cache and asynchronous worker. Song count and duration inputs have separate notifications. CI for the refactored revision and manual validation are outstanding.
 
 Next action: review CI for parser, cache and service tests; fix failures, check formatting and translation generation, then manually verify cold/warm SD access, incomplete media, switching/editing during calculation, and the summary row at minimum window size. Preserve the existing beta validation work below.
 
