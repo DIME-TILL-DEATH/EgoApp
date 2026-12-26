@@ -7,11 +7,11 @@
 
 ## Current state
 
-Beta testing of version 1.2.1 is in progress. The active fix branch restores the changelog scrollbar (owner reports the appearance is correct) and addresses implicit-width binding-loop warnings in the Library name-entry dialogs.
+Beta testing of version 1.2.1 is in progress. The active fix branch separates editor volume controls from neighboring content and keeps the volume-control tour highlight clear of adjacent editor elements.
 
 ## Next action
 
-Validate the Library name-entry dialogs in CI and in a running application before merging: creation, rename and song filename entry must work without implicit-width binding-loop warnings. Confirm changelog scrolling and scrollbar clearance remain correct, including idle visibility and short notes. The other dialog presentation fixes still need visual verification (MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup). The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
+Validate the volume-control layout and tour highlight visually before merging, including both MEDIA and SONGS, the smallest supported window size, and light/dark palettes. Verify volume and channel controls remain usable. Confirm the Library name-entry dialogs remain free of implicit-width binding-loop warnings and changelog scrolling remains correct. The other dialog presentation fixes still need visual verification (MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup). The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
 
 ## Working constraints
 

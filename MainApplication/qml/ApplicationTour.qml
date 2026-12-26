@@ -60,6 +60,8 @@ Item {
     }
     function targetGeometry() {
         const targets = step === 4 && playbackTargets.length > 0 ? playbackTargets : [currentTarget()];
+        // The volume controls sit next to other editor content.
+        const highlightPadding = step === 4 ? 4 : 6;
         let left = root.width;
         let top = root.height;
         let right = 0;
@@ -69,10 +71,10 @@ Item {
             if (!target || !target.visible)
                 continue;
             const point = target.mapToItem(root, 0, 0);
-            left = Math.min(left, point.x - 6);
-            top = Math.min(top, point.y - 6);
-            right = Math.max(right, point.x + target.width + 6);
-            bottom = Math.max(bottom, point.y + target.height + 6);
+            left = Math.min(left, point.x - highlightPadding);
+            top = Math.min(top, point.y - highlightPadding);
+            right = Math.max(right, point.x + target.width + highlightPadding);
+            bottom = Math.max(bottom, point.y + target.height + highlightPadding);
             foundTarget = true;
         }
         if (!foundTarget)
