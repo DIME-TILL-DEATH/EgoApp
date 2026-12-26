@@ -13,6 +13,10 @@
         <source>Ok</source>
         <translation>OK</translation>
     </message>
+        <message>
+            <source>Playlist check and loading results</source>
+            <translation>Ergebnisse der Wiedergabelistenprüfung und des Ladens</translation>
+        </message>
 </context>
 <context>
     <name>Main</name>
@@ -95,6 +99,10 @@
         <source>• Playlist manager now detects folders created, renamed, or removed outside the application.\n• MIDI settings can be edited in a dedicated window.\n• WAV import displays decoding progress.\n• Native platform menus better match the desktop environment.</source>
         <translation>• Der Playlist-Manager erkennt jetzt Ordner, die außerhalb der Anwendung erstellt, umbenannt oder gelöscht wurden.\n• MIDI-Einstellungen können in einem eigenen Fenster bearbeitet werden.\n• Beim WAV-Import wird der Dekodierungsfortschritt angezeigt.\n• Native Plattformmenüs passen besser zur Desktop-Umgebung.</translation>
     </message>
+        <message>
+            <source>Converting and uploading. Files left: %1</source>
+            <translation>Konvertieren und Hochladen. Verbleibende Dateien: %1</translation>
+        </message>
 </context>
 <context>
     <name>MainMenu</name>
@@ -233,6 +241,36 @@
         <source>What’s new</source>
         <translation>Was ist neu</translation>
     </message>
+        <message>
+            <source>System default</source>
+            <translation>Systemstandard</translation>
+        </message>
+        <message>
+            <source>Add song: %1
+Delete song: %2
+Set track1 link: %3
+Set track2 link: %4
+Toggle play next: %5
+Tab: switch navigation context
+Up/Down: navigate the active list
+Space: play/pause selected item</source>
+            <translation>Song hinzufügen: %1
+Song löschen: %2
+Spur 1 zuweisen: %3
+Spur 2 zuweisen: %4
+Nächsten Song abspielen umschalten: %5
+Tab: Navigationsbereich wechseln
+Auf/Ab: in der aktiven Liste navigieren
+Leertaste: ausgewählten Eintrag abspielen/pausieren</translation>
+        </message>
+        <message>
+            <source>Desktop application
+Version: %1
+© %2</source>
+            <translation>Desktop-Anwendung
+Version: %1
+© %2</translation>
+        </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -481,6 +519,314 @@
     <message><source>Track 2 not found.</source><translation>Spur 2 nicht gefunden.</translation></message>
     <message><source>Unable to open the selected audio track.</source><translation>Die ausgewählte Audiospur kann nicht geöffnet werden.</translation></message>
     <message><source>Audio decoding failed: %1</source><translation>Audiodekodierung fehlgeschlagen: %1</translation></message>
+        <message>
+            <source>Can&apos;t read playlist directory: %1</source>
+            <translation>Wiedergabelistenordner kann nicht gelesen werden: %1</translation>
+        </message>
+        <message>
+            <source>Playlist directory became unavailable while listing .ego files: </source>
+            <translation>Wiedergabelistenordner wurde beim Auflisten der .ego-Dateien nicht mehr verfügbar: </translation>
+        </message>
+        <message>
+            <source>: invalid .ego filename (expected a number from 0 to 65535)</source>
+            <translation>: ungültiger .ego-Dateiname (Zahl von 0 bis 65535 erwartet)</translation>
+        </message>
+        <message>
+            <source>: file became unavailable after directory listing</source>
+            <translation>: Datei wurde nach dem Auflisten des Ordners nicht mehr verfügbar</translation>
+        </message>
+        <message>
+            <source>%1: can&apos;t open file: %2</source>
+            <translation>%1: Datei kann nicht geöffnet werden: %2</translation>
+        </message>
+        <message>
+            <source>%1: read error: %2</source>
+            <translation>%1: Lesefehler: %2</translation>
+        </message>
+        <message>
+            <source>: file disappeared or changed type while being read</source>
+            <translation>: Datei ist beim Lesen verschwunden oder hat ihren Typ geändert</translation>
+        </message>
+        <message>
+            <source>: file changed while being read</source>
+            <translation>: Datei wurde beim Lesen verändert</translation>
+        </message>
+        <message>
+            <source>: empty file</source>
+            <translation>: leere Datei</translation>
+        </message>
+        <message>
+            <source>: incomplete first line (missing newline)</source>
+            <translation>: unvollständige erste Zeile (Zeilenumbruch fehlt)</translation>
+        </message>
+        <message>
+            <source>: invalid UTF-8 in first line</source>
+            <translation>: ungültiges UTF-8 in der ersten Zeile</translation>
+        </message>
+        <message>
+            <source>: invalid UTF-8 in second line</source>
+            <translation>: ungültiges UTF-8 in der zweiten Zeile</translation>
+        </message>
+        <message>
+            <source>: unexpected data after second line</source>
+            <translation>: unerwartete Daten nach der zweiten Zeile</translation>
+        </message>
+        <message>
+            <source>: duplicate .ego file number</source>
+            <translation>: doppelte .ego-Dateinummer</translation>
+        </message>
+        <message>
+            <source>Playlist directory does not exist: %1</source>
+            <translation>Wiedergabelistenordner existiert nicht: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t insert song: playlist numbering limit reached</source>
+            <translation>Song kann nicht eingefügt werden: Nummerierungsgrenze der Wiedergabeliste erreicht</translation>
+        </message>
+        <message>
+            <source>Can&apos;t insert song: playlist numbering limit reached.</source>
+            <translation>Song kann nicht eingefügt werden: Nummerierungsgrenze der Wiedergabeliste erreicht.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create a temporary directory to validate the .ego record.</source>
+            <translation>Temporärer Ordner zur Prüfung des .ego-Eintrags kann nicht erstellt werden.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t prepare the temporary .ego record for validation.</source>
+            <translation>Temporärer .ego-Eintrag kann nicht zur Prüfung vorbereitet werden.</translation>
+        </message>
+        <message>
+            <source>The .ego record is invalid.</source>
+            <translation>Der .ego-Eintrag ist ungültig.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create library record (it may already exist): %1</source>
+            <translation>Bibliothekseintrag kann nicht erstellt werden (er existiert möglicherweise bereits): %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t write library record: %1</source>
+            <translation>Bibliothekseintrag kann nicht geschrieben werden: %1</translation>
+        </message>
+        <message>
+            <source>The destination playlist position is out of range.</source>
+            <translation>Die Zielposition in der Wiedergabeliste liegt außerhalb des gültigen Bereichs.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read library record: %1</source>
+            <translation>Bibliothekseintrag kann nicht gelesen werden: %1</translation>
+        </message>
+        <message>
+            <source>The selected Library path or new name is invalid.</source>
+            <translation>Der ausgewählte Bibliothekspfad oder der neue Name ist ungültig.</translation>
+        </message>
+        <message>
+            <source>The selected Library item does not exist or is not a regular file or directory.</source>
+            <translation>Der ausgewählte Bibliothekseintrag existiert nicht oder ist keine reguläre Datei bzw. kein Ordner.</translation>
+        </message>
+        <message>
+            <source>The selected Library item is outside the Library workspace.</source>
+            <translation>Der ausgewählte Eintrag liegt außerhalb des Bibliotheksbereichs.</translation>
+        </message>
+        <message>
+            <source>Library song filenames must end in .ego.</source>
+            <translation>Song-Dateinamen in der Bibliothek müssen auf .ego enden.</translation>
+        </message>
+        <message>
+            <source>A Library item with that name already exists.</source>
+            <translation>Ein Bibliothekseintrag mit diesem Namen existiert bereits.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t rename the selected Library item.</source>
+            <translation>Der ausgewählte Bibliothekseintrag kann nicht umbenannt werden.</translation>
+        </message>
+        <message>
+            <source>The selected Library path is invalid.</source>
+            <translation>Der ausgewählte Bibliothekspfad ist ungültig.</translation>
+        </message>
+        <message>
+            <source>Only .ego song files can be deleted from the Library.</source>
+            <translation>Nur .ego-Songdateien können aus der Bibliothek gelöscht werden.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t delete the selected Library song.</source>
+            <translation>Der ausgewählte Bibliothekssong kann nicht gelöscht werden.</translation>
+        </message>
+        <message>
+            <source>The selected Library folder contains an unsupported symbolic link or special file.</source>
+            <translation>Der ausgewählte Bibliotheksordner enthält einen nicht unterstützten symbolischen Link oder eine Spezialdatei.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t completely delete the selected Library folder.</source>
+            <translation>Der ausgewählte Bibliotheksordner kann nicht vollständig gelöscht werden.</translation>
+        </message>
+        <message>
+            <source>The selected Library song path is invalid.</source>
+            <translation>Der Pfad des ausgewählten Bibliothekssongs ist ungültig.</translation>
+        </message>
+        <message>
+            <source>The selected Library item is not an .ego song.</source>
+            <translation>Der ausgewählte Bibliothekseintrag ist kein .ego-Song.</translation>
+        </message>
+        <message>
+            <source>The selected Library song does not exist or is not a regular file.</source>
+            <translation>Der ausgewählte Bibliothekssong existiert nicht oder ist keine reguläre Datei.</translation>
+        </message>
+        <message>
+            <source>The selected playlist record does not exist.</source>
+            <translation>Der ausgewählte Wiedergabelisteneintrag existiert nicht.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read source playlist record: %1</source>
+            <translation>Quell-Wiedergabelisteneintrag kann nicht gelesen werden: %1</translation>
+        </message>
+        <message>
+            <source>The existing Library destination is not a regular file.</source>
+            <translation>Das vorhandene Bibliotheksziel ist keine reguläre Datei.</translation>
+        </message>
+        <message>
+            <source>Unable to safely replace the existing Library record: %1</source>
+            <translation>Vorhandener Bibliothekseintrag kann nicht sicher ersetzt werden: %1</translation>
+        </message>
+        <message>
+            <source>The selected library record does not exist or is not a regular file.</source>
+            <translation>Der ausgewählte Bibliothekseintrag existiert nicht oder ist keine reguläre Datei.</translation>
+        </message>
+        <message>
+            <source>The copied playlist record could not be validated after saving.</source>
+            <translation>Der kopierte Wiedergabelisteneintrag konnte nach dem Speichern nicht geprüft werden.</translation>
+        </message>
+        <message>
+            <source>The copied playlist record does not match the library source.</source>
+            <translation>Der kopierte Wiedergabelisteneintrag stimmt nicht mit der Bibliotheksquelle überein.</translation>
+        </message>
+        <message>
+            <source>The Library record could not be copied.</source>
+            <translation>Der Bibliothekseintrag konnte nicht kopiert werden.</translation>
+        </message>
+        <message>
+            <source>Another media import is already in progress</source>
+            <translation>Ein anderer Medienimport läuft bereits</translation>
+        </message>
+        <message>
+            <source>Workspace folder is not available</source>
+            <translation>Arbeitsordner ist nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read selected file: %1</source>
+            <translation>Ausgewählte Datei kann nicht gelesen werden: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create or access import folder: %1</source>
+            <translation>Importordner kann nicht erstellt oder geöffnet werden: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read selected item: %1</source>
+            <translation>Ausgewählter Eintrag kann nicht gelesen werden: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t import selected item: %1</source>
+            <translation>Ausgewählter Eintrag kann nicht importiert werden: %1</translation>
+        </message>
+        <message>
+            <source>Invalid source folder: %1</source>
+            <translation>Ungültiger Quellordner: %1</translation>
+        </message>
+        <message>
+            <source>Invalid folder selection</source>
+            <translation>Ungültige Ordnerauswahl</translation>
+        </message>
+        <message>
+            <source>Invalid content destination</source>
+            <translation>Ungültiges Ziel für Inhalte</translation>
+        </message>
+        <message>
+            <source>Folder selection is no longer valid</source>
+            <translation>Ordnerauswahl ist nicht mehr gültig</translation>
+        </message>
+        <message>
+            <source>Content destination is no longer valid</source>
+            <translation>Ziel für Inhalte ist nicht mehr gültig</translation>
+        </message>
+        <message>
+            <source>Selected item is not a folder</source>
+            <translation>Der ausgewählte Eintrag ist kein Ordner</translation>
+        </message>
+        <message>
+            <source>Can&apos;t access target folder</source>
+            <translation>Zielordner kann nicht geöffnet werden</translation>
+        </message>
+        <message>
+            <source>Can&apos;t access content destination</source>
+            <translation>Ziel für Inhalte kann nicht geöffnet werden</translation>
+        </message>
+        <message>
+            <source>Refusing to create a folder outside of SONGS</source>
+            <translation>Ordner außerhalb von SONGS darf nicht erstellt werden</translation>
+        </message>
+        <message>
+            <source>Refusing to import outside of the SONGS folder</source>
+            <translation>Import außerhalb des SONGS-Ordners wird verweigert</translation>
+        </message>
+        <message>
+            <source>Invalid folder name</source>
+            <translation>Ungültiger Ordnername</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create folder</source>
+            <translation>Ordner kann nicht erstellt werden</translation>
+        </message>
+        <message>
+            <source>Media import was cancelled because the workspace changed</source>
+            <translation>Medienimport wurde wegen eines Wechsels des Arbeitsordners abgebrochen</translation>
+        </message>
+        <message>
+            <source>Can&apos;t read selected MIDI file: %1</source>
+            <translation>Ausgewählte MIDI-Datei kann nicht gelesen werden: %1</translation>
+        </message>
+        <message>
+            <source>Refusing to copy media outside of the SONGS folder</source>
+            <translation>Kopieren von Medien außerhalb des SONGS-Ordners wird verweigert</translation>
+        </message>
+        <message>
+            <source>File already exists: %1</source>
+            <translation>Datei existiert bereits: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t copy MIDI file: </source>
+            <translation>MIDI-Datei kann nicht kopiert werden: </translation>
+        </message>
+        <message>
+            <source>Invalid content selection</source>
+            <translation>Ungültige Inhaltsauswahl</translation>
+        </message>
+        <message>
+            <source>Content selection is no longer valid</source>
+            <translation>Inhaltsauswahl ist nicht mehr gültig</translation>
+        </message>
+        <message>
+            <source>Refusing to delete an item outside of the SONGS folder</source>
+            <translation>Löschen eines Eintrags außerhalb des SONGS-Ordners wird verweigert</translation>
+        </message>
+        <message>
+            <source>Can&apos;t delete: </source>
+            <translation>Löschen nicht möglich: </translation>
+        </message>
+        <message>
+            <source>Can&apos;t play the selected audio track.</source>
+            <translation>Die ausgewählte Audiospur kann nicht abgespielt werden.</translation>
+        </message>
+        <message>
+            <source>The selected library song has no linked audio tracks.</source>
+            <translation>Der ausgewählte Bibliothekssong hat keine verknüpften Audiospuren.</translation>
+        </message>
+        <message>
+            <source>A linked audio track in the selected library song could not be found.</source>
+            <translation>Eine verknüpfte Audiospur des ausgewählten Bibliothekssongs wurde nicht gefunden.</translation>
+        </message>
+        <message>
+            <source>Unable to open the selected library song.</source>
+            <translation>Der ausgewählte Bibliothekssong kann nicht geöffnet werden.</translation>
+        </message>
 </context>
 <context>
     <name>SdContentEditor</name>
@@ -577,6 +923,14 @@
         <source>The PLAYLIST directory became unavailable while loading.</source>
         <translation>Das PLAYLIST-Verzeichnis wurde während des Ladens nicht mehr verfügbar.</translation>
     </message>
+        <message>
+            <source>Unable to refresh playlists: %1</source>
+            <translation>Wiedergabelisten können nicht aktualisiert werden: %1</translation>
+        </message>
+        <message>
+            <source>The PLAYLIST directory became unavailable while scanning.</source>
+            <translation>Der PLAYLIST-Ordner wurde während des Scannens nicht mehr verfügbar.</translation>
+        </message>
 </context>
 
 <context>
@@ -591,6 +945,22 @@
     <message><source>Cannot load .ego record: </source><translation>.ego-Datensatz kann nicht geladen werden: </translation></message>
     <message><source>Playlist is OK</source><translation>Playlist ist in Ordnung</translation></message>
     <message><source>Playlist not found: %1</source><translation>Playlist nicht gefunden: %1</translation></message>
+        <message>
+            <source>Can&apos;t create playlist</source>
+            <translation>Wiedergabeliste kann nicht erstellt werden</translation>
+        </message>
+        <message>
+            <source>Playlist already exists</source>
+            <translation>Playlist existiert bereits</translation>
+        </message>
+        <message>
+            <source>Refusing to delete a folder outside of PLAYLIST</source>
+            <translation>Löschen eines Ordners außerhalb von PLAYLIST wird verweigert</translation>
+        </message>
+        <message>
+            <source>Can&apos;t initialize the workspace</source>
+            <translation>Arbeitsordner kann nicht initialisiert werden</translation>
+        </message>
 </context>
 
 <context>
@@ -652,6 +1022,86 @@
         <source>Names containing Cyrillic may not display correctly on the current firmware. Support is planned for a future firmware release. Other unsupported characters may also display incorrectly.</source>
         <translation>Namen mit kyrillischen Zeichen werden auf der aktuellen Firmware möglicherweise nicht korrekt angezeigt. Die Unterstützung ist für eine zukünftige Firmware-Version geplant. Andere nicht unterstützte Zeichen können ebenfalls falsch dargestellt werden.</translation>
     </message>
+        <message>
+            <source>WAV output factory returned no writer</source>
+            <translation>WAV-Ausgabefabrik hat kein Schreibobjekt geliefert</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create temporary WAV file: %1</source>
+            <translation>Temporäre WAV-Datei kann nicht erstellt werden: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t initialize temporary WAV file: %1</source>
+            <translation>Temporäre WAV-Datei kann nicht initialisiert werden: %1</translation>
+        </message>
+        <message>
+            <source>WAV output file is not available</source>
+            <translation>WAV-Ausgabedatei ist nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>Decoded WAV contains no audio data</source>
+            <translation>Dekodierte WAV-Datei enthält keine Audiodaten</translation>
+        </message>
+        <message>
+            <source>Decoded WAV data has an invalid PCM block size</source>
+            <translation>Dekodierte WAV-Daten haben eine ungültige PCM-Blockgröße</translation>
+        </message>
+        <message>
+            <source>Decoded WAV exceeds the RIFF file size limit</source>
+            <translation>Dekodierte WAV-Datei überschreitet die RIFF-Dateigrößengrenze</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create WAV header</source>
+            <translation>WAV-Header kann nicht erstellt werden</translation>
+        </message>
+        <message>
+            <source>Can&apos;t finalize WAV header: %1</source>
+            <translation>WAV-Header kann nicht fertiggestellt werden: %1</translation>
+        </message>
+        <message>
+            <source>Can&apos;t commit WAV file: %1</source>
+            <translation>WAV-Datei kann nicht gespeichert werden: %1</translation>
+        </message>
+        <message>
+            <source>Decoder produced an invalid audio buffer</source>
+            <translation>Der Decoder hat einen ungültigen Audiopuffer erzeugt</translation>
+        </message>
+        <message>
+            <source>Can&apos;t write decoded audio data: %1</source>
+            <translation>Dekodierte Audiodaten können nicht geschrieben werden: %1</translation>
+        </message>
+        <message>
+            <source>WAV decoding failed</source>
+            <translation>WAV-Dekodierung fehlgeschlagen</translation>
+        </message>
+        <message>
+            <source>MIDI input factory returned no reader</source>
+            <translation>MIDI-Eingabefabrik hat kein Leseobjekt geliefert</translation>
+        </message>
+        <message>
+            <source>MIDI output factory returned no writer</source>
+            <translation>MIDI-Ausgabefabrik hat kein Schreibobjekt geliefert</translation>
+        </message>
+        <message>
+            <source>Destination already exists</source>
+            <translation>Ziel existiert bereits</translation>
+        </message>
+        <message>
+            <source>Can&apos;t create SONGS folder</source>
+            <translation>SONGS-Ordner kann nicht erstellt werden</translation>
+        </message>
+        <message>
+            <source>Invalid SONGS folder</source>
+            <translation>Ungültiger SONGS-Ordner</translation>
+        </message>
+        <message>
+            <source>Workspace folder is not available</source>
+            <translation>Arbeitsordner ist nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>File already exists: %1</source>
+            <translation>Datei existiert bereits: %1</translation>
+        </message>
 </context>
 
 <context>
@@ -753,7 +1203,12 @@
 </context>
 <context><name>MainMenu</name><message><source>MIDI</source><translation>MIDI</translation></message><message><source>MIDI settings…</source><translation>MIDI-Einstellungen …</translation></message></context>
 <context><name>MidiSettingsWindow</name><message><source>MIDI settings</source><translation>MIDI-Einstellungen</translation></message><message><source>Configured MIDI commands are executed only on EgoGIG firmware version 1.04.01 and newer.</source><translation>Konfigurierte MIDI-Befehle werden nur mit EgoGIG-Firmwareversion 1.04.01 oder höher ausgeführt.</translation></message><message><source>MIDI channel and transport commands</source><translation>MIDI-Kanal- und Transportbefehle</translation></message><message><source>MIDI channel</source><translation>MIDI-Kanal</translation></message><message><source>Program Change</source><translation>Programmwechsel</translation></message><message><source>Control Change</source><translation>Controller-Änderung</translation></message><message><source>Note</source><translation>Note</translation></message><message><source>Song number mappings</source><translation>Songnummern-Zuordnungen</translation></message><message><source>Song number</source><translation>Songnummer</translation></message><message><source>Save</source><translation>Speichern</translation></message><message><source>Close</source><translation>Schließen</translation></message><message><source>Unsaved changes</source><translation>Nicht gespeicherte Änderungen</translation></message><message><source>You have unsaved MIDI settings. Do you want to save them before closing?</source><translation>Du hast ungespeicherte MIDI-Einstellungen. Möchtest du sie vor dem Schließen speichern?</translation></message><message><source>Discard</source><translation>Verwerfen</translation></message><message><source>Cancel</source><translation>Abbrechen</translation></message></context>
-<context><name>MidiSettingsController</name><message><source>Play</source><translation>Wiedergabe</translation></message><message><source>Pause</source><translation>Pause</translation></message><message><source>Stop</source><translation>Stopp</translation></message><message><source>Next song</source><translation>Nächster Song</translation></message><message><source>Previous song</source><translation>Vorheriger Song</translation></message><message><source>Select an active workspace before loading MIDI settings.</source><translation>Wähle einen aktiven Arbeitsbereich aus, bevor du MIDI-Einstellungen lädst.</translation></message><message><source>MIDI control settings are not loaded.</source><translation>Die MIDI-Steuerungseinstellungen wurden nicht geladen.</translation></message><message><source>MIDI song mappings are not loaded.</source><translation>Die MIDI-Songzuordnungen wurden nicht geladen.</translation></message><message><source>ctrl.ego must contain exactly 32 bytes.</source><translation>ctrl.ego muss genau 32 Byte enthalten.</translation></message><message><source>ctrl.ego contains an invalid MIDI channel.</source><translation>ctrl.ego enthält einen ungültigen MIDI-Kanal.</translation></message><message><source>ctrl.ego contains an invalid MIDI command.</source><translation>ctrl.ego enthält einen ungültigen MIDI-Befehl.</translation></message><message><source>midi_map.ego must contain exactly 256 bytes.</source><translation>midi_map.ego muss genau 256 Byte enthalten.</translation></message><message><source>midi_map.ego contains an invalid song mapping.</source><translation>midi_map.ego enthält eine ungültige Songzuordnung.</translation></message><message><source>%1 must not be a symbolic link.</source><translation>%1 darf kein symbolischer Link sein.</translation></message><message><source>%1 is not a regular file.</source><translation>%1 ist keine reguläre Datei.</translation></message><message><source>Can't read %1: %2</source><translation>%1 kann nicht gelesen werden: %2</translation></message><message><source>Can't write %1: %2</source><translation>%1 kann nicht geschrieben werden: %2</translation></message><message><source>Can't write the complete %1 file: %2</source><translation>Die Datei %1 kann nicht vollständig geschrieben werden: %2</translation></message><message><source>Can't preserve permissions for %1.</source><translation>Die Berechtigungen für %1 können nicht beibehalten werden.</translation></message><message><source>Can't replace %1: %2</source><translation>%1 kann nicht ersetzt werden: %2</translation></message><message><source>The active workspace is unavailable.</source><translation>Der aktive Arbeitsbereich ist nicht verfügbar.</translation></message></context>
+<context><name>MidiSettingsController</name><message><source>Play</source><translation>Wiedergabe</translation></message><message><source>Pause</source><translation>Pause</translation></message><message><source>Stop</source><translation>Stopp</translation></message><message><source>Next song</source><translation>Nächster Song</translation></message><message><source>Previous song</source><translation>Vorheriger Song</translation></message><message><source>Select an active workspace before loading MIDI settings.</source><translation>Wähle einen aktiven Arbeitsbereich aus, bevor du MIDI-Einstellungen lädst.</translation></message><message><source>MIDI control settings are not loaded.</source><translation>Die MIDI-Steuerungseinstellungen wurden nicht geladen.</translation></message><message><source>MIDI song mappings are not loaded.</source><translation>Die MIDI-Songzuordnungen wurden nicht geladen.</translation></message><message><source>ctrl.ego must contain exactly 32 bytes.</source><translation>ctrl.ego muss genau 32 Byte enthalten.</translation></message><message><source>ctrl.ego contains an invalid MIDI channel.</source><translation>ctrl.ego enthält einen ungültigen MIDI-Kanal.</translation></message><message><source>ctrl.ego contains an invalid MIDI command.</source><translation>ctrl.ego enthält einen ungültigen MIDI-Befehl.</translation></message><message><source>midi_map.ego must contain exactly 256 bytes.</source><translation>midi_map.ego muss genau 256 Byte enthalten.</translation></message><message><source>midi_map.ego contains an invalid song mapping.</source><translation>midi_map.ego enthält eine ungültige Songzuordnung.</translation></message><message><source>%1 must not be a symbolic link.</source><translation>%1 darf kein symbolischer Link sein.</translation></message><message><source>%1 is not a regular file.</source><translation>%1 ist keine reguläre Datei.</translation></message><message><source>Can't read %1: %2</source><translation>%1 kann nicht gelesen werden: %2</translation></message><message><source>Can't write %1: %2</source><translation>%1 kann nicht geschrieben werden: %2</translation></message><message><source>Can't write the complete %1 file: %2</source><translation>Die Datei %1 kann nicht vollständig geschrieben werden: %2</translation></message><message><source>Can't preserve permissions for %1.</source><translation>Die Berechtigungen für %1 können nicht beibehalten werden.</translation></message><message><source>Can't replace %1: %2</source><translation>%1 kann nicht ersetzt werden: %2</translation></message><message><source>The active workspace is unavailable.</source><translation>Der aktive Arbeitsbereich ist nicht verfügbar.</translation></message>
+        <message>
+            <source>%1 must contain exactly %2 bytes.</source>
+            <translation>%1 muss genau %2 Bytes enthalten.</translation>
+        </message>
+</context>
 <context>
     <name>ApplicationTour</name>
     <message>
@@ -855,7 +1310,83 @@ Cyrillic characters are supported in firmware versions newer than 1.05.00. Other
             <source>Filter</source>
             <translation>Filter</translation>
         </message>
-    </context>
+        <message>
+            <source>Some songs were not copied</source>
+            <translation>Einige Songs wurden nicht kopiert</translation>
+        </message>
+        <message>
+            <source>Copy selected Library songs to Playlist</source>
+            <translation>Ausgewählte Songs aus der Bibliothek in die Wiedergabeliste kopieren</translation>
+        </message>
+        <message>
+            <source>Copy selected Playlist song to Library</source>
+            <translation>Ausgewählten Song aus der Wiedergabeliste in die Bibliothek kopieren</translation>
+        </message>
+        <message>
+            <source>Automatically assign name</source>
+            <translation>Namen automatisch vergeben</translation>
+        </message>
+        <message>
+            <source>LIBRARY player</source>
+            <translation>Bibliotheksplayer</translation>
+        </message>
+        <message>
+            <source>Rename Library item</source>
+            <translation>Bibliothekseintrag umbenennen</translation>
+        </message>
+        <message>
+            <source>Enter song filename</source>
+            <translation>Song-Dateinamen eingeben</translation>
+        </message>
+        <message>
+            <source>Overwrite?</source>
+            <translation>Überschreiben?</translation>
+        </message>
+        <message>
+            <source>A song with this name already exists. Replace it?</source>
+            <translation>Ein Song mit diesem Namen existiert bereits. Ersetzen?</translation>
+        </message>
+        <message>
+            <source>Delete Library items?</source>
+            <translation>Bibliothekseinträge löschen?</translation>
+        </message>
+        <message>
+            <source>Delete the selected files and folders? Folder contents will also be deleted.</source>
+            <translation>Ausgewählte Dateien und Ordner löschen? Die Ordnerinhalte werden ebenfalls gelöscht.</translation>
+        </message>
+        <message>
+            <source>Some items could not be deleted</source>
+            <translation>Einige Einträge konnten nicht gelöscht werden</translation>
+        </message>
+        <message>
+            <source>Operation completed with errors</source>
+            <translation>Vorgang mit Fehlern abgeschlossen</translation>
+        </message>
+        <message>
+            <source>Expand all</source>
+            <translation>Alle ausklappen</translation>
+        </message>
+        <message>
+            <source>Collapse all</source>
+            <translation>Alle einklappen</translation>
+        </message>
+        <message>
+            <source>ADD FOLDER</source>
+            <translation>ORDNER HINZUFÜGEN</translation>
+        </message>
+        <message>
+            <source>RENAME</source>
+            <translation>UMBENENNEN</translation>
+        </message>
+        <message>
+            <source>DELETE</source>
+            <translation>LÖSCHEN</translation>
+        </message>
+        <message>
+            <source>Enter folder name</source>
+            <translation>Ordnernamen eingeben</translation>
+        </message>
+</context>
 
 <context>
     <name>SDContentManagerView</name>
@@ -873,7 +1404,190 @@ Names containing Cyrillic may not display correctly on the current firmware. Sup
 
 Namen mit kyrillischen Zeichen werden auf der aktuellen Firmware möglicherweise nicht korrekt angezeigt. Die Unterstützung ist für eine zukünftige Firmware-Version geplant. Andere nicht unterstützte Zeichen können ebenfalls falsch dargestellt werden.</translation>
     </message>
+        <message>
+            <source>＋ Add to SONGS</source>
+            <translation>＋ Zu SONGS hinzufügen</translation>
+        </message>
+        <message>
+            <source>Delete object: %1?</source>
+            <translation>Objekt löschen: %1?</translation>
+        </message>
+        <message>
+            <source>Filter</source>
+            <translation>Filter</translation>
+        </message>
+        <message>
+            <source>Expand all</source>
+            <translation>Alle ausklappen</translation>
+        </message>
+        <message>
+            <source>Collapse all</source>
+            <translation>Alle einklappen</translation>
+        </message>
+        <message>
+            <source>Set track 1 link</source>
+            <translation>Verknüpfung für Spur 1 festlegen</translation>
+        </message>
+        <message>
+            <source>Set track 2 link</source>
+            <translation>Verknüpfung für Spur 2 festlegen</translation>
+        </message>
+        <message>
+            <source>ADD FOLDER</source>
+            <translation>ORDNER HINZUFÜGEN</translation>
+        </message>
+        <message>
+            <source>ADD WAV</source>
+            <translation>WAV HINZUFÜGEN</translation>
+        </message>
+        <message>
+            <source>ADD MIDI</source>
+            <translation>MIDI HINZUFÜGEN</translation>
+        </message>
+        <message>
+            <source>DELETE</source>
+            <translation>LÖSCHEN</translation>
+        </message>
+        <message>
+            <source>WAV player</source>
+            <translation>WAV-Player</translation>
+        </message>
+        <message>
+            <source>Enter folder name</source>
+            <translation>Ordnernamen eingeben</translation>
+        </message>
+        <message>
+            <source>Remove item?</source>
+            <translation>Element entfernen?</translation>
+        </message>
 </context>
+    <context>
+        <name>ChangelogDialog</name>
+        <message>
+            <source>What’s new in EgoGIG %1</source>
+            <translation>Neu in EgoGIG %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>MacOSMainMenu</name>
+        <message>
+            <source>File</source>
+            <translation>Datei</translation>
+        </message>
+        <message>
+            <source>Find EgoGIG4 SD card…</source>
+            <translation>EgoGIG4-SD-Karte suchen …</translation>
+        </message>
+        <message>
+            <source>Quit</source>
+            <translation>Beenden</translation>
+        </message>
+        <message>
+            <source>MIDI</source>
+            <translation>MIDI</translation>
+        </message>
+        <message>
+            <source>MIDI settings…</source>
+            <translation>MIDI-Einstellungen …</translation>
+        </message>
+        <message>
+            <source>Interface</source>
+            <translation>Oberfläche</translation>
+        </message>
+        <message>
+            <source>Show hotkeys</source>
+            <translation>Tastenkürzel anzeigen</translation>
+        </message>
+        <message>
+            <source>Language</source>
+            <translation>Sprache</translation>
+        </message>
+        <message>
+            <source>System default</source>
+            <translation>Systemstandard</translation>
+        </message>
+        <message>
+            <source>Tools</source>
+            <translation>Werkzeuge</translation>
+        </message>
+        <message>
+            <source>Legacy WAV converter</source>
+            <translation>Bisheriger WAV-Konverter</translation>
+        </message>
+        <message>
+            <source>Help</source>
+            <translation>Hilfe</translation>
+        </message>
+        <message>
+            <source>Start application tour</source>
+            <translation>Einführung starten</translation>
+        </message>
+        <message>
+            <source>What’s new</source>
+            <translation>Was ist neu</translation>
+        </message>
+        <message>
+            <source>AMT website</source>
+            <translation>AMT-Website</translation>
+        </message>
+        <message>
+            <source>EgoGIG website</source>
+            <translation>EgoGIG-Website</translation>
+        </message>
+        <message>
+            <source>Device manual</source>
+            <translation>Gerätehandbuch</translation>
+        </message>
+        <message>
+            <source>About...</source>
+            <translation>Über …</translation>
+        </message>
+        <message>
+            <source>Hotkeys</source>
+            <translation>Tastenkürzel</translation>
+        </message>
+        <message>
+            <source>AMT EgoGIG</source>
+            <translation>AMT EgoGIG</translation>
+        </message>
+        <message>
+            <source>Add song: %1
+Delete song: %2
+Set track1 link: %3
+Set track2 link: %4
+Toggle play next: %5
+Tab: switch navigation context
+Up/Down: navigate the active list
+Space: play/pause selected item</source>
+            <translation>Song hinzufügen: %1
+Song löschen: %2
+Spur 1 zuweisen: %3
+Spur 2 zuweisen: %4
+Nächsten Song abspielen umschalten: %5
+Tab: Navigationsbereich wechseln
+Auf/Ab: in der aktiven Liste navigieren
+Leertaste: ausgewählten Eintrag abspielen/pausieren</translation>
+        </message>
+        <message>
+            <source>Desktop application
+Version: %1
+© %2</source>
+            <translation>Desktop-Anwendung
+Version: %1
+© %2</translation>
+        </message>
+    </context>
+    <context>
+        <name>MediaManager</name>
+        <message>
+            <source>MEDIA</source>
+            <translation>MEDIA</translation>
+        </message>
+        <message>
+            <source>SONGS</source>
+            <translation>SONGS</translation>
+        </message>
+    </context>
     <context>
         <name>PlaylistManagerView</name>
         <message>
@@ -890,6 +1604,189 @@ Namen mit kyrillischen Zeichen werden auf der aktuellen Firmware möglicherweise
             <location filename="../qml/PlaylistManagerView.qml"/>
             <source>Total: %1</source>
             <translation>Gesamt: %1</translation>
+        </message>
+        <message>
+            <source>No playlist selected</source>
+            <translation>Keine Playlist ausgewählt</translation>
+        </message>
+        <message>
+            <source>Manage playlists…</source>
+            <translation>Playlists verwalten …</translation>
+        </message>
+        <message>
+            <source>Playlist:</source>
+            <translation>Playlist:</translation>
+        </message>
+        <message>
+            <source>ADD SONG</source>
+            <translation>SONG HINZUFÜGEN</translation>
+        </message>
+        <message>
+            <source>DELETE SONG</source>
+            <translation>SONG LÖSCHEN</translation>
+        </message>
+        <message>
+            <source>CHECK</source>
+            <translation>PRÜFEN</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>Nächsten Titel abspielen</translation>
+        </message>
+        <message>
+            <source>Set link</source>
+            <translation>Verknüpfung festlegen</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Leeren</translation>
+        </message>
+        <message>
+            <source>EGO player</source>
+            <translation>EGO-Player</translation>
+        </message>
+        <message>
+            <source>Damaged playlist</source>
+            <translation>Beschädigte Playlist</translation>
+        </message>
+        <message>
+            <source>This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.</source>
+            <translation>Diese Playlist enthält ungültige oder nicht lesbare .ego-Dateien oder eine fehlerhafte .ego-Nummerierung. Bearbeitung und Wiedergabe sind deaktiviert, bis die Playlist-Dateien repariert wurden.</translation>
+        </message>
+        <message>
+            <source>Remove song?</source>
+            <translation>Song entfernen?</translation>
+        </message>
+        <message>
+            <source>Do you really want to delete song?</source>
+            <translation>Möchten Sie den Song wirklich löschen?</translation>
+        </message>
+    </context>
+    <context>
+        <name>DecodeStream</name>
+        <message>
+            <source>Decoded audio exceeds the one-hour per-track limit.</source>
+            <translation>Dekodiertes Audio überschreitet das Limit von einer Stunde pro Spur.</translation>
+        </message>
+        <message>
+            <source>Unable to store decoded audio data.</source>
+            <translation>Dekodierte Audiodaten können nicht gespeichert werden.</translation>
+        </message>
+        <message>
+            <source>Unable to restore the decoded audio read position.</source>
+            <translation>Leseposition des dekodierten Audios kann nicht wiederhergestellt werden.</translation>
+        </message>
+        <message>
+            <source>Audio decoder failed.</source>
+            <translation>Audio-Decoder fehlgeschlagen.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundPlayer</name>
+        <message>
+            <source>Audio decoding failed: %1</source>
+            <translation>Audiodekodierung fehlgeschlagen: %1</translation>
+        </message>
+        <message>
+            <source>Unable to open the audio output device.</source>
+            <translation>Audioausgabegerät kann nicht geöffnet werden.</translation>
+        </message>
+        <message>
+            <source>Audio output failed.</source>
+            <translation>Audioausgabe fehlgeschlagen.</translation>
+        </message>
+    </context>
+    <context>
+        <name>LibraryManager</name>
+        <message>
+            <source>Can&apos;t create the Library folder.</source>
+            <translation>Der Bibliotheksordner kann nicht erstellt werden.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t delete the selected Library item.</source>
+            <translation>Der ausgewählte Bibliothekseintrag kann nicht gelöscht werden.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t delete this Library item.</source>
+            <translation>Dieser Bibliothekseintrag kann nicht gelöscht werden.</translation>
+        </message>
+        <message>
+            <source>The selected Library song contains an invalid media path.</source>
+            <translation>Der ausgewählte Bibliothekssong enthält einen ungültigen Medienpfad.</translation>
+        </message>
+        <message>
+            <source>The selected Library song has no linked audio tracks.</source>
+            <translation>Der ausgewählte Bibliothekssong hat keine verknüpften Audiospuren.</translation>
+        </message>
+        <message>
+            <source>One or more audio tracks linked to the Library song are missing.</source>
+            <translation>Eine oder mehrere mit dem Bibliothekssong verknüpfte Audiospuren fehlen.</translation>
+        </message>
+        <message>
+            <source>Can&apos;t rename the selected Library item.</source>
+            <translation>Der ausgewählte Bibliothekseintrag kann nicht umbenannt werden.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExternalToolLauncher</name>
+        <message>
+            <source>Manual document name is empty</source>
+            <translation>Der Name der Handbuchdatei ist leer</translation>
+        </message>
+        <message>
+            <source>Manual document not found: %1 or %2</source>
+            <translation>Handbuchdatei nicht gefunden: %1 oder %2</translation>
+        </message>
+        <message>
+            <source>Cannot stage manual document: %1</source>
+            <translation>Handbuchdatei kann nicht vorbereitet werden: %1</translation>
+        </message>
+        <message>
+            <source>Cannot open manual document: %1</source>
+            <translation>Handbuchdatei kann nicht geöffnet werden: %1</translation>
+        </message>
+        <message>
+            <source>Manual document not found: %1</source>
+            <translation>Handbuchdatei nicht gefunden: %1</translation>
+        </message>
+        <message>
+            <source>Cannot open PDF document: %1</source>
+            <translation>PDF-Dokument kann nicht geöffnet werden: %1</translation>
+        </message>
+        <message>
+            <source>WAV converter is not supported on this platform</source>
+            <translation>WAV-Konverter wird auf dieser Plattform nicht unterstützt</translation>
+        </message>
+        <message>
+            <source>WAV converter executable not found: %1</source>
+            <translation>Ausführbare Datei des WAV-Konverters nicht gefunden: %1</translation>
+        </message>
+        <message>
+            <source>Cannot start WAV converter: %1</source>
+            <translation>WAV-Konverter kann nicht gestartet werden: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>LocalizationService</name>
+        <message>
+            <source>Unsupported application language: %1</source>
+            <translation>Nicht unterstützte Anwendungssprache: %1</translation>
+        </message>
+        <message>
+            <source>Could not create a language translator</source>
+            <translation>Sprachübersetzer konnte nicht erstellt werden</translation>
+        </message>
+        <message>
+            <source>Could not load the %1 language catalog</source>
+            <translation>Der Sprachkatalog %1 konnte nicht geladen werden</translation>
+        </message>
+        <message>
+            <source>Could not install the %1 language catalog</source>
+            <translation>Der Sprachkatalog %1 konnte nicht installiert werden</translation>
+        </message>
+        <message>
+            <source>Could not save the application language preference</source>
+            <translation>Die Spracheinstellung der Anwendung konnte nicht gespeichert werden</translation>
         </message>
     </context>
 </TS>

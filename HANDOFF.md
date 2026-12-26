@@ -9,13 +9,9 @@
 
 Beta testing of version 1.2.1 is in progress. The active fix branch separates editor volume controls from neighboring content and keeps the volume-control tour highlight clear of adjacent editor elements.
 
-## Playlist duration feature (topic branch)
-
-Active focus: `feature/playlist-duration` implements active-playlist duration and song count with RIFF PCM metadata, workspace-memory caching, sequential asynchronous reads and no changes to `.ego`. The metadata provider is independent of playlists, and the duration controller owns the cache and asynchronous worker. Song count and duration inputs have separate notifications. CI for the refactored revision and manual validation are outstanding.
-
-Next action: review CI for parser, cache and service tests; fix failures, check formatting and translation generation, then manually verify cold/warm SD access, incomplete media, switching/editing during calculation, and the summary row at minimum window size. Preserve the existing beta validation work below.
-
 ## Next action
+
+For active-playlist duration, verify cold/warm SD access, incomplete media, switching/editing during calculation, and the summary row at minimum window size. Check combined integration CI and formatting/translation generation.
 
 Validate the volume-control layout and tour highlight visually before merging, including both MEDIA and SONGS, the smallest supported window size, and light/dark palettes. Verify volume and channel controls remain usable. Confirm the Library name-entry dialogs remain free of implicit-width binding-loop warnings and changelog scrolling remains correct. The other dialog presentation fixes still need visual verification (MIDI unsaved-changes confirmation, nested playlist dialogs, Library and SD folder dialogs, workspace discovery, and the conversion progress popup). The Windows maximize/restore behavior also needs manual verification unless already confirmed. Continue collecting beta feedback.
 

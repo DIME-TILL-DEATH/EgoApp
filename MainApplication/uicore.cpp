@@ -99,6 +99,9 @@ void UiCore::connectWorkspaceStartupController()
 
 void UiCore::initialize()
 {
+    // Install the application language before workspace validation produces diagnostics.
+    setLanguage(m_localizationService->preferredLanguageCode());
+
     const bool previousSelectionRequired = m_workspaceStartupController->workspaceSelectionRequired();
     const auto result = m_workspaceStartupController->initialize();
 
@@ -107,9 +110,6 @@ void UiCore::initialize()
         emit errorOccurred(result.error);
         return;
     }
-    // Apply workspace-scoped settings after startup has selected the workspace.
-    setLanguage(m_localizationService->preferredLanguageCode());
-
     m_midiSettingsController.setWorkspacePath(workspacePath());
     m_libraryManager.setWorkspacePath(workspacePath());
     if (!workspaceSelectionRequired())

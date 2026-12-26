@@ -71,7 +71,7 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
     const QString resolvedLanguage = resolveLanguageCode(normalizedPreference);
     if (resolvedLanguage.isEmpty())
     {
-        return { false, false, {}, QStringLiteral("Unsupported application language: %1").arg(languageCode) };
+        return { false, false, {}, QCoreApplication::translate("LocalizationService", "Unsupported application language: %1").arg(languageCode) };
     }
 
     const QString previousPreference =
@@ -87,17 +87,17 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
     {
         candidate = m_translatorFactory();
         if (!candidate)
-            return { false, false, {}, QStringLiteral("Could not create a language translator") };
+            return { false, false, {}, QCoreApplication::translate("LocalizationService", "Could not create a language translator") };
 
         if (!candidate->load(resolvedLanguage))
         {
-            return { false, false, {}, QStringLiteral("Could not load the %1 language catalog").arg(resolvedLanguage) };
+            return { false, false, {}, QCoreApplication::translate("LocalizationService", "Could not load the %1 language catalog").arg(resolvedLanguage) };
         }
 
         if (!candidate->install())
         {
             return {
-                false, false, {}, QStringLiteral("Could not install the %1 language catalog").arg(resolvedLanguage)
+                false, false, {}, QCoreApplication::translate("LocalizationService", "Could not install the %1 language catalog").arg(resolvedLanguage)
             };
         }
     }
@@ -113,7 +113,7 @@ LocalizationService::Result LocalizationService::setLanguage(const QString &lang
             if (candidate)
                 candidate->remove();
 
-            return { false, false, {}, QStringLiteral("Could not save the application language preference") };
+            return { false, false, {}, QCoreApplication::translate("LocalizationService", "Could not save the application language preference") };
         }
     }
 
