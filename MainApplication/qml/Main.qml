@@ -11,6 +11,36 @@ ApplicationWindow {
     id: _mainWindow
 
     property bool startupReady: false
+    property var pendingDiagnostics: []
+    readonly property bool deferDiagnostics: OnboardingPolicy.shouldDeferDiagnostics(startupReady, _applicationTour.active, _changelogDialog.visible, _errorDialog.visible || _checkResultWindow.visible)
+
+    onDeferDiagnosticsChanged: {
+        if (!deferDiagnostics)
+            Qt.callLater(showNextDiagnostic);
+    }
+
+    function enqueueDiagnostic(kind, payload) {
+        pendingDiagnostics.push({
+            kind: kind,
+            payload: payload
+        });
+        Qt.callLater(showNextDiagnostic);
+    }
+
+    function showNextDiagnostic() {
+        if (deferDiagnostics || pendingDiagnostics.length === 0)
+            return;
+        const diagnostic = pendingDiagnostics.shift();
+        if (diagnostic.kind === "playlist") {
+            _checkResultWindow.textResult = diagnostic.payload;
+            _checkResultWindow.show();
+            _checkResultWindow.raise();
+            _checkResultWindow.requestActivate();
+        } else {
+            _errorDialog.informativeText = diagnostic.payload;
+            _errorDialog.open();
+        }
+    }
 
     width: Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75))
     height: Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75))
@@ -47,9 +77,9 @@ ApplicationWindow {
 
     function showPendingChangelog() {
         const changelogEligible = OnboardingPolicy.isChangelogEligible(Qt.application.version, _onboardingSettings.lastAcknowledgedVersion);
-        if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active || !_onboardingSettings.tourCompleted, changelogEligible))
+        if (OnboardingPolicy.shouldDeferChangelog(_applicationTour.active, changelogEligible))
             return;
-        if (changelogEligible)
+        if (changelogEligible && !_changelogDialog.visible)
             _changelogDialog.open();
     }
 
@@ -228,6 +258,7 @@ ApplicationWindow {
         }
         onTourDismissed: {
             _onboardingSettings.tourCompleted = OnboardingPolicy.completionAfterSession(_onboardingSettings.tourCompleted, false);
+            showPendingChangelog();
         }
     }
 
@@ -365,23 +396,12 @@ ApplicationWindow {
     Connections {
         target: UiCore
 
-        function showPlaylistCheckResults(results) {
-            _checkResultWindow.textResult = results;
-            _checkResultWindow.show();
-            _checkResultWindow.raise();
-            _checkResultWindow.requestActivate();
-        }
-
         function onCheckingPlaylistsFinished(result) {
-            // Workspace activation can raise the main window after this signal.
-            // Defer the result window until activation has completed.
-            Qt.callLater(showPlaylistCheckResults, result);
+            _mainWindow.enqueueDiagnostic("playlist", result);
         }
 
         function onPlaylistLoadIssuesFound(issues) {
-            // Workspace activation can raise the main window after this signal.
-            // Defer the result window until activation has completed.
-            Qt.callLater(showPlaylistCheckResults, issues);
+            _mainWindow.enqueueDiagnostic("playlist", issues);
         }
 
         function onWorkspaceChanged() {
@@ -392,8 +412,7 @@ ApplicationWindow {
         }
 
         function onErrorOccurred(description) {
-            _errorDialog.informativeText = description;
-            _errorDialog.open();
+            _mainWindow.enqueueDiagnostic("error", description);
         }
     }
 
@@ -401,8 +420,7 @@ ApplicationWindow {
         target: SoundCore
 
         function onErrorOccurred(description) {
-            _errorDialog.informativeText = description;
-            _errorDialog.open();
+            _mainWindow.enqueueDiagnostic("error", description);
         }
     }
 }
