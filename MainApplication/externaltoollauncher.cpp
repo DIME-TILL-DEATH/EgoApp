@@ -1,4 +1,5 @@
 #include "externaltoollauncher.h"
+#include <QCoreApplication>
 #include <QDir>
 
 ExternalToolLauncher::ExternalToolLauncher(ExternalToolPlatform &platform)
@@ -17,7 +18,7 @@ ExternalToolLauncher::Result ExternalToolLauncher::openManual(const QString &bas
                                                               const QString &languagePreference) const
 {
     if (baseName.trimmed().isEmpty())
-        return Result::failure(QStringLiteral("Manual document name is empty"));
+        return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Manual document name is empty"));
     const QString localized =
             baseName + QLatin1Char('_') + resolvedLanguage(languagePreference) + QStringLiteral(".pdf");
     const QString common = baseName + QStringLiteral(".pdf");
@@ -32,21 +33,21 @@ ExternalToolLauncher::Result ExternalToolLauncher::openManual(const QString &bas
             source = root + name;
         }
         if (!m_platform.fileExists(source))
-            return Result::failure(QStringLiteral("Manual document not found: %1 or %2").arg(localized, common));
+            return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Manual document not found: %1 or %2").arg(localized, common));
         const auto location = platform == ExternalToolPlatform::Platform::Android
                 ? ExternalToolPlatform::Location::AppLocalData
                 : ExternalToolPlatform::Location::Temporary;
         const QString destination = QDir(m_platform.writableLocation(location)).filePath(name);
         QString error;
         if (!m_platform.copyFile(source, destination, &error))
-            return Result::failure(QStringLiteral("Cannot stage manual document: %1").arg(error));
+            return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Cannot stage manual document: %1").arg(error));
         if (platform == ExternalToolPlatform::Platform::Android)
         {
             if (!m_platform.openAndroidFile(name, &error))
-                return Result::failure(QStringLiteral("Cannot open manual document: %1").arg(error));
+                return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Cannot open manual document: %1").arg(error));
         }
         else if (!m_platform.openLocalFile(destination, &error))
-            return Result::failure(QStringLiteral("Cannot open manual document: %1").arg(error));
+            return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Cannot open manual document: %1").arg(error));
         return Result::ok();
     }
     QString path;
@@ -59,10 +60,10 @@ ExternalToolLauncher::Result ExternalToolLauncher::openManual(const QString &bas
         if (!m_platform.fileExists(path))
             path = dir + common;
         if (!m_platform.fileExists(path))
-            return Result::failure(QStringLiteral("Manual document not found: %1").arg(path));
+            return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Manual document not found: %1").arg(path));
         QString error;
         if (!m_platform.openLocalFile(path, &error))
-            return Result::failure(QStringLiteral("Cannot open PDF document: %1").arg(error));
+            return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Cannot open PDF document: %1").arg(error));
         return Result::ok();
     }
     case ExternalToolPlatform::Platform::MacOS:
@@ -87,10 +88,10 @@ ExternalToolLauncher::Result ExternalToolLauncher::openManual(const QString &bas
         break;
     }
     if (!m_platform.fileExists(path))
-        return Result::failure(QStringLiteral("Manual document not found: %1").arg(path));
+        return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Manual document not found: %1").arg(path));
     QString error;
     if (!m_platform.openLocalFile(path, &error))
-        return Result::failure(QStringLiteral("Cannot open manual document: %1").arg(error));
+        return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Cannot open manual document: %1").arg(error));
     return Result::ok();
 }
 
@@ -112,13 +113,13 @@ ExternalToolLauncher::Result ExternalToolLauncher::runWavConverter() const
     case ExternalToolPlatform::Platform::Android:
     case ExternalToolPlatform::Platform::IOS:
     case ExternalToolPlatform::Platform::Other:
-        return Result::failure(QStringLiteral("WAV converter is not supported on this platform"));
+        return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "WAV converter is not supported on this platform"));
     }
     if (!m_platform.fileExists(program))
-        return Result::failure(QStringLiteral("WAV converter executable not found: %1").arg(program));
+        return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "WAV converter executable not found: %1").arg(program));
     QString error;
     if (!m_platform.startDetached(program, {}, workingDirectory, platform == ExternalToolPlatform::Platform::Linux,
                                   &error))
-        return Result::failure(QStringLiteral("Cannot start WAV converter: %1").arg(error));
+        return Result::failure(QCoreApplication::translate("ExternalToolLauncher", "Cannot start WAV converter: %1").arg(error));
     return Result::ok();
 }
