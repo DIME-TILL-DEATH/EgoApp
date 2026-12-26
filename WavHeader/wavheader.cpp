@@ -1,5 +1,8 @@
 #include "wavheader.h"
 
+#include <QIODevice>
+#include <QtEndian>
+
 #include <limits>
 
 namespace
@@ -72,4 +75,65 @@ QByteArray WavHeader::makePcmHeader(quint16 channels, quint32 sampleRate, quint1
     if (error)
         error->clear();
     return header;
+}
+
+std::optional<qint64> WavHeader::readPcmDurationMs(QIODevice &device)
+{
+    if (!device.isReadable() || device.isSequential() || !device.seek(0))
+        return std::nullopt;
+
+    const QByteArray riff = device.read(12);
+    if (riff.size() != 12 || riff.first(4) != "RIFF" || riff.sliced(8, 4) != "WAVE")
+        return std::nullopt;
+
+    const qint64 end = 8 + qint64(qFromLittleEndian<quint32>(riff.constData() + 4));
+    if (end < 12 || end > device.size())
+        return std::nullopt;
+
+    quint64 byteRate = 0;
+    quint16 blockAlign = 0;
+    std::optional<quint32> dataSize;
+    qint64 offset = 12;
+    while (offset < end)
+    {
+        if (end - offset < 8 || !device.seek(offset))
+            return std::nullopt;
+        const QByteArray chunk = device.read(8);
+        if (chunk.size() != 8)
+            return std::nullopt;
+
+        const quint32 size = qFromLittleEndian<quint32>(chunk.constData() + 4);
+        const qint64 payload = offset + 8;
+        const qint64 next = payload + qint64(size) + (size & 1U);
+        if (next > end)
+            return std::nullopt;
+
+        if (chunk.first(4) == "fmt ")
+        {
+            if (byteRate != 0 || size < 16)
+                return std::nullopt;
+            const QByteArray format = device.read(16);
+            if (format.size() != 16 || qFromLittleEndian<quint16>(format.constData()) != 1)
+                return std::nullopt;
+            const quint16 channels = qFromLittleEndian<quint16>(format.constData() + 2);
+            const quint32 sampleRate = qFromLittleEndian<quint32>(format.constData() + 4);
+            byteRate = qFromLittleEndian<quint32>(format.constData() + 8);
+            blockAlign = qFromLittleEndian<quint16>(format.constData() + 12);
+            const quint16 bits = qFromLittleEndian<quint16>(format.constData() + 14);
+            if (!channels || !sampleRate || !bits || bits % 8 != 0 || !blockAlign
+                || quint64(channels) * (bits / 8) != blockAlign || quint64(sampleRate) * blockAlign != byteRate)
+                return std::nullopt;
+        }
+        else if (chunk.first(4) == "data")
+        {
+            if (dataSize)
+                return std::nullopt;
+            dataSize = size;
+        }
+        offset = next;
+    }
+
+    if (!byteRate || !dataSize || *dataSize % blockAlign != 0)
+        return std::nullopt;
+    return qint64(quint64(*dataSize) * 1000 / byteRate);
 }
