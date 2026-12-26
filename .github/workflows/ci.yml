@@ -124,6 +124,12 @@ jobs:
             -DEGOGIG_ENABLE_RELEASE_PACKAGING=OFF
             "-DCMAKE_PREFIX_PATH=$QT_ROOT_DIR"
           )
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            # The Intel runner executes only x86_64 tests. Keep the default
+            # universal architecture list for local and release builds.
+            ninja --version
+            CMAKE_CONFIGURE_ARGS+=(-G Ninja -DCMAKE_OSX_ARCHITECTURES=x86_64)
+          fi
           if [[ "$RUNNER_OS" == "Linux" ]]; then
             CMAKE_CONFIGURE_ARGS+=(
               -DCMAKE_C_COMPILER_LAUNCHER=ccache
