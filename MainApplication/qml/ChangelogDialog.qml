@@ -19,11 +19,15 @@ Dialog {
         implicitHeight: Math.min(changelogText.implicitHeight + 20, 360)
         contentWidth: availableWidth
 
+        ScrollBar.vertical: ScrollBar {
+            id: verticalScrollBar
+        }
+
         Text {
             id: changelogText
-            width: scrollView.availableWidth
+            width: Math.max(0, scrollView.availableWidth - verticalScrollBar.implicitWidth - AppGlobals.defaultEdgeInset)
             textFormat: Text.RichText
-            wrapMode: Text.WordWrap
+            wrapMode: Text.Wrap
             color: root.palette.windowText
             text: root.htmlContent
         }
