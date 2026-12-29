@@ -255,6 +255,11 @@ Item {
                     anchors.fill: parent
                     anchors.rightMargin: _verticalScrollBar.width + AppGlobals.defaultEdgeInset
                     clip: true
+                    // All visible rows have a known height; avoid estimating the scroll range.
+                    contentHeight: rows * AppGlobals.managerTreeRowHeight + Math.max(0, rows - 1) * rowSpacing
+                    rowHeightProvider: function (row) {
+                        return AppGlobals.managerTreeRowHeight;
+                    }
                     onWidthChanged: forceLayout()
                     columnWidthProvider: function (column) {
                         return width;
@@ -378,16 +383,10 @@ Item {
                             event.accepted = true;
                     }
 
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: ManagerTreeScrollBar {
                         id: _verticalScrollBar
                         parent: _treeViewContainer
-                        anchors.top: _treeView.top
-                        anchors.bottom: _treeView.bottom
-                        anchors.right: parent.right
-                        width: Math.max(12, implicitWidth)
-                        policy: _treeView.contentHeight > _treeView.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                        interactive: true
-                        z: 2
+                        treeView: _treeView
                     }
 
                     Connections {

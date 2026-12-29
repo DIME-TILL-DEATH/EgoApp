@@ -222,6 +222,11 @@ Item {
                 z: 1
 
                 clip: true
+                // All visible rows have a known height; avoid estimating the scroll range.
+                contentHeight: rows * AppGlobals.managerTreeRowHeight + Math.max(0, rows - 1) * rowSpacing
+                rowHeightProvider: function (row) {
+                    return AppGlobals.managerTreeRowHeight;
+                }
                 boundsBehavior: Flickable.StopAtBounds
                 rootIndex: UiCore.sdContentModel.rootIndex
 
@@ -255,16 +260,10 @@ Item {
 
                 onWidthChanged: forceLayout()
 
-                ScrollBar.vertical: ScrollBar {
+                ScrollBar.vertical: ManagerTreeScrollBar {
                     id: _verticalScrollBar
                     parent: _treeViewDropContainer
-                    anchors.top: _treeView.top
-                    anchors.bottom: _treeView.bottom
-                    anchors.right: parent.right
-                    width: Math.max(12, implicitWidth)
-                    policy: _treeView.contentHeight > _treeView.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                    interactive: true
-                    z: 2
+                    treeView: _treeView
                 }
 
                 columnWidthProvider: function (column) {

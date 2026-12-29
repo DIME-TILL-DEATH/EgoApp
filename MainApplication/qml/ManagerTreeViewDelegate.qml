@@ -25,7 +25,7 @@ TreeViewDelegate {
         }
     }
 
-    implicitHeight: 28
+    implicitHeight: AppGlobals.managerTreeRowHeight
     font.bold: managerItemIsDirectory
 
     background: Rectangle {
