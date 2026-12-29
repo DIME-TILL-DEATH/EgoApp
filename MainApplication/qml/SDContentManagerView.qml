@@ -196,7 +196,7 @@ Item {
 
             DropArea {
                 id: _backgroundDropArea
-                anchors.fill: parent
+                anchors.fill: _treeView
 
                 onDropped: drop => UiCore.sdContentModel.addContentToSongs(drop.urls)
 
@@ -218,6 +218,7 @@ Item {
             TreeView {
                 id: _treeView
                 anchors.fill: parent
+                anchors.rightMargin: _verticalScrollBar.width + AppGlobals.defaultEdgeInset
                 z: 1
 
                 clip: true
@@ -250,6 +251,20 @@ Item {
                     _root.navigationController.activateAudioTree();
                     if (_root.navigationController.handleKey(event.key))
                         event.accepted = true;
+                }
+
+                onWidthChanged: forceLayout()
+
+                ScrollBar.vertical: ScrollBar {
+                    id: _verticalScrollBar
+                    parent: _treeViewDropContainer
+                    anchors.top: _treeView.top
+                    anchors.bottom: _treeView.bottom
+                    anchors.right: parent.right
+                    width: Math.max(12, implicitWidth)
+                    policy: _treeView.contentHeight > _treeView.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                    interactive: true
+                    z: 2
                 }
 
                 columnWidthProvider: function (column) {
