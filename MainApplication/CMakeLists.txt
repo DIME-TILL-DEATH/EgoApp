@@ -174,6 +174,14 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/directorytreewatcher.cpp
         playlists/playlistservice.h
         playlists/playlistservice.cpp
+        playlists/playlistduration.h
+        playlists/playlistduration.cpp
+        playlists/playlistdurationcontroller.h
+        playlists/playlistdurationcontroller.cpp
+        media/mediapath.h
+        media/mediametadata.h
+        media/mediafileinfoprovider.h
+        media/mediafileinfoprovider.cpp
         playlists/playliststorage.h
         playlists/playliststorage.cpp
         playlists/song.h

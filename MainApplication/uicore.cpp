@@ -302,6 +302,7 @@ void UiCore::setCurrentPlaylistIndex(int newCurrentPlaylistIndex)
 
     m_currentPlaylistIndex = nextIndex;
     m_currentPlaylist = nextPlaylist;
+    m_playlistService.setActivePlaylist(nextPlaylist);
 
     emit currentPlaylistChanged();
     emit currentPlaylistIndexChanged();

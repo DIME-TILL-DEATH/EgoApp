@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QMetaProperty>
 #include <QPointer>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -14,6 +15,9 @@
 #include "playlistrepository.h"
 #include "playlistservice.h"
 #include "playliststorage.h"
+#include "mediafileinfoprovider.h"
+#include "playlistdurationcontroller.h"
+#include "wavheader.h"
 
 #include <memory>
 
@@ -77,6 +81,147 @@ private slots:
         m_workspacePath = m_temporaryDirectory->path();
         m_playlistDirectory = QDir(m_workspacePath).filePath("PLAYLIST/Test");
         QVERIFY(QDir().mkpath(m_playlistDirectory));
+    }
+
+    void countNotificationIsIndependentOfDurationInputs()
+    {
+        QVERIFY(writeSongs({ song(0, "/SONGS/A.wav") }));
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+        auto *model = service.playlistAt(0);
+        QVERIFY(model);
+
+        const auto *meta = model->metaObject();
+        const int propertyIndex = meta->indexOfProperty("songCount");
+        QVERIFY(propertyIndex >= 0);
+        QSignalSpy countChanges(model, meta->property(propertyIndex).notifySignal());
+        QSignalSpy durationInputs(model, &PlaylistModel::durationInputsChanged);
+        QVERIFY(countChanges.isValid());
+
+        QVERIFY(model->setLink(model->index(0, 0), 0, "/SONGS/B.wav"));
+        QCOMPARE(countChanges.size(), 0);
+        QCOMPARE(durationInputs.size(), 1);
+        QVERIFY(model->insertRows(1, 1));
+        QCOMPARE(countChanges.size(), 1);
+        QCOMPARE(durationInputs.size(), 2);
+        QCOMPARE(model->songCount(), 2);
+        QVERIFY(model->removeRows(1, 1));
+        QCOMPARE(countChanges.size(), 2);
+        QCOMPARE(durationInputs.size(), 3);
+        QCOMPARE(model->songCount(), 1);
+        QVERIFY(model->setPlayNext(model->index(0, 0), true));
+        QCOMPARE(countChanges.size(), 2);
+        QCOMPARE(durationInputs.size(), 3);
+    }
+
+    void mediaInspectionDoesNotDependOnWavFormat()
+    {
+        QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
+        const QString path = QDir(m_workspacePath).filePath("SONGS/A.wav");
+        QVERIFY(writeFile(path, "not a WAV"));
+        MediaMetadataCache cache;
+        MediaFileInfoProvider provider(m_workspacePath);
+
+        const auto info = provider.fileInfo("/SONGS/A.wav");
+        QCOMPARE(info.state, MediaFileState::Available);
+        QCOMPARE(info.resolvedPath, path);
+        QCOMPARE(info.size, qint64(9));
+        QVERIFY(cache.isEmpty());
+        QVERIFY(!provider.duration(info, cache).has_value());
+        QVERIFY(cache.isEmpty());
+        QCOMPARE(provider.fileInfo("/SONGS/Missing.wav").state, MediaFileState::Missing);
+        QCOMPARE(provider.fileInfo("/SONGS").state, MediaFileState::NotRegularFile);
+        QCOMPARE(provider.fileInfo("/SONGS/../A.wav").state, MediaFileState::InvalidPath);
+    }
+
+    void durationControllerDiscardsSupersededRequests()
+    {
+        QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
+        const QString path = QDir(m_workspacePath).filePath("SONGS/A.wav");
+        QVERIFY(writeFile(path, WavHeader::makePcmHeader(1, 1000, 8, 1000) + QByteArray(1000, '\0')));
+        PlaylistDurationController controller;
+        QSignalSpy finished(&controller, &PlaylistDurationController::calculationFinished);
+        const auto first = controller.requestCalculation(m_workspacePath, { song(0, "/SONGS/A.wav") });
+        const auto second = controller.requestCalculation(m_workspacePath,
+                                                          { song(0, "/SONGS/A.wav"), song(1, "/SONGS/A.wav") });
+        QVERIFY(second != first);
+        QTRY_COMPARE(finished.size(), 1);
+        QCOMPARE(finished.at(0).at(0).toULongLong(), second);
+        QVERIFY(finished.at(0).at(1).toBool());
+        QCOMPARE(finished.at(0).at(2).toLongLong(), qint64(2000));
+
+        controller.requestCalculation(m_workspacePath, { song(0, "/SONGS/A.wav") });
+        controller.invalidateCache();
+        const auto latest = controller.requestCalculation(m_workspacePath, {});
+        QTRY_COMPARE(finished.size(), 2);
+        QCOMPARE(finished.at(1).at(0).toULongLong(), latest);
+        QVERIFY(finished.at(1).at(1).toBool());
+        QCOMPARE(finished.at(1).at(2).toLongLong(), qint64(0));
+    }
+
+    void durationCacheRevalidatesAndCountsRepeatedReferences()
+    {
+        QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
+        const QString path = QDir(m_workspacePath).filePath("SONGS/A.wav");
+        QVERIFY(writeFile(path, WavHeader::makePcmHeader(1, 1000, 8, 1000) + QByteArray(1000, '\0')));
+        const QList<Song> songs { song(0, "/SONGS/A.wav"), song(1, "SONGS/A.wav", "/SONGS/A.wav") };
+        const std::atomic_bool cancelled(false);
+
+        const auto initial = PlaylistDuration::calculate(m_workspacePath, songs, {}, cancelled);
+        QVERIFY(initial.durationMs.has_value());
+        QCOMPARE(*initial.durationMs, qint64(2000));
+        QCOMPARE(initial.cache.size(), 1);
+        auto cache = initial.cache;
+        // A sentinel distinguishes a cache hit from parsing the unchanged file.
+        cache[path].durationMs = 1234;
+        const auto warm = PlaylistDuration::calculate(m_workspacePath, songs, cache, cancelled);
+        QVERIFY(warm.durationMs.has_value());
+        QCOMPARE(*warm.durationMs, qint64(2468));
+
+        QVERIFY(writeFile(path, WavHeader::makePcmHeader(1, 1000, 8, 3000) + QByteArray(3000, '\0')));
+        const auto changed = PlaylistDuration::calculate(m_workspacePath, songs, warm.cache, cancelled);
+        QVERIFY(changed.durationMs.has_value());
+        QCOMPARE(*changed.durationMs, qint64(6000));
+        QVERIFY(QFile::remove(path));
+        const auto missing = PlaylistDuration::calculate(m_workspacePath, songs, changed.cache, cancelled);
+        QVERIFY(!missing.durationMs.has_value());
+        QVERIFY(missing.cache.isEmpty());
+    }
+
+    void activePlaylistDurationTracksEditsAndMissingFiles()
+    {
+        QVERIFY(QDir().mkpath(QDir(m_workspacePath).filePath("SONGS")));
+        const QString a = QDir(m_workspacePath).filePath("SONGS/A.wav");
+        const QString b = QDir(m_workspacePath).filePath("SONGS/B.wav");
+        QVERIFY(writeFile(a, WavHeader::makePcmHeader(1, 1000, 8, 1000) + QByteArray(1000, '\0')));
+        QVERIFY(writeFile(b, WavHeader::makePcmHeader(1, 1000, 8, 2000) + QByteArray(2000, '\0')));
+        QVERIFY(writeSongs({ song(0, "/SONGS/A.wav", "/SONGS/B.wav"), song(1, "/SONGS/A.wav") }));
+
+        PlaylistService service;
+        QVERIFY(service.setWorkspacePath(m_workspacePath));
+        auto *model = service.playlistAt(0);
+        QVERIFY(model);
+        QCOMPARE(model->durationState(), PlaylistModel::DurationUnavailable);
+        service.setActivePlaylist(model);
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(3000));
+        QCOMPARE(model->songCount(), 2);
+
+        QVERIFY(model->setLink(model->index(0, 0), 1, QString()));
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(2000));
+        QVERIFY(model->removeRows(1, 1));
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(1000));
+        QCOMPARE(model->songCount(), 1);
+
+        QVERIFY(QFile::remove(a));
+        service.refreshMediaValidity();
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationUnavailable);
+        QVERIFY(writeFile(a, WavHeader::makePcmHeader(1, 1000, 8, 3000) + QByteArray(3000, '\0')));
+        service.checkPlaylist(model->playlistPath());
+        QTRY_COMPARE(model->durationState(), PlaylistModel::DurationReady);
+        QCOMPARE(model->totalDurationMs(), qint64(3000));
     }
 
     void storageLoadsNumericOrderAndExistingFormat()

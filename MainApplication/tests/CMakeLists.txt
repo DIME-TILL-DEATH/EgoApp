@@ -35,7 +35,7 @@
 
     # Verify real Qt Quick key-event delivery to the production playlist list view.
     add_executable(playlist_keyboard_navigation_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/playlist_keyboard_navigation_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/playlist_keyboard_navigation_tests.cpp
     )
     target_compile_definitions(playlist_keyboard_navigation_tests
         PRIVATE PLAYLIST_KEYBOARD_NAVIGATION_TEST_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml/PlaylistKeyboardNavigationHarness.qml"
@@ -54,8 +54,9 @@
     )
 
     add_executable(playlist_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
         $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_service>
         $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
@@ -69,13 +70,13 @@
         PRIVATE
             Qt6::Core
             Qt6::Qml
-            Qt6::Test
+            Qt6::Concurrent Qt6::Test
     )
 
     add_test(NAME playlist_tests COMMAND playlist_tests)
 
     add_executable(songlibrary_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/songlibrary_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/songlibrary_tests.cpp
         $<TARGET_OBJECTS:egogig_test_song_library>
         $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
@@ -84,7 +85,7 @@
     add_test(NAME songlibrary_tests COMMAND songlibrary_tests)
 
     add_executable(librarycontentmodel_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/librarycontentmodel_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/librarycontentmodel_tests.cpp
         $<TARGET_OBJECTS:egogig_test_library_model>
         $<TARGET_OBJECTS:egogig_test_song_library>
         $<TARGET_OBJECTS:egogig_test_playlist_storage>
@@ -94,7 +95,7 @@
     add_test(NAME librarycontentmodel_tests COMMAND librarycontentmodel_tests)
 
     add_executable(librarymanager_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/librarymanager_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/librarymanager_tests.cpp
         $<TARGET_OBJECTS:egogig_test_library_manager>
         $<TARGET_OBJECTS:egogig_test_library_model>
         $<TARGET_OBJECTS:egogig_test_song_library>
@@ -106,7 +107,7 @@
 
 
     add_executable(audio_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/audio_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/audio_tests.cpp
         $<TARGET_OBJECTS:egogig_test_audio>
     )
 
@@ -126,12 +127,13 @@
     add_test(NAME audio_tests COMMAND audio_tests)
 
     add_executable(soundcore_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/soundcore_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/soundcore_tests.cpp
         $<TARGET_OBJECTS:egogig_test_audio>
         $<TARGET_OBJECTS:egogig_test_sound_core>
         $<TARGET_OBJECTS:egogig_test_sd_model>
         $<TARGET_OBJECTS:egogig_test_media_import>
         $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
 
@@ -156,7 +158,7 @@
     set_tests_properties(soundcore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(sdcontentmodel_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/sdcontentmodel_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/sdcontentmodel_tests.cpp
         $<TARGET_OBJECTS:egogig_test_sd_model>
         $<TARGET_OBJECTS:egogig_test_media_import>
     )
@@ -180,7 +182,7 @@
     set_tests_properties(sdcontentmodel_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(externaltoollauncher_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/externaltoollauncher_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/externaltoollauncher_tests.cpp
         $<TARGET_OBJECTS:egogig_test_external_tool_launcher>
     )
     target_include_directories(externaltoollauncher_tests
@@ -195,7 +197,7 @@
     add_test(NAME externaltoollauncher_tests COMMAND externaltoollauncher_tests)
 
     add_executable(localizationservice_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/localizationservice_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/localizationservice_tests.cpp
         $<TARGET_OBJECTS:egogig_test_localization>
     )
     egogig_add_test_translation_resources(localizationservice_tests)
@@ -211,7 +213,7 @@
     add_test(NAME localizationservice_tests COMMAND localizationservice_tests)
 
     add_executable(workspace_discovery_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/workspace_discovery_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/workspace_discovery_tests.cpp
         $<TARGET_OBJECTS:egogig_test_workspace_discovery>
     )
     target_include_directories(workspace_discovery_tests
@@ -226,13 +228,14 @@
     add_test(NAME workspace_discovery_tests COMMAND workspace_discovery_tests)
 
     add_executable(workspace_startup_controller_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/workspace_startup_controller_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/workspace_startup_controller_tests.cpp
         $<TARGET_OBJECTS:egogig_test_workspace_startup>
         $<TARGET_OBJECTS:egogig_test_workspace_discovery>
         $<TARGET_OBJECTS:egogig_test_workspace_coordinator>
         $<TARGET_OBJECTS:egogig_test_sd_model>
         $<TARGET_OBJECTS:egogig_test_media_import>
         $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_service>
         $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
@@ -244,11 +247,12 @@
     set_tests_properties(workspace_startup_controller_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(workspacecoordinator_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/workspacecoordinator_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/workspacecoordinator_tests.cpp
         $<TARGET_OBJECTS:egogig_test_workspace_coordinator>
         $<TARGET_OBJECTS:egogig_test_sd_model>
         $<TARGET_OBJECTS:egogig_test_media_import>
         $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_service>
         $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
@@ -264,13 +268,13 @@
             Qt6::Widgets
             Qt6::Qml
             Qt6::Multimedia
-            Qt6::Test
+            Qt6::Concurrent Qt6::Test
     )
     add_test(NAME workspacecoordinator_tests COMMAND workspacecoordinator_tests)
     set_tests_properties(workspacecoordinator_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(uicore_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
         $<TARGET_OBJECTS:egogig_test_workspace_startup>
         $<TARGET_OBJECTS:egogig_test_ui_core>
         $<TARGET_OBJECTS:egogig_test_midi_file>
@@ -284,6 +288,7 @@
         $<TARGET_OBJECTS:egogig_test_sd_model>
         $<TARGET_OBJECTS:egogig_test_media_import>
         $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_service>
         $<TARGET_OBJECTS:egogig_test_library_manager>
         $<TARGET_OBJECTS:egogig_test_library_model>
@@ -308,7 +313,7 @@
     add_test(NAME uicore_tests COMMAND uicore_tests)
 
     add_executable(onboardingpolicy_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/onboardingpolicy_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/onboardingpolicy_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/onboardingpolicy.cpp
     )
     target_include_directories(onboardingpolicy_tests PRIVATE
@@ -326,7 +331,7 @@
     # Exercise UiCore with its production QSettings/filesystem adapters and
     # real workspace, playlist, and media-model collaborators.
     add_executable(workspace_application_integration_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
         $<TARGET_OBJECTS:egogig_test_workspace_startup>
         $<TARGET_OBJECTS:egogig_test_ui_core>
         $<TARGET_OBJECTS:egogig_test_midi_file>
@@ -340,6 +345,7 @@
         $<TARGET_OBJECTS:egogig_test_sd_model>
         $<TARGET_OBJECTS:egogig_test_media_import>
         $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_service>
         $<TARGET_OBJECTS:egogig_test_library_manager>
         $<TARGET_OBJECTS:egogig_test_library_model>
@@ -395,7 +401,7 @@
         PROPERTIES QT_RESOURCE_ALIAS PlaylistManagerDialog.qml
     )
     add_executable(uicore_qml_integration_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
         $<TARGET_OBJECTS:egogig_test_workspace_startup>
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
         $<TARGET_OBJECTS:egogig_test_midi_file>
@@ -409,6 +415,7 @@
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
         $<TARGET_OBJECTS:egogig_test_media_import>
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_service>
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
         $<TARGET_OBJECTS:egogig_test_library_model>
@@ -454,12 +461,13 @@
     # Exercise the production WAV import -> media proxy -> SoundCore playback
     # path with isolated settings/workspace fixtures and a fake audio output.
     add_executable(media_playback_integration_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/media_playback_integration_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/integration/media_playback_integration_tests.cpp
         $<TARGET_OBJECTS:egogig_test_sd_model>
         $<TARGET_OBJECTS:egogig_test_media_import>
         $<TARGET_OBJECTS:egogig_test_audio>
         $<TARGET_OBJECTS:egogig_test_sound_core>
         $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
         $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     target_include_directories(media_playback_integration_tests
@@ -486,7 +494,7 @@
     # Exercise Core's asynchronous converter lifecycle without linking the
     # legacy SoX implementation; the test resampler is a deterministic stub.
     add_executable(converter_core_tests
-        converter_core_tests.cpp
+converter_core_tests.cpp
         $<TARGET_OBJECTS:egogig_test_converter_core>
     )
     target_include_directories(converter_core_tests
@@ -507,7 +515,7 @@
 
 
     add_executable(wavheader_tests
-        wavheader_tests.cpp
+wavheader_tests.cpp
     )
     target_link_libraries(wavheader_tests
         PRIVATE
@@ -519,7 +527,7 @@
 
     if(TARGET converter-lib)
         add_executable(converter_resampler_tests
-            converter_resampler_tests.cpp
+converter_resampler_tests.cpp
         )
         target_include_directories(converter_resampler_tests
             PRIVATE
@@ -547,7 +555,7 @@
     if(TARGET converter-lib)
         find_package(Qt6 REQUIRED COMPONENTS Quick Qml QuickControls2)
         add_executable(converter_qml_integration_tests
-            converter_qml_integration_tests.cpp
+converter_qml_integration_tests.cpp
             $<TARGET_OBJECTS:egogig_test_converter_core>
         )
         target_include_directories(converter_qml_integration_tests
@@ -593,7 +601,7 @@ foreach(workspace_access_test_target IN ITEMS
 endforeach()
 
     add_executable(midi_settings_file_tests
-        midi_settings_file_tests.cpp
+midi_settings_file_tests.cpp
         $<TARGET_OBJECTS:egogig_test_midi_file>
     )
     target_include_directories(midi_settings_file_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/midi)
@@ -601,7 +609,7 @@ endforeach()
     add_test(NAME midi_settings_file_tests COMMAND midi_settings_file_tests)
 
     add_executable(midi_settings_tests
-        midi_settings_tests.cpp
+midi_settings_tests.cpp
         $<TARGET_OBJECTS:egogig_test_midi_file>
         $<TARGET_OBJECTS:egogig_test_midi_controller>
     )

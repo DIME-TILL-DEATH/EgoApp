@@ -39,6 +39,14 @@ Rectangle {
         _root.libraryDropActive = true;
     }
 
+    function formatDuration(milliseconds) {
+        const seconds = Math.floor(milliseconds / 1000);
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor(seconds / 60) % 60;
+        const remainder = seconds % 60;
+        return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
+    }
+
     function focusNavigationList() {
         _listView.forceActiveFocus(Qt.TabFocusReason);
     }
@@ -140,6 +148,33 @@ Rectangle {
                 Layout.maximumWidth: 270
                 Layout.rightMargin: AppGlobals.defaultEdgeInset
                 onClicked: _playlistManager.open()
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.rightMargin: AppGlobals.defaultEdgeInset
+            visible: UiCore.currentPlaylist !== null
+
+            Label {
+                text: qsTr("Songs: %1").arg(UiCore.currentPlaylist !== null ? UiCore.currentPlaylist.songCount : 0)
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            Label {
+                text: {
+                    const playlist = UiCore.currentPlaylist;
+                    if (playlist === null)
+                        return "";
+                    if (playlist.durationState === PlaylistModel.DurationCalculating)
+                        return qsTr("Total: Calculating…");
+                    if (playlist.durationState === PlaylistModel.DurationReady)
+                        return qsTr("Total: %1").arg(_root.formatDuration(playlist.totalDurationMs));
+                    return qsTr("Total: %1").arg("—");
+                }
             }
         }
 

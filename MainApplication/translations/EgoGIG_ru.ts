@@ -1385,6 +1385,21 @@ Names containing Cyrillic may not display correctly on the current firmware. Sup
         <name>PlaylistManagerView</name>
         <message>
             <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Songs: %1</source>
+            <translation>Песен: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: Calculating…</source>
+            <translation>Всего: Расчёт…</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
+            <source>Total: %1</source>
+            <translation>Всего: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/PlaylistManagerView.qml"/>
             <source>Playlist:</source>
             <translation>Плейлист:</translation>
         </message>

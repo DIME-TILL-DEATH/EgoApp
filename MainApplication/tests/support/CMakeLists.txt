@@ -25,6 +25,10 @@ egogig_add_test_objects(egogig_test_playlist_storage
     ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
 )
 
+egogig_add_test_objects(egogig_test_media_file_info
+    ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediafileinfoprovider.cpp
+)
+
 egogig_add_test_objects(egogig_test_playlist_model
     ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
 )
@@ -34,8 +38,10 @@ egogig_add_test_objects(egogig_test_playlist_service
     ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
     ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
     ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+    ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistduration.cpp
+    ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistdurationcontroller.cpp
 )
-target_link_libraries(egogig_test_playlist_service PRIVATE Qt6::Qml)
+target_link_libraries(egogig_test_playlist_service PRIVATE Qt6::Qml Qt6::Concurrent)
 
 egogig_add_test_objects(egogig_test_song_library
     ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp

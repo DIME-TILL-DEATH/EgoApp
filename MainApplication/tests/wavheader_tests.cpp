@@ -1,5 +1,6 @@
 #include <limits>
 
+#include <QBuffer>
 #include <QtTest>
 
 #include "wavheader.h"
@@ -27,6 +28,52 @@ private slots:
         QCOMPARE(header.size(), 44);
         QCOMPARE(static_cast<quint8>(header.at(4)), quint8(38));
         QCOMPARE(static_cast<quint8>(header.at(40)), quint8(1));
+    }
+
+    void readsPcmDuration()
+    {
+        QByteArray wav = WavHeader::makePcmHeader(1, 8000, 8, 12000);
+        wav.append(QByteArray(12000, '\0'));
+        QBuffer input(&wav);
+        QVERIFY(input.open(QIODevice::ReadOnly));
+        const auto duration = WavHeader::readPcmDurationMs(input);
+        QVERIFY(duration.has_value());
+        QCOMPARE(*duration, qint64(1500));
+    }
+
+    void readsOddMetadataChunk()
+    {
+        QByteArray wav = WavHeader::makePcmHeader(1, 1000, 8, 1000);
+        wav.insert(12, QByteArray::fromHex("4a554e4b0300000061626300"));
+        wav[4] = char(0x18);
+        wav[5] = char(0x04);
+        wav.append(QByteArray(1000, '\0'));
+        QBuffer input(&wav);
+        QVERIFY(input.open(QIODevice::ReadOnly));
+        const auto duration = WavHeader::readPcmDurationMs(input);
+        QVERIFY(duration.has_value());
+        QCOMPARE(*duration, qint64(1000));
+    }
+
+    void rejectsTruncatedAndInvalidPcm()
+    {
+        QByteArray wav = WavHeader::makePcmHeader(2, 44100, 16, 176400);
+        QBuffer input(&wav);
+        QVERIFY(input.open(QIODevice::ReadOnly));
+        QVERIFY(!WavHeader::readPcmDurationMs(input).has_value());
+        wav.append(QByteArray(176400, '\0'));
+        wav[32] = 0;
+        QVERIFY(!WavHeader::readPcmDurationMs(input).has_value());
+    }
+
+    void zeroDurationIsKnown()
+    {
+        QByteArray wav = WavHeader::makePcmHeader(2, 44100, 16, 0);
+        QBuffer input(&wav);
+        QVERIFY(input.open(QIODevice::ReadOnly));
+        const auto duration = WavHeader::readPcmDurationMs(input);
+        QVERIFY(duration.has_value());
+        QCOMPARE(*duration, qint64(0));
     }
 
     void rejectsRiffSizeOverflow()
