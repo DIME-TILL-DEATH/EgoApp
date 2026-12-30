@@ -13,6 +13,7 @@ Rectangle {
 
     implicitHeight: 80
     implicitWidth: 240
+    Layout.minimumWidth: implicitWidth
 
     property alias label: _label.text
     property alias trackLabel: _trackLabel.text

@@ -2,14 +2,17 @@
 
 > Current repository state and immediate next action. Repository rules live in `AGENTS.md`; approved future work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-26  
+**Updated:** 2026-12-30  
 **Integration branch:** `dev`
 
 ## Current state
 
-Beta testing of version 1.2.1 is in progress. The active fix branch separates editor volume controls from neighboring content and keeps the volume-control tour highlight clear of adjacent editor elements.
+Beta testing targets version 1.2.3. The monitoring topic branch supports independent Stereo/Dual Mono settings for both tracks in Playlist and SONGS and exposes them in both main menu implementations.
 
 ## Next action
+
+Review the two-track monitoring topic branch, including CI, independent per-source and per-track persistence, menu synchronization, real audio output and the two-, three- and four-fader layouts at the minimum window size in both editors. Check switching modes during playback and after restarting the application. In particular, drag the central splitter to both limits, switch MEDIA/SONGS and enable each Dual Mono mode at the minimum window width; confirm the neighboring editor remains unobstructed and Library-to-Playlist drag-and-drop still works.
+
 
 For active-playlist duration, verify cold/warm SD access, incomplete media, switching/editing during calculation, and the summary row at minimum window size. Check combined integration CI and formatting/translation generation.
 

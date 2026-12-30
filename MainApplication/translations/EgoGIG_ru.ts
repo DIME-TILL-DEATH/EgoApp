@@ -229,6 +229,26 @@ Version: %1
         <source>What’s new</source>
         <translation>Что нового</translation>
     </message>
+    <message>
+        <source>Audio monitoring</source>
+        <translation>Мониторинг звука</translation>
+    </message>
+    <message>
+        <source>Playlist: T1 — Dual Mono</source>
+        <translation>Плейлист: T1 — двойное моно</translation>
+    </message>
+    <message>
+        <source>Playlist: T2 — Dual Mono</source>
+        <translation>Плейлист: T2 — двойное моно</translation>
+    </message>
+    <message>
+        <source>SONGS: T1 — Dual Mono</source>
+        <translation>SONGS: T1 — двойное моно</translation>
+    </message>
+    <message>
+        <source>SONGS: T2 — Dual Mono</source>
+        <translation>SONGS: T2 — двойное моно</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -1584,6 +1604,26 @@ Version: %1
 Версия: %1
 © %2</translation>
         </message>
+    <message>
+        <source>Audio monitoring</source>
+        <translation>Мониторинг звука</translation>
+    </message>
+    <message>
+        <source>Playlist: T1 — Dual Mono</source>
+        <translation>Плейлист: T1 — двойное моно</translation>
+    </message>
+    <message>
+        <source>Playlist: T2 — Dual Mono</source>
+        <translation>Плейлист: T2 — двойное моно</translation>
+    </message>
+    <message>
+        <source>SONGS: T1 — Dual Mono</source>
+        <translation>SONGS: T1 — двойное моно</translation>
+    </message>
+    <message>
+        <source>SONGS: T2 — Dual Mono</source>
+        <translation>SONGS: T2 — двойное моно</translation>
+    </message>
     </context>
     <context>
         <name>MediaManager</name>
@@ -1687,6 +1727,21 @@ Version: %1
         <message>
             <source>Could not save the application language preference</source>
             <translation>Не удалось сохранить выбранный язык приложения</translation>
+        </message>
+    </context>
+    <context>
+        <name>TrackVolumeControl</name>
+        <message>
+            <source>Track %1 monitoring mode</source>
+            <translation>Режим мониторинга трека %1</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Стерео</translation>
+        </message>
+        <message>
+            <source>Dual Mono</source>
+            <translation>Двойное моно</translation>
         </message>
     </context>
 </TS>

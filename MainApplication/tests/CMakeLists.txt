@@ -144,18 +144,22 @@ ${CMAKE_CURRENT_SOURCE_DIR}/soundcore_tests.cpp
             ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists
     )
 
+    target_compile_definitions(soundcore_tests
+        PRIVATE TRACK2_MONITORING_TEST_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml/Track2MonitoringHarness.qml"
+    )
     target_link_libraries(soundcore_tests
         PRIVATE
             Qt6::Core
             Qt6::Gui
             Qt6::Widgets
             Qt6::Qml
+            Qt6::Quick
             Qt6::Multimedia
             Qt6::Test
     )
 
     add_test(NAME soundcore_tests COMMAND soundcore_tests)
-    set_tests_properties(soundcore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(soundcore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Fusion")
 
     add_executable(sdcontentmodel_tests
 ${CMAKE_CURRENT_SOURCE_DIR}/sdcontentmodel_tests.cpp

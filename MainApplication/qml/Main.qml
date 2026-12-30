@@ -63,13 +63,20 @@ ApplicationWindow {
     width: Math.max(minimumWidth, Math.round(Screen.desktopAvailableWidth * 0.75))
     height: Math.max(minimumHeight, Math.round(Screen.desktopAvailableHeight * 0.75))
 
-    minimumWidth: 960
+    minimumWidth: Math.max(960, Math.ceil(_contentLayout.Layout.minimumWidth + 2 * _contentLayout.anchors.margins))
     minimumHeight: 400
+
+    onMinimumWidthChanged: {
+        if (visible && visibility === Window.Windowed && width < minimumWidth)
+            width = minimumWidth;
+    }
 
     visible: false
 
     Component.onCompleted: {
         UiCore.initialize();
+        if (width < minimumWidth)
+            width = minimumWidth;
         _mainWindow.show();
         showStartupNotices();
         startupReady = true;
@@ -223,9 +230,10 @@ ApplicationWindow {
             orientation: Qt.Horizontal
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumWidth: 780
+            readonly property real dividerWidth: 5
+            Layout.minimumWidth: _playlistManagerView.minimumEditorWidth + _mediaManager.minimumEditorWidth + dividerWidth
             handle: Rectangle {
-                implicitWidth: 5
+                implicitWidth: _editorLayout.dividerWidth
                 color: SplitHandle.pressed ? palette.highlight : (SplitHandle.hovered ? palette.dark : palette.mid)
             }
 
@@ -233,7 +241,7 @@ ApplicationWindow {
                 id: _playlistManagerView
                 objectName: "playlistManagerView"
                 enabled: !UiCore.workspaceSelectionRequired
-                SplitView.minimumWidth: 360
+                SplitView.minimumWidth: _playlistManagerView.minimumEditorWidth
                 SplitView.preferredWidth: _mainWindow.width * 0.42
             }
 
@@ -253,7 +261,7 @@ ApplicationWindow {
                 id: _mediaManager
                 objectName: "mediaManager"
                 enabled: !UiCore.workspaceSelectionRequired
-                SplitView.minimumWidth: 370
+                SplitView.minimumWidth: _mediaManager.minimumEditorWidth
                 SplitView.fillWidth: true
                 playlistSelectedRow: _playlistManagerView.selectedRow
                 playlistHasSelectedSong: _playlistManagerView.hasSelectedSong

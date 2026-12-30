@@ -5,10 +5,28 @@
 
 #include <QFileInfo>
 #include <QDir>
+#include <cmath>
 #include <utility>
 
 namespace
 {
+float normalizedMonitorGain(float value)
+{
+    return std::isfinite(value) ? qBound(0.0f, value, 1.0f) : 0.0f;
+}
+
+TrackMixSettings readTrackMixSettings(const QSettings &settings, const QString &prefix)
+{
+    TrackMixSettings result;
+    result.mode = settings.value(prefix + QStringLiteral("DualMono"), false).toBool() ? TrackMixMode::DualMono
+                                                                                     : TrackMixMode::Stereo;
+    result.leftVolume = normalizedMonitorGain(settings.value(prefix + QStringLiteral("MonoLeftVolume"), 1.0).toFloat());
+    result.rightVolume = normalizedMonitorGain(settings.value(prefix + QStringLiteral("MonoRightVolume"), 1.0).toFloat());
+    result.leftMuted = settings.value(prefix + QStringLiteral("MonoLeftMuted"), false).toBool();
+    result.rightMuted = settings.value(prefix + QStringLiteral("MonoRightMuted"), false).toBool();
+    return result;
+}
+
 struct PlaylistPlaybackRequest
 {
     const PlaylistModel *model { nullptr };
@@ -119,6 +137,13 @@ SoundCore::SoundCore(std::unique_ptr<AudioOutput> audioOutput, QObject *parent)
     m_sdTrackMuted = m_settings.value("sdTrackMuted", false).toBool();
     m_libraryTrack1Muted = m_settings.value("libraryTrack1Muted", false).toBool();
     m_libraryTrack2Muted = m_settings.value("libraryTrack2Muted", false).toBool();
+
+    m_egoTrack1MixSettings = readTrackMixSettings(m_settings, QStringLiteral("track1"));
+    m_egoTrack2MixSettings = readTrackMixSettings(m_settings, QStringLiteral("track2"));
+    m_libraryTrack1MixSettings = readTrackMixSettings(m_settings, QStringLiteral("libraryTrack1"));
+    m_libraryTrack2MixSettings = readTrackMixSettings(m_settings, QStringLiteral("libraryTrack2"));
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
 
     m_soundPlayer.setTracksVolume(SoundPlayer::PlayEgo, m_track1Volume, m_track2Volume);
     m_soundPlayer.setTracksEn(SoundPlayer::PlayEgo, m_track1LEnabled, m_track1REnabled, m_track2LEnabled,
@@ -495,6 +520,342 @@ bool SoundCore::sdPlaybackActive() const
 bool SoundCore::libraryPlaybackActive() const
 {
     return m_soundPlayer.state() == SoundPlayer::PlayLibrary;
+}
+
+void SoundCore::applyTrackMixSettings(SoundPlayer::State mode)
+{
+    if (mode == SoundPlayer::PlayEgo)
+        m_soundPlayer.setTrackMixSettings(mode, m_egoTrack1MixSettings, m_egoTrack2MixSettings);
+    else if (mode == SoundPlayer::PlayLibrary)
+        m_soundPlayer.setTrackMixSettings(mode, m_libraryTrack1MixSettings, m_libraryTrack2MixSettings);
+}
+
+bool SoundCore::track1DualMono() const
+{
+    return m_egoTrack1MixSettings.mode == TrackMixMode::DualMono;
+}
+
+void SoundCore::setTrack1DualMono(bool value)
+{
+    if (track1DualMono() == value)
+        return;
+
+    m_egoTrack1MixSettings.mode = value ? TrackMixMode::DualMono : TrackMixMode::Stereo;
+    m_settings.setValue("track1DualMono", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track1MixSettingsChanged();
+}
+
+float SoundCore::track1MonoLeftVolume() const
+{
+    return m_egoTrack1MixSettings.leftVolume;
+}
+
+void SoundCore::setTrack1MonoLeftVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (track1MonoLeftVolume() == value)
+        return;
+
+    m_egoTrack1MixSettings.leftVolume = value;
+    m_settings.setValue("track1MonoLeftVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track1MixSettingsChanged();
+}
+
+float SoundCore::track1MonoRightVolume() const
+{
+    return m_egoTrack1MixSettings.rightVolume;
+}
+
+void SoundCore::setTrack1MonoRightVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (track1MonoRightVolume() == value)
+        return;
+
+    m_egoTrack1MixSettings.rightVolume = value;
+    m_settings.setValue("track1MonoRightVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track1MixSettingsChanged();
+}
+
+bool SoundCore::track1MonoLeftMuted() const
+{
+    return m_egoTrack1MixSettings.leftMuted;
+}
+
+void SoundCore::setTrack1MonoLeftMuted(bool value)
+{
+    if (track1MonoLeftMuted() == value)
+        return;
+
+    m_egoTrack1MixSettings.leftMuted = value;
+    m_settings.setValue("track1MonoLeftMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track1MixSettingsChanged();
+}
+
+bool SoundCore::track1MonoRightMuted() const
+{
+    return m_egoTrack1MixSettings.rightMuted;
+}
+
+void SoundCore::setTrack1MonoRightMuted(bool value)
+{
+    if (track1MonoRightMuted() == value)
+        return;
+
+    m_egoTrack1MixSettings.rightMuted = value;
+    m_settings.setValue("track1MonoRightMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track1MixSettingsChanged();
+}
+
+bool SoundCore::track2DualMono() const
+{
+    return m_egoTrack2MixSettings.mode == TrackMixMode::DualMono;
+}
+
+void SoundCore::setTrack2DualMono(bool value)
+{
+    if (track2DualMono() == value)
+        return;
+
+    m_egoTrack2MixSettings.mode = value ? TrackMixMode::DualMono : TrackMixMode::Stereo;
+    m_settings.setValue("track2DualMono", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track2MixSettingsChanged();
+}
+
+float SoundCore::track2MonoLeftVolume() const
+{
+    return m_egoTrack2MixSettings.leftVolume;
+}
+
+void SoundCore::setTrack2MonoLeftVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (track2MonoLeftVolume() == value)
+        return;
+
+    m_egoTrack2MixSettings.leftVolume = value;
+    m_settings.setValue("track2MonoLeftVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track2MixSettingsChanged();
+}
+
+float SoundCore::track2MonoRightVolume() const
+{
+    return m_egoTrack2MixSettings.rightVolume;
+}
+
+void SoundCore::setTrack2MonoRightVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (track2MonoRightVolume() == value)
+        return;
+
+    m_egoTrack2MixSettings.rightVolume = value;
+    m_settings.setValue("track2MonoRightVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track2MixSettingsChanged();
+}
+
+bool SoundCore::track2MonoLeftMuted() const
+{
+    return m_egoTrack2MixSettings.leftMuted;
+}
+
+void SoundCore::setTrack2MonoLeftMuted(bool value)
+{
+    if (track2MonoLeftMuted() == value)
+        return;
+
+    m_egoTrack2MixSettings.leftMuted = value;
+    m_settings.setValue("track2MonoLeftMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track2MixSettingsChanged();
+}
+
+bool SoundCore::track2MonoRightMuted() const
+{
+    return m_egoTrack2MixSettings.rightMuted;
+}
+
+void SoundCore::setTrack2MonoRightMuted(bool value)
+{
+    if (track2MonoRightMuted() == value)
+        return;
+
+    m_egoTrack2MixSettings.rightMuted = value;
+    m_settings.setValue("track2MonoRightMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayEgo);
+    emit track2MixSettingsChanged();
+}
+
+bool SoundCore::libraryTrack1DualMono() const
+{
+    return m_libraryTrack1MixSettings.mode == TrackMixMode::DualMono;
+}
+
+void SoundCore::setLibraryTrack1DualMono(bool value)
+{
+    if (libraryTrack1DualMono() == value)
+        return;
+
+    m_libraryTrack1MixSettings.mode = value ? TrackMixMode::DualMono : TrackMixMode::Stereo;
+    m_settings.setValue("libraryTrack1DualMono", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack1MixSettingsChanged();
+}
+
+float SoundCore::libraryTrack1MonoLeftVolume() const
+{
+    return m_libraryTrack1MixSettings.leftVolume;
+}
+
+void SoundCore::setLibraryTrack1MonoLeftVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (libraryTrack1MonoLeftVolume() == value)
+        return;
+
+    m_libraryTrack1MixSettings.leftVolume = value;
+    m_settings.setValue("libraryTrack1MonoLeftVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack1MixSettingsChanged();
+}
+
+float SoundCore::libraryTrack1MonoRightVolume() const
+{
+    return m_libraryTrack1MixSettings.rightVolume;
+}
+
+void SoundCore::setLibraryTrack1MonoRightVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (libraryTrack1MonoRightVolume() == value)
+        return;
+
+    m_libraryTrack1MixSettings.rightVolume = value;
+    m_settings.setValue("libraryTrack1MonoRightVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack1MixSettingsChanged();
+}
+
+bool SoundCore::libraryTrack1MonoLeftMuted() const
+{
+    return m_libraryTrack1MixSettings.leftMuted;
+}
+
+void SoundCore::setLibraryTrack1MonoLeftMuted(bool value)
+{
+    if (libraryTrack1MonoLeftMuted() == value)
+        return;
+
+    m_libraryTrack1MixSettings.leftMuted = value;
+    m_settings.setValue("libraryTrack1MonoLeftMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack1MixSettingsChanged();
+}
+
+bool SoundCore::libraryTrack1MonoRightMuted() const
+{
+    return m_libraryTrack1MixSettings.rightMuted;
+}
+
+void SoundCore::setLibraryTrack1MonoRightMuted(bool value)
+{
+    if (libraryTrack1MonoRightMuted() == value)
+        return;
+
+    m_libraryTrack1MixSettings.rightMuted = value;
+    m_settings.setValue("libraryTrack1MonoRightMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack1MixSettingsChanged();
+}
+
+bool SoundCore::libraryTrack2DualMono() const
+{
+    return m_libraryTrack2MixSettings.mode == TrackMixMode::DualMono;
+}
+
+void SoundCore::setLibraryTrack2DualMono(bool value)
+{
+    if (libraryTrack2DualMono() == value)
+        return;
+
+    m_libraryTrack2MixSettings.mode = value ? TrackMixMode::DualMono : TrackMixMode::Stereo;
+    m_settings.setValue("libraryTrack2DualMono", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack2MixSettingsChanged();
+}
+
+float SoundCore::libraryTrack2MonoLeftVolume() const
+{
+    return m_libraryTrack2MixSettings.leftVolume;
+}
+
+void SoundCore::setLibraryTrack2MonoLeftVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (libraryTrack2MonoLeftVolume() == value)
+        return;
+
+    m_libraryTrack2MixSettings.leftVolume = value;
+    m_settings.setValue("libraryTrack2MonoLeftVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack2MixSettingsChanged();
+}
+
+float SoundCore::libraryTrack2MonoRightVolume() const
+{
+    return m_libraryTrack2MixSettings.rightVolume;
+}
+
+void SoundCore::setLibraryTrack2MonoRightVolume(float value)
+{
+    value = normalizedMonitorGain(value);
+    if (libraryTrack2MonoRightVolume() == value)
+        return;
+
+    m_libraryTrack2MixSettings.rightVolume = value;
+    m_settings.setValue("libraryTrack2MonoRightVolume", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack2MixSettingsChanged();
+}
+
+bool SoundCore::libraryTrack2MonoLeftMuted() const
+{
+    return m_libraryTrack2MixSettings.leftMuted;
+}
+
+void SoundCore::setLibraryTrack2MonoLeftMuted(bool value)
+{
+    if (libraryTrack2MonoLeftMuted() == value)
+        return;
+
+    m_libraryTrack2MixSettings.leftMuted = value;
+    m_settings.setValue("libraryTrack2MonoLeftMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack2MixSettingsChanged();
+}
+
+bool SoundCore::libraryTrack2MonoRightMuted() const
+{
+    return m_libraryTrack2MixSettings.rightMuted;
+}
+
+void SoundCore::setLibraryTrack2MonoRightMuted(bool value)
+{
+    if (libraryTrack2MonoRightMuted() == value)
+        return;
+
+    m_libraryTrack2MixSettings.rightMuted = value;
+    m_settings.setValue("libraryTrack2MonoRightMuted", value);
+    applyTrackMixSettings(SoundPlayer::PlayLibrary);
+    emit libraryTrack2MixSettingsChanged();
 }
 
 float SoundCore::track1Volume() const

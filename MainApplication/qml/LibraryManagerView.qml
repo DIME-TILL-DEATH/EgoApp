@@ -6,6 +6,8 @@ import QtQuick.Dialogs
 Item {
     id: _root
 
+    readonly property real minimumEditorWidth: Math.ceil(_track1VolumeControl.implicitWidth + _track2VolumeControl.implicitWidth + 2 * AppGlobals.defaultEdgeInset + _libraryContent.Layout.minimumWidth)
+
     property var navigationController: null
     property int playlistSelectedRow: -1
     property bool playlistHasSelectedSong: false
@@ -151,13 +153,22 @@ Item {
         return UiCore.libraryManager.proxyModel.selectedTopLevelPaths(_selectionModel.selectedIndexes);
     }
 
-    VolumeControl {
+    TrackVolumeControl {
         id: _track1VolumeControl
         anchors.right: _track2VolumeControl.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T1"
+        trackNumber: 1
+        dualMono: SoundCore.libraryTrack1DualMono
+        monoLeftVolume: SoundCore.libraryTrack1MonoLeftVolume
+        monoRightVolume: SoundCore.libraryTrack1MonoRightVolume
+        monoLeftMuted: SoundCore.libraryTrack1MonoLeftMuted
+        monoRightMuted: SoundCore.libraryTrack1MonoRightMuted
+        onMixModeRequested: value => SoundCore.libraryTrack1DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.libraryTrack1MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.libraryTrack1MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.libraryTrack1MonoLeftMuted = !SoundCore.libraryTrack1MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.libraryTrack1MonoRightMuted = !SoundCore.libraryTrack1MonoRightMuted
         value: SoundCore.libraryTrack1Volume
         muted: SoundCore.libraryTrack1Muted
         leftEnabled: SoundCore.libraryTrack1LEnabled
@@ -168,14 +179,23 @@ Item {
         onRightMuteChanged: value => SoundCore.libraryTrack1REnabled = value
     }
 
-    VolumeControl {
+    TrackVolumeControl {
         id: _track2VolumeControl
         anchors.right: parent.right
         anchors.rightMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T2"
+        trackNumber: 2
+        dualMono: SoundCore.libraryTrack2DualMono
+        monoLeftVolume: SoundCore.libraryTrack2MonoLeftVolume
+        monoRightVolume: SoundCore.libraryTrack2MonoRightVolume
+        monoLeftMuted: SoundCore.libraryTrack2MonoLeftMuted
+        monoRightMuted: SoundCore.libraryTrack2MonoRightMuted
+        onMixModeRequested: value => SoundCore.libraryTrack2DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.libraryTrack2MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.libraryTrack2MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.libraryTrack2MonoLeftMuted = !SoundCore.libraryTrack2MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.libraryTrack2MonoRightMuted = !SoundCore.libraryTrack2MonoRightMuted
         value: SoundCore.libraryTrack2Volume
         muted: SoundCore.libraryTrack2Muted
         leftEnabled: SoundCore.libraryTrack2LEnabled
@@ -187,6 +207,8 @@ Item {
     }
 
     RowLayout {
+        id: _libraryContent
+        clip: true
         anchors.left: parent.left
         anchors.right: _track1VolumeControl.left
         anchors.rightMargin: AppGlobals.defaultEdgeInset
@@ -229,6 +251,7 @@ Item {
                 Layout.preferredHeight: 30
                 TextField {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 70
                     placeholderText: qsTr("Filter")
                     onTextEdited: UiCore.libraryManager.proxyModel.filterString = text
                 }
@@ -424,11 +447,13 @@ Item {
                 Button {
                     text: qsTr("ADD FOLDER")
                     Layout.fillWidth: true
+                    Layout.minimumWidth: implicitWidth
                     onClicked: _folderNameDialog.open()
                 }
                 Button {
                     text: qsTr("RENAME")
                     Layout.fillWidth: true
+                    Layout.minimumWidth: implicitWidth
                     enabled: selectedItemCount === 1
                     onClicked: {
                         var index = _selectionModel.currentIndex;
@@ -441,6 +466,7 @@ Item {
                 Button {
                     text: qsTr("DELETE")
                     Layout.fillWidth: true
+                    Layout.minimumWidth: implicitWidth
                     enabled: selectedEntryCount > 0
                     onClicked: _deleteDialog.open()
                 }

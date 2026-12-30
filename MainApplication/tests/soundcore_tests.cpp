@@ -3,10 +3,15 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickView>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 #include <QTemporaryDir>
+#include <QtEndian>
 #include <QtTest>
 #include <memory>
 #include <utility>
@@ -43,7 +48,9 @@ public:
 
     void setError(QAudio::Error error) { m_error = error; }
 
-    qint64 consume(qint64 bytes) { return m_source ? m_source->read(bytes).size() : 0; }
+    QByteArray consumePcm(qint64 bytes) { return m_source ? m_source->read(bytes) : QByteArray {}; }
+
+    qint64 consume(qint64 bytes) { return consumePcm(bytes).size(); }
 
     void simulateState(QtAudio::State state) { setState(state); }
 
@@ -66,7 +73,7 @@ class SoundCoreTests final : public QObject
 {
     Q_OBJECT
 private:
-    static bool writeWave(const QString &path, int durationMs = 3000)
+    static bool writeWave(const QString &path, int durationMs = 3000, qint16 left = 0, qint16 right = 0)
     {
         constexpr quint32 sampleRate = 44100;
         constexpr quint16 channels = 2;
@@ -88,8 +95,16 @@ private:
         stream << dataSize;
         if (stream.status() != QDataStream::Ok)
             return false;
-        return file.write(QByteArray(static_cast<qsizetype>(dataSize), '\0')) == static_cast<qint64>(dataSize)
-                && file.flush();
+        QByteArray data(static_cast<qsizetype>(dataSize), '\0');
+        if (left != 0 || right != 0)
+        {
+            for (qsizetype offset = 0; offset + bytesPerFrame <= data.size(); offset += bytesPerFrame)
+            {
+                qToLittleEndian(left, data.data() + offset);
+                qToLittleEndian(right, data.data() + offset + sizeof(qint16));
+            }
+        }
+        return file.write(data) == static_cast<qint64>(dataSize) && file.flush();
     }
 
     static Song makeSong(const QString &track1, const QString &track2 = {})
@@ -326,6 +341,34 @@ private slots:
             core.setTrack2Volume(0.35f);
             core.setLibraryTrack1Volume(0.75f);
             core.setLibraryTrack2Volume(0.85f);
+            QVERIFY(!core.track1DualMono());
+            QVERIFY(!core.libraryTrack1DualMono());
+            core.setTrack1DualMono(true);
+            core.setTrack1MonoLeftVolume(0.375f);
+            core.setTrack1MonoRightVolume(0.625f);
+            core.setTrack1MonoRightMuted(true);
+            core.setLibraryTrack1DualMono(true);
+            core.setLibraryTrack1MonoLeftVolume(0.125f);
+            core.setLibraryTrack1MonoRightVolume(0.875f);
+            core.setLibraryTrack1MonoLeftMuted(true);
+            core.setTrack1DualMono(false);
+            QVERIFY(core.libraryTrack1DualMono());
+            core.setTrack1DualMono(true);
+            QCOMPARE(core.track1Volume(), 0.25f);
+            QVERIFY(!core.track2DualMono());
+            QVERIFY(!core.libraryTrack2DualMono());
+            core.setTrack2DualMono(true);
+            core.setTrack2MonoLeftVolume(0.25f);
+            core.setTrack2MonoRightVolume(0.5f);
+            core.setTrack2MonoLeftMuted(true);
+            core.setLibraryTrack2DualMono(true);
+            core.setLibraryTrack2MonoLeftVolume(0.75f);
+            core.setLibraryTrack2MonoRightVolume(0.125f);
+            core.setLibraryTrack2MonoRightMuted(true);
+            core.setLibraryTrack2DualMono(false);
+            core.setTrack2DualMono(false);
+            QCOMPARE(core.track2Volume(), 0.35f);
+            core.setTrack2DualMono(true);
             core.setLibraryTrack1Muted(true);
             core.setLibraryTrack2Muted(false);
             core.setLibraryTrack1LEnabled(false);
@@ -340,6 +383,26 @@ private slots:
             QCOMPARE(restored.track2Volume(), 0.35f);
             QCOMPARE(restored.libraryTrack1Volume(), 0.75f);
             QCOMPARE(restored.libraryTrack2Volume(), 0.85f);
+            QVERIFY(restored.track1DualMono());
+            QVERIFY(restored.libraryTrack1DualMono());
+            QCOMPARE(restored.track1MonoLeftVolume(), 0.375f);
+            QCOMPARE(restored.track1MonoRightVolume(), 0.625f);
+            QVERIFY(!restored.track1MonoLeftMuted());
+            QVERIFY(restored.track1MonoRightMuted());
+            QCOMPARE(restored.libraryTrack1MonoLeftVolume(), 0.125f);
+            QCOMPARE(restored.libraryTrack1MonoRightVolume(), 0.875f);
+            QVERIFY(restored.libraryTrack1MonoLeftMuted());
+            QVERIFY(!restored.libraryTrack1MonoRightMuted());
+            QVERIFY(restored.track2DualMono());
+            QVERIFY(!restored.libraryTrack2DualMono());
+            QCOMPARE(restored.track2MonoLeftVolume(), 0.25f);
+            QCOMPARE(restored.track2MonoRightVolume(), 0.5f);
+            QVERIFY(restored.track2MonoLeftMuted());
+            QVERIFY(!restored.track2MonoRightMuted());
+            QCOMPARE(restored.libraryTrack2MonoLeftVolume(), 0.75f);
+            QCOMPARE(restored.libraryTrack2MonoRightVolume(), 0.125f);
+            QVERIFY(!restored.libraryTrack2MonoLeftMuted());
+            QVERIFY(restored.libraryTrack2MonoRightMuted());
             QVERIFY(restored.libraryTrack1Muted());
             QVERIFY(!restored.libraryTrack2Muted());
             QVERIFY(!restored.libraryTrack1LEnabled());
@@ -350,6 +413,159 @@ private slots:
 
         QCoreApplication::setOrganizationName(organization);
         QCoreApplication::setApplicationName(application);
+    }
+
+    void trackModeMenusUpdateMonitoringSettings()
+    {
+        const QString organization = QCoreApplication::organizationName();
+        const QString application = QCoreApplication::applicationName();
+        const auto restoreNames = qScopeGuard([&]()
+                                             {
+                                                 QCoreApplication::setOrganizationName(organization);
+                                                 QCoreApplication::setApplicationName(application);
+                                             });
+        QCoreApplication::setOrganizationName(QStringLiteral("EgoAppSoundCoreTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("TrackTwoMonitoringUi"));
+        QSettings settings;
+        settings.clear();
+
+        SoundCore core(std::make_unique<FakeAudioOutput>());
+        QQuickView view;
+        view.rootContext()->setContextProperty(QStringLiteral("monitoringCore"), &core);
+        view.setSource(QUrl::fromLocalFile(QStringLiteral(TRACK2_MONITORING_TEST_QML)));
+        QCOMPARE(view.status(), QQuickView::Ready);
+        view.show();
+        view.requestActivate();
+        QTRY_VERIFY(view.isVisible());
+
+        const auto click = [](QQuickItem *item)
+        {
+            const QPoint position = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+            QTest::mouseClick(item->window(), Qt::LeftButton, Qt::NoModifier, position);
+        };
+        auto *modeButton = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track2MonitoringModeButton"));
+        QVERIFY(modeButton);
+        QVERIFY(!core.track2DualMono());
+
+        click(modeButton);
+        auto *dualMono = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track2DualMonoMenuItem"));
+        QVERIFY(dualMono);
+        QTRY_VERIFY(dualMono->isVisible() && dualMono->window());
+        click(dualMono);
+        QTRY_VERIFY(core.track2DualMono());
+        QVERIFY(!core.libraryTrack2DualMono());
+
+        QTRY_VERIFY(!dualMono->isVisible());
+        click(modeButton);
+        auto *stereo = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track2StereoMenuItem"));
+        QVERIFY(stereo);
+        QTRY_VERIFY(stereo->isVisible() && stereo->window());
+        click(stereo);
+        QTRY_VERIFY(!core.track2DualMono());
+
+        auto *track1Button = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track1MonitoringModeButton"));
+        QVERIFY(track1Button);
+        QVERIFY(!core.track1DualMono());
+        QTRY_VERIFY(!stereo->isVisible());
+        click(track1Button);
+        auto *track1Dual = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track1DualMonoMenuItem"));
+        QVERIFY(track1Dual);
+        QTRY_VERIFY(track1Dual->isVisible() && track1Dual->window());
+        click(track1Dual);
+        QTRY_VERIFY(core.track1DualMono());
+        QVERIFY(!core.track2DualMono());
+        QVERIFY(!core.libraryTrack1DualMono());
+    }
+
+    void trackMonitoringChangesReachAudioOutputWithoutRestart()
+    {
+        const QString organization = QCoreApplication::organizationName();
+        const QString application = QCoreApplication::applicationName();
+        const auto restoreNames = qScopeGuard([&]()
+                                             {
+                                                 QCoreApplication::setOrganizationName(organization);
+                                                 QCoreApplication::setApplicationName(application);
+                                             });
+        QCoreApplication::setOrganizationName(QStringLiteral("EgoAppSoundCoreTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("TrackTwoMonitoring"));
+        QSettings settings;
+        settings.clear();
+
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        QVERIFY(QDir(workspace.path()).mkdir("SONGS"));
+        const QString track1 = workspace.filePath("SONGS/track1.wav");
+        const QString track2 = workspace.filePath("SONGS/track2.wav");
+        QVERIFY(writeWave(track1, 3000, 1024, -1024));
+        QVERIFY(writeWave(track2, 3000, 4096, 8192));
+
+        PlaylistModel playlist({ makeSong("/SONGS/track1.wav", "/SONGS/track2.wav") });
+        playlist.setWorkspacePath(workspace.path());
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundCore core(std::move(output));
+
+        core.setTrack1MonoLeftVolume(0.5f);
+        core.setTrack1MonoRightMuted(true);
+        core.setLibraryTrack1MonoLeftMuted(true);
+        core.setLibraryTrack1MonoRightVolume(0.5f);
+        core.setTrack2MonoLeftVolume(0.25f);
+        core.setTrack2MonoRightVolume(0.5f);
+        core.setLibraryTrack2Volume(0.5f);
+        core.setLibraryTrack1Muted(true);
+        core.setLibraryTrack2MonoRightMuted(true);
+
+        // A one-sample tolerance allows backend PCM conversion rounding;
+        // the mixer unit tests assert exact integer output.
+        const auto compareFrame = [fake](qint16 left, qint16 right)
+        {
+            const QByteArray frame = fake->consumePcm(4);
+            QCOMPARE(frame.size(), qsizetype(4));
+            QVERIFY(qAbs(qFromLittleEndian<qint16>(frame.constData()) - left) <= 1);
+            QVERIFY(qAbs(qFromLittleEndian<qint16>(frame.constData() + sizeof(qint16)) - right) <= 1);
+        };
+
+        core.playEgo(playlist.index(0, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 1, 5000);
+        compareFrame(5120, 7168);
+        QVERIFY(fake->consume(4096) > 0);
+        const qint64 position = core.egoTrackPosition();
+        QVERIFY(position > 0);
+
+        core.setTrack2DualMono(true);
+        QCOMPARE(fake->startCount(), 1);
+        QCOMPARE(core.egoTrackPosition(), position);
+        QVERIFY(core.egoPlaybackActive());
+        QVERIFY(!core.playbackPaused());
+        compareFrame(3584, 1536);
+
+        core.setTrack1DualMono(true);
+        QCOMPARE(fake->startCount(), 1);
+        compareFrame(2816, 2816);
+
+        core.playLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Saved song.ego"));
+        QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 2, 5000);
+        QVERIFY(core.libraryPlaybackActive());
+        compareFrame(2048, 4096);
+
+        core.setLibraryTrack2DualMono(true);
+        QCOMPARE(fake->startCount(), 2);
+        compareFrame(2048, 2048);
+
+        core.setLibraryTrack1DualMono(true);
+        QCOMPARE(fake->startCount(), 2);
+        compareFrame(1792, 1792);
+
+        core.playEgo(playlist.index(0, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 3, 5000);
+        compareFrame(2816, 2816);
+        core.setTrack1DualMono(false);
+        QCOMPARE(fake->startCount(), 3);
+        compareFrame(3584, 1536);
+
+        core.setTrack2DualMono(false);
+        QCOMPARE(fake->startCount(), 3);
+        compareFrame(5120, 7168);
     }
 
     void libraryPlaybackHasIndependentIdentityAndTogglesOnlyForTheSameSong()

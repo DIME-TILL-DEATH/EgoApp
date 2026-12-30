@@ -9,6 +9,14 @@
 - The production output adapter wraps QAudioSink and observes QMediaDevices::audioOutputsChanged; tests inject a fake AudioOutput.
 - AudioOutput exposes availability independently from sink state, separating temporary device loss from a genuine sink failure.
 
+## Track monitoring
+
+Each of the two tracks in Playlist and Library playback independently supports Stereo and Dual Mono. Stereo retains the existing per-track shared gain, mute and output-channel enables. Dual Mono treats the two source channels as independent mono signals, each with its own gain and mute, and sends their identical mix to both output channels. Each mono signal has a fixed 0.5 gain factor for per-track summing headroom; the final mix of both tracks retains signed 16-bit saturation. MEDIA routing is unchanged.
+
+SoundCore persists each source and track's mode, mono gains and mutes separately from its stereo settings in the existing QSettings storage. Stereo is the default, with mono gains initially unity and mono mutes off. SoundPlayer selects the applicable configuration for its current source without extending the playback lifecycle state enum. AudioMixer applies the configuration under its existing mutex; changing it does not restart decoding, change playback position, or modify WAV or .ego files.
+
+The shared `TrackVolumeControl` composes existing `VolumeControl` instances for either track in both editors. Stereo occupies one fader column and Dual Mono occupies two, with a mode menu and independent mute controls. In Dual Mono the output-channel checkboxes are not applicable. The editor minimum widths are derived from the control layouts, the current fader widths and the editor insets. The Interface → Audio monitoring submenu in both main menu implementations reads and changes the same SoundCore mode properties; it has no separate settings state.
+
 ## Lifecycle rules
 
 - Each DecodeStream owns one decoder session and invalidates it before retiring the decoder. Successful completion and failure are distinct terminal outcomes.

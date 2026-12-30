@@ -271,6 +271,26 @@ Version: %1
 Version: %1
 © %2</translation>
         </message>
+    <message>
+        <source>Audio monitoring</source>
+        <translation>Audio monitoring</translation>
+    </message>
+    <message>
+        <source>Playlist: T1 — Dual Mono</source>
+        <translation>Playlist: T1 — Dual Mono</translation>
+    </message>
+    <message>
+        <source>Playlist: T2 — Dual Mono</source>
+        <translation>Playlist: T2 — Dual Mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T1 — Dual Mono</source>
+        <translation>SONGS: T1 — Dual Mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T2 — Dual Mono</source>
+        <translation>SONGS: T2 — Dual Mono</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -1579,6 +1599,26 @@ Version: %1
 Version: %1
 © %2</translation>
         </message>
+    <message>
+        <source>Audio monitoring</source>
+        <translation>Audio monitoring</translation>
+    </message>
+    <message>
+        <source>Playlist: T1 — Dual Mono</source>
+        <translation>Playlist: T1 — Dual Mono</translation>
+    </message>
+    <message>
+        <source>Playlist: T2 — Dual Mono</source>
+        <translation>Playlist: T2 — Dual Mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T1 — Dual Mono</source>
+        <translation>SONGS: T1 — Dual Mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T2 — Dual Mono</source>
+        <translation>SONGS: T2 — Dual Mono</translation>
+    </message>
     </context>
     <context>
         <name>MediaManager</name>
@@ -1790,6 +1830,21 @@ Version: %1
         <message>
             <source>Could not save the application language preference</source>
             <translation>Could not save the application language preference</translation>
+        </message>
+    </context>
+    <context>
+        <name>TrackVolumeControl</name>
+        <message>
+            <source>Track %1 monitoring mode</source>
+            <translation>Track %1 monitoring mode</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Dual Mono</source>
+            <translation>Dual Mono</translation>
         </message>
     </context>
 </TS>

@@ -12,6 +12,7 @@ Rectangle {
     property alias leftEnabled: _chkBoxL.checked
     property alias rightEnabled: _chkBoxR.checked
     property alias muted: _muteButton.muted
+    property bool showChannelRouting: true
 
     signal sliderValueChanged(var value)
     signal leftMuteChanged(var state)
@@ -32,8 +33,6 @@ Rectangle {
 
             from: 0.0
             to: 1.0
-
-            value: SoundCore.track1Volume
 
             onMoved: {
                 _root.sliderValueChanged(_slider.value);
@@ -75,6 +74,7 @@ Rectangle {
                 width: parent.width / 2
 
                 text: "L"
+                visible: _root.showChannelRouting
 
                 checked: true
 
@@ -99,6 +99,7 @@ Rectangle {
                 width: parent.width / 2
 
                 text: "R"
+                visible: _root.showChannelRouting
 
                 checked: true
 
