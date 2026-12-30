@@ -7,6 +7,7 @@ import QtQuick.Dialogs as QmlDialogs
 
 Item {
     id: _root
+    readonly property real minimumEditorWidth: Math.ceil(_wavVolumeControl.width + 2 * AppGlobals.defaultEdgeInset + _mediaContent.Layout.minimumWidth)
     property alias navigationFocusItem: _treeView
     property alias wavVolumeTarget: _wavVolumeControl
     property var navigationController: null
@@ -144,6 +145,8 @@ Item {
     }
 
     ColumnLayout {
+        id: _mediaContent
+        clip: true
         anchors.left: parent.left
         anchors.right: _wavVolumeControl.left
         anchors.rightMargin: AppGlobals.defaultEdgeInset
@@ -171,8 +174,8 @@ Item {
             Button {
                 text: qsTr("Expand all")
 
-                Layout.minimumWidth: 120
-                Layout.preferredWidth: 120
+                Layout.minimumWidth: Math.max(implicitWidth, 120)
+                Layout.preferredWidth: Layout.minimumWidth
 
                 onClicked: _root.expandAllFolders()
             }
@@ -180,8 +183,8 @@ Item {
             Button {
                 text: qsTr("Collapse all")
 
-                Layout.minimumWidth: 120
-                Layout.preferredWidth: 120
+                Layout.minimumWidth: Math.max(implicitWidth, 120)
+                Layout.preferredWidth: Layout.minimumWidth
 
                 onClicked: _root.collapseAllFolders()
             }
@@ -190,13 +193,13 @@ Item {
         Item {
             id: _treeViewDropContainer
 
-            Layout.preferredWidth: parent.width
+            Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 3
 
             DropArea {
                 id: _backgroundDropArea
-                anchors.fill: parent
+                anchors.fill: _treeView
 
                 onDropped: drop => UiCore.sdContentModel.addContentToSongs(drop.urls)
 
@@ -218,9 +221,15 @@ Item {
             TreeView {
                 id: _treeView
                 anchors.fill: parent
+                anchors.rightMargin: _verticalScrollBar.width + AppGlobals.defaultEdgeInset
                 z: 1
 
                 clip: true
+                // All visible rows have a known height; avoid estimating the scroll range.
+                contentHeight: rows * AppGlobals.managerTreeRowHeight + Math.max(0, rows - 1) * rowSpacing
+                rowHeightProvider: function (row) {
+                    return AppGlobals.managerTreeRowHeight;
+                }
                 boundsBehavior: Flickable.StopAtBounds
                 rootIndex: UiCore.sdContentModel.rootIndex
 
@@ -250,6 +259,14 @@ Item {
                     _root.navigationController.activateAudioTree();
                     if (_root.navigationController.handleKey(event.key))
                         event.accepted = true;
+                }
+
+                onWidthChanged: forceLayout()
+
+                ScrollBar.vertical: ManagerTreeScrollBar {
+                    id: _verticalScrollBar
+                    parent: _treeViewDropContainer
+                    treeView: _treeView
                 }
 
                 columnWidthProvider: function (column) {
@@ -360,6 +377,7 @@ Item {
                 Layout.leftMargin: AppGlobals.defaultEdgeInset
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 onClicked: _folderNameDialog.open()
             }
@@ -368,6 +386,7 @@ Item {
                 text: qsTr("ADD WAV")
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 onClicked: _wavFileDialog.open()
             }
@@ -376,6 +395,7 @@ Item {
                 text: qsTr("ADD MIDI")
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 onClicked: _midiFileDialog.open()
             }
@@ -384,6 +404,7 @@ Item {
                 text: qsTr("DELETE")
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 enabled: _itemSelectionModel.currentIndex.valid
 

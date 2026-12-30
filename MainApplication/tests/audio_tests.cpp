@@ -265,6 +265,107 @@ private slots:
         QCOMPARE(sampleAt(result, 3), qint16(0));
     }
 
+    void dualMonoRoutesIndependentChannelsAndPreservesStereoTrack()
+    {
+        QBuffer first, second;
+        first.setData(pcm({ 100, -100, 100, -100, 100, -100, 100, -100 }));
+        second.setData(pcm({ 2000, 4000, 2000, 4000, 2000, 4000, 2000, 4000 }));
+        QVERIFY(first.open(QIODevice::ReadOnly));
+        QVERIFY(second.open(QIODevice::ReadOnly));
+        AudioMixer mixer;
+        mixer.setTracks(&first, &second);
+
+        TrackMixSettings settings;
+        settings.mode = TrackMixMode::DualMono;
+        settings.leftVolume = 0.5f;
+        settings.rightVolume = 0.125f;
+        mixer.setTrack2Settings(0.0f, false, false, true, settings);
+        QCOMPARE(mixer.read(4), pcm({ 850, 650 }));
+
+        settings.leftMuted = true;
+        mixer.setTrack2Settings(0.0f, false, false, true, settings);
+        QCOMPARE(mixer.read(4), pcm({ 350, 150 }));
+
+        settings.leftMuted = false;
+        settings.rightMuted = true;
+        mixer.setTrack2Settings(0.0f, false, false, true, settings);
+        QCOMPARE(mixer.read(4), pcm({ 600, 400 }));
+
+        settings.mode = TrackMixMode::Stereo;
+        mixer.setTrack2Settings(0.5f, true, false, false, settings);
+        QCOMPARE(mixer.read(4), pcm({ 1100, -100 }));
+        QCOMPARE(first.pos(), qint64(16));
+        QCOMPARE(second.pos(), qint64(16));
+    }
+
+    void bothTracksCanSwitchMonitoringModesIndependently()
+    {
+        QBuffer first, second;
+        first.setData(pcm({ 2000, -4000, 2000, -4000, 2000, -4000, 2000, -4000 }));
+        second.setData(pcm({ 3000, 1000, 3000, 1000, 3000, 1000, 3000, 1000 }));
+        QVERIFY(first.open(QIODevice::ReadOnly));
+        QVERIFY(second.open(QIODevice::ReadOnly));
+        AudioMixer mixer;
+        mixer.setTracks(&first, &second);
+
+        TrackMixSettings firstMode;
+        firstMode.mode = TrackMixMode::DualMono;
+        firstMode.leftVolume = 0.5f;
+        firstMode.rightMuted = true;
+        mixer.setTrack1Settings(0.0f, false, false, true, firstMode);
+        QCOMPARE(mixer.read(4), pcm({ 3500, 1500 }));
+
+        TrackMixSettings secondMode;
+        secondMode.mode = TrackMixMode::DualMono;
+        secondMode.leftMuted = true;
+        mixer.setTrack2Settings(1.0f, true, true, false, secondMode);
+        QCOMPARE(mixer.read(4), pcm({ 1000, 1000 }));
+
+        firstMode.leftMuted = true;
+        firstMode.rightMuted = false;
+        firstMode.rightVolume = 0.25f;
+        mixer.setTrack1Settings(1.0f, true, true, false, firstMode);
+        QCOMPARE(mixer.read(4), pcm({ 0, 0 }));
+
+        mixer.setTrack1Settings(0.5f, true, true, false);
+        QCOMPARE(mixer.read(4), pcm({ 1500, -1500 }));
+        QCOMPARE(first.pos(), qint64(16));
+        QCOMPARE(second.pos(), qint64(16));
+    }
+
+    void dualMonoReservesHeadroomAndClipsOnlyFinalMix()
+    {
+        QBuffer first, second;
+        first.setData(pcm({ 1000, 0, -1000, 0 }));
+        second.setData(pcm({ 32767, 32767, -32768, -32768 }));
+        QVERIFY(first.open(QIODevice::ReadOnly));
+        QVERIFY(second.open(QIODevice::ReadOnly));
+        AudioMixer mixer;
+        mixer.setTracks(&first, &second);
+        TrackMixSettings settings;
+        settings.mode = TrackMixMode::DualMono;
+        mixer.setTrack2Settings(1.0f, true, true, false, settings);
+        QCOMPARE(mixer.read(8), pcm({ 32767, 32767, -32768, -32768 }));
+    }
+
+    void dualMonoHandlesInvalidGainsAndTrackTwoOnly()
+    {
+        QBuffer second;
+        second.setData(pcm({ 2000, 4000, -2000, -4000 }));
+        QVERIFY(second.open(QIODevice::ReadOnly));
+        AudioMixer mixer;
+        mixer.setTracks(nullptr, &second);
+        TrackMixSettings settings;
+        settings.mode = TrackMixMode::DualMono;
+        settings.leftVolume = std::numeric_limits<float>::quiet_NaN();
+        settings.rightVolume = 2.0f;
+        mixer.setTrack2Settings(1.0f, true, true, false, settings);
+        QCOMPARE(mixer.read(4), pcm({ 2000, 2000 }));
+        settings.rightMuted = true;
+        mixer.setTrack2Settings(1.0f, true, true, false, settings);
+        QCOMPARE(mixer.read(4), pcm({ 0, 0 }));
+    }
+
     void seekUpdatesBothStreamsAndPosition()
     {
         const QByteArray samples(50000, '\0');

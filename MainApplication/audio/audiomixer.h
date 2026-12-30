@@ -5,6 +5,21 @@
 #include <QMutex>
 #include <QPointer>
 
+enum class TrackMixMode
+{
+    Stereo,
+    DualMono
+};
+
+struct TrackMixSettings
+{
+    TrackMixMode mode { TrackMixMode::Stereo };
+    float leftVolume { 1.0f };
+    float rightVolume { 1.0f };
+    bool leftMuted { false };
+    bool rightMuted { false };
+};
+
 class AudioMixer final : public QIODevice
 {
     Q_OBJECT
@@ -17,8 +32,10 @@ public:
     void setTrackFinished(bool track1Finished, bool track2Finished);
 
     // Per-track mixing configuration.
-    void setTrack1Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted);
-    void setTrack2Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted);
+    void setTrack1Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
+                           TrackMixSettings mixSettings = {});
+    void setTrack2Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
+                           TrackMixSettings mixSettings = {});
 
     // Stream position and availability.
     bool seekToPosition(qint64 milliseconds);
@@ -39,7 +56,11 @@ private:
         bool leftEnabled { true };
         bool rightEnabled { true };
         bool muted { false };
+        TrackMixSettings mix;
     };
+
+    static TrackSettings normalizedSettings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
+                                            TrackMixSettings mixSettings);
 
     static constexpr qint64 BytesPerFrame = 2 * sizeof(qint16);
     static constexpr qint64 SampleRate = 44100;

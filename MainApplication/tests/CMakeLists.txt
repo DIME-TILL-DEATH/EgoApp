@@ -6,17 +6,8 @@
     )
     link_libraries(WavHeader)
 
+    add_subdirectory(support)
     add_subdirectory(settings)
-
-    # Keep every UiCore test target linked to the complete production MIDI
-    # settings implementation. The controller delegates its binary operations
-    # to MidiSettingsFile, so both translation units are required together.
-    set(EGOGIG_MIDI_SETTINGS_SOURCES
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.cpp
-    )
 
     # Tests that exercise the production translator need the bundled catalogs,
     # but must generate their own resource sources instead of reusing the
@@ -44,7 +35,7 @@
 
     # Verify real Qt Quick key-event delivery to the production playlist list view.
     add_executable(playlist_keyboard_navigation_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/playlist_keyboard_navigation_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/playlist_keyboard_navigation_tests.cpp
     )
     target_compile_definitions(playlist_keyboard_navigation_tests
         PRIVATE PLAYLIST_KEYBOARD_NAVIGATION_TEST_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml/PlaylistKeyboardNavigationHarness.qml"
@@ -63,13 +54,11 @@
     )
 
     add_executable(playlist_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/playlist_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_service>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
 
     target_include_directories(playlist_tests
@@ -81,39 +70,36 @@
         PRIVATE
             Qt6::Core
             Qt6::Qml
-            Qt6::Test
+            Qt6::Concurrent Qt6::Test
     )
 
     add_test(NAME playlist_tests COMMAND playlist_tests)
 
     add_executable(songlibrary_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/songlibrary_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/songlibrary_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_song_library>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     target_include_directories(songlibrary_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
     target_link_libraries(songlibrary_tests PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME songlibrary_tests COMMAND songlibrary_tests)
 
     add_executable(librarycontentmodel_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/librarycontentmodel_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/librarycontentmodel_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_library_model>
+        $<TARGET_OBJECTS:egogig_test_song_library>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     target_include_directories(librarycontentmodel_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
     target_link_libraries(librarycontentmodel_tests PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME librarycontentmodel_tests COMMAND librarycontentmodel_tests)
 
     add_executable(librarymanager_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/librarymanager_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/librarymanager_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_library_manager>
+        $<TARGET_OBJECTS:egogig_test_library_model>
+        $<TARGET_OBJECTS:egogig_test_song_library>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     target_include_directories(librarymanager_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
     target_link_libraries(librarymanager_tests PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
@@ -121,11 +107,8 @@
 
 
     add_executable(audio_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/audio_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiooutput.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiomixer.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/decodestream.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundplayer.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/audio_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_audio>
     )
 
     target_include_directories(audio_tests
@@ -144,18 +127,14 @@
     add_test(NAME audio_tests COMMAND audio_tests)
 
     add_executable(soundcore_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/soundcore_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiooutput.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiomixer.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/decodestream.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundplayer.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundcore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/soundcore_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_audio>
+        $<TARGET_OBJECTS:egogig_test_sound_core>
+        $<TARGET_OBJECTS:egogig_test_sd_model>
+        $<TARGET_OBJECTS:egogig_test_media_import>
+        $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
 
     target_include_directories(soundcore_tests
@@ -165,24 +144,27 @@
             ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists
     )
 
+    target_compile_definitions(soundcore_tests
+        PRIVATE TRACK2_MONITORING_TEST_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml/Track2MonitoringHarness.qml"
+    )
     target_link_libraries(soundcore_tests
         PRIVATE
             Qt6::Core
             Qt6::Gui
             Qt6::Widgets
             Qt6::Qml
+            Qt6::Quick
             Qt6::Multimedia
             Qt6::Test
     )
 
     add_test(NAME soundcore_tests COMMAND soundcore_tests)
-    set_tests_properties(soundcore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(soundcore_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Fusion")
 
     add_executable(sdcontentmodel_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/sdcontentmodel_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/sdcontentmodel_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_sd_model>
+        $<TARGET_OBJECTS:egogig_test_media_import>
     )
 
     target_include_directories(sdcontentmodel_tests
@@ -204,8 +186,8 @@
     set_tests_properties(sdcontentmodel_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(externaltoollauncher_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/externaltoollauncher_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/externaltoollauncher_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_external_tool_launcher>
     )
     target_include_directories(externaltoollauncher_tests
         PRIVATE
@@ -219,8 +201,8 @@
     add_test(NAME externaltoollauncher_tests COMMAND externaltoollauncher_tests)
 
     add_executable(localizationservice_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/localizationservice_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/localizationservice_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_localization>
     )
     egogig_add_test_translation_resources(localizationservice_tests)
     target_include_directories(localizationservice_tests
@@ -235,8 +217,8 @@
     add_test(NAME localizationservice_tests COMMAND localizationservice_tests)
 
     add_executable(workspace_discovery_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/workspace_discovery_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/workspace_discovery_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_workspace_discovery>
     )
     target_include_directories(workspace_discovery_tests
         PRIVATE
@@ -250,20 +232,16 @@
     add_test(NAME workspace_discovery_tests COMMAND workspace_discovery_tests)
 
     add_executable(workspace_startup_controller_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/workspace_startup_controller_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/workspace_startup_controller_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_workspace_startup>
+        $<TARGET_OBJECTS:egogig_test_workspace_discovery>
+        $<TARGET_OBJECTS:egogig_test_workspace_coordinator>
+        $<TARGET_OBJECTS:egogig_test_sd_model>
+        $<TARGET_OBJECTS:egogig_test_media_import>
+        $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_service>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     target_include_directories(workspace_startup_controller_tests PRIVATE
         ${EGOGIG_MAINAPP_SOURCE_DIR} ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists)
@@ -273,17 +251,14 @@
     set_tests_properties(workspace_startup_controller_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(workspacecoordinator_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/workspacecoordinator_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/workspacecoordinator_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_workspace_coordinator>
+        $<TARGET_OBJECTS:egogig_test_sd_model>
+        $<TARGET_OBJECTS:egogig_test_media_import>
+        $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_service>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     target_include_directories(workspacecoordinator_tests
         PRIVATE
@@ -297,38 +272,32 @@
             Qt6::Widgets
             Qt6::Qml
             Qt6::Multimedia
-            Qt6::Test
+            Qt6::Concurrent Qt6::Test
     )
     add_test(NAME workspacecoordinator_tests COMMAND workspacecoordinator_tests)
     set_tests_properties(workspacecoordinator_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(uicore_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
-        ${EGOGIG_MIDI_SETTINGS_SOURCES}
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/uicore_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_workspace_startup>
+        $<TARGET_OBJECTS:egogig_test_ui_core>
+        $<TARGET_OBJECTS:egogig_test_midi_file>
+        $<TARGET_OBJECTS:egogig_test_midi_controller>
+        $<TARGET_OBJECTS:egogig_test_ui_adapters>
+        $<TARGET_OBJECTS:egogig_test_settings_store>
+        $<TARGET_OBJECTS:egogig_test_workspace_discovery>
+        $<TARGET_OBJECTS:egogig_test_workspace_coordinator>
+        $<TARGET_OBJECTS:egogig_test_localization>
+        $<TARGET_OBJECTS:egogig_test_external_tool_launcher>
+        $<TARGET_OBJECTS:egogig_test_sd_model>
+        $<TARGET_OBJECTS:egogig_test_media_import>
+        $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_service>
+        $<TARGET_OBJECTS:egogig_test_library_manager>
+        $<TARGET_OBJECTS:egogig_test_library_model>
+        $<TARGET_OBJECTS:egogig_test_song_library>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     egogig_add_test_translation_resources(uicore_tests)
     target_include_directories(uicore_tests
@@ -348,7 +317,7 @@
     add_test(NAME uicore_tests COMMAND uicore_tests)
 
     add_executable(onboardingpolicy_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/onboardingpolicy_tests.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/onboardingpolicy_tests.cpp
         ${EGOGIG_MAINAPP_SOURCE_DIR}/onboardingpolicy.cpp
     )
     target_include_directories(onboardingpolicy_tests PRIVATE
@@ -366,32 +335,26 @@
     # Exercise UiCore with its production QSettings/filesystem adapters and
     # real workspace, playlist, and media-model collaborators.
     add_executable(workspace_application_integration_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
-        ${EGOGIG_MIDI_SETTINGS_SOURCES}
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/integration/workspace_application_integration_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_workspace_startup>
+        $<TARGET_OBJECTS:egogig_test_ui_core>
+        $<TARGET_OBJECTS:egogig_test_midi_file>
+        $<TARGET_OBJECTS:egogig_test_midi_controller>
+        $<TARGET_OBJECTS:egogig_test_ui_adapters>
+        $<TARGET_OBJECTS:egogig_test_settings_store>
+        $<TARGET_OBJECTS:egogig_test_workspace_discovery>
+        $<TARGET_OBJECTS:egogig_test_workspace_coordinator>
+        $<TARGET_OBJECTS:egogig_test_localization>
+        $<TARGET_OBJECTS:egogig_test_external_tool_launcher>
+        $<TARGET_OBJECTS:egogig_test_sd_model>
+        $<TARGET_OBJECTS:egogig_test_media_import>
+        $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_service>
+        $<TARGET_OBJECTS:egogig_test_library_manager>
+        $<TARGET_OBJECTS:egogig_test_library_model>
+        $<TARGET_OBJECTS:egogig_test_song_library>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     egogig_add_test_translation_resources(workspace_application_integration_tests)
     target_include_directories(workspace_application_integration_tests
@@ -442,32 +405,26 @@
         PROPERTIES QT_RESOURCE_ALIAS PlaylistManagerDialog.qml
     )
     add_executable(uicore_qml_integration_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacestartupcontroller.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/integration/uicore_qml_integration_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_workspace_startup>
         ${EGOGIG_MAINAPP_SOURCE_DIR}/uicore.cpp
-        ${EGOGIG_MIDI_SETTINGS_SOURCES}
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/uicoredependencies.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/settings/qtsettingsstore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacediscovery.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/workspace/workspacecoordinator.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/localizationservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoollauncher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/externaltoolplatform.cpp
+        $<TARGET_OBJECTS:egogig_test_midi_file>
+        $<TARGET_OBJECTS:egogig_test_midi_controller>
+        $<TARGET_OBJECTS:egogig_test_ui_adapters>
+        $<TARGET_OBJECTS:egogig_test_settings_store>
+        $<TARGET_OBJECTS:egogig_test_workspace_discovery>
+        $<TARGET_OBJECTS:egogig_test_workspace_coordinator>
+        $<TARGET_OBJECTS:egogig_test_localization>
+        $<TARGET_OBJECTS:egogig_test_external_tool_launcher>
         ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
+        $<TARGET_OBJECTS:egogig_test_media_import>
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistrepository.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/directorytreewatcher.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistservice.cpp
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_service>
         ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarymanager.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/librarycontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/songlibrary.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+        $<TARGET_OBJECTS:egogig_test_library_model>
+        $<TARGET_OBJECTS:egogig_test_song_library>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     egogig_add_test_translation_resources(uicore_qml_integration_tests)
     qt_add_qml_module(uicore_qml_integration_tests
@@ -508,18 +465,14 @@
     # Exercise the production WAV import -> media proxy -> SoundCore playback
     # path with isolated settings/workspace fixtures and a fake audio output.
     add_executable(media_playback_integration_tests
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/media_playback_integration_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/sdcontentmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/wavimportqueue.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/media/mediaimportservice.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiooutput.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/audiomixer.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/decodestream.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundplayer.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/audio/soundcore.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playlistmodel.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/playliststorage.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/playlists/song.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/integration/media_playback_integration_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_sd_model>
+        $<TARGET_OBJECTS:egogig_test_media_import>
+        $<TARGET_OBJECTS:egogig_test_audio>
+        $<TARGET_OBJECTS:egogig_test_sound_core>
+        $<TARGET_OBJECTS:egogig_test_playlist_model>
+        $<TARGET_OBJECTS:egogig_test_media_file_info>
+        $<TARGET_OBJECTS:egogig_test_playlist_storage>
     )
     target_include_directories(media_playback_integration_tests
         PRIVATE
@@ -545,9 +498,8 @@
     # Exercise Core's asynchronous converter lifecycle without linking the
     # legacy SoX implementation; the test resampler is a deterministic stub.
     add_executable(converter_core_tests
-        converter_core_tests.cpp
-        converter_resampler_stub.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell/core.cpp
+converter_core_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_converter_core>
     )
     target_include_directories(converter_core_tests
         PRIVATE
@@ -567,7 +519,7 @@
 
 
     add_executable(wavheader_tests
-        wavheader_tests.cpp
+wavheader_tests.cpp
     )
     target_link_libraries(wavheader_tests
         PRIVATE
@@ -579,7 +531,7 @@
 
     if(TARGET converter-lib)
         add_executable(converter_resampler_tests
-            converter_resampler_tests.cpp
+converter_resampler_tests.cpp
         )
         target_include_directories(converter_resampler_tests
             PRIVATE
@@ -607,9 +559,8 @@
     if(TARGET converter-lib)
         find_package(Qt6 REQUIRED COMPONENTS Quick Qml QuickControls2)
         add_executable(converter_qml_integration_tests
-            converter_qml_integration_tests.cpp
-            converter_resampler_stub.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../WavConverterShell/core.cpp
+converter_qml_integration_tests.cpp
+            $<TARGET_OBJECTS:egogig_test_converter_core>
         )
         target_include_directories(converter_qml_integration_tests
             PRIVATE
@@ -645,7 +596,6 @@ foreach(workspace_access_test_target IN ITEMS
         workspace_application_integration_tests
         uicore_qml_integration_tests)
     target_link_libraries(${workspace_access_test_target} PRIVATE Qt6::Concurrent)
-    target_sources(${workspace_access_test_target} PRIVATE ${EGOGIG_WORKSPACE_ACCESS_SOURCE})
     if(APPLE AND NOT IOS)
         target_link_libraries(${workspace_access_test_target} PRIVATE
             ${EGOGIG_APPKIT_FRAMEWORK}
@@ -655,17 +605,17 @@ foreach(workspace_access_test_target IN ITEMS
 endforeach()
 
     add_executable(midi_settings_file_tests
-        midi_settings_file_tests.cpp
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.h
-        ${EGOGIG_MAINAPP_SOURCE_DIR}/midi/midi_settings_file.cpp
+midi_settings_file_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_midi_file>
     )
     target_include_directories(midi_settings_file_tests PRIVATE ${EGOGIG_MAINAPP_SOURCE_DIR}/midi)
     target_link_libraries(midi_settings_file_tests PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME midi_settings_file_tests COMMAND midi_settings_file_tests)
 
     add_executable(midi_settings_tests
-        midi_settings_tests.cpp
-        ${EGOGIG_MIDI_SETTINGS_SOURCES}
+midi_settings_tests.cpp
+        $<TARGET_OBJECTS:egogig_test_midi_file>
+        $<TARGET_OBJECTS:egogig_test_midi_controller>
     )
     target_include_directories(midi_settings_tests
         PRIVATE

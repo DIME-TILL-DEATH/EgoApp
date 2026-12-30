@@ -8,6 +8,8 @@ Rectangle {
 
     color: "transparent"
 
+    readonly property real minimumEditorWidth: Math.ceil(_track1VolumeControl.implicitWidth + _track2VolumeControl.implicitWidth + 2 * AppGlobals.defaultEdgeInset + _playlistContent.Layout.minimumWidth)
+
     property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted
     property bool hasSelectedSong: UiCore.currentPlaylist !== null && _listView.currentIndex >= 0 && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
     readonly property int selectedRow: _listView.currentIndex
@@ -21,6 +23,7 @@ Rectangle {
     property real libraryDropIndicatorY: 0
     signal librarySongsDropped(var songPaths, int insertionPosition)
     signal navigationRequested
+    signal damagedPlaylistDetected(string title, string description)
     function updateLibraryDropPosition(drag) {
         if (!drag.source || drag.source.isLibraryDrag !== true || UiCore.currentPlaylist === null)
             return;
@@ -36,6 +39,14 @@ Rectangle {
             _root.libraryDropIndicatorY = item !== null ? item.y - _listView.contentY + (after ? item.height : 0) : 0;
         }
         _root.libraryDropActive = true;
+    }
+
+    function formatDuration(milliseconds) {
+        const seconds = Math.floor(milliseconds / 1000);
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor(seconds / 60) % 60;
+        const remainder = seconds % 60;
+        return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
     }
 
     function focusNavigationList() {
@@ -59,14 +70,23 @@ Rectangle {
             _cbPlayNext.checked = playlist.data(songIndex, PlaylistModel.PlayNextRole);
     }
 
-    VolumeControl {
+    TrackVolumeControl {
         id: _track1VolumeControl
         anchors.left: parent.left
         anchors.leftMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T1"
+        trackNumber: 1
+        dualMono: SoundCore.track1DualMono
+        monoLeftVolume: SoundCore.track1MonoLeftVolume
+        monoRightVolume: SoundCore.track1MonoRightVolume
+        monoLeftMuted: SoundCore.track1MonoLeftMuted
+        monoRightMuted: SoundCore.track1MonoRightMuted
+        onMixModeRequested: value => SoundCore.track1DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.track1MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.track1MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.track1MonoLeftMuted = !SoundCore.track1MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.track1MonoRightMuted = !SoundCore.track1MonoRightMuted
         value: SoundCore.track1Volume
         muted: SoundCore.track1Muted
         leftEnabled: SoundCore.track1LEnabled
@@ -77,13 +97,22 @@ Rectangle {
         onRightMuteChanged: value => SoundCore.track1REnabled = value
     }
 
-    VolumeControl {
+    TrackVolumeControl {
         id: _track2VolumeControl
         anchors.left: _track1VolumeControl.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T2"
+        trackNumber: 2
+        dualMono: SoundCore.track2DualMono
+        monoLeftVolume: SoundCore.track2MonoLeftVolume
+        monoRightVolume: SoundCore.track2MonoRightVolume
+        monoLeftMuted: SoundCore.track2MonoLeftMuted
+        monoRightMuted: SoundCore.track2MonoRightMuted
+        onMixModeRequested: value => SoundCore.track2DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.track2MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.track2MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.track2MonoLeftMuted = !SoundCore.track2MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.track2MonoRightMuted = !SoundCore.track2MonoRightMuted
         value: SoundCore.track2Volume
         muted: SoundCore.track2Muted
         leftEnabled: SoundCore.track2LEnabled
@@ -95,6 +124,8 @@ Rectangle {
     }
 
     ColumnLayout {
+        id: _playlistContent
+        clip: true
         anchors.left: _track2VolumeControl.right
         anchors.leftMargin: AppGlobals.defaultEdgeInset
         anchors.right: parent.right
@@ -134,11 +165,38 @@ Rectangle {
             Button {
                 objectName: "managePlaylistsButton"
                 text: qsTr("Manage playlists…")
-                Layout.minimumWidth: 240
-                Layout.preferredWidth: Math.max(implicitWidth, 240)
-                Layout.maximumWidth: 270
+                Layout.minimumWidth: Math.max(implicitWidth, 240)
+                Layout.preferredWidth: Layout.minimumWidth
+                Layout.maximumWidth: Math.max(implicitWidth, 270)
                 Layout.rightMargin: AppGlobals.defaultEdgeInset
                 onClicked: _playlistManager.open()
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.rightMargin: AppGlobals.defaultEdgeInset
+            visible: UiCore.currentPlaylist !== null
+
+            Label {
+                text: qsTr("Songs: %1").arg(UiCore.currentPlaylist !== null ? UiCore.currentPlaylist.songCount : 0)
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            Label {
+                text: {
+                    const playlist = UiCore.currentPlaylist;
+                    if (playlist === null)
+                        return "";
+                    if (playlist.durationState === PlaylistModel.DurationCalculating)
+                        return qsTr("Total: Calculating…");
+                    if (playlist.durationState === PlaylistModel.DurationReady)
+                        return qsTr("Total: %1").arg(_root.formatDuration(playlist.totalDurationMs));
+                    return qsTr("Total: %1").arg("—");
+                }
             }
         }
 
@@ -406,6 +464,7 @@ Rectangle {
                 id: _btnAddSong
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 text: qsTr("ADD SONG")
                 enabled: !_root.currentPlaylistCorrupted && UiCore.currentPlaylist !== null
@@ -440,6 +499,7 @@ Rectangle {
                 id: _btnDeleteSong
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 text: qsTr("DELETE SONG")
 
@@ -467,6 +527,7 @@ Rectangle {
 
             Button {
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 text: qsTr("CHECK")
                 Layout.rightMargin: AppGlobals.defaultEdgeInset
@@ -530,6 +591,7 @@ Rectangle {
 
                 readOnly: true
                 Layout.fillWidth: true
+                Layout.minimumWidth: 48
 
                 text: _listView.currentItem ? _listView.currentItem.trackT1Path : ""
                 color: _listView.currentItem && _listView.currentItem.trackT1Missing ? "red" : palette.text
@@ -582,6 +644,7 @@ Rectangle {
 
                 readOnly: true
                 Layout.fillWidth: true
+                Layout.minimumWidth: 48
 
                 text: _listView.currentItem ? _listView.currentItem.trackT2Path : ""
                 color: _listView.currentItem && _listView.currentItem.trackT2Missing ? "red" : palette.text
@@ -671,21 +734,13 @@ Rectangle {
         anchors.centerIn: Overlay.overlay
     }
 
-    QmlDialogs.MessageDialog {
-        id: _brokenPlaylistDialog
-
-        title: qsTr("Damaged playlist")
-        text: qsTr("This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed.")
-        buttons: QmlDialogs.MessageDialog.Ok
-    }
-
     Connections {
         target: UiCore
 
         function onCurrentPlaylistChanged() {
             _listView.currentIndex = -1;
             if (UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted)
-                _brokenPlaylistDialog.open();
+                _root.damagedPlaylistDetected(qsTr("Damaged playlist"), qsTr("This playlist contains invalid or unreadable .ego files or incorrect .ego numbering. Editing and playback are disabled until the playlist files are fixed."));
         }
     }
 

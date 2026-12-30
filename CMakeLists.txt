@@ -46,6 +46,19 @@ if(APPLE AND NOT IOS)
             "${EGOGIG_MIN_MACOS} is required. Use Qt 6.7.x for macOS builds "
             "(pass -DEGOGIG_SKIP_QT_OS_CHECK=ON to override at your own risk).")
     endif()
+
+    include(cmake/CheckMacOSToolchain.cmake)
+    egogig_check_macos_toolchain("${Qt6_VERSION}")
+
+    # Qt 6.7's FindWrapOpenGL adds -framework AGL even when AGL is absent
+    # (macOS SDK 26 removed it). Predefine its wrapper with OpenGL only,
+    # matching the upstream fix in Qt 6.9.3. Keep the macOS 11 Qt baseline
+    # and avoid modifying the installed Qt SDK or individual executables.
+    if(Qt6_VERSION VERSION_LESS 6.8 AND NOT TARGET WrapOpenGL::WrapOpenGL)
+        find_package(OpenGL REQUIRED)
+        add_library(WrapOpenGL::WrapOpenGL INTERFACE IMPORTED)
+        target_link_libraries(WrapOpenGL::WrapOpenGL INTERFACE OpenGL::GL)
+    endif()
 endif()
 
 option(EGOGIG_BUILD_CONVERTER "Build the standalone WavConverter application" ON)

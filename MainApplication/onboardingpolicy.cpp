@@ -17,6 +17,12 @@ bool OnboardingPolicy::completionAfterSession(bool wasCompleted, bool finished) 
     return wasCompleted || finished;
 }
 
+bool OnboardingPolicy::shouldDeferDiagnostics(bool startupReady, bool tourActive, bool changelogVisible,
+                                              bool diagnosticVisible) const
+{
+    return !startupReady || tourActive || changelogVisible || diagnosticVisible;
+}
+
 bool OnboardingPolicy::shouldDeferChangelog(bool tourActive, bool changelogEligible) const
 {
     return tourActive && changelogEligible;

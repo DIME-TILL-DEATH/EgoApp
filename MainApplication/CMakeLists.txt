@@ -1,6 +1,6 @@
 set(MY_PRODUCT_NUMBER 1)
 set(MY_PRODUCT_VERSION 2)
-set(MY_BUILD_NUMBER 1)
+set(MY_BUILD_NUMBER 3)
 set(EGOGIG_APP_VERSION "${MY_PRODUCT_NUMBER}.${MY_PRODUCT_VERSION}.${MY_BUILD_NUMBER}")
 
 if(WIN32)
@@ -174,6 +174,14 @@ target_sources(${EGOGIG_APP_TARGET}
         playlists/directorytreewatcher.cpp
         playlists/playlistservice.h
         playlists/playlistservice.cpp
+        playlists/playlistduration.h
+        playlists/playlistduration.cpp
+        playlists/playlistdurationcontroller.h
+        playlists/playlistdurationcontroller.cpp
+        media/mediapath.h
+        media/mediametadata.h
+        media/mediafileinfoprovider.h
+        media/mediafileinfoprovider.cpp
         playlists/playliststorage.h
         playlists/playliststorage.cpp
         playlists/song.h

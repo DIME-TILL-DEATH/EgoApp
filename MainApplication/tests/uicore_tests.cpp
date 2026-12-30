@@ -58,6 +58,45 @@ private:
 
 private slots:
 
+    void initializeInstallsPreferredLanguageBeforeWorkspaceValidation()
+    {
+        QTemporaryDir workspace(QDir::homePath() + QStringLiteral("/EgoAppLocalizedStartup-XXXXXX"));
+        QVERIFY(workspace.isValid());
+
+        FakeSettingsStore settings;
+        settings.values.insert(QStringLiteral("workspace_path"), workspace.path());
+        settings.values.insert(QStringLiteral("application_language"), QStringLiteral("ru"));
+        FakeLocalizationFactory factory;
+
+        class ObservedFileSystem final : public UiCoreWorkspaceFileSystem
+        {
+        public:
+            explicit ObservedFileSystem(const FakeLocalizationFactory &factory)
+                : factory(factory)
+            {
+            }
+
+            bool isDirectory(const QString &path) const override
+            {
+                ++checks;
+                localized = localized && !factory.states.isEmpty() && factory.states.first()->installed
+                        && factory.states.first()->languageCode == QStringLiteral("ru");
+                return UiCoreWorkspaceFileSystem::isDirectory(path);
+            }
+
+            const FakeLocalizationFactory &factory;
+            mutable int checks { 0 };
+            mutable bool localized { true };
+        } fileSystem(factory);
+
+        UiCore core({ settings, fileSystem, nullptr, nullptr, factory.factory() });
+        core.initialize();
+
+        QVERIFY(fileSystem.checks > 0);
+        QVERIFY(fileSystem.localized);
+        QCOMPARE(core.workspacePath(), QDir(workspace.path()).absolutePath());
+    }
+
     void initializeLeavesWorkspaceUnselectedWhenNoPreferenceExists()
     {
         FakeSettingsStore settings;
