@@ -6,7 +6,7 @@ import QtQuick.Dialogs
 Item {
     id: _root
 
-    readonly property real extraMixerWidth: _track1VolumeControl.width + _track2VolumeControl.width - 88
+    readonly property real minimumEditorWidth: Math.ceil(_track1VolumeControl.implicitWidth + _track2VolumeControl.implicitWidth + 2 * AppGlobals.defaultEdgeInset + _libraryContent.Layout.minimumWidth)
 
     property var navigationController: null
     property int playlistSelectedRow: -1
@@ -207,6 +207,8 @@ Item {
     }
 
     RowLayout {
+        id: _libraryContent
+        clip: true
         anchors.left: parent.left
         anchors.right: _track1VolumeControl.left
         anchors.rightMargin: AppGlobals.defaultEdgeInset
@@ -249,6 +251,7 @@ Item {
                 Layout.preferredHeight: 30
                 TextField {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 70
                     placeholderText: qsTr("Filter")
                     onTextEdited: UiCore.libraryManager.proxyModel.filterString = text
                 }
@@ -444,11 +447,13 @@ Item {
                 Button {
                     text: qsTr("ADD FOLDER")
                     Layout.fillWidth: true
+                    Layout.minimumWidth: implicitWidth
                     onClicked: _folderNameDialog.open()
                 }
                 Button {
                     text: qsTr("RENAME")
                     Layout.fillWidth: true
+                    Layout.minimumWidth: implicitWidth
                     enabled: selectedItemCount === 1
                     onClicked: {
                         var index = _selectionModel.currentIndex;
@@ -461,6 +466,7 @@ Item {
                 Button {
                     text: qsTr("DELETE")
                     Layout.fillWidth: true
+                    Layout.minimumWidth: implicitWidth
                     enabled: selectedEntryCount > 0
                     onClicked: _deleteDialog.open()
                 }

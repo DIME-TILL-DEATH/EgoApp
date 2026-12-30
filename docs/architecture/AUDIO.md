@@ -15,7 +15,7 @@ Each of the two tracks in Playlist and Library playback independently supports S
 
 SoundCore persists each source and track's mode, mono gains and mutes separately from its stereo settings in the existing QSettings storage. Stereo is the default, with mono gains initially unity and mono mutes off. SoundPlayer selects the applicable configuration for its current source without extending the playback lifecycle state enum. AudioMixer applies the configuration under its existing mutex; changing it does not restart decoding, change playback position, or modify WAV or .ego files.
 
-The shared `TrackVolumeControl` composes existing `VolumeControl` instances for either track in both editors. Stereo occupies one fader column and Dual Mono occupies two, with a mode menu and independent mute controls. In Dual Mono the output-channel checkboxes are not applicable. The editor minimum widths account for the additional 44 logical pixels per track. The Interface → Audio monitoring submenu in both main menu implementations reads and changes the same SoundCore mode properties; it has no separate settings state.
+The shared `TrackVolumeControl` composes existing `VolumeControl` instances for either track in both editors. Stereo occupies one fader column and Dual Mono occupies two, with a mode menu and independent mute controls. In Dual Mono the output-channel checkboxes are not applicable. The editor minimum widths are derived from the control layouts, the current fader widths and the editor insets. The Interface → Audio monitoring submenu in both main menu implementations reads and changes the same SoundCore mode properties; it has no separate settings state.
 
 ## Lifecycle rules
 

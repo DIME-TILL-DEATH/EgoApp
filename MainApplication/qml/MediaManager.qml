@@ -6,7 +6,7 @@ Item {
     id: _root
 
     property int mode: 0
-    readonly property real extraMixerWidth: mode === 1 ? _libraryManagerView.extraMixerWidth : 0
+    readonly property real minimumEditorWidth: Math.max(_modeTabs.Layout.minimumWidth + 2 * AppGlobals.defaultEdgeInset, mode === 1 ? _libraryManagerView.minimumEditorWidth : _sdManager.minimumEditorWidth)
     property int playlistSelectedRow: -1
     property bool playlistHasSelectedSong: false
     property int playlistSelectedFileNum: -1

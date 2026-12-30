@@ -8,7 +8,7 @@ Rectangle {
 
     color: "transparent"
 
-    readonly property real extraMixerWidth: _track1VolumeControl.width + _track2VolumeControl.width - 88
+    readonly property real minimumEditorWidth: Math.ceil(_track1VolumeControl.implicitWidth + _track2VolumeControl.implicitWidth + 2 * AppGlobals.defaultEdgeInset + _playlistContent.Layout.minimumWidth)
 
     property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted
     property bool hasSelectedSong: UiCore.currentPlaylist !== null && _listView.currentIndex >= 0 && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
@@ -124,6 +124,8 @@ Rectangle {
     }
 
     ColumnLayout {
+        id: _playlistContent
+        clip: true
         anchors.left: _track2VolumeControl.right
         anchors.leftMargin: AppGlobals.defaultEdgeInset
         anchors.right: parent.right
@@ -163,9 +165,9 @@ Rectangle {
             Button {
                 objectName: "managePlaylistsButton"
                 text: qsTr("Manage playlists…")
-                Layout.minimumWidth: 240
-                Layout.preferredWidth: Math.max(implicitWidth, 240)
-                Layout.maximumWidth: 270
+                Layout.minimumWidth: Math.max(implicitWidth, 240)
+                Layout.preferredWidth: Layout.minimumWidth
+                Layout.maximumWidth: Math.max(implicitWidth, 270)
                 Layout.rightMargin: AppGlobals.defaultEdgeInset
                 onClicked: _playlistManager.open()
             }
@@ -462,6 +464,7 @@ Rectangle {
                 id: _btnAddSong
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 text: qsTr("ADD SONG")
                 enabled: !_root.currentPlaylistCorrupted && UiCore.currentPlaylist !== null
@@ -496,6 +499,7 @@ Rectangle {
                 id: _btnDeleteSong
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 text: qsTr("DELETE SONG")
 
@@ -523,6 +527,7 @@ Rectangle {
 
             Button {
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 text: qsTr("CHECK")
                 Layout.rightMargin: AppGlobals.defaultEdgeInset
@@ -586,6 +591,7 @@ Rectangle {
 
                 readOnly: true
                 Layout.fillWidth: true
+                Layout.minimumWidth: 48
 
                 text: _listView.currentItem ? _listView.currentItem.trackT1Path : ""
                 color: _listView.currentItem && _listView.currentItem.trackT1Missing ? "red" : palette.text
@@ -638,6 +644,7 @@ Rectangle {
 
                 readOnly: true
                 Layout.fillWidth: true
+                Layout.minimumWidth: 48
 
                 text: _listView.currentItem ? _listView.currentItem.trackT2Path : ""
                 color: _listView.currentItem && _listView.currentItem.trackT2Missing ? "red" : palette.text

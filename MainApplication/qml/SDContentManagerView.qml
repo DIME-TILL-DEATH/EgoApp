@@ -7,6 +7,7 @@ import QtQuick.Dialogs as QmlDialogs
 
 Item {
     id: _root
+    readonly property real minimumEditorWidth: Math.ceil(_wavVolumeControl.width + 2 * AppGlobals.defaultEdgeInset + _mediaContent.Layout.minimumWidth)
     property alias navigationFocusItem: _treeView
     property alias wavVolumeTarget: _wavVolumeControl
     property var navigationController: null
@@ -144,6 +145,8 @@ Item {
     }
 
     ColumnLayout {
+        id: _mediaContent
+        clip: true
         anchors.left: parent.left
         anchors.right: _wavVolumeControl.left
         anchors.rightMargin: AppGlobals.defaultEdgeInset
@@ -171,8 +174,8 @@ Item {
             Button {
                 text: qsTr("Expand all")
 
-                Layout.minimumWidth: 120
-                Layout.preferredWidth: 120
+                Layout.minimumWidth: Math.max(implicitWidth, 120)
+                Layout.preferredWidth: Layout.minimumWidth
 
                 onClicked: _root.expandAllFolders()
             }
@@ -180,8 +183,8 @@ Item {
             Button {
                 text: qsTr("Collapse all")
 
-                Layout.minimumWidth: 120
-                Layout.preferredWidth: 120
+                Layout.minimumWidth: Math.max(implicitWidth, 120)
+                Layout.preferredWidth: Layout.minimumWidth
 
                 onClicked: _root.collapseAllFolders()
             }
@@ -190,7 +193,7 @@ Item {
         Item {
             id: _treeViewDropContainer
 
-            Layout.preferredWidth: parent.width
+            Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.verticalStretchFactor: 3
 
@@ -374,6 +377,7 @@ Item {
                 Layout.leftMargin: AppGlobals.defaultEdgeInset
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 onClicked: _folderNameDialog.open()
             }
@@ -382,6 +386,7 @@ Item {
                 text: qsTr("ADD WAV")
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 onClicked: _wavFileDialog.open()
             }
@@ -390,6 +395,7 @@ Item {
                 text: qsTr("ADD MIDI")
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 onClicked: _midiFileDialog.open()
             }
@@ -398,6 +404,7 @@ Item {
                 text: qsTr("DELETE")
 
                 Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
 
                 enabled: _itemSelectionModel.currentIndex.valid
 
