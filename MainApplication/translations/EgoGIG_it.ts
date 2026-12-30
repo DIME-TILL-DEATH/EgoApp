@@ -271,6 +271,26 @@ Version: %1
 Versione: %1
 © %2</translation>
         </message>
+    <message>
+        <source>Audio monitoring</source>
+        <translation>Monitoraggio audio</translation>
+    </message>
+    <message>
+        <source>Playlist: T1 — Dual Mono</source>
+        <translation>Playlist: T1 — doppio mono</translation>
+    </message>
+    <message>
+        <source>Playlist: T2 — Dual Mono</source>
+        <translation>Playlist: T2 — doppio mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T1 — Dual Mono</source>
+        <translation>SONGS: T1 — doppio mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T2 — Dual Mono</source>
+        <translation>SONGS: T2 — doppio mono</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPanel</name>
@@ -1576,6 +1596,26 @@ Version: %1
 Versione: %1
 © %2</translation>
         </message>
+    <message>
+        <source>Audio monitoring</source>
+        <translation>Monitoraggio audio</translation>
+    </message>
+    <message>
+        <source>Playlist: T1 — Dual Mono</source>
+        <translation>Playlist: T1 — doppio mono</translation>
+    </message>
+    <message>
+        <source>Playlist: T2 — Dual Mono</source>
+        <translation>Playlist: T2 — doppio mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T1 — Dual Mono</source>
+        <translation>SONGS: T1 — doppio mono</translation>
+    </message>
+    <message>
+        <source>SONGS: T2 — Dual Mono</source>
+        <translation>SONGS: T2 — doppio mono</translation>
+    </message>
     </context>
     <context>
         <name>MediaManager</name>
@@ -1790,10 +1830,10 @@ Versione: %1
         </message>
     </context>
     <context>
-        <name>Track2VolumeControl</name>
+        <name>TrackVolumeControl</name>
         <message>
-            <source>Track 2 monitoring mode</source>
-            <translation>Modalità di monitoraggio della traccia 2</translation>
+            <source>Track %1 monitoring mode</source>
+            <translation>Modalità di monitoraggio della traccia %1</translation>
         </message>
         <message>
             <source>Stereo</source>

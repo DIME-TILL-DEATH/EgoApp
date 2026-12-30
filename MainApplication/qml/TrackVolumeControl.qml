@@ -4,7 +4,8 @@ import QtQuick.Controls
 Item {
     id: _root
 
-    readonly property real headerHeight: _modeButton.height + 4
+    required property int trackNumber
+    readonly property string trackLabel: "T" + trackNumber
     property bool dualMono: false
     property alias value: _stereo.value
     property alias muted: _stereo.muted
@@ -30,7 +31,7 @@ Item {
 
     Button {
         id: _modeButton
-        objectName: "track2MonitoringModeButton"
+        objectName: "track" + _root.trackNumber + "MonitoringModeButton"
 
         anchors.top: parent.top
         anchors.left: parent.left
@@ -38,7 +39,7 @@ Item {
         height: implicitHeight
         text: _root.dualMono ? "DM" : "ST"
         ToolTip.visible: hovered
-        ToolTip.text: qsTr("Track 2 monitoring mode")
+        ToolTip.text: qsTr("Track %1 monitoring mode").arg(_root.trackNumber)
         Accessible.name: ToolTip.text
         onClicked: _modeMenu.open()
 
@@ -48,7 +49,7 @@ Item {
             y: _modeButton.height
 
             MenuItem {
-                objectName: "track2StereoMenuItem"
+                objectName: "track" + _root.trackNumber + "StereoMenuItem"
                 text: qsTr("Stereo")
                 checkable: true
                 checked: !_root.dualMono
@@ -57,7 +58,7 @@ Item {
             }
 
             MenuItem {
-                objectName: "track2DualMonoMenuItem"
+                objectName: "track" + _root.trackNumber + "DualMonoMenuItem"
                 text: qsTr("Dual Mono")
                 checkable: true
                 checked: _root.dualMono
@@ -80,7 +81,7 @@ Item {
             width: 44
             height: parent.height
             visible: !_root.dualMono
-            label: "T2"
+            label: _root.trackLabel
             onSliderValueChanged: value => _root.sliderValueChanged(value)
             onTrackMuteChanged: _root.trackMuteChanged()
             onLeftMuteChanged: value => _root.leftMuteChanged(value)
@@ -93,7 +94,7 @@ Item {
             width: 44
             height: parent.height
             visible: _root.dualMono
-            label: "T2 L"
+            label: _root.trackLabel + " L"
             showChannelRouting: false
             onSliderValueChanged: value => _root.monoLeftVolumeRequested(value)
             onTrackMuteChanged: _root.monoLeftMuteRequested()
@@ -105,7 +106,7 @@ Item {
             width: 44
             height: parent.height
             visible: _root.dualMono
-            label: "T2 R"
+            label: _root.trackLabel + " R"
             showChannelRouting: false
             onSliderValueChanged: value => _root.monoRightVolumeRequested(value)
             onTrackMuteChanged: _root.monoRightMuteRequested()

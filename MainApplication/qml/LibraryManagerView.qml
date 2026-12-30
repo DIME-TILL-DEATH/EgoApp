@@ -6,7 +6,7 @@ import QtQuick.Dialogs
 Item {
     id: _root
 
-    readonly property real extraMixerWidth: _track2VolumeControl.width - 44
+    readonly property real extraMixerWidth: _track1VolumeControl.width + _track2VolumeControl.width - 88
 
     property var navigationController: null
     property int playlistSelectedRow: -1
@@ -153,14 +153,22 @@ Item {
         return UiCore.libraryManager.proxyModel.selectedTopLevelPaths(_selectionModel.selectedIndexes);
     }
 
-    VolumeControl {
+    TrackVolumeControl {
         id: _track1VolumeControl
         anchors.right: _track2VolumeControl.left
         anchors.top: parent.top
-        anchors.topMargin: _track2VolumeControl.headerHeight
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T1"
+        trackNumber: 1
+        dualMono: SoundCore.libraryTrack1DualMono
+        monoLeftVolume: SoundCore.libraryTrack1MonoLeftVolume
+        monoRightVolume: SoundCore.libraryTrack1MonoRightVolume
+        monoLeftMuted: SoundCore.libraryTrack1MonoLeftMuted
+        monoRightMuted: SoundCore.libraryTrack1MonoRightMuted
+        onMixModeRequested: value => SoundCore.libraryTrack1DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.libraryTrack1MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.libraryTrack1MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.libraryTrack1MonoLeftMuted = !SoundCore.libraryTrack1MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.libraryTrack1MonoRightMuted = !SoundCore.libraryTrack1MonoRightMuted
         value: SoundCore.libraryTrack1Volume
         muted: SoundCore.libraryTrack1Muted
         leftEnabled: SoundCore.libraryTrack1LEnabled
@@ -171,12 +179,13 @@ Item {
         onRightMuteChanged: value => SoundCore.libraryTrack1REnabled = value
     }
 
-    Track2VolumeControl {
+    TrackVolumeControl {
         id: _track2VolumeControl
         anchors.right: parent.right
         anchors.rightMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
+        trackNumber: 2
         dualMono: SoundCore.libraryTrack2DualMono
         monoLeftVolume: SoundCore.libraryTrack2MonoLeftVolume
         monoRightVolume: SoundCore.libraryTrack2MonoRightVolume

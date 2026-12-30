@@ -53,6 +53,41 @@ Platform.MenuBar {
         }
 
         Platform.Menu {
+            objectName: "audioMonitoringMenu"
+            title: qsTr("Audio monitoring")
+
+            Platform.MenuItem {
+                text: qsTr("Playlist: T1 — Dual Mono")
+                checkable: true
+                checked: SoundCore.track1DualMono
+                onTriggered: SoundCore.track1DualMono = !SoundCore.track1DualMono
+            }
+
+            Platform.MenuItem {
+                text: qsTr("Playlist: T2 — Dual Mono")
+                checkable: true
+                checked: SoundCore.track2DualMono
+                onTriggered: SoundCore.track2DualMono = !SoundCore.track2DualMono
+            }
+
+            Platform.MenuSeparator {}
+
+            Platform.MenuItem {
+                text: qsTr("SONGS: T1 — Dual Mono")
+                checkable: true
+                checked: SoundCore.libraryTrack1DualMono
+                onTriggered: SoundCore.libraryTrack1DualMono = !SoundCore.libraryTrack1DualMono
+            }
+
+            Platform.MenuItem {
+                text: qsTr("SONGS: T2 — Dual Mono")
+                checkable: true
+                checked: SoundCore.libraryTrack2DualMono
+                onTriggered: SoundCore.libraryTrack2DualMono = !SoundCore.libraryTrack2DualMono
+            }
+        }
+
+        Platform.Menu {
             id: languageMenu
             title: qsTr("Language")
 

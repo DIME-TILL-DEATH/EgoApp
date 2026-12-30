@@ -415,7 +415,7 @@ private slots:
         QCoreApplication::setApplicationName(application);
     }
 
-    void trackTwoModeMenuUpdatesMonitoringSettings()
+    void trackModeMenusUpdateMonitoringSettings()
     {
         const QString organization = QCoreApplication::organizationName();
         const QString application = QCoreApplication::applicationName();
@@ -462,9 +462,22 @@ private slots:
         QTRY_VERIFY(stereo->isVisible() && stereo->window());
         click(stereo);
         QTRY_VERIFY(!core.track2DualMono());
+
+        auto *track1Button = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track1MonitoringModeButton"));
+        QVERIFY(track1Button);
+        QVERIFY(!core.track1DualMono());
+        QTRY_VERIFY(!stereo->isVisible());
+        click(track1Button);
+        auto *track1Dual = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track1DualMonoMenuItem"));
+        QVERIFY(track1Dual);
+        QTRY_VERIFY(track1Dual->isVisible() && track1Dual->window());
+        click(track1Dual);
+        QTRY_VERIFY(core.track1DualMono());
+        QVERIFY(!core.track2DualMono());
+        QVERIFY(!core.libraryTrack1DualMono());
     }
 
-    void trackTwoMonitoringChangesReachAudioOutputWithoutRestart()
+    void trackMonitoringChangesReachAudioOutputWithoutRestart()
     {
         const QString organization = QCoreApplication::organizationName();
         const QString application = QCoreApplication::applicationName();

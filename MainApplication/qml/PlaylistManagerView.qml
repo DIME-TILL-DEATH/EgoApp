@@ -8,7 +8,7 @@ Rectangle {
 
     color: "transparent"
 
-    readonly property real extraMixerWidth: _track2VolumeControl.width - 44
+    readonly property real extraMixerWidth: _track1VolumeControl.width + _track2VolumeControl.width - 88
 
     property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted
     property bool hasSelectedSong: UiCore.currentPlaylist !== null && _listView.currentIndex >= 0 && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
@@ -70,15 +70,23 @@ Rectangle {
             _cbPlayNext.checked = playlist.data(songIndex, PlaylistModel.PlayNextRole);
     }
 
-    VolumeControl {
+    TrackVolumeControl {
         id: _track1VolumeControl
         anchors.left: parent.left
         anchors.leftMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
-        anchors.topMargin: _track2VolumeControl.headerHeight
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T1"
+        trackNumber: 1
+        dualMono: SoundCore.track1DualMono
+        monoLeftVolume: SoundCore.track1MonoLeftVolume
+        monoRightVolume: SoundCore.track1MonoRightVolume
+        monoLeftMuted: SoundCore.track1MonoLeftMuted
+        monoRightMuted: SoundCore.track1MonoRightMuted
+        onMixModeRequested: value => SoundCore.track1DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.track1MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.track1MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.track1MonoLeftMuted = !SoundCore.track1MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.track1MonoRightMuted = !SoundCore.track1MonoRightMuted
         value: SoundCore.track1Volume
         muted: SoundCore.track1Muted
         leftEnabled: SoundCore.track1LEnabled
@@ -89,11 +97,12 @@ Rectangle {
         onRightMuteChanged: value => SoundCore.track1REnabled = value
     }
 
-    Track2VolumeControl {
+    TrackVolumeControl {
         id: _track2VolumeControl
         anchors.left: _track1VolumeControl.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
+        trackNumber: 2
         dualMono: SoundCore.track2DualMono
         monoLeftVolume: SoundCore.track2MonoLeftVolume
         monoRightVolume: SoundCore.track2MonoRightVolume
