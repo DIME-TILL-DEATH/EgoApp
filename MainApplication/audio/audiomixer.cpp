@@ -193,8 +193,9 @@ qint64 AudioMixer::readData(char *data, qint64 maxSize)
                     !m_track2Settings.muted && (left ? m_track2Settings.leftEnabled : m_track2Settings.rightEnabled);
             const qint32 sum = (e1 ? qint32(s1[channel] * m_track1Settings.volume) : 0)
                     + (dualMono ? mono : (e2 ? qint32(s2[channel] * m_track2Settings.volume) : 0));
-            const qint16 out = static_cast<qint16>(qBound<qint32>(std::numeric_limits<qint16>::min(), sum,
-                                                                std::numeric_limits<qint16>::max()));
+            const qint16 out =
+                    static_cast<qint16>(qBound<qint32>(static_cast<qint32>(std::numeric_limits<qint16>::min()), sum,
+                                                       static_cast<qint32>(std::numeric_limits<qint16>::max())));
             std::memcpy(data + frame + channel * sizeof(qint16), &out, sizeof(out));
         }
     }
