@@ -46,7 +46,7 @@ public:
                      bool track2RightEnabled = false);
     void setMuted(bool track1Mute, bool track2Mute, bool sdMute);
     void setLibraryMuted(bool track1Mute, bool track2Mute);
-    void setTrack2MixSettings(State mode, const Track2MixSettings &settings);
+    void setTrackMixSettings(State mode, const TrackMixSettings &track1, const TrackMixSettings &track2);
 
 signals:
     void playbackStateChanged();
@@ -83,8 +83,10 @@ private:
     float sdVolume { 1.0f };
     float libraryT1Volume { 1.0f };
     float libraryT2Volume { 1.0f };
-    Track2MixSettings m_egoTrack2MixSettings;
-    Track2MixSettings m_libraryTrack2MixSettings;
+    TrackMixSettings m_egoTrack1MixSettings;
+    TrackMixSettings m_egoTrack2MixSettings;
+    TrackMixSettings m_libraryTrack1MixSettings;
+    TrackMixSettings m_libraryTrack2MixSettings;
 
     // Mute settings per playback source.
     bool egoT1Muted { false };

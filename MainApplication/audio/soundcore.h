@@ -38,6 +38,17 @@ class SoundCore : public QObject
     Q_PROPERTY(bool sdPlaybackActive READ sdPlaybackActive NOTIFY playbackStateChanged FINAL)
     Q_PROPERTY(bool libraryPlaybackActive READ libraryPlaybackActive NOTIFY playbackStateChanged FINAL)
 
+    Q_PROPERTY(bool track1DualMono READ track1DualMono WRITE setTrack1DualMono NOTIFY
+                       track1MixSettingsChanged FINAL)
+    Q_PROPERTY(float track1MonoLeftVolume READ track1MonoLeftVolume WRITE setTrack1MonoLeftVolume NOTIFY
+                       track1MixSettingsChanged FINAL)
+    Q_PROPERTY(float track1MonoRightVolume READ track1MonoRightVolume WRITE setTrack1MonoRightVolume NOTIFY
+                       track1MixSettingsChanged FINAL)
+    Q_PROPERTY(bool track1MonoLeftMuted READ track1MonoLeftMuted WRITE setTrack1MonoLeftMuted NOTIFY
+                       track1MixSettingsChanged FINAL)
+    Q_PROPERTY(bool track1MonoRightMuted READ track1MonoRightMuted WRITE setTrack1MonoRightMuted NOTIFY
+                       track1MixSettingsChanged FINAL)
+
     Q_PROPERTY(bool track2DualMono READ track2DualMono WRITE setTrack2DualMono NOTIFY
                        track2MixSettingsChanged FINAL)
     Q_PROPERTY(float track2MonoLeftVolume READ track2MonoLeftVolume WRITE setTrack2MonoLeftVolume NOTIFY
@@ -48,6 +59,18 @@ class SoundCore : public QObject
                        track2MixSettingsChanged FINAL)
     Q_PROPERTY(bool track2MonoRightMuted READ track2MonoRightMuted WRITE setTrack2MonoRightMuted NOTIFY
                        track2MixSettingsChanged FINAL)
+
+    Q_PROPERTY(bool libraryTrack1DualMono READ libraryTrack1DualMono WRITE setLibraryTrack1DualMono NOTIFY
+                       libraryTrack1MixSettingsChanged FINAL)
+    Q_PROPERTY(float libraryTrack1MonoLeftVolume READ libraryTrack1MonoLeftVolume WRITE setLibraryTrack1MonoLeftVolume NOTIFY
+                       libraryTrack1MixSettingsChanged FINAL)
+    Q_PROPERTY(float libraryTrack1MonoRightVolume READ libraryTrack1MonoRightVolume WRITE setLibraryTrack1MonoRightVolume NOTIFY
+                       libraryTrack1MixSettingsChanged FINAL)
+    Q_PROPERTY(bool libraryTrack1MonoLeftMuted READ libraryTrack1MonoLeftMuted WRITE setLibraryTrack1MonoLeftMuted NOTIFY
+                       libraryTrack1MixSettingsChanged FINAL)
+    Q_PROPERTY(bool libraryTrack1MonoRightMuted READ libraryTrack1MonoRightMuted WRITE setLibraryTrack1MonoRightMuted NOTIFY
+                       libraryTrack1MixSettingsChanged FINAL)
+
     Q_PROPERTY(bool libraryTrack2DualMono READ libraryTrack2DualMono WRITE setLibraryTrack2DualMono NOTIFY
                        libraryTrack2MixSettingsChanged FINAL)
     Q_PROPERTY(float libraryTrack2MonoLeftVolume READ libraryTrack2MonoLeftVolume WRITE setLibraryTrack2MonoLeftVolume NOTIFY
@@ -105,7 +128,18 @@ public:
 
     Q_INVOKABLE void setPosition(SoundPlayer::State mode, qint64 msPosition);
 
-    // Independent track-2 monitoring modes and mono channel controls.
+    // Independent monitoring modes and mono channel controls.
+    bool track1DualMono() const;
+    void setTrack1DualMono(bool value);
+    float track1MonoLeftVolume() const;
+    void setTrack1MonoLeftVolume(float value);
+    float track1MonoRightVolume() const;
+    void setTrack1MonoRightVolume(float value);
+    bool track1MonoLeftMuted() const;
+    void setTrack1MonoLeftMuted(bool value);
+    bool track1MonoRightMuted() const;
+    void setTrack1MonoRightMuted(bool value);
+
     bool track2DualMono() const;
     void setTrack2DualMono(bool value);
     float track2MonoLeftVolume() const;
@@ -116,6 +150,18 @@ public:
     void setTrack2MonoLeftMuted(bool value);
     bool track2MonoRightMuted() const;
     void setTrack2MonoRightMuted(bool value);
+
+    bool libraryTrack1DualMono() const;
+    void setLibraryTrack1DualMono(bool value);
+    float libraryTrack1MonoLeftVolume() const;
+    void setLibraryTrack1MonoLeftVolume(float value);
+    float libraryTrack1MonoRightVolume() const;
+    void setLibraryTrack1MonoRightVolume(float value);
+    bool libraryTrack1MonoLeftMuted() const;
+    void setLibraryTrack1MonoLeftMuted(bool value);
+    bool libraryTrack1MonoRightMuted() const;
+    void setLibraryTrack1MonoRightMuted(bool value);
+
     bool libraryTrack2DualMono() const;
     void setLibraryTrack2DualMono(bool value);
     float libraryTrack2MonoLeftVolume() const;
@@ -211,7 +257,9 @@ public slots:
     void playingFinished();
 
 signals:
+    void track1MixSettingsChanged();
     void track2MixSettingsChanged();
+    void libraryTrack1MixSettingsChanged();
     void libraryTrack2MixSettingsChanged();
     void track1VolumeChanged();
     void track2VolumeChanged();
@@ -243,9 +291,11 @@ private:
     qint64 m_sdTrackDuration { 0 };
     qint64 m_libraryTrackDuration { 0 };
 
-    // Independent track-2 monitoring settings.
-    Track2MixSettings m_egoTrack2MixSettings;
-    Track2MixSettings m_libraryTrack2MixSettings;
+    // Independent monitoring settings.
+    TrackMixSettings m_egoTrack1MixSettings;
+    TrackMixSettings m_egoTrack2MixSettings;
+    TrackMixSettings m_libraryTrack1MixSettings;
+    TrackMixSettings m_libraryTrack2MixSettings;
 
     // Per-source volume levels.
     float m_track1Volume { 1.0 };
@@ -287,6 +337,7 @@ private:
     QPointer<SdContentModel> m_playingSdModel;
     QString m_playingSdFilePath;
 
+    void applyTrackMixSettings(SoundPlayer::State mode);
     void clearPlaybackSelection();
 };
 

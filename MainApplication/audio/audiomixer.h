@@ -5,15 +5,15 @@
 #include <QMutex>
 #include <QPointer>
 
-enum class Track2MixMode
+enum class TrackMixMode
 {
     Stereo,
     DualMono
 };
 
-struct Track2MixSettings
+struct TrackMixSettings
 {
-    Track2MixMode mode { Track2MixMode::Stereo };
+    TrackMixMode mode { TrackMixMode::Stereo };
     float leftVolume { 1.0f };
     float rightVolume { 1.0f };
     bool leftMuted { false };
@@ -32,9 +32,10 @@ public:
     void setTrackFinished(bool track1Finished, bool track2Finished);
 
     // Per-track mixing configuration.
-    void setTrack1Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted);
+    void setTrack1Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
+                           TrackMixSettings mixSettings = {});
     void setTrack2Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
-                           Track2MixSettings mixSettings = {});
+                           TrackMixSettings mixSettings = {});
 
     // Stream position and availability.
     bool seekToPosition(qint64 milliseconds);
@@ -55,7 +56,11 @@ private:
         bool leftEnabled { true };
         bool rightEnabled { true };
         bool muted { false };
+        TrackMixSettings mix;
     };
+
+    static TrackSettings normalizedSettings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
+                                            TrackMixSettings mixSettings);
 
     static constexpr qint64 BytesPerFrame = 2 * sizeof(qint16);
     static constexpr qint64 SampleRate = 44100;
@@ -65,7 +70,6 @@ private:
     QPointer<QIODevice> m_track2;
     TrackSettings m_track1Settings;
     TrackSettings m_track2Settings;
-    Track2MixSettings m_track2MixSettings;
     bool m_track1Finished { true };
     bool m_track2Finished { true };
 

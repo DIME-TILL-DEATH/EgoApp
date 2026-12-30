@@ -2,6 +2,7 @@
 
 #include <QMutexLocker>
 
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -33,28 +34,30 @@ void AudioMixer::setTrackFinished(bool track1Finished, bool track2Finished)
     m_track2Finished = track2Finished;
 }
 
-void AudioMixer::setTrack1Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted)
+AudioMixer::TrackSettings AudioMixer::normalizedSettings(float volume, bool leftEnabled, bool rightEnabled,
+                                                         bool muted, TrackMixSettings mixSettings)
 {
-    QMutexLocker locker(&m_mutex);
-
-    volume = std::isfinite(volume) ? qBound(0.0f, volume, 1.0f) : 0.0f;
-    m_track1Settings = { volume, leftEnabled, rightEnabled, muted };
-}
-
-void AudioMixer::setTrack2Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
-                                   Track2MixSettings mixSettings)
-{
-    QMutexLocker locker(&m_mutex);
-
-    volume = std::isfinite(volume) ? qBound(0.0f, volume, 1.0f) : 0.0f;
-    m_track2Settings = { volume, leftEnabled, rightEnabled, muted };
     const auto clampGain = [](float gain)
     {
         return std::isfinite(gain) ? qBound(0.0f, gain, 1.0f) : 0.0f;
     };
     mixSettings.leftVolume = clampGain(mixSettings.leftVolume);
     mixSettings.rightVolume = clampGain(mixSettings.rightVolume);
-    m_track2MixSettings = mixSettings;
+    return { clampGain(volume), leftEnabled, rightEnabled, muted, mixSettings };
+}
+
+void AudioMixer::setTrack1Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
+                                   TrackMixSettings mixSettings)
+{
+    QMutexLocker locker(&m_mutex);
+    m_track1Settings = normalizedSettings(volume, leftEnabled, rightEnabled, muted, mixSettings);
+}
+
+void AudioMixer::setTrack2Settings(float volume, bool leftEnabled, bool rightEnabled, bool muted,
+                                   TrackMixSettings mixSettings)
+{
+    QMutexLocker locker(&m_mutex);
+    m_track2Settings = normalizedSettings(volume, leftEnabled, rightEnabled, muted, mixSettings);
 }
 
 bool AudioMixer::seekToPosition(qint64 milliseconds)
@@ -167,7 +170,21 @@ qint64 AudioMixer::readData(char *data, qint64 maxSize)
         return 0;
     }
 
-    const bool dualMono = m_track2MixSettings.mode == Track2MixMode::DualMono;
+    const auto mixFrame = [](const qint16 (&samples)[2], const TrackSettings &settings) -> std::array<qint32, 2>
+    {
+        if (settings.mix.mode == TrackMixMode::DualMono)
+        {
+            // Fixed -6 dB per mono source leaves headroom for their coherent sum.
+            const float left = settings.mix.leftMuted ? 0.0f : samples[0] * settings.mix.leftVolume;
+            const float right = settings.mix.rightMuted ? 0.0f : samples[1] * settings.mix.rightVolume;
+            const qint32 mono = qint32((left + right) * 0.5f);
+            return { mono, mono };
+        }
+
+        return { !settings.muted && settings.leftEnabled ? qint32(samples[0] * settings.volume) : 0,
+                 !settings.muted && settings.rightEnabled ? qint32(samples[1] * settings.volume) : 0 };
+    };
+
     for (qint64 frame = 0; frame < count; frame += BytesPerFrame)
     {
         qint16 s1[2] {};
@@ -175,24 +192,11 @@ qint64 AudioMixer::readData(char *data, qint64 maxSize)
         std::memcpy(s1, first.constData() + frame, BytesPerFrame);
         std::memcpy(s2, second.constData() + frame, BytesPerFrame);
 
-        // A fixed -6 dB per mono source leaves headroom for their coherent sum.
-        qint32 mono = 0;
-        if (dualMono)
-        {
-            const float left = m_track2MixSettings.leftMuted ? 0.0f : s2[0] * m_track2MixSettings.leftVolume;
-            const float right = m_track2MixSettings.rightMuted ? 0.0f : s2[1] * m_track2MixSettings.rightVolume;
-            mono = qint32((left + right) * 0.5f);
-        }
-
+        const auto mixed1 = mixFrame(s1, m_track1Settings);
+        const auto mixed2 = mixFrame(s2, m_track2Settings);
         for (int channel = 0; channel < 2; ++channel)
         {
-            const bool left = channel == 0;
-            const bool e1 =
-                    !m_track1Settings.muted && (left ? m_track1Settings.leftEnabled : m_track1Settings.rightEnabled);
-            const bool e2 =
-                    !m_track2Settings.muted && (left ? m_track2Settings.leftEnabled : m_track2Settings.rightEnabled);
-            const qint32 sum = (e1 ? qint32(s1[channel] * m_track1Settings.volume) : 0)
-                    + (dualMono ? mono : (e2 ? qint32(s2[channel] * m_track2Settings.volume) : 0));
+            const qint32 sum = mixed1[channel] + mixed2[channel];
             const qint16 out =
                     static_cast<qint16>(qBound<qint32>(static_cast<qint32>(std::numeric_limits<qint16>::min()), sum,
                                                        static_cast<qint32>(std::numeric_limits<qint16>::max())));

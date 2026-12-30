@@ -341,6 +341,20 @@ private slots:
             core.setTrack2Volume(0.35f);
             core.setLibraryTrack1Volume(0.75f);
             core.setLibraryTrack2Volume(0.85f);
+            QVERIFY(!core.track1DualMono());
+            QVERIFY(!core.libraryTrack1DualMono());
+            core.setTrack1DualMono(true);
+            core.setTrack1MonoLeftVolume(0.375f);
+            core.setTrack1MonoRightVolume(0.625f);
+            core.setTrack1MonoRightMuted(true);
+            core.setLibraryTrack1DualMono(true);
+            core.setLibraryTrack1MonoLeftVolume(0.125f);
+            core.setLibraryTrack1MonoRightVolume(0.875f);
+            core.setLibraryTrack1MonoLeftMuted(true);
+            core.setTrack1DualMono(false);
+            QVERIFY(core.libraryTrack1DualMono());
+            core.setTrack1DualMono(true);
+            QCOMPARE(core.track1Volume(), 0.25f);
             QVERIFY(!core.track2DualMono());
             QVERIFY(!core.libraryTrack2DualMono());
             core.setTrack2DualMono(true);
@@ -369,6 +383,16 @@ private slots:
             QCOMPARE(restored.track2Volume(), 0.35f);
             QCOMPARE(restored.libraryTrack1Volume(), 0.75f);
             QCOMPARE(restored.libraryTrack2Volume(), 0.85f);
+            QVERIFY(restored.track1DualMono());
+            QVERIFY(restored.libraryTrack1DualMono());
+            QCOMPARE(restored.track1MonoLeftVolume(), 0.375f);
+            QCOMPARE(restored.track1MonoRightVolume(), 0.625f);
+            QVERIFY(!restored.track1MonoLeftMuted());
+            QVERIFY(restored.track1MonoRightMuted());
+            QCOMPARE(restored.libraryTrack1MonoLeftVolume(), 0.125f);
+            QCOMPARE(restored.libraryTrack1MonoRightVolume(), 0.875f);
+            QVERIFY(restored.libraryTrack1MonoLeftMuted());
+            QVERIFY(!restored.libraryTrack1MonoRightMuted());
             QVERIFY(restored.track2DualMono());
             QVERIFY(!restored.libraryTrack2DualMono());
             QCOMPARE(restored.track2MonoLeftVolume(), 0.25f);
@@ -468,6 +492,10 @@ private slots:
         auto *fake = output.get();
         SoundCore core(std::move(output));
 
+        core.setTrack1MonoLeftVolume(0.5f);
+        core.setTrack1MonoRightMuted(true);
+        core.setLibraryTrack1MonoLeftMuted(true);
+        core.setLibraryTrack1MonoRightVolume(0.5f);
         core.setTrack2MonoLeftVolume(0.25f);
         core.setTrack2MonoRightVolume(0.5f);
         core.setLibraryTrack2Volume(0.5f);
@@ -498,6 +526,10 @@ private slots:
         QVERIFY(!core.playbackPaused());
         compareFrame(3584, 1536);
 
+        core.setTrack1DualMono(true);
+        QCOMPARE(fake->startCount(), 1);
+        compareFrame(2816, 2816);
+
         core.playLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Saved song.ego"));
         QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 2, 5000);
         QVERIFY(core.libraryPlaybackActive());
@@ -507,8 +539,15 @@ private slots:
         QCOMPARE(fake->startCount(), 2);
         compareFrame(2048, 2048);
 
+        core.setLibraryTrack1DualMono(true);
+        QCOMPARE(fake->startCount(), 2);
+        compareFrame(1792, 1792);
+
         core.playEgo(playlist.index(0, 0));
         QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 3, 5000);
+        compareFrame(2816, 2816);
+        core.setTrack1DualMono(false);
+        QCOMPARE(fake->startCount(), 3);
         compareFrame(3584, 1536);
 
         core.setTrack2DualMono(false);

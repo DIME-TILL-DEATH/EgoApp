@@ -266,12 +266,18 @@ void SoundPlayer::setLibraryMuted(bool track1Mute, bool track2Mute)
     updateMixerSettings();
 }
 
-void SoundPlayer::setTrack2MixSettings(State mode, const Track2MixSettings &settings)
+void SoundPlayer::setTrackMixSettings(State mode, const TrackMixSettings &track1, const TrackMixSettings &track2)
 {
     if (mode == PlayEgo)
-        m_egoTrack2MixSettings = settings;
+    {
+        m_egoTrack1MixSettings = track1;
+        m_egoTrack2MixSettings = track2;
+    }
     else if (mode == PlayLibrary)
-        m_libraryTrack2MixSettings = settings;
+    {
+        m_libraryTrack1MixSettings = track1;
+        m_libraryTrack2MixSettings = track2;
+    }
     else
         return;
 
@@ -421,12 +427,13 @@ void SoundPlayer::updateMixerSettings()
 {
     if (m_state == PlayEgo)
     {
-        m_mixer.setTrack1Settings(egoT1Volume, egoT1LeftEnabled, egoT1RightEnabled, egoT1Muted);
+        m_mixer.setTrack1Settings(egoT1Volume, egoT1LeftEnabled, egoT1RightEnabled, egoT1Muted, m_egoTrack1MixSettings);
         m_mixer.setTrack2Settings(egoT2Volume, egoT2LeftEnabled, egoT2RightEnabled, egoT2Muted, m_egoTrack2MixSettings);
     }
     else if (m_state == PlayLibrary)
     {
-        m_mixer.setTrack1Settings(libraryT1Volume, libraryT1LeftEnabled, libraryT1RightEnabled, libraryT1Muted);
+        m_mixer.setTrack1Settings(libraryT1Volume, libraryT1LeftEnabled, libraryT1RightEnabled, libraryT1Muted,
+                                  m_libraryTrack1MixSettings);
         m_mixer.setTrack2Settings(libraryT2Volume, libraryT2LeftEnabled, libraryT2RightEnabled, libraryT2Muted,
                                   m_libraryTrack2MixSettings);
     }
