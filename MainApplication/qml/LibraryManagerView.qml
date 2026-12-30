@@ -6,6 +6,8 @@ import QtQuick.Dialogs
 Item {
     id: _root
 
+    readonly property real extraMixerWidth: _track2VolumeControl.width - 44
+
     property var navigationController: null
     property int playlistSelectedRow: -1
     property bool playlistHasSelectedSong: false
@@ -301,8 +303,6 @@ Item {
                             Rectangle {
                                 anchors.fill: parent
                                 color: "transparent"
-
-    readonly property real extraMixerWidth: _track2VolumeControl.width - 44
                                 border.width: parent.containsDrag ? 2 : 0
                                 border.color: palette.highlight
                             }

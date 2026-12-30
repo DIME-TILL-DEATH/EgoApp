@@ -30,6 +30,7 @@ Item {
 
     Button {
         id: _modeButton
+        objectName: "track2MonitoringModeButton"
 
         anchors.top: parent.top
         anchors.left: parent.left
@@ -47,6 +48,7 @@ Item {
             y: _modeButton.height
 
             MenuItem {
+                objectName: "track2StereoMenuItem"
                 text: qsTr("Stereo")
                 checkable: true
                 checked: !_root.dualMono
@@ -55,6 +57,7 @@ Item {
             }
 
             MenuItem {
+                objectName: "track2DualMonoMenuItem"
                 text: qsTr("Dual Mono")
                 checkable: true
                 checked: _root.dualMono

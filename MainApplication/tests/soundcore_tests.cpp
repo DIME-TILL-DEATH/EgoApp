@@ -3,6 +3,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickView>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QSortFilterProxyModel>
@@ -386,6 +389,55 @@ private slots:
 
         QCoreApplication::setOrganizationName(organization);
         QCoreApplication::setApplicationName(application);
+    }
+
+    void trackTwoModeMenuUpdatesMonitoringSettings()
+    {
+        const QString organization = QCoreApplication::organizationName();
+        const QString application = QCoreApplication::applicationName();
+        const auto restoreNames = qScopeGuard([&]()
+                                             {
+                                                 QCoreApplication::setOrganizationName(organization);
+                                                 QCoreApplication::setApplicationName(application);
+                                             });
+        QCoreApplication::setOrganizationName(QStringLiteral("EgoAppSoundCoreTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("TrackTwoMonitoringUi"));
+        QSettings settings;
+        settings.clear();
+
+        SoundCore core(std::make_unique<FakeAudioOutput>());
+        QQuickView view;
+        view.rootContext()->setContextProperty(QStringLiteral("monitoringCore"), &core);
+        view.setSource(QUrl::fromLocalFile(QStringLiteral(TRACK2_MONITORING_TEST_QML)));
+        QCOMPARE(view.status(), QQuickView::Ready);
+        view.show();
+        view.requestActivate();
+        QTRY_VERIFY(view.isVisible());
+
+        const auto click = [](QQuickItem *item)
+        {
+            const QPoint position = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+            QTest::mouseClick(item->window(), Qt::LeftButton, Qt::NoModifier, position);
+        };
+        auto *modeButton = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track2MonitoringModeButton"));
+        QVERIFY(modeButton);
+        QVERIFY(!core.track2DualMono());
+
+        click(modeButton);
+        auto *dualMono = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track2DualMonoMenuItem"));
+        QVERIFY(dualMono);
+        QTRY_VERIFY(dualMono->isVisible() && dualMono->window());
+        click(dualMono);
+        QTRY_VERIFY(core.track2DualMono());
+        QVERIFY(!core.libraryTrack2DualMono());
+
+        QTRY_VERIFY(!dualMono->isVisible());
+        click(modeButton);
+        auto *stereo = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("track2StereoMenuItem"));
+        QVERIFY(stereo);
+        QTRY_VERIFY(stereo->isVisible() && stereo->window());
+        click(stereo);
+        QTRY_VERIFY(!core.track2DualMono());
     }
 
     void trackTwoMonitoringChangesReachAudioOutputWithoutRestart()
