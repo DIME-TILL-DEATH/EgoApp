@@ -38,6 +38,27 @@ class SoundCore : public QObject
     Q_PROPERTY(bool sdPlaybackActive READ sdPlaybackActive NOTIFY playbackStateChanged FINAL)
     Q_PROPERTY(bool libraryPlaybackActive READ libraryPlaybackActive NOTIFY playbackStateChanged FINAL)
 
+    Q_PROPERTY(bool track2DualMono READ track2DualMono WRITE setTrack2DualMono NOTIFY
+                       track2MixSettingsChanged FINAL)
+    Q_PROPERTY(float track2MonoLeftVolume READ track2MonoLeftVolume WRITE setTrack2MonoLeftVolume NOTIFY
+                       track2MixSettingsChanged FINAL)
+    Q_PROPERTY(float track2MonoRightVolume READ track2MonoRightVolume WRITE setTrack2MonoRightVolume NOTIFY
+                       track2MixSettingsChanged FINAL)
+    Q_PROPERTY(bool track2MonoLeftMuted READ track2MonoLeftMuted WRITE setTrack2MonoLeftMuted NOTIFY
+                       track2MixSettingsChanged FINAL)
+    Q_PROPERTY(bool track2MonoRightMuted READ track2MonoRightMuted WRITE setTrack2MonoRightMuted NOTIFY
+                       track2MixSettingsChanged FINAL)
+    Q_PROPERTY(bool libraryTrack2DualMono READ libraryTrack2DualMono WRITE setLibraryTrack2DualMono NOTIFY
+                       libraryTrack2MixSettingsChanged FINAL)
+    Q_PROPERTY(float libraryTrack2MonoLeftVolume READ libraryTrack2MonoLeftVolume WRITE setLibraryTrack2MonoLeftVolume NOTIFY
+                       libraryTrack2MixSettingsChanged FINAL)
+    Q_PROPERTY(float libraryTrack2MonoRightVolume READ libraryTrack2MonoRightVolume WRITE setLibraryTrack2MonoRightVolume NOTIFY
+                       libraryTrack2MixSettingsChanged FINAL)
+    Q_PROPERTY(bool libraryTrack2MonoLeftMuted READ libraryTrack2MonoLeftMuted WRITE setLibraryTrack2MonoLeftMuted NOTIFY
+                       libraryTrack2MixSettingsChanged FINAL)
+    Q_PROPERTY(bool libraryTrack2MonoRightMuted READ libraryTrack2MonoRightMuted WRITE setLibraryTrack2MonoRightMuted NOTIFY
+                       libraryTrack2MixSettingsChanged FINAL)
+
     Q_PROPERTY(float track1Volume READ track1Volume WRITE setTrack1Volume NOTIFY track1VolumeChanged FINAL)
     Q_PROPERTY(float track2Volume READ track2Volume WRITE setTrack2Volume NOTIFY track2VolumeChanged FINAL)
     Q_PROPERTY(float sdTrackVolume READ sdTrackVolume WRITE setSdTrackVolume NOTIFY sdTrackVolumeChanged FINAL)
@@ -83,6 +104,28 @@ public:
     Q_INVOKABLE void PlayPause(SoundPlayer::State mode, const QModelIndex &contentIndex);
 
     Q_INVOKABLE void setPosition(SoundPlayer::State mode, qint64 msPosition);
+
+    // Independent track-2 monitoring modes and mono channel controls.
+    bool track2DualMono() const;
+    void setTrack2DualMono(bool value);
+    float track2MonoLeftVolume() const;
+    void setTrack2MonoLeftVolume(float value);
+    float track2MonoRightVolume() const;
+    void setTrack2MonoRightVolume(float value);
+    bool track2MonoLeftMuted() const;
+    void setTrack2MonoLeftMuted(bool value);
+    bool track2MonoRightMuted() const;
+    void setTrack2MonoRightMuted(bool value);
+    bool libraryTrack2DualMono() const;
+    void setLibraryTrack2DualMono(bool value);
+    float libraryTrack2MonoLeftVolume() const;
+    void setLibraryTrack2MonoLeftVolume(float value);
+    float libraryTrack2MonoRightVolume() const;
+    void setLibraryTrack2MonoRightVolume(float value);
+    bool libraryTrack2MonoLeftMuted() const;
+    void setLibraryTrack2MonoLeftMuted(bool value);
+    bool libraryTrack2MonoRightMuted() const;
+    void setLibraryTrack2MonoRightMuted(bool value);
 
     // Track volume and channel configuration.
     float track1Volume() const;
@@ -168,6 +211,8 @@ public slots:
     void playingFinished();
 
 signals:
+    void track2MixSettingsChanged();
+    void libraryTrack2MixSettingsChanged();
     void track1VolumeChanged();
     void track2VolumeChanged();
     void sdTrackVolumeChanged();
@@ -197,6 +242,10 @@ private:
     qint64 m_egoTrackDuration { 0 };
     qint64 m_sdTrackDuration { 0 };
     qint64 m_libraryTrackDuration { 0 };
+
+    // Independent track-2 monitoring settings.
+    Track2MixSettings m_egoTrack2MixSettings;
+    Track2MixSettings m_libraryTrack2MixSettings;
 
     // Per-source volume levels.
     float m_track1Volume { 1.0 };
