@@ -3,10 +3,12 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 #include <QTemporaryDir>
+#include <QtEndian>
 #include <QtTest>
 #include <memory>
 #include <utility>
@@ -43,7 +45,9 @@ public:
 
     void setError(QAudio::Error error) { m_error = error; }
 
-    qint64 consume(qint64 bytes) { return m_source ? m_source->read(bytes).size() : 0; }
+    QByteArray consumePcm(qint64 bytes) { return m_source ? m_source->read(bytes) : QByteArray {}; }
+
+    qint64 consume(qint64 bytes) { return consumePcm(bytes).size(); }
 
     void simulateState(QtAudio::State state) { setState(state); }
 
@@ -66,7 +70,7 @@ class SoundCoreTests final : public QObject
 {
     Q_OBJECT
 private:
-    static bool writeWave(const QString &path, int durationMs = 3000)
+    static bool writeWave(const QString &path, int durationMs = 3000, qint16 left = 0, qint16 right = 0)
     {
         constexpr quint32 sampleRate = 44100;
         constexpr quint16 channels = 2;
@@ -88,8 +92,16 @@ private:
         stream << dataSize;
         if (stream.status() != QDataStream::Ok)
             return false;
-        return file.write(QByteArray(static_cast<qsizetype>(dataSize), '\0')) == static_cast<qint64>(dataSize)
-                && file.flush();
+        QByteArray data(static_cast<qsizetype>(dataSize), '\0');
+        if (left != 0 || right != 0)
+        {
+            for (qsizetype offset = 0; offset + bytesPerFrame <= data.size(); offset += bytesPerFrame)
+            {
+                qToLittleEndian(left, data.data() + offset);
+                qToLittleEndian(right, data.data() + offset + sizeof(qint16));
+            }
+        }
+        return file.write(data) == static_cast<qint64>(dataSize) && file.flush();
     }
 
     static Song makeSong(const QString &track1, const QString &track2 = {})
@@ -374,6 +386,82 @@ private slots:
 
         QCoreApplication::setOrganizationName(organization);
         QCoreApplication::setApplicationName(application);
+    }
+
+    void trackTwoMonitoringChangesReachAudioOutputWithoutRestart()
+    {
+        const QString organization = QCoreApplication::organizationName();
+        const QString application = QCoreApplication::applicationName();
+        const auto restoreNames = qScopeGuard([&]()
+                                             {
+                                                 QCoreApplication::setOrganizationName(organization);
+                                                 QCoreApplication::setApplicationName(application);
+                                             });
+        QCoreApplication::setOrganizationName(QStringLiteral("EgoAppSoundCoreTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("TrackTwoMonitoring"));
+        QSettings settings;
+        settings.clear();
+
+        QTemporaryDir workspace;
+        QVERIFY(workspace.isValid());
+        QVERIFY(QDir(workspace.path()).mkdir("SONGS"));
+        const QString track1 = workspace.filePath("SONGS/track1.wav");
+        const QString track2 = workspace.filePath("SONGS/track2.wav");
+        QVERIFY(writeWave(track1, 3000, 1024, -1024));
+        QVERIFY(writeWave(track2, 3000, 4096, 8192));
+
+        PlaylistModel playlist({ makeSong("/SONGS/track1.wav", "/SONGS/track2.wav") });
+        playlist.setWorkspacePath(workspace.path());
+        auto output = std::make_unique<FakeAudioOutput>();
+        auto *fake = output.get();
+        SoundCore core(std::move(output));
+
+        core.setTrack2MonoLeftVolume(0.25f);
+        core.setTrack2MonoRightVolume(0.5f);
+        core.setLibraryTrack2Volume(0.5f);
+        core.setLibraryTrack1Muted(true);
+        core.setLibraryTrack2MonoRightMuted(true);
+
+        // A one-sample tolerance allows backend PCM conversion rounding;
+        // the mixer unit tests assert exact integer output.
+        const auto compareFrame = [fake](qint16 left, qint16 right)
+        {
+            const QByteArray frame = fake->consumePcm(4);
+            QCOMPARE(frame.size(), qsizetype(4));
+            QVERIFY(qAbs(qFromLittleEndian<qint16>(frame.constData()) - left) <= 1);
+            QVERIFY(qAbs(qFromLittleEndian<qint16>(frame.constData() + sizeof(qint16)) - right) <= 1);
+        };
+
+        core.playEgo(playlist.index(0, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 1, 5000);
+        compareFrame(5120, 7168);
+        QVERIFY(fake->consume(4096) > 0);
+        const qint64 position = core.egoTrackPosition();
+        QVERIFY(position > 0);
+
+        core.setTrack2DualMono(true);
+        QCOMPARE(fake->startCount(), 1);
+        QCOMPARE(core.egoTrackPosition(), position);
+        QVERIFY(core.egoPlaybackActive());
+        QVERIFY(!core.playbackPaused());
+        compareFrame(3584, 1536);
+
+        core.playLibrary(track1, track2, QStringLiteral("Saved song"), QStringLiteral("Saved song.ego"));
+        QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 2, 5000);
+        QVERIFY(core.libraryPlaybackActive());
+        compareFrame(2048, 4096);
+
+        core.setLibraryTrack2DualMono(true);
+        QCOMPARE(fake->startCount(), 2);
+        compareFrame(2048, 2048);
+
+        core.playEgo(playlist.index(0, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(fake->startCount(), 3, 5000);
+        compareFrame(3584, 1536);
+
+        core.setTrack2DualMono(false);
+        QCOMPARE(fake->startCount(), 3);
+        compareFrame(5120, 7168);
     }
 
     void libraryPlaybackHasIndependentIdentityAndTogglesOnlyForTheSameSong()
