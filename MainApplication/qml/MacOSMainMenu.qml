@@ -1,5 +1,3 @@
-pragma Translator: "MainMenu"
-
 import QtQuick
 import QtQuick.Dialogs
 import Qt.labs.platform as Platform

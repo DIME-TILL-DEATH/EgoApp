@@ -31,6 +31,7 @@ The main application offers English, Russian, Italian, and German language optio
 ## macOS
 
 - Qt 6.7.3 is used in CI; macOS 11 is the minimum target.
+- For macOS builds with Qt 6.7, the root CMake configuration provides `WrapOpenGL::WrapOpenGL` with `OpenGL::GL` only, avoiding the obsolete AGL link dependency in Qt's bundled `FindWrapOpenGL.cmake` (AGL is absent from macOS SDK 26). No installed Qt files need to be patched. Use a fresh build directory after switching SDKs.
 - Keep `CMAKE_OSX_DEPLOYMENT_TARGET`, `LSMinimumSystemVersion`, and binary verification aligned.
 - Before signing or packaging, run `python scripts/check_macos_universal_app.py path/to/EgoGIG.app`. It recursively checks Mach-O images and embedded `.a` archives under `Contents` with `lipo -archs`, and fails unless each contains both `arm64` and `x86_64`. It requires macOS command-line tools `file` and `lipo`; it checks CPU slices only, not signing, deployment-target compatibility, or runtime behavior.
 - App Store and Standalone packaging have different signing identities and entitlements. Do not place certificates, provisioning profiles, or notarization credentials in CI.
