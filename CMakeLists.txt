@@ -47,6 +47,9 @@ if(APPLE AND NOT IOS)
             "(pass -DEGOGIG_SKIP_QT_OS_CHECK=ON to override at your own risk).")
     endif()
 
+    include(cmake/CheckMacOSToolchain.cmake)
+    egogig_check_macos_toolchain("${Qt6_VERSION}")
+
     # Qt 6.7's FindWrapOpenGL adds -framework AGL even when AGL is absent
     # (macOS SDK 26 removed it). Predefine its wrapper with OpenGL only,
     # matching the upstream fix in Qt 6.9.3. Keep the macOS 11 Qt baseline
