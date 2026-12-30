@@ -2,7 +2,7 @@
 
 > Current repository state and immediate next action. Repository rules live in `AGENTS.md`; approved future work lives in `docs/ROADMAP.md`.
 
-**Updated:** 2026-12-26  
+**Updated:** 2026-12-30  
 **Integration branch:** `dev`
 
 ## Current state
@@ -10,6 +10,9 @@
 Beta testing of version 1.2.1 is in progress. The active fix branch separates editor volume controls from neighboring content and keeps the volume-control tour highlight clear of adjacent editor elements.
 
 ## Next action
+
+Review the Track 2 Dual Mono monitoring topic branch, including CI, independent per-source persistence, real audio output and the three-fader layout at the minimum window size in both editors. Check switching modes during playback and after restarting the application.
+
 
 For active-playlist duration, verify cold/warm SD access, incomplete media, switching/editing during calculation, and the summary row at minimum window size. Check combined integration CI and formatting/translation generation.
 

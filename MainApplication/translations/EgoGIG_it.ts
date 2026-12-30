@@ -1789,4 +1789,19 @@ Versione: %1
             <translation>Impossibile salvare la preferenza della lingua dell’applicazione</translation>
         </message>
     </context>
+    <context>
+        <name>Track2VolumeControl</name>
+        <message>
+            <source>Track 2 monitoring mode</source>
+            <translation>Modalità di monitoraggio della traccia 2</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Dual Mono</source>
+            <translation>Doppio mono</translation>
+        </message>
+    </context>
 </TS>

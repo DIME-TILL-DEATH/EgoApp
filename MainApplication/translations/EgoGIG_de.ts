@@ -1789,4 +1789,19 @@ Version: %1
             <translation>Die Spracheinstellung der Anwendung konnte nicht gespeichert werden</translation>
         </message>
     </context>
+    <context>
+        <name>Track2VolumeControl</name>
+        <message>
+            <source>Track 2 monitoring mode</source>
+            <translation>Monitoring-Modus für Spur 2</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Dual Mono</source>
+            <translation>Dual Mono</translation>
+        </message>
+    </context>
 </TS>

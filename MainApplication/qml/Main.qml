@@ -233,7 +233,7 @@ ApplicationWindow {
                 id: _playlistManagerView
                 objectName: "playlistManagerView"
                 enabled: !UiCore.workspaceSelectionRequired
-                SplitView.minimumWidth: 360
+                SplitView.minimumWidth: 360 + _playlistManagerView.extraMixerWidth
                 SplitView.preferredWidth: _mainWindow.width * 0.42
             }
 
@@ -253,7 +253,7 @@ ApplicationWindow {
                 id: _mediaManager
                 objectName: "mediaManager"
                 enabled: !UiCore.workspaceSelectionRequired
-                SplitView.minimumWidth: 370
+                SplitView.minimumWidth: 370 + _mediaManager.extraMixerWidth
                 SplitView.fillWidth: true
                 playlistSelectedRow: _playlistManagerView.selectedRow
                 playlistHasSelectedSong: _playlistManagerView.hasSelectedSong

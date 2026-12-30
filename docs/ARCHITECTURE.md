@@ -50,7 +50,7 @@ The diagram is conceptual, not a complete call graph.
 
 ## Runtime and QML boundary
 
-The main window keeps workspace selection in a dedicated full-width row above the editors. Playlist track-volume controls are hosted by `PlaylistManagerView` along its left edge; the WAV volume control is hosted by `SDContentManagerView` along its right edge; and the two independent Library track-volume controls occupy that same right-edge area in `LibraryManagerView`. Because these controls belong to their views, switching MEDIA / SONGS also switches the visible volume controls. `MediaManager` uses a `TabBar` for the two modes and keeps both managers instantiated in a `StackLayout` so view state survives switching.
+The main window keeps workspace selection in a dedicated full-width row above the editors. Playlist track-volume controls are hosted by `PlaylistManagerView` along its left edge; the WAV volume control is hosted by `SDContentManagerView` along its right edge; and the independent Library track-volume controls occupy that same right-edge area in `LibraryManagerView`. In Playlist and Library, the shared `Track2VolumeControl` composes one stereo or two mono faders according to the application's monitoring mode. Because these controls belong to their views, switching MEDIA / SONGS also switches the visible volume controls. `MediaManager` uses a `TabBar` for the two modes and keeps both managers instantiated in a `StackLayout` so view state survives switching.
 
 - QML is compiled into the `EgoApp` module; load it with `QQmlApplicationEngine::loadFromModule("EgoApp", "Main")`. Do not load source-tree QML paths at runtime.
 - QML source basenames are preserved with `QT_RESOURCE_ALIAS`; `AppGlobals.qml` remains a singleton.

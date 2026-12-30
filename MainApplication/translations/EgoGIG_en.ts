@@ -1792,4 +1792,19 @@ Version: %1
             <translation>Could not save the application language preference</translation>
         </message>
     </context>
+    <context>
+        <name>Track2VolumeControl</name>
+        <message>
+            <source>Track 2 monitoring mode</source>
+            <translation>Track 2 monitoring mode</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Dual Mono</source>
+            <translation>Dual Mono</translation>
+        </message>
+    </context>
 </TS>

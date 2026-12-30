@@ -155,6 +155,7 @@ Item {
         id: _track1VolumeControl
         anchors.right: _track2VolumeControl.left
         anchors.top: parent.top
+        anchors.topMargin: _track2VolumeControl.headerHeight
         anchors.bottom: parent.bottom
         width: 44
         label: "T1"
@@ -168,14 +169,22 @@ Item {
         onRightMuteChanged: value => SoundCore.libraryTrack1REnabled = value
     }
 
-    VolumeControl {
+    Track2VolumeControl {
         id: _track2VolumeControl
         anchors.right: parent.right
         anchors.rightMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T2"
+        dualMono: SoundCore.libraryTrack2DualMono
+        monoLeftVolume: SoundCore.libraryTrack2MonoLeftVolume
+        monoRightVolume: SoundCore.libraryTrack2MonoRightVolume
+        monoLeftMuted: SoundCore.libraryTrack2MonoLeftMuted
+        monoRightMuted: SoundCore.libraryTrack2MonoRightMuted
+        onMixModeRequested: value => SoundCore.libraryTrack2DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.libraryTrack2MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.libraryTrack2MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.libraryTrack2MonoLeftMuted = !SoundCore.libraryTrack2MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.libraryTrack2MonoRightMuted = !SoundCore.libraryTrack2MonoRightMuted
         value: SoundCore.libraryTrack2Volume
         muted: SoundCore.libraryTrack2Muted
         leftEnabled: SoundCore.libraryTrack2LEnabled
@@ -292,6 +301,8 @@ Item {
                             Rectangle {
                                 anchors.fill: parent
                                 color: "transparent"
+
+    readonly property real extraMixerWidth: _track2VolumeControl.width - 44
                                 border.width: parent.containsDrag ? 2 : 0
                                 border.color: palette.highlight
                             }

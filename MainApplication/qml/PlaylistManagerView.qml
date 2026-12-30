@@ -8,6 +8,8 @@ Rectangle {
 
     color: "transparent"
 
+    readonly property real extraMixerWidth: _track2VolumeControl.width - 44
+
     property bool currentPlaylistCorrupted: UiCore.currentPlaylist !== null && UiCore.currentPlaylist.corrupted
     property bool hasSelectedSong: UiCore.currentPlaylist !== null && _listView.currentIndex >= 0 && _listView.currentIndex < UiCore.currentPlaylist.rowCount()
     readonly property int selectedRow: _listView.currentIndex
@@ -73,6 +75,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: AppGlobals.defaultEdgeInset
         anchors.top: parent.top
+        anchors.topMargin: _track2VolumeControl.headerHeight
         anchors.bottom: parent.bottom
         width: 44
         label: "T1"
@@ -86,13 +89,21 @@ Rectangle {
         onRightMuteChanged: value => SoundCore.track1REnabled = value
     }
 
-    VolumeControl {
+    Track2VolumeControl {
         id: _track2VolumeControl
         anchors.left: _track1VolumeControl.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 44
-        label: "T2"
+        dualMono: SoundCore.track2DualMono
+        monoLeftVolume: SoundCore.track2MonoLeftVolume
+        monoRightVolume: SoundCore.track2MonoRightVolume
+        monoLeftMuted: SoundCore.track2MonoLeftMuted
+        monoRightMuted: SoundCore.track2MonoRightMuted
+        onMixModeRequested: value => SoundCore.track2DualMono = value
+        onMonoLeftVolumeRequested: value => SoundCore.track2MonoLeftVolume = value
+        onMonoRightVolumeRequested: value => SoundCore.track2MonoRightVolume = value
+        onMonoLeftMuteRequested: SoundCore.track2MonoLeftMuted = !SoundCore.track2MonoLeftMuted
+        onMonoRightMuteRequested: SoundCore.track2MonoRightMuted = !SoundCore.track2MonoRightMuted
         value: SoundCore.track2Volume
         muted: SoundCore.track2Muted
         leftEnabled: SoundCore.track2LEnabled

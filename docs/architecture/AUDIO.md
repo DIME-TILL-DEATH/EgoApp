@@ -9,6 +9,14 @@
 - The production output adapter wraps QAudioSink and observes QMediaDevices::audioOutputsChanged; tests inject a fake AudioOutput.
 - AudioOutput exposes availability independently from sink state, separating temporary device loss from a genuine sink failure.
 
+## Track 2 monitoring
+
+Playlist and Library playback independently support Stereo and Dual Mono. Stereo retains the existing shared gain, mute and output-channel enables. Dual Mono treats the two source channels as independent mono signals, each with its own gain and mute, and sends their identical mix to both output channels. Each mono signal has a fixed 0.5 gain factor for summing headroom; the final mix with track 1 retains signed 16-bit saturation. Track 1 and MEDIA routing are unchanged.
+
+SoundCore persists each source's mode, mono gains and mutes separately from its stereo settings in QSettings. Stereo is the default, with mono gains initially unity and mono mutes off. SoundPlayer selects the applicable configuration for its current source without extending the playback lifecycle state enum. AudioMixer applies the configuration under its existing mutex; changing it does not restart decoding, change playback position, or modify WAV or .ego files.
+
+`Track2VolumeControl` composes existing `VolumeControl` instances in both editors. Stereo occupies one fader column and Dual Mono occupies two, with a mode menu and independent mute controls. In Dual Mono the output-channel checkboxes are not applicable. The editor minimum widths account for the additional 44 logical pixels.
+
 ## Lifecycle rules
 
 - Each DecodeStream owns one decoder session and invalidates it before retiring the decoder. Successful completion and failure are distinct terminal outcomes.

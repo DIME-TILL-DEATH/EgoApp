@@ -1689,4 +1689,19 @@ Version: %1
             <translation>Не удалось сохранить выбранный язык приложения</translation>
         </message>
     </context>
+    <context>
+        <name>Track2VolumeControl</name>
+        <message>
+            <source>Track 2 monitoring mode</source>
+            <translation>Режим мониторинга трека 2</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Стерео</translation>
+        </message>
+        <message>
+            <source>Dual Mono</source>
+            <translation>Двойное моно</translation>
+        </message>
+    </context>
 </TS>
