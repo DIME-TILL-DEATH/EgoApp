@@ -242,156 +242,170 @@ Item {
                 }
             }
 
-            TreeView {
-                id: _treeView
-                objectName: "libraryTreeView"
+            Item {
+                id: _treeViewContainer
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 100
                 Layout.preferredHeight: 200
-                clip: true
-                columnWidthProvider: function (column) {
-                    return width;
-                }
-                boundsBehavior: Flickable.StopAtBounds
-                model: UiCore.workspaceSelectionRequired ? null : UiCore.libraryManager.proxyModel
-                selectionModel: ItemSelectionModel {
-                    id: _selectionModel
-                }
 
-                DropArea {
+                TreeView {
+                    id: _treeView
+                    objectName: "libraryTreeView"
                     anchors.fill: parent
-                    keys: ["ego-playlist-song"]
-                    z: -1
-                    onDropped: function (drag) {
-                        if (drag.source && drag.source.isPlaylistDrag === true)
-                            _root.copyFromPlaylist(drag.source.sourcePlaylistPath, drag.source.sourceFileNum, _root.currentDirectory());
+                    anchors.rightMargin: _verticalScrollBar.width + AppGlobals.defaultEdgeInset
+                    clip: true
+                    // All visible rows have a known height; avoid estimating the scroll range.
+                    contentHeight: rows * AppGlobals.managerTreeRowHeight + Math.max(0, rows - 1) * rowSpacing
+                    rowHeightProvider: function (row) {
+                        return AppGlobals.managerTreeRowHeight;
                     }
-                }
-
-                delegate: ManagerTreeViewDelegate {
-                    id: _delegate
-                    treeActiveFocus: _treeView.activeFocus
+                    onWidthChanged: forceLayout()
+                    columnWidthProvider: function (column) {
+                        return width;
+                    }
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: UiCore.workspaceSelectionRequired ? null : UiCore.libraryManager.proxyModel
+                    selectionModel: ItemSelectionModel {
+                        id: _selectionModel
+                    }
 
                     DropArea {
                         anchors.fill: parent
                         keys: ["ego-playlist-song"]
-                        z: 4
-
-                        Rectangle {
-                            anchors.fill: parent
-                            color: "transparent"
-                            border.width: parent.containsDrag ? 2 : 0
-                            border.color: palette.highlight
-                        }
-
+                        z: -1
                         onDropped: function (drag) {
-                            if (!drag.source || drag.source.isPlaylistDrag !== true)
-                                return;
-                            var index = _treeView.index(_delegate.row, _delegate.column);
-                            var directory = UiCore.libraryManager.proxyModel.directoryForIndex(index);
-                            _root.copyFromPlaylist(drag.source.sourcePlaylistPath, drag.source.sourceFileNum, directory);
+                            if (drag.source && drag.source.isPlaylistDrag === true)
+                                _root.copyFromPlaylist(drag.source.sourcePlaylistPath, drag.source.sourceFileNum, _root.currentDirectory());
                         }
                     }
 
-                    MouseArea {
-                        id: _libraryDragArea
-                        x: _delegate.depth * 20 + 24
-                        width: Math.max(0, parent.width - x)
-                        height: parent.height
-                        acceptedButtons: Qt.LeftButton
-                        drag.target: _delegate.managerItemIsDirectory ? null : _libraryDragProxy
-                        drag.threshold: 8
+                    delegate: ManagerTreeViewDelegate {
+                        id: _delegate
+                        treeActiveFocus: _treeView.activeFocus
 
-                        onPressed: mouse => {
-                            var point = mapToItem(_root, mouse.x, mouse.y);
-                            _libraryDragProxy.x = point.x - 110;
-                            _libraryDragProxy.y = point.y - _libraryDragProxy.height / 2;
-                            _libraryDragProxy.visible = false;
-                            _libraryDragProxy.songPaths = [];
-                            _libraryDragProxy.dragInitialized = false;
-                            _libraryDragProxy.dragModifiers = mouse.modifiers;
+                        DropArea {
+                            anchors.fill: parent
+                            keys: ["ego-playlist-song"]
+                            z: 4
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: "transparent"
+                                border.width: parent.containsDrag ? 2 : 0
+                                border.color: palette.highlight
+                            }
+
+                            onDropped: function (drag) {
+                                if (!drag.source || drag.source.isPlaylistDrag !== true)
+                                    return;
+                                var index = _treeView.index(_delegate.row, _delegate.column);
+                                var directory = UiCore.libraryManager.proxyModel.directoryForIndex(index);
+                                _root.copyFromPlaylist(drag.source.sourcePlaylistPath, drag.source.sourceFileNum, directory);
+                            }
                         }
 
-                        onPositionChanged: mouse => {
-                            if (!drag.active || _libraryDragProxy.dragInitialized)
-                                return;
-                            var index = _treeView.index(_delegate.row, _delegate.column);
-                            if (!index.valid)
-                                return;
-                            if (!_selectionModel.isSelected(index) || (_libraryDragProxy.dragModifiers & Qt.ShiftModifier))
-                                _root.applySelection(index, _delegate.row, _libraryDragProxy.dragModifiers);
-                            _libraryDragProxy.songPaths = _root.selectedSongPaths();
-                            _libraryDragProxy.dragInitialized = true;
-                            _root.libraryDragActive = _libraryDragProxy.songPaths.length > 0;
-                            _libraryDragProxy.visible = _root.libraryDragActive;
-                        }
+                        MouseArea {
+                            id: _libraryDragArea
+                            x: _delegate.depth * 20 + 24
+                            width: Math.max(0, parent.width - x)
+                            height: parent.height
+                            acceptedButtons: Qt.LeftButton
+                            drag.target: _delegate.managerItemIsDirectory ? null : _libraryDragProxy
+                            drag.threshold: 8
 
-                        onReleased: {
-                            if (_libraryDragProxy.dragInitialized)
-                                _libraryDragProxy.Drag.drop();
-                            _root.libraryDragActive = false;
-                            _libraryDragProxy.visible = false;
-                            _libraryDragProxy.dragInitialized = false;
-                        }
+                            onPressed: mouse => {
+                                var point = mapToItem(_root, mouse.x, mouse.y);
+                                _libraryDragProxy.x = point.x - 110;
+                                _libraryDragProxy.y = point.y - _libraryDragProxy.height / 2;
+                                _libraryDragProxy.visible = false;
+                                _libraryDragProxy.songPaths = [];
+                                _libraryDragProxy.dragInitialized = false;
+                                _libraryDragProxy.dragModifiers = mouse.modifiers;
+                            }
 
-                        onCanceled: {
-                            _root.libraryDragActive = false;
-                            _libraryDragProxy.visible = false;
-                            _libraryDragProxy.dragInitialized = false;
-                        }
+                            onPositionChanged: mouse => {
+                                if (!drag.active || _libraryDragProxy.dragInitialized)
+                                    return;
+                                var index = _treeView.index(_delegate.row, _delegate.column);
+                                if (!index.valid)
+                                    return;
+                                if (!_selectionModel.isSelected(index) || (_libraryDragProxy.dragModifiers & Qt.ShiftModifier))
+                                    _root.applySelection(index, _delegate.row, _libraryDragProxy.dragModifiers);
+                                _libraryDragProxy.songPaths = _root.selectedSongPaths();
+                                _libraryDragProxy.dragInitialized = true;
+                                _root.libraryDragActive = _libraryDragProxy.songPaths.length > 0;
+                                _libraryDragProxy.visible = _root.libraryDragActive;
+                            }
 
-                        onClicked: mouse => {
-                            var index = _treeView.index(_delegate.row, _delegate.column);
-                            if (!index.valid)
-                                return;
-                            _root.applySelection(index, _delegate.row, mouse.modifiers);
-                            _treeView.forceActiveFocus();
-                            _root.navigationRequested();
+                            onReleased: {
+                                if (_libraryDragProxy.dragInitialized)
+                                    _libraryDragProxy.Drag.drop();
+                                _root.libraryDragActive = false;
+                                _libraryDragProxy.visible = false;
+                                _libraryDragProxy.dragInitialized = false;
+                            }
+
+                            onCanceled: {
+                                _root.libraryDragActive = false;
+                                _libraryDragProxy.visible = false;
+                                _libraryDragProxy.dragInitialized = false;
+                            }
+
+                            onClicked: mouse => {
+                                var index = _treeView.index(_delegate.row, _delegate.column);
+                                if (!index.valid)
+                                    return;
+                                _root.applySelection(index, _delegate.row, mouse.modifiers);
+                                _treeView.forceActiveFocus();
+                                _root.navigationRequested();
+                            }
                         }
                     }
-                }
 
-                onActiveFocusChanged: if (activeFocus)
-                    _root.navigationRequested()
+                    onActiveFocusChanged: if (activeFocus)
+                        _root.navigationRequested()
 
-                Keys.priority: Keys.BeforeItem
-                Keys.onPressed: function (event) {
-                    if (event.key === Qt.Key_A && (event.modifiers & Qt.ControlModifier)) {
-                        _selectionModel.clearSelection();
-                        UiCore.libraryManager.proxyModel.allIndexes().forEach(function (index) {
-                            _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
-                        });
-                        event.accepted = true;
-                        return;
+                    Keys.priority: Keys.BeforeItem
+                    Keys.onPressed: function (event) {
+                        if (event.key === Qt.Key_A && (event.modifiers & Qt.ControlModifier)) {
+                            _selectionModel.clearSelection();
+                            UiCore.libraryManager.proxyModel.allIndexes().forEach(function (index) {
+                                _selectionModel.select(index, ItemSelectionModel.Select | ItemSelectionModel.Rows);
+                            });
+                            event.accepted = true;
+                            return;
+                        }
+                        if (!_root.navigationController)
+                            return;
+                        _root.navigationController.activateAudioTree();
+                        if (_root.navigationController.handleKey(event.key))
+                            event.accepted = true;
                     }
-                    if (!_root.navigationController)
-                        return;
-                    _root.navigationController.activateAudioTree();
-                    if (_root.navigationController.handleKey(event.key))
-                        event.accepted = true;
-                }
 
-                ScrollBar.vertical: ScrollBar {
-                    policy: ScrollBar.AsNeeded
-                }
-
-                Connections {
-                    target: UiCore.libraryManager.proxyModel
-                    function onModelReset() {
-                        _selectionModel.clearSelection();
-                        _root.anchorRow = -1;
-                        _root.selectionRevision += 1;
+                    ScrollBar.vertical: ManagerTreeScrollBar {
+                        id: _verticalScrollBar
+                        parent: _treeViewContainer
+                        treeView: _treeView
                     }
-                }
 
-                Connections {
-                    target: _selectionModel
-                    function onSelectionChanged() {
-                        _root.selectionRevision += 1;
+                    Connections {
+                        target: UiCore.libraryManager.proxyModel
+                        function onModelReset() {
+                            _selectionModel.clearSelection();
+                            _root.anchorRow = -1;
+                            _root.selectionRevision += 1;
+                        }
                     }
-                    function onCurrentChanged() {
-                        _root.selectionRevision += 1;
+
+                    Connections {
+                        target: _selectionModel
+                        function onSelectionChanged() {
+                            _root.selectionRevision += 1;
+                        }
+                        function onCurrentChanged() {
+                            _root.selectionRevision += 1;
+                        }
                     }
                 }
             }

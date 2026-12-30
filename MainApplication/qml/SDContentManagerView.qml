@@ -196,7 +196,7 @@ Item {
 
             DropArea {
                 id: _backgroundDropArea
-                anchors.fill: parent
+                anchors.fill: _treeView
 
                 onDropped: drop => UiCore.sdContentModel.addContentToSongs(drop.urls)
 
@@ -218,9 +218,15 @@ Item {
             TreeView {
                 id: _treeView
                 anchors.fill: parent
+                anchors.rightMargin: _verticalScrollBar.width + AppGlobals.defaultEdgeInset
                 z: 1
 
                 clip: true
+                // All visible rows have a known height; avoid estimating the scroll range.
+                contentHeight: rows * AppGlobals.managerTreeRowHeight + Math.max(0, rows - 1) * rowSpacing
+                rowHeightProvider: function (row) {
+                    return AppGlobals.managerTreeRowHeight;
+                }
                 boundsBehavior: Flickable.StopAtBounds
                 rootIndex: UiCore.sdContentModel.rootIndex
 
@@ -250,6 +256,14 @@ Item {
                     _root.navigationController.activateAudioTree();
                     if (_root.navigationController.handleKey(event.key))
                         event.accepted = true;
+                }
+
+                onWidthChanged: forceLayout()
+
+                ScrollBar.vertical: ManagerTreeScrollBar {
+                    id: _verticalScrollBar
+                    parent: _treeViewDropContainer
+                    treeView: _treeView
                 }
 
                 columnWidthProvider: function (column) {
